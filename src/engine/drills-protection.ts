@@ -18,6 +18,8 @@ const isHostLevel = inGroup('logical-replication', 'db-replication')
 export const isSynchronous = (p: Protection) => ['active-active', 'sync-mirror', 'db-active-active'].includes(p.kind) || (p.kind === 'host-mirror' && !p.rpoMin) || (isHostLevel(p) && p.rpoMin === 0)
 export const isAsynchronous = (p: Protection) => isContinuous(p) && !isSynchronous(p)
 /** Survives someone holding administrator rights. */
+/** Real cartridges, and nobody said whether they stay in the drive. One on a shelf is out of an attacker's reach, one in the drive is not. */
+export const isUnsureTape = (p: Protection, target?: string) => p.kind === 'backup-tape' && p.offline === undefined && !p.immutable && target !== 'virtual-tape'
 export const isProtectedFromAdmin = (p: Protection) => p.immutable || p.offline || p.kind === 'immutable-snapshot' || p.kind === 'vault'
 
 const deviceOf = (env: Environment, id?: string) => env.devices.find((d) => d.id === id)

@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import type { Catalog } from '@/catalog/load'
 import { loadCatalog } from '@/catalog/node'
-import { options } from '@/engine/advice'
+import { findings, options } from '@/engine/advice'
 import { drill } from '@/engine/drills'
 import { tapeDrives } from '@/engine/flows-tape'
 import { minutes } from '@/engine/flows-text'
@@ -73,5 +73,16 @@ describe('tapes read by a drive that nobody has bought yet', () => {
     const t = tapeDrives(e, c, undefined, { ...library, config: { ...library.config, notes: `LTO-${gen}` } })
     expect(t.notes.join(' ')).toContain(want)
     expect(t.notes.join(' ')).not.toMatch(/generation of the tape drives is not recorded/)
+  })
+})
+
+describe('a tape nobody has asked about', () => {
+  const said = (offline?: boolean) => { const e = sample('freight'); const env = { ...e, protections: e.protections.map((p) => (p.kind === 'backup-tape' ? { ...p, offline } : p)) }; return findings(env, c, today).find((f) => f.title.startsWith('We do not know of any copy of Rating'))?.consequence }
+  it('is not called deletable, and not called safe', () => {
+    expect(sample('freight').protections.find((p) => p.kind === 'backup-tape')!.offline).toBeUndefined()
+    expect(said()).toMatch(/one on a shelf cannot, and nobody has told us which they are/)
+    expect(said()).not.toMatch(/nothing would be left/)
+    expect(said(false)).toMatch(/can be deleted with the same rights, so nothing would be left/)
+    expect(said(true) ?? '').not.toMatch(/can be deleted/)
   })
 })

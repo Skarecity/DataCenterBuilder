@@ -104,7 +104,7 @@ export const Protection = z.strictObject({
   everyMin: z.number().positive().optional(), // interval for copies and backups
   offsiteEveryMin: z.number().positive().optional(), // how often tape cartridges leave the building
   retentionDays: z.number().nonnegative().optional(),
-  immutable: z.boolean().default(false), offline: z.boolean().default(false),
+  immutable: z.boolean().default(false), offline: z.boolean().optional(),
   automated: z.boolean().default(false), // failover or restore is scripted or orchestrated
   lastTested: z.string().optional(), // ISO date, or 'never'
   testTookMin: z.number().positive().optional(), // how long that recovery took, start to finish

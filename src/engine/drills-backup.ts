@@ -1,7 +1,7 @@
 import type { Device, Protection } from '@/model/environment'
 import type { Answer, Case } from './drills-plan'
 import { hosts, roomFor } from './drills-place'
-import { isProtectedFromAdmin, isSnapshot, targetOf } from './drills-protection'
+import { isProtectedFromAdmin, isSnapshot, isUnsureTape, targetOf } from './drills-protection'
 import { STEPS } from './drills-steps'
 import type { RecoveryStep } from './drills-types'
 import type { World } from './drills-world'
@@ -34,6 +34,7 @@ function survives(c: Case, p: Protection): Verdict {
   else if (!at && !t.site && p.kind !== 'backup-cloud' && w.lostSites.size) return { no: 'Where the copy is kept is not recorded, so it cannot be counted on after losing a building.' }
 
   if (w.dwellDays !== undefined) {
+    if (isUnsureTape(p, w.category(at?.id ?? ''))) return { no: 'A tape inside the drive or library can be overwritten by an attacker with administrator rights. One on a shelf cannot, but nobody has told us whether there is one, or how old it is.' }
     if (!isProtectedFromAdmin(p)) return { no: 'It is online and not locked, so an attacker with administrator rights can delete it.' }
     if (p.retentionDays !== undefined && p.retentionDays <= w.dwellDays) return { no: `Copies are kept for ${days(p.retentionDays)}, and the attacker was inside for ${w.dwellDays}. Every copy still held may already be infected.` }
     if (p.retentionDays === undefined) gaps.push(`How long ${w.label(p)} keeps its copies is not recorded. A clean one exists only if they are kept for more than ${days(w.dwellDays)}.`)

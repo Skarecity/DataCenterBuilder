@@ -1,5 +1,5 @@
 import type { Device, Partition } from '@/model/environment'
-import { isBackup, isProtectedFromAdmin, isSnapshot } from '../drills-protection'
+import { isBackup, isProtectedFromAdmin, isSnapshot, isUnsureTape } from '../drills-protection'
 import { CLEAN_ROOM, DETECTION, DWELL_DAYS, type Ctx } from './context'
 import { brief, count, either, list } from './text'
 import type { Draft } from './types'
@@ -23,11 +23,12 @@ export function noLockedCopy(c: Ctx): Draft[] {
     const parts = bare.filter((p) => lockAbility(c, byStorage(c, p)) === group)
     if (!parts.length) return []
     const ws = c.workloadsOf(parts), called = (l: Partition[]) => list(c.workloadsOf(l).map((w) => w.name)) || list(l.map((p) => p.name)), what = called(parts), arrays = [...new Set(parts.map((p) => byStorage(c, p)).filter((d): d is Device => !!d))]
-    const of = (p: Partition) => c.protections(p).filter((x) => isBackup(x) || isSnapshot(x)), copies = [...new Set(parts.flatMap(of))], safe = copies.filter(isProtectedFromAdmin), open = copies.filter((x) => !safe.includes(x))
-    const silent = parts.filter((p) => !of(p).length), wiped = parts.filter((p) => of(p).length && !c.locked(p).length)
+    const of = (p: Partition) => c.protections(p).filter((x) => isBackup(x) || isSnapshot(x)), copies = [...new Set(parts.flatMap(of))], safe = copies.filter(isProtectedFromAdmin), unsure = copies.filter((x) => isUnsureTape(x, c.category(c.env.devices.find((d) => d.id === x.toDeviceId)))), open = copies.filter((x) => !safe.includes(x) && !unsure.includes(x))
+    const silent = parts.filter((p) => !of(p).length), wiped = parts.filter((p) => of(p).length && !c.locked(p).length), taped = wiped.filter((p) => of(p).some((x) => unsure.includes(x))), exposed = wiped.filter((p) => !taped.includes(p))
     // Name only what an administrator can reach. Saying that an offline tape can be deleted would be wrong, and would frighten for nothing.
     const last = [
-      open.length ? `${list(open.map((x) => x.name))} can be deleted with the same rights${!wiped.length ? '' : safe.length ? `, and with ${open.length > 1 ? 'them' : 'it'} the only copies of ${list(wiped.map((p) => p.name))}` : `, so nothing would be left to restore ${called(wiped)} from`}.` : '',
+      open.length ? `${list(open.map((x) => x.name))} can be deleted with the same rights${!exposed.length ? '' : safe.length ? `, and with ${open.length > 1 ? 'them' : 'it'} the only copies of ${list(exposed.map((p) => p.name))}` : `, so nothing would be left to restore ${called(exposed)} from`}.` : '',
+      taped.length ? `${called(taped)} would depend on an older cartridge from ${list(unsure.map((x) => x.name))}. A tape inside the drive or library can be overwritten with the same rights, one on a shelf cannot, and nobody has told us which they are.` : '',
       safe.length ? `The offline copy made by ${list(safe.map((x) => x.name))} would survive, and everything entered since it was made would not. Restoring from it takes hours or days, where a locked copy on the array itself is minutes away.` : '',
       silent.length ? `We have no record of any ${copies.length ? 'copy' : 'other copy'} of ${either(silent.map((p) => p.name))}.` : '',
     ].filter(Boolean).join(' ')
@@ -41,7 +42,7 @@ export function noLockedCopy(c: Ctx): Draft[] {
       evidence: [
         ...arrays.map((d) => c.ev('device', d.id, group === 'can' ? `${d.name} (${c.model(d)}) offers locked copies` : group === 'cannot' ? `${d.name} (${c.model(d)}) has no such feature in our library` : `We do not know what ${d.name} can do`)),
         ...parts.map((p) => c.ev('partition', p.id, `No locked copy recorded for ${p.name}`)),
-        ...copies.map((x) => c.ev('protection', x.id, x.offline ? `${x.name} is offline, so an attacker cannot reach it` : `${x.name} is not recorded as locked`)),
+        ...copies.map((x) => c.ev('protection', x.id, x.offline ? `${x.name} is offline, so an attacker cannot reach it` : unsure.includes(x) ? `Nobody has told us where the older cartridges of ${x.name} are kept` : `${x.name} is not recorded as locked`)),
       ],
     }]
   })
