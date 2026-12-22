@@ -1,0 +1,69 @@
+import type { Draft } from '../draft'
+import type { Hit } from '../matcher'
+
+/** Partition and server names in running text: "LPARs: KRPROD (IBM i 7.3), KRDEV" or "JDE runs on ORAPRD1 and ORAPRD2". */
+
+export interface Group { names: string[]; start: number; end: number; body: [number, number] }
+
+const NOT_NAMES = new Set(`IBM AIX LPAR LPARS VIOS HMC VHMC SAN LAN WAN RPO RTO ERP MPLS HADR NPIV SMTP VLAN VLANS RAID SSD SSDS NVME FICON LUNS LUN JBOD DWDM ASAP HIPAA PCI DORA SOX MFA SIEM TSM VTL VTLS CICS EDI SQL
+RACF JCL TCP HTTP HTTPS SFTP FTP DHCP DNS LDAP CPU CPUS CPW RPERF RAM DIMM DIMMS FCM FCMS SAS SATA HBA HBAS WWPN WWPNS SFP QSFP MDS NOTE NOTES TODO TBD TBC FYI ETA CIO CTO CFO CISO COO CEO MSP ISV KVM PDU UPS CRAC HVAC GDPS SRDF SVC
+ISL ISLS QSYS IASP ASP PTF PTFS TR SP TL CUM GROUP SITE DATA CENTER CENTRE STORAGE SERVER SERVERS NETWORK BACKUP TAPE POWER CLOUD NONE ONLY EVERY WITH FROM THIS THAT WHAT WHEN HAVE THEY YES ALL AND THE FOR NOT ARE HAS PROD PRODUCTION TEST DEV DEVELOPMENT QA UAT
+PRIMARY SECONDARY MAIN LINUX WINDOWS RHEL SLES VMWARE ESX ESXI RVTOOLS HANA SRM HSR RAC ADG CDC DRAAS SAAS IAAS NFS SMB ISCSI IPSEC VPN SDWAN OSPF BGP LACP PACS LTO WORM GDPR SLA SLAS KPI ROI TCO USA`.split(/\s+/))
+const LIST_NOUN = String.raw`(?:LPARs?|lpars?|[Pp]artitions?|VMs?|[Vv]irtual [Mm]achines?|[Gg]uests?|[Ii]nstances?|[Nn]odes?)`
+const TOKEN = String.raw`[A-Za-z][A-Za-z0-9_-]{1,22}`
+const ENGLISH = /^(?:and|or|the|a|an|are|is|on|in|with|for|of|to|all|each|both|running|runs|run|have|has|were|was|under|across|per|at|that|which|from|plus|but|so|no|not|one|two|three|four|five|six|only|about|some|most|over|called|named|there|they|we|it|hosted|spread|total)$/i
+
+const strong = (t: string) => (/^[A-Z][A-Z0-9_-]{3,}$/.test(t) || (/^[a-z][a-z_-]{2,}\d{1,3}[a-z]?$/.test(t) && !/^(?:raid|lto|gen|tier|vlan|sha|http|power|level|phase|day|week|fcm|release|version|rack|site|aes|ts|fs|sap|ecc|db|p|z)[-_]?\d+$/.test(t)) || (/^[A-Z][A-Za-z]*[-_]?[A-Za-z]*\d{1,3}$/.test(t) && /\d$/.test(t) && t.length > 4 && !/^(?:Power|Tier|Phase|Gen|Rack|Site|Room|Hall|Level|Version|Release|Exchange|Windows|Server)\d+$/i.test(t))) && !NOT_NAMES.has(t.toUpperCase()) && !NOT_NAMES.has(t.replace(/\d+$/, '').toUpperCase())
+
+export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: number; end: number }[]): Group[] {
+  const shouting = text.length > 14 && text === text.toUpperCase()
+  const free = (s: number, e: number) => !hits.some((h) => s < h.end && e > h.start) && !taken.some((h) => s < h.end && e > h.start)
+  const spots: { name: string; start: number; end: number }[] = []
+  const add = (name: string, start: number) => { if (!spots.some((x) => x.start === start) && free(start, start + name.length)) spots.push({ name, start, end: start + name.length }) }
+
+  for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.-])${TOKEN}(?![\w]|\.\w)`, 'g'))) {
+    const t = m[0], at = m.index
+    if (d.findPartition(t) && (strong(t) || t !== t.toLowerCase())) { add(t, at); continue }
+    if (!strong(t) || shouting || d.named(t)) continue
+    const after = text.slice(at + t.length), before = text.slice(0, at)
+    // a bare capitalised word is only a name when the words around it treat it as one
+    const listed = at === 0 && /^\s+[-\u2013\u2014]\s/.test(after)
+    if (listed || /^\s*(?:\(|:|=|,?\s*(?:is|runs?|hosts?|holds?|has|does|serves)\b|,\s*(?:and\s+)?[A-Z][A-Z0-9_-]{3,}|\s*(?:and|&|\/)\s*[A-Za-z][\w-]*\d)/.test(after) || /\b(?:on|called|named|lpars?|partitions?|vms?|server|from|to|between|and|,|&|\/|:)\s*$/i.test(before) || /^\s*(?:lpars?|partitions?|vms?|server)\b/i.test(after)) if (/\d|PRD|PROD|DEV|TST|TEST|QA|DB|APP|WEB|SQL|SAP|ERP/i.test(t) || listed || new RegExp(LIST_NOUN).test(text) || /^\s*\(/.test(after)) add(t, at)
+  }
+  // "LPARs: PROD, DEV and TEST" and "PROD, DEV and TEST LPARs": here even plain words are names
+  const item = String.raw`(?:the\s+)?(${TOKEN})(?:\s*\([^)]*\))?`
+  for (const m of text.matchAll(new RegExp(String.raw`${LIST_NOUN}\s*(?:are|is|:|=|-|\u2013|called|named|include|includes|\()\s*${item}(?:\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|\/\s*)${item.replace('(' + TOKEN + ')', TOKEN)})*`, 'g'))) {
+    const inner = /[:=(-]|\b(?:are|is|called|named|includes?)\b/.exec(m[0])!, from = m.index + inner.index + inner[0].length
+    let depth = 0
+    for (const t of text.slice(from, m.index + m[0].length).matchAll(new RegExp(String.raw`[()]|${TOKEN}`, 'g'))) {
+      if (t[0] === '(') depth++; else if (t[0] === ')') depth--; else if (depth <= 0 && /^[A-Z]|\d$/.test(t[0]) && !ENGLISH.test(t[0]) && !/^(?:IBM|AIX|LPARS?|VIOS|RHEL|SLES|Linux|Windows)$/i.test(t[0]) && !d.matcher.scan(t[0]).length) add(t[0], from + t.index)
+    }
+  }
+  for (const m of text.matchAll(new RegExp(String.raw`((?:${TOKEN}\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|\/\s*))*${TOKEN})\s+${LIST_NOUN}\b`, 'g'))) {
+    const all = [...m[1]!.matchAll(new RegExp(TOKEN, 'g'))].filter((t) => !ENGLISH.test(t[0]))
+    if (all.length > 1 || (all[0] && strong(all[0][0]))) for (const t of all) if (/^[A-Z][A-Z0-9_-]+$/.test(t[0]) && !/^(?:IBM|AIX|RHEL|SLES|VIOS|SAP|SQL)$/.test(t[0])) add(t[0], m.index + t.index)
+  }
+  spots.sort((a, b) => a.start - b.start)
+
+  const groups: Group[] = []
+  for (const x of spots) {
+    const g = groups.at(-1)
+    if (g && /^\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|\/\s*|\s+to\s+)\s*(?:the\s+)?$/i.test(text.slice(g.end, x.start))) { g.names.push(x.name); g.end = x.end } else groups.push({ names: [x.name], start: x.start, end: x.end, body: [x.end, x.end] })
+  }
+  groups.forEach((g, i) => { // what follows a name, up to the next one, describes it
+    const bracket = /^\s*\(([^)]*)\)/.exec(text.slice(g.end)), stop = groups[i + 1]?.start ?? text.length
+    g.body = [g.end, bracket ? Math.min(stop, g.end + bracket[0].length) : stop]
+  })
+  return groups
+}
+
+/** The group a word belongs to: "JDE on KRPROD" looks ahead, "KRPROD runs JDE" looks back. */
+export function groupFor(groups: Group[], text: string, start: number, end: number): Group | undefined {
+  const next = groups.find((g) => g.start >= end)
+  if (next) {
+    const gap = text.slice(end, next.start), quiet = !/[.;]|,\s*(?:and\s+)?(?:the|a|an)\b/.test(gap)
+    if (quiet && (/\b(?:on|in|under|inside|across|between|to)\s+(?:the\s+|an?\s+|their\s+)?(?:[\w-]+\s+){0,3}$/i.test(gap) || /^[\s,]*(?:[\w.-]+\s+){0,3}(?:lpars?|partitions?|vms?|servers?|called|named)\s*(?:called|named|:|-|\()?\s*$/i.test(gap) || /^\s*(?:\d[\w.]*\s*)?(?:-|:)?\s*$/.test(gap))) return next
+  }
+  const inBracket = groups.find((g) => start >= g.body[0] && end <= g.body[1])
+  return inBracket ?? groups.filter((g) => g.end <= start).at(-1)
+}

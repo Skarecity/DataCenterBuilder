@@ -1,0 +1,213 @@
+import type { Catalog } from '@/catalog/load'
+import type { Product } from '@/catalog/schema'
+
+/**
+ * Finds catalog products in text by name, alias and machine type. Everything it knows comes from the catalog;
+ * the only word lists here are of ordinary English, to stop "was" becoming WebSphere Application Server.
+ */
+
+export interface Hit {
+  start: number; end: number; text: string
+  product?: Product // exactly one product fits
+  products: Product[] // more than one: "SAN24B" is two generations
+  plural: boolean // "S1022s"
+  name?: string // the match sits inside a longer machine name: PROD-S924
+}
+
+// Aliases that are also everyday words match only in the exact letter case the catalog uses.
+const EVERYDAY = new Set(`a able access air all an and any app are as at available back backup base bay be big blade box bridge by can canonical case cloud cluster code complete concert
+console control core cores data database defender director disk do door drive east edge enterprise epic express fabric fan flash floor flow for form frame free fusion gateway general go green
+grid ground group has high home horizon host hub in insights instance is it kube lake large ledger light line link local logic main manager managed master max micro mini mirror mobile model net network
+new next no node north not object of off on one open operator operators or oracle out pack park point pool power prism private pro protect public quantum rack ranger red rise robot room row safe
+sail scale sentinel server service shared signature site small smart south spare splunk stack standard star storage store stream strip supply switch system tape that the tile time to tower tray trust
+turbo two ultra unity up us vault verify view virtual was wave web west who will window windows wire with work world x`.split(/\s+/))
+// Never enough on their own to name a product family.
+const TOO_GENERAL = new Set([...EVERYDAY].filter((w) => !['concert', 'oracle', 'prism', 'unity', 'windows', 'splunk', 'epic', 'fusion'].includes(w)).concat(`active advanced air-cooled amazon application applications
+appliance automatic automation bank banking business capacity chain client computer cooling custom customer diesel distribution edition electronic exchanger fiber fibre fire foundation generation generator generic hardware health
+infrastructure integrated intelligent interface library linux management memory microsoft modular module nvme panel perimeter platform policy portal processor product range recovery redundant remote replication resource rest
+scale-out security serial series servers smart software solution solutions source standby suite support systems team technology third-party three-phase transfer transit type unit upstream utility version virtualization volume wan
+wireless ai aircooled anomaly assure backups branch cabling carrier catalog clean compute container converge coolant copy cross customized datacenter deep direct elastic erp failover fanout flat galaxy geographic geographically homegrown jack
+mainframe medical metered middleware midrange migrate migration modernization mpls nested overhead patch perforated racks rackmount rackmounted ready rear single spectrum static switched third third-party three uninterruptible vanilla
+virtual virtualio vision warehouse wireless ibm sap cisco dell hpe hitachi vantara red-hat broadcom vmware suse brocade netapp lenovo ladder raised cable`.split(/\s+/)))
+
+interface Token { key: string; start: number; end: number; runStart: boolean; runEnd: boolean }
+const isWord = (c: string | undefined) => !!c && /[A-Za-z0-9]/.test(c)
+
+function tokens(text: string): Token[] {
+  const out: Token[] = []
+  for (const m of text.matchAll(/[A-Za-z]+|\d+/g)) {
+    const start = m.index, end = start + m[0].length
+    out.push({ key: m[0].toLowerCase(), start, end, runStart: !isWord(text[start - 1]), runEnd: !isWord(text[end]) })
+  }
+  return out
+}
+const keyOf = (s: string) => tokens(s).map((t) => t.key).join('')
+/** Names are compared without vendor, brackets or symbols: "IBM Power S1022 (9105-22A)" is "Power S1022". */
+const plain = (s: string) => s.replace(/\([^)]*\)/g, ' ').replace(/[®™]/g, '').replace(/\s+/g, ' ').trim()
+
+export class Matcher {
+  private readonly full = new Map<string, { products: Set<Product>; spellings: Set<string> }>()
+  private readonly family = new Map<string, Set<Product>>()
+  private readonly types = new Map<string, Product>()
+  private readonly vendors = new Map<string, Set<Product>>()
+  private readonly shapes = new Map<string, Map<string, number>>() // vendor|shape -> category counts
+  private longest = 1
+
+  constructor(readonly catalog: Catalog) {
+    const strong = new Map<string, Product>()
+    for (const p of catalog.products.values()) {
+      const vendor = plain(p.vendor).split(' ')[0]!.toLowerCase()
+      const bare = plain(p.name), noVendor = bare.replace(new RegExp(`^(?:${plain(p.vendor).replace(/[^\w ]/g, '.')}|${vendor.replace(/[^\w]/g, '.')})\\s+`, 'i'), '')
+      const noVersion = noVendor.replace(/\s+v?\d+(\.\d+)*[a-z]?$/i, '')
+      for (const t of p.machineTypes) this.types.set(t.toUpperCase(), p)
+      for (const s of [bare, noVendor, ...(noVersion !== noVendor && /[a-z]{3}/i.test(noVersion) && !/\d/.test(noVersion) ? [noVersion] : []), ...p.aliases, ...p.machineTypes]) {
+        if (/^\d+$/.test(s) || !/[a-z]/i.test(s)) { if (!/-/.test(s)) continue } // a bare number is never a name
+        this.add(s, p)
+        if (p.aliases.includes(s) || s === bare) strong.set(keyOf(s), p)
+      }
+      const model = /^FlashSystem (\d{4})$/.exec(noVendor)?.[1]
+      if (model) this.add(`FS${model}`, p)
+      if (vendor.length > 1 && vendor !== 'generic' && vendor !== 'several') this.vendors.set(vendor, (this.vendors.get(vendor) ?? new Set()).add(p))
+      this.addFamilies(p, noVendor)
+      for (const a of [...p.aliases, ...p.machineTypes]) if (/\d/.test(a) && /^[A-Z][\w-]*$/i.test(a)) {
+        const k = `${vendor}|${shape(a)}`, c = this.shapes.get(k) ?? new Map<string, number>()
+        c.set(p.category, (c.get(p.category) ?? 0) + 1); this.shapes.set(k, c)
+      }
+    }
+    // an alias a product claims outright beats the same words arrived at by trimming another product's name
+    for (const [k, p] of strong) { const e = this.full.get(k); if (e && e.products.size > 1 && [...e.products].filter((x) => strongFor(x, k)).length === 1) e.products = new Set([p]) }
+  }
+
+  private add(s: string, p: Product) {
+    const n = tokens(s).length, key = keyOf(s)
+    if (!key || /^vms?$/.test(key)) return // z/VM is not every VM
+    this.longest = Math.max(this.longest, n)
+    const e = this.full.get(key) ?? { products: new Set<Product>(), spellings: new Set<string>() }
+    e.products.add(p); e.spellings.add(s); this.full.set(key, e)
+  }
+
+  /** "SAN24B", "FlashSystem", "JD Edwards": the opening words of several product names. */
+  private addFamilies(p: Product, noVendor: string) {
+    for (const s of new Set([noVendor, plain(p.family), ...p.aliases])) {
+      const words = s.split(/[\s,-]+/)
+      for (let n = 1; n <= Math.min(words.length, 3); n++) {
+        const head = words.slice(0, n)
+        const last = head[n - 1]!.toLowerCase()
+        if (head.every((w) => TOO_GENERAL.has(w.toLowerCase())) || (n > 1 && TOO_GENERAL.has(last)) || head.join('').length < 4) continue
+        if (/^\d+$/.test(head[0]!)) continue
+        const k = keyOf(head.join(' '))
+        this.family.set(k, (this.family.get(k) ?? new Set()).add(p))
+      }
+    }
+  }
+
+  /** A machine type and model such as 9009-42A. */
+  byType(mtm: string | undefined): Product | undefined { return mtm ? this.types.get(mtm.trim().toUpperCase()) : undefined }
+
+  /** The best product for one cell or label. Longest match wins; `want` limits the categories considered. */
+  best(text: string, want?: (p: Product) => boolean): Hit | undefined {
+    const hits = this.scan(text).filter((h) => !want || h.products.some(want))
+    return hits.sort((a, b) => Number(!!b.product) - Number(!!a.product) || (b.end - b.start) - (a.end - a.start))[0]
+  }
+
+  scan(text: string): Hit[] {
+    const toks = tokens(text), out: Hit[] = []
+    const shouting = text.length > 12 && text === text.toUpperCase()
+    for (let i = 0; i < toks.length; i++) {
+      if (!toks[i]!.runStart) continue
+      let found: Hit | undefined, last = i
+      let key = ''
+      for (let j = i; j < toks.length && j - i < this.longest + 1; j++) {
+        const t = toks[j]!
+        if (j > i && !/^[\s\-_/.®™]{0,3}$/.test(text.slice(toks[j - 1]!.end, t.start))) break
+        key += t.key
+        const next = toks[j + 1], tailS = !t.runEnd && next?.key === 's' && next.runEnd && next.start === t.end
+        if (!t.runEnd && !tailS) continue
+        const end = tailS ? next!.end : t.end, raw = text.slice(toks[i]!.start, t.end)
+        let e = this.full.get(key), pluralWord = tailS
+        if (!e && t.runEnd && key.endsWith('s') && key.length > 4) { e = this.full.get(key.slice(0, -1)); pluralWord = !!e }
+        if (e && this.allowed(e.spellings, raw, text, toks[i]!.start, shouting)) {
+          found = hit(text, toks[i]!.start, end, [...e.products], pluralWord); last = tailS ? j + 1 : j
+          continue
+        }
+        const f = this.family.get(key) ?? (t.runEnd && key.endsWith('s') ? this.family.get(key.slice(0, -1)) : undefined)
+        if (f && !found?.product && /[A-Z0-9]/.test(raw) && (/\d/.test(raw) || !EVERYDAY.has(raw.toLowerCase()) || /^[A-Z]/.test(raw)) && (raw.length > 3 || /\d/.test(raw))) {
+          found = hit(text, toks[i]!.start, end, [...f], tailS || !this.family.has(key)); last = tailS ? j + 1 : j
+        }
+      }
+      if (found) { out.push(this.settle(found, text)); i = last }
+    }
+    return joinParts(out, text)
+  }
+
+  /** "S1022s" is a model of its own and also the plural of S1022. Only the words around it can tell. */
+  private settle(h: Hit, text: string): Hit {
+    const p = h.product
+    if (p && /\ds$/.test(h.text)) {
+      const shorter = this.full.get(keyOf(h.text.slice(0, -1)))
+      const one = shorter?.products.size === 1 ? [...shorter.products][0] : undefined
+      const before = text.slice(Math.max(0, h.start - 24), h.start)
+      if (one && one !== p && !/\b(an?|one|single|the|1 ?x?)\s+(\S+\s+)?$/i.test(before)) return withName({ ...h, product: one, products: [one, p], plural: true }, text)
+    }
+    if (!p && h.products.length > 1) { // "JD Edwards 9.2": the version tells them apart
+      const v = /^\s*(?:v|version |release )?([A-Z]?\d+(?:\.\d+)+)\b/i.exec(text.slice(h.end))?.[1]
+      const fits = v ? h.products.filter((x) => [x.name, ...x.aliases, ...x.versions.map((y) => y.version)].some((s) => new RegExp(`(^|[^\\d.])${v.replace(/\./g, '\\.')}([^\\d]|$)`, 'i').test(s))) : []
+      if (fits.length === 1) return withName({ ...h, product: fits[0], products: fits }, text)
+    }
+    return withName(h, text)
+  }
+
+  private allowed(spellings: Set<string>, raw: string, text: string, at: number, shouting: boolean): boolean {
+    const exact = spellings.has(raw)
+    const lower = raw.toLowerCase()
+    if (/^[a-z ]+$/.test(raw) && /\d\s*[- ]$/.test(text.slice(Math.max(0, at - 3), at)) && raw.includes(' ')) return false // "8 core processor"
+    const single = /^[a-z]+$/i.test(raw)
+    if (single && EVERYDAY.has(lower)) return exact && !shouting && !(opensSentence(text, at) && /^[A-Z][a-z]/.test(raw) && !/^(Windows|Oracle|Epic|Splunk)$/.test(raw))
+    if (single && raw.length <= 3) return exact || (raw === lower && [...spellings].some((s) => s.toLowerCase() === lower && s === s.toUpperCase()) && !EVERYDAY.has(lower))
+    return true
+  }
+
+  /** What kind of thing an unrecognised label probably is, judged by the catalog products it resembles. */
+  guessCategory(label: string): string | undefined {
+    const words = label.split(/[\s,]+/).filter(Boolean)
+    const votes = new Map<string, number>()
+    const vote = (c: string, n: number) => votes.set(c, (votes.get(c) ?? 0) + n)
+    for (const w of words) if (w.length > 3) for (const p of this.family.get(keyOf(w)) ?? []) vote(p.category, 1)
+    const vendor = words.map((w) => w.toLowerCase()).find((w) => this.vendors.has(w))
+    if (!votes.size && vendor) for (const w of words) for (const [c, n] of this.shapes.get(`${vendor}|${shape(w)}`) ?? []) vote(c, n)
+    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0]
+  }
+  isVendor(word: string): boolean { return this.vendors.has(word.toLowerCase()) }
+}
+
+/** "Pure Storage FlashArray//X70" is one machine said in three words the library knows separately. */
+function joinParts(hits: Hit[], text: string): Hit[] {
+  const out: Hit[] = []
+  for (const h of hits) {
+    const a = out.at(-1), both = a && !a.name && !h.name && /^[\s/-]*(?:storage|emc)?\s*$/i.test(text.slice(a.end, h.start)) ? a.products.filter((p) => h.products.includes(p)) : []
+    if (a && both.length && (!a.product || !h.product)) out[out.length - 1] = hit(text, a.start, h.end, both, h.plural); else out.push(h)
+  }
+  return out
+}
+const strongFor = (p: Product, key: string) => p.aliases.some((a) => keyOf(a) === key) || keyOf(plain(p.name)) === key
+const shape = (s: string) => s.toUpperCase().replace(/\d/g, '#')
+const opensSentence = (text: string, at: number) => /(^|[.!?:]\s+|^\s*[-*]\s*)$/.test(text.slice(0, at))
+const hit = (text: string, start: number, end: number, products: Product[], plural: boolean): Hit => ({ start, end, text: text.slice(start, end), products, product: products.length === 1 ? products[0] : undefined, plural })
+
+/** Widens a match to the machine name around it: "PROD-S924" is a machine called that, not just an S924. */
+function withName(h: Hit, text: string): Hit {
+  let s = h.start, e = h.end
+  while (s > 0 && /[\w-]/.test(text[s - 1]!)) s--
+  while (e < text.length && /[\w-]/.test(text[e]!)) e++
+  if (s === h.start && e === h.end) return h
+  const whole = text.slice(s, e).replace(/^-+|-+$/g, ''), rest = whole.replace(h.text, '')
+  const looksNamed = /[A-Za-z0-9]/.test(rest) && (rest === rest.toUpperCase() || whole === whole.toLowerCase()) && !/^-?(based|attached|class|like|style|era|only|side|level|\d+)$/i.test(rest)
+  return looksNamed ? { ...h, start: s, end: e, name: whole } : h
+}
+
+const made = new WeakMap<Catalog, Matcher>()
+export function matcherFor(catalog: Catalog): Matcher {
+  const known = made.get(catalog) ?? new Matcher(catalog)
+  made.set(catalog, known)
+  return known
+}
