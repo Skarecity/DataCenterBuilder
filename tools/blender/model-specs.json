@@ -1,0 +1,551 @@
+{
+ "power-highend-1": {
+  "units": 7,
+  "size": [
+   0.4826,
+   0.3104,
+   0.902
+  ],
+  "shows": "Large Power server, one 5U node over a 2U system control unit. Four processor modules, 64 DDIMMs, 8 low-profile PCIe slots at the rear, four power supplies at the front, five rear fans per node"
+ },
+ "power-highend-2": {
+  "units": 12,
+  "size": [
+   0.4826,
+   0.5326,
+   0.902
+  ],
+  "shows": "Same, two nodes, with the inter-node cables visible at the rear"
+ },
+ "power-highend-4": {
+  "units": 22,
+  "size": [
+   0.4826,
+   0.9771,
+   0.902
+  ],
+  "shows": "Same, four nodes"
+ },
+ "power-midrange-4u": {
+  "units": 4,
+  "size": [
+   0.4826,
+   0.177,
+   0.902
+  ],
+  "shows": "Four-socket 4U Power server, 64 DDIMMs, front NVMe bays, 11 PCIe slots at the rear"
+ },
+ "power-scaleout-4u": {
+  "units": 4,
+  "size": [
+   0.4826,
+   0.177,
+   0.765
+  ],
+  "shows": "Two-socket 4U Power server, 32 DDIMMs, 16 front NVMe bays, 10 PCIe slots at the rear, four power supplies"
+ },
+ "power-scaleout-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.813
+  ],
+  "shows": "Two-socket 2U Power server, 32 DDIMMs, 8 front NVMe bays, 10 low-profile PCIe slots, two power supplies"
+ },
+ "power-halfwide-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.6
+  ],
+  "shows": "Half-width 2U single-socket Power server on a rack shelf"
+ },
+ "hmc-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.76
+  ],
+  "shows": "Hardware Management Console, 1U server"
+ },
+ "nvme-drawer-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.8
+  ],
+  "shows": "NVMe expansion drawer, 24 drives in front, two service managers at the rear"
+ },
+ "pcie-drawer-4u": {
+  "units": 4,
+  "size": [
+   0.4826,
+   0.177,
+   0.8
+  ],
+  "shows": "PCIe expansion drawer, two fan-out modules with six slots each"
+ },
+ "sas-drawer-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.55
+  ],
+  "shows": "SAS drawer, 24 small-form-factor drives"
+ },
+ "z-frame-1": {
+  "units": 0,
+  "size": [
+   0.6,
+   2.01,
+   1.27
+  ],
+  "shows": "Single-frame mainframe: processor drawer, I/O drawers, radiator, power"
+ },
+ "z-frame-2": {
+  "units": 0,
+  "size": [
+   1.2,
+   2.01,
+   1.27
+  ],
+  "shows": "Two-frame mainframe"
+ },
+ "z-frame-4": {
+  "units": 0,
+  "size": [
+   2.4,
+   2.01,
+   1.27
+  ],
+  "shows": "Four-frame mainframe with four processor drawers"
+ },
+ "flash-1u12": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.78
+  ],
+  "shows": "1U all-flash array, 12 NVMe modules in front, two canisters at the rear"
+ },
+ "flash-2u24": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.85
+  ],
+  "shows": "2U all-flash array, 24 NVMe modules in front, two canisters stacked at the rear, two power supplies"
+ },
+ "flash-4u48": {
+  "units": 4,
+  "size": [
+   0.4826,
+   0.177,
+   0.86
+  ],
+  "shows": "4U all-flash array, 48 NVMe modules in two rows, two large canisters, four power supplies"
+ },
+ "svc-node-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.79
+  ],
+  "shows": "Storage virtualizer node: processors, cache memory, batteries and ports but no data drives"
+ },
+ "ds8-rack": {
+  "units": 0,
+  "size": [
+   0.6,
+   2,
+   1.4
+  ],
+  "shows": "High-end array rack: two Power server controllers, I/O enclosures, flash enclosures, HMCs"
+ },
+ "array-2u24": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.8
+  ],
+  "shows": "Generic 2U dual-controller array, 24 drives"
+ },
+ "array-3u": {
+  "units": 3,
+  "size": [
+   0.4826,
+   0.1326,
+   0.8
+  ],
+  "shows": "Generic 3U dual-controller all-flash array, 20 wide modules"
+ },
+ "array-4u": {
+  "units": 4,
+  "size": [
+   0.4826,
+   0.177,
+   0.9
+  ],
+  "shows": "Generic 4U array or dense scale-out chassis"
+ },
+ "array-rack": {
+  "units": 0,
+  "size": [
+   0.6,
+   2,
+   1.2
+  ],
+  "shows": "Generic high-end array rack"
+ },
+ "storage-node-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.78
+  ],
+  "shows": "Scale-out storage server, 12 large drives in front"
+ },
+ "tape-library-frame": {
+  "units": 0,
+  "size": [
+   0.782,
+   1.8,
+   1.212
+  ],
+  "shows": "Tape library frame with glass door, cartridge walls and a robot gripper on its rail, drives at the rear"
+ },
+ "tape-library-rack": {
+  "units": 0,
+  "size": [
+   0.6,
+   2.1,
+   1.3
+  ],
+  "shows": "Dense rack-shaped tape library"
+ },
+ "tape-library-3u": {
+  "units": 3,
+  "size": [
+   0.4826,
+   0.1326,
+   0.873
+  ],
+  "shows": "3U tape library: two magazines, robot, drives at the rear"
+ },
+ "tape-autoloader-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.75
+  ],
+  "shows": "1U autoloader, one drive, nine cartridges"
+ },
+ "virtual-tape-rack": {
+  "units": 0,
+  "size": [
+   0.62,
+   2,
+   1.1
+  ],
+  "shows": "Virtual tape system: Power server, cache drawers and switches in one rack"
+ },
+ "backup-appliance-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.78
+  ],
+  "shows": "Disk backup appliance or virtual tape library"
+ },
+ "san-switch-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.4
+  ],
+  "shows": "1U Fibre Channel switch, ports on the front as mounted (they face the rear aisle)"
+ },
+ "san-director": {
+  "units": 9,
+  "size": [
+   0.4826,
+   0.3992,
+   0.61
+  ],
+  "shows": "Fibre Channel director: vertical port blades, two control processors, core blades, fans, supplies"
+ },
+ "san-extension-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.65
+  ],
+  "shows": "Extension switch: Fibre Channel on one side, IP on the other"
+ },
+ "lan-switch-48": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.5
+  ],
+  "shows": "1U top-of-rack switch, 48 SFP28 and 6 QSFP28 ports"
+ },
+ "lan-switch-36q": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.6
+  ],
+  "shows": "1U spine switch, 36 QSFP28 ports"
+ },
+ "router-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.5
+  ],
+  "shows": "1U WAN router"
+ },
+ "firewall-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.45
+  ],
+  "shows": "1U firewall"
+ },
+ "firewall-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.6
+  ],
+  "shows": "2U high-end firewall"
+ },
+ "load-balancer-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.55
+  ],
+  "shows": "1U application delivery controller"
+ },
+ "optical-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.6
+  ],
+  "shows": "Wavelength multiplexer for links between sites"
+ },
+ "x86-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.77
+  ],
+  "shows": "1U two-socket x86 server"
+ },
+ "x86-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.77
+  ],
+  "shows": "2U two-socket x86 server, 24 small drives, two heatsinks, 32 DIMMs, six fans"
+ },
+ "x86-4u": {
+  "units": 4,
+  "size": [
+   0.4826,
+   0.177,
+   0.8
+  ],
+  "shows": "4U four- or eight-socket x86 server"
+ },
+ "blade-chassis-7u": {
+  "units": 7,
+  "size": [
+   0.4826,
+   0.3104,
+   0.88
+  ],
+  "shows": "Blade chassis: eight compute sleds in front, fabric modules and fans at the rear"
+ },
+ "gpu-server-8u": {
+  "units": 8,
+  "size": [
+   0.4826,
+   0.3548,
+   0.9
+  ],
+  "shows": "Eight-GPU server with tall heatsinks and large fans"
+ },
+ "converged-rack": {
+  "units": 0,
+  "size": [
+   0.6,
+   2,
+   1.2
+  ],
+  "shows": "Engineered system: database servers, storage servers and switches in one rack"
+ },
+ "rack-42u": {
+  "units": 0,
+  "size": [
+   0.6,
+   2.015,
+   1.1
+  ],
+  "shows": "Empty 42U rack: posts, rails, perforated doors, side panels, cable channels. Doors and sides are separate parts"
+ },
+ "rack-pdu": {
+  "units": 0,
+  "size": [
+   0.056,
+   1.75,
+   0.05
+  ],
+  "shows": "Vertical rack power strip"
+ },
+ "patch-panel-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.1
+  ],
+  "shows": "Patch panel, 48 LC duplex"
+ },
+ "kvm-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.6
+  ],
+  "shows": "Rack console with a drawer keyboard and screen"
+ },
+ "blank-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.02
+  ],
+  "shows": "Blanking panel"
+ },
+ "crac": {
+  "units": 0,
+  "size": [
+   1.8,
+   1.98,
+   0.89
+  ],
+  "shows": "Room cooling unit"
+ },
+ "in-row-cooler": {
+  "units": 0,
+  "size": [
+   0.3,
+   2,
+   1.1
+  ],
+  "shows": "Cooling unit that sits between racks"
+ },
+ "rear-door-cooler": {
+  "units": 0,
+  "size": [
+   0.6,
+   2,
+   0.2
+  ],
+  "shows": "Rear door heat exchanger"
+ },
+ "ups": {
+  "units": 0,
+  "size": [
+   1.2,
+   1.9,
+   0.9
+  ],
+  "shows": "Three-phase UPS cabinet with battery cabinet"
+ },
+ "floor-pdu": {
+  "units": 0,
+  "size": [
+   0.9,
+   1.9,
+   0.8
+  ],
+  "shows": "Floor power distribution unit"
+ },
+ "generator": {
+  "units": 0,
+  "size": [
+   1.6,
+   2.3,
+   4.5
+  ],
+  "shows": "Diesel generator in its enclosure"
+ },
+ "generic-1u": {
+  "units": 1,
+  "size": [
+   0.4826,
+   0.0437,
+   0.7
+  ],
+  "shows": "Unrecognised 1U device"
+ },
+ "generic-2u": {
+  "units": 2,
+  "size": [
+   0.4826,
+   0.0881,
+   0.75
+  ],
+  "shows": "Unrecognised 2U device"
+ },
+ "generic-4u": {
+  "units": 4,
+  "size": [
+   0.4826,
+   0.177,
+   0.8
+  ],
+  "shows": "Unrecognised 4U device"
+ },
+ "generic-floor": {
+  "units": 0,
+  "size": [
+   0.6,
+   2,
+   1.1
+  ],
+  "shows": "Unrecognised floor-standing cabinet"
+ }
+}

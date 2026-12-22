@@ -21,6 +21,8 @@ export interface ModelInfo {
   rackUnits: number // 0 when it stands on the floor
   ports: ModelPort[]
   parts: ModelPart[]
+  railY?: number // racks only: height of the bottom of the first rack unit
+  railZ?: number // racks only: distance from the rack's front to the front plane of its equipment
 }
 export type ModelManifest = Record<string, ModelInfo>
 
