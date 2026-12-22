@@ -6,6 +6,7 @@ import type { CableKind, Scene, SceneCable } from '@/engine/scene'
 import { Cables } from './Cables'
 import { Label, LabelLayer } from './Label'
 import { Machine, RackFrame, type DeviceState } from './Machines'
+import { useModelsMissing } from './ModelBoundary'
 import { Packet, deviceCentre, type Leg } from './Packet'
 import { Rooms } from './Room'
 
@@ -155,7 +156,9 @@ export function Stage(p: StageProps) {
   const close = focus.kind === 'rack' || focus.kind === 'device'
   const crowd = focus.kind === 'all' && scene.sites.length > 5 // so many rooms that only their names fit
   const racks = useMemo(() => new Map(scene.racks.map((r) => [r.rackId, r])), [scene])
+  const { missing } = useModelsMissing()
   return (
+    <>{missing && <p role="status" className="plain-models">Machines are drawn as plain shapes, because their detailed models could not be loaded here.</p>}
     <Canvas shadows="soft" dpr={[1, 2]} camera={{ fov: 32, near: 0.05, far: 3000, position: [6, 5, 9] }} frameloop="demand"
       gl={{ antialias: true, toneMapping: NeutralToneMapping, toneMappingExposure: 1.02, powerPreference: 'high-performance' }} onPointerMissed={(e) => { if (e.type === 'click') p.onAway?.() }}>
       <color attach="background" args={['#e6ebeb']} />
@@ -174,6 +177,6 @@ export function Stage(p: StageProps) {
       {focus.kind === 'devices' && scene.devices.filter((d) => focus.ids.includes(d.deviceId)).map((d) => <group key={d.deviceId} position={d.position} rotation-y={d.rotationY}><Label position={p.side === 'rear' ? [d.size[0] / 2 - 0.01, d.size[1] / 2, -d.size[2] - 0.02] : [-d.size[0] / 2 + 0.01, d.size[1] / 2, 0.02]} align="left" priority={5} className="name-tag" text={d.name} /></group>)}
       <LabelLayer />
       {p.journey && <Packet scene={scene} seconds={1.6} {...p.journey} />}
-    </Canvas>
+    </Canvas></>
   )
 }

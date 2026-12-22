@@ -84,13 +84,13 @@ describe('an answer from an assistant, with the library', () => {
   }
   it('finds the products, the systems and their levels', () => {
     const e = sound(importJson(text(answer), real)).env
-    expect(e.devices.map((x) => x.productId ?? `?${x.label}`)).toEqual(['ibm-power-s924', 'ibm-flashsystem-7300', 'dell-poweredge-r740', '?VMware host', '?Zorblax 9000', '?Cisco UCS B200 M5'])
+    expect(e.devices.slice(0, 6).map((x) => x.productId ?? `?${x.label}`)).toEqual(['ibm-power-s924', 'ibm-flashsystem-7300', 'dell-poweredge-r740', '?VMware host', '?Zorblax 9000', '?Cisco UCS B200 M5'])
     expect(e.partitions.map((x) => [real.nameOf(x.osId!), x.osVersion])).toEqual([['IBM i', '7.4 TR8'], ['IBM i', '7.4 TR8'], ['IBM AIX', '7.2 TL5']])
     expect(e.software[0]!.productId).toBe('veeam')
   })
-  it('gives a machine it does not know the kind its words suggest', () => { expect(sound(importJson(text(answer), real)).env.devices.at(-1)!.category).toBe('server') })
+  it('gives a machine it does not know the kind its words suggest', () => { expect(sound(importJson(text(answer), real)).env.devices.find((x) => x.label === 'Cisco UCS B200 M5')!.category).toBe('server') })
   it('is read the same when every empty field was filled in', () => {
     const full = Environment.parse(answer)
-    expect(sound(importJson(text(full), real)).env.devices[0]!.productId).toBe('ibm-power-s924')
+    expect(sound(importJson(text(full), real)).env).toEqual(sound(importJson(text(answer), real)).env)
   })
 })

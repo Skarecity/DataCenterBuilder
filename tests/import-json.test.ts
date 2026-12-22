@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { aiPrompt, importJson } from '@/import'
+import { loadCatalog } from '@/catalog/node'
 import { northgate, northgateInput } from './fixtures'
 import { read, small, sound } from './import-catalog'
 
@@ -48,6 +49,44 @@ describe('importJson', () => {
   ])('explains %s in plain words', (_, t, want) => {
     expect(() => importJson(t)).toThrow(want)
     try { importJson(t) } catch (e) { expect((e as Error).message).not.toMatch(/Zod|undefined|\[object|Unexpected token/) }
+  })
+})
+
+describe('an assistant\'s answer is finished the way notes are', () => {
+  const site = (id: string, role: string, more = {}) => ({ id, name: id.toUpperCase(), role, ...more }), box = (id: string, siteId: string, label: string, more = {}) => ({ id, name: id.toUpperCase(), siteId, label, ...more })
+  const real = loadCatalog(), answer = (environment: object) => sound(importJson(text({ environment: { schema: 1, name: 'Quill', ...environment }, questions: ['How old is it?'], unread: [] }), real))
+  const base = { sites: [site('hq', 'production')], devices: [box('p', 'hq', 'IBM Power S924'), box('fs', 'hq', 'IBM FlashSystem 5200'), box('a', 'hq', 'IBM SAN24B-6'), box('b', 'hq', 'IBM SAN24B-6')], partitions: [{ id: 'erp', name: 'ERP', deviceId: 'p', kind: 'lpar', osVersion: 'IBM i 7.4' }] }
+
+  it('finds the array each partition uses and draws the ordinary cabling, marked as guesses', () => {
+    const e = answer(base).env, san = e.links.filter((l) => l.purpose === 'san')
+    expect(e.partitions[0]!.storage).toMatchObject([{ deviceId: 'fs' }])
+    expect(new Set(san.map((l) => l.fabric))).toEqual(new Set(['A', 'B']))
+    expect(san.every((l) => l.assumed.length)).toBe(true)
+    expect(e.links.some((l) => l.purpose === 'lan')).toBe(true)
+  })
+  it('never doubles a path the answer gives', () => {
+    const e = answer({ ...base, links: [{ id: 'one', a: 'p', b: 'a', kind: 'fc', purpose: 'san' }] }).env
+    expect(e.links.filter((l) => l.purpose === 'san' && [l.a, l.b].includes('p')).map((l) => l.id)).toEqual(['one'])
+  })
+  it('says the same guess about many cables once', () => { expect(answer(base).assumed.filter((a) => /connections are drawn the usual way/.test(a.text)).length).toBeGreaterThan(0) })
+  it('counts identical machines, and points at all of them', () => {
+    const e = answer({ ...base, devices: [...base.devices, box('esx', 'hq', 'Dell R740', { count: 4, name: 'ESX host' })], protections: [{ id: 'v', name: 'Veeam', kind: 'backup-disk', scope: { deviceIds: ['esx'] } }] }).env
+    expect(e.devices.filter((x) => x.productId === 'dell-poweredge-r740').map((x) => x.name)).toEqual(['ESX host 1', 'ESX host 2', 'ESX host 3', 'ESX host 4'])
+    expect(e.protections[0]!.scope.deviceIds).toHaveLength(4)
+  })
+  it('takes a circuit between buildings, and to a cloud', () => {
+    const e = answer({ ...base, sites: [site('hq', 'production'), site('dr', 'dr'), site('azure', 'cloud', { kind: 'cloud', providerId: 'azure' })], devices: [...base.devices, box('q', 'dr', 'IBM Power S914')],
+      links: [{ id: 'mpls', a: 'hq', b: 'dr', kind: 'wan', purpose: 'wan', speedGb: 1 }, { id: 'er', a: 'hq', b: 'azure', kind: 'wan', purpose: 'cloud', speedGb: 10 }] }).env
+    const at = (id: string) => e.devices.find((x) => x.id === id)!.siteId, far = e.links.filter((l) => at(l.a) !== at(l.b))
+    expect(far.map((l) => [[at(l.a), at(l.b)].sort().join(' '), l.speedGb])).toEqual(expect.arrayContaining([['dr hq', 1], ['azure hq', 10]]))
+  })
+  it('knows which Db2 a mainframe runs, and reads a model given in words', () => {
+    const e = answer({ sites: [site('hq', 'production')], devices: [box('z', 'hq', 'IBM z16 Model A02')], partitions: [{ id: 'zos', name: 'PRODA', deviceId: 'z', kind: 'lpar', osVersion: 'z/OS 2.5' }], software: [{ id: 'db', label: 'DB2', on: { kind: 'partition', id: 'zos' } }] }).env
+    expect([e.devices[0]!.productId, e.software[0]!.productId]).toEqual(['ibm-z16-a02', 'ibm-db2-zos'])
+  })
+  it('leaves a saved file alone, even one with nothing the library knows', () => {
+    const saved = importJson(text({ ...minimal, devices: [{ id: 'x', name: 'Box', siteId: 'hq', label: 'Homemade server', category: 'server' }] })).env
+    expect(importJson(JSON.stringify(saved), real).env).toEqual(saved)
   })
 })
 

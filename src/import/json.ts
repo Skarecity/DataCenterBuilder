@@ -1,6 +1,8 @@
 import type { Catalog } from '@/catalog/load'
+import type { Product } from '@/catalog/schema'
 import { checkReferences, Environment } from '@/model/environment'
-import { matcherFor } from './matcher'
+import { complete, type Circuit } from './complete'
+import { matcherFor, type Matcher } from './matcher'
 import { isMachine } from './notes/machines'
 import { repair, type Repairs } from './repair'
 import { shape } from './shape'
@@ -39,31 +41,79 @@ export function importJson(text: string, catalog?: Catalog): ImportResult {
   const fixes: Repairs = { changed: [], dropped: [] }, src = inner === outer ? Object.fromEntries(Object.entries(outer).filter(([k]) => !['questions', 'unread'].includes(k))) : inner
   // what the tool saved needs no repair, and must open exactly as it was; anything else is mended first
   const clean = Environment.safeParse(src), exact = clean.success && same(clean.data, src)
-  const env = (exact ? clean.data : repair(src, shape(), '', fixes)) as unknown as Loose & { schema: number; name: string }
+  const env = (exact ? clean.data : repair(counted(src), shape(), '', fixes)) as unknown as Loose & { schema: number; name: string }
   env.schema = 1; env.name ??= 'New client'
   for (const k of LISTS) env[k] ??= []
   if (!env.sites!.length) { env.sites!.push({ id: 'main-site', name: 'Main site', role: 'production', assumed: [{ field: 'name', value: 'Main site', why: 'the answer lists no sites' }] }); fixes.changed.push('sites: added one, because none was listed') }
   for (const [k, list] of Object.entries(env)) if (Array.isArray(list)) for (const [i, x] of list.entries()) if (!x || typeof x !== 'object') throw new Error(`In ${k}, entry ${i + 1} is not an object.`)
   const saved = exact || LISTS.every((k) => env[k]!.every((x) => Array.isArray(x.assumed)))
   identify(env, fixes, exact)
+  const known = !catalog || (saved && hasProducts(env, catalog)), circuits = betweenSites(env)
   connect(env, fixes, saved)
-  if (catalog && !(saved && hasProducts(env, catalog))) recognise(env, catalog)
+  if (!known) recognise(env, catalog)
+  const ours = known || (exact && inner === outer && !hasProducts(env, catalog)) // a file saved here with nothing the library knows
   const done = Environment.safeParse(env)
   if (!done.success) throw new Error(problems(done.error.issues, env))
   const broken = checkReferences(done.data)
   if (broken.length) throw new Error(`Parts of the answer do not fit together: ${broken.slice(0, 3).join('; ')}.`)
 
-  const e = done.data, lineOf = lineFinder(text), understood: ImportResult['understood'] = []
+  const filled = ours ? undefined : complete(done.data, catalog, circuits), e = filled?.env ?? done.data, lineOf = lineFinder(text), understood: ImportResult['understood'] = []
   for (const k of LISTS) for (const x of e[k]) {
     const name = 'name' in x ? x.name : 'label' in x && x.label ? x.label : x.id, model = 'productId' in x && x.productId && catalog?.product(x.productId) ? catalog.nameOf(x.productId) : 'label' in x ? x.label : undefined
     if (k !== 'links') understood.push({ line: lineOf(x.id), text: ('origin' in x && x.origin) || name, as: `${ONE[k]!.replace(/^./, (c) => c.toUpperCase())}: ${name}${model && model !== name ? `, ${model}` : ''}`, objectIds: [x.id] })
   }
   if (e.links.length) understood.push({ line: lineOf(e.links[0]!.id), text: 'links', as: plural(e.links.length, 'connection'), objectIds: e.links.map((l) => l.id) })
-  const assumed: ImportResult['assumed'] = LISTS.flatMap((k) => e[k].flatMap((x) => x.assumed.filter((a) => a.value || a.why).map((a) => ({ objectId: x.id, text: `${('name' in x && x.name) || x.id}: ${[a.value, a.why && `because ${a.why.replace(/\.$/, '')}`].filter(Boolean).join(', ')}.` }))))
+  const assumed = guesses(e)
   for (const t of fixes.changed) assumed.push({ objectId: '', text: `Corrected in the answer. ${t}.` })
   const texts = (v: unknown) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : typeof x === 'object' && x && 'text' in x ? String(x.text) : '')).filter(Boolean) : [])
   const unread = [...fixes.dropped.map((d) => d.text), ...texts(outer.unread)].map((t, i) => ({ line: i + 1, text: t }))
-  return { env: e, format: [{ id: 'environment-json', title: 'Saved environment', lines: [1, text.split('\n').length] }], understood, assumed, unread, questions: [...new Set(texts(outer.questions))].slice(0, 10) }
+  return { env: e, format: [{ id: 'environment-json', title: 'Saved environment', lines: [1, text.split('\n').length] }], understood, assumed, unread, questions: [...new Set([...texts(outer.questions), ...(filled?.asks ?? [])])].slice(0, 10) }
+}
+
+/** The same guess about several things reads as one line. */
+function guesses(e: Environment): ImportResult['assumed'] {
+  const groups = new Map<string, { objectId: string; names: string[]; value: string; why: string; links: boolean }>()
+  for (const k of LISTS) for (const x of e[k]) for (const a of x.assumed) {
+    if (!a.value && !a.why) continue
+    const name = 'name' in x && x.name ? x.name : x.id, links = k === 'links', key = [k, links || a.value, a.field, a.why].join('|'), g = groups.get(key)
+    if (g) g.names.push(name); else groups.set(key, { objectId: x.id, names: [name], value: a.value, why: a.why.replace(/\.$/, ''), links })
+  }
+  return [...groups.values()].map((g) => {
+    const because = g.why && ` because ${g.why}`, who = g.names.length > 4 ? `${g.names.slice(0, 3).join(', ')} and ${g.names.length - 3} more` : listing(g.names)
+    if (g.links && g.names.length > 2) return { objectId: g.objectId, text: `${g.names.length} connections are drawn the usual way${because && `,${because}`}.` }
+    if (g.links || g.value.startsWith(g.names[0]!)) return { objectId: g.objectId, text: `${[g.value, because.trim()].filter(Boolean).join(', ')}.` }
+    return { objectId: g.objectId, text: `${who}: ${[g.value, because.trim()].filter(Boolean).join(', ')}.` }
+  })
+}
+
+/** "count": 20 on a machine means twenty of them, so a long list of identical servers need not be written out. */
+function counted(src: Record<string, unknown>): Record<string, unknown> {
+  const all = new Map<string, string[]>(), list = (k: string) => (Array.isArray(src[k]) ? (src[k] as Item[]) : [])
+  const devices = list('devices').flatMap((x) => {
+    const { count, ...one } = x ?? {}, n = Math.min(500, Math.round(Number(count)))
+    if (!x || typeof x !== 'object' || !(n > 1)) return [x && typeof x === 'object' ? one : x]
+    const id = x.id ?? squash(String(x.name ?? x.label ?? 'machine')), name = String(x.name ?? x.label ?? 'Machine'), ids = Array.from({ length: n }, (_, i) => (i ? `${id}-${i + 1}` : id))
+    all.set(id, ids)
+    return ids.map((y, i) => ({ ...one, id: y, name: `${name} ${i + 1}` }))
+  })
+  if (!all.size) return { ...src, ...(devices.length && { devices }) }
+  const every = (v: unknown) => all.get(String(v)) ?? [v]
+  const links = list('links').flatMap((l) => every(l?.a).flatMap((a, i) => every(l?.b).map((b, j) => ({ ...l, a, b, ...((i || j) && { id: `${l.id ?? 'link'}-${i + 1}-${j + 1}` }) }))))
+  const protections = list('protections').map((p) => { const s = p?.scope as Record<string, unknown> | undefined; return s && Array.isArray(s.deviceIds) ? { ...p, scope: { ...s, deviceIds: s.deviceIds.flatMap(every) } } : p })
+  return { ...src, devices, ...(links.length && { links }), ...(protections.length && { protections }) }
+}
+
+/** Takes out the circuits that name buildings, not machines. Which machines sit at each end is worked out later. */
+function betweenSites(env: Loose): Circuit[] {
+  const is = (list: string, v: unknown) => env[list]!.some((x) => x.id === v || (!!x.name && squash(x.name) === squash(String(v)))), idIn = (v: unknown) => env.sites!.find((x) => x.id === v || squash(String(x.name)) === squash(String(v)))?.id
+  const out: Circuit[] = []
+  env.links = env.links!.filter((l) => {
+    const ends = [l.a, l.b].map((v) => (is('devices', v) ? String(v) : idIn(v)))
+    if (!ends[0] || !ends[1] || [l.a, l.b].every((v) => is('devices', v))) return true
+    out.push({ ...(l as Partial<Circuit>), a: ends[0], b: ends[1] })
+    return false
+  })
+  return out
 }
 
 const same = (a: unknown, b: unknown): boolean => {
@@ -149,13 +199,19 @@ function connect(env: Loose, fixes: Repairs, saved: boolean) {
   }
 }
 
+/** "IBM z16 Model A02" is the A02, not the first z16 in the library: the reading that uses up most of the label wins. */
+function model(m: Matcher, label: string, want: (p: Product) => boolean) {
+  const bare = label.replace(/[\s,(]+(?:machine )?(?:model|type)\s+/gi, ' '), read = [label, bare, bare.replace(/^\S+\s+/, '')].map((text) => { const hit = m.best(text, want); return { hit, left: hit ? text.length - hit.end : Infinity } })
+  return read.reduce((best, x) => (x.left < best.left ? x : best)).hit
+}
+
 /** Matches the client's words to the library, which the assistant could not see. */
 function recognise(env: Loose, catalog: Catalog) {
   const m = matcherFor(catalog)
   for (const x of env.devices!) {
     if (x.productId && !catalog.product(String(x.productId))) { x.label ??= x.productId; delete x.productId }
     if (x.productId) continue
-    const h = [x.label, x.name].filter(Boolean).map((w) => m.best(String(w), (y) => isMachine(y) || y.category === 'cloud-compute')).find((y) => y?.product)
+    const h = [x.label, x.name].filter(Boolean).map((w) => model(m, String(w), (y) => isMachine(y) || !!y.physical || y.category === 'cloud-compute')).find((y) => y?.product)
     if (h?.product) { x.productId = h.product.id; delete x.label; delete x.category } else { x.label ??= x.name; x.category ??= m.guessCategory(String(x.label)) }
   }
   for (const p of env.partitions!) {
@@ -167,6 +223,8 @@ function recognise(env: Loose, catalog: Catalog) {
     if (x.productId && !catalog.product(String(x.productId))) { if (k === 'software') x.label ??= x.productId; delete x.productId }
     const h = !x.productId ? m.best(String(x.label ?? x.name ?? '')) : undefined
     if (h?.product) { x.productId = h.product.id; if (k === 'software') delete x.label }
+    const on = x.on as Item | undefined, runs = env.partitions!.filter((p) => on?.kind === 'partition' ? p.id === on.id : on?.kind === 'device' ? p.deviceId === on.id : true)
+    if (x.productId === 'ibm-db2' && runs.length && runs.every((p) => p.osId === 'ibm-zos')) x.productId = 'ibm-db2-zos' // on a mainframe "DB2" is another product
   }
 }
 
