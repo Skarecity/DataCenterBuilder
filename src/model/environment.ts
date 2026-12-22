@@ -107,6 +107,7 @@ export const Protection = z.strictObject({
   immutable: z.boolean().default(false), offline: z.boolean().default(false),
   automated: z.boolean().default(false), // failover or restore is scripted or orchestrated
   lastTested: z.string().optional(), // ISO date, or 'never'
+  testTookMin: z.number().positive().optional(), // how long that recovery took, start to finish
   ...provenance,
 })
 
