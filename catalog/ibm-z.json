@@ -365,6 +365,34 @@
       "url": "https://www.ibm.com/support/pages/node/7276712",
       "kind": "support",
       "accessed": "2026-12-22"
+    },
+    {
+      "id": "zvm73-gi",
+      "title": "z/VM 7.3 General Information, GC24-6286",
+      "url": "https://www.ibm.com/support/pages/zvm/library/730pdfs/73628600.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "zvm75-mig",
+      "title": "z/VM 7.5 Migration Guide",
+      "url": "https://www.ibm.com/docs/en/SSB27U_7.5.0/pdf/hcpf2_v7r5.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "zos31-plan",
+      "title": "z/OS 3.1 Planning for Installation",
+      "url": "https://www.ibm.com/docs/en/SSLTBW_3.1.0/pdf/e0zb100_v3r1.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "zos25-plan",
+      "title": "z/OS 2.5 Planning for Installation",
+      "url": "https://www.ibm.com/docs/en/SSLTBW_2.5.0/pdf/e0zb100_v2r5.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
     }
   ],
   "products": [
@@ -9016,12 +9044,15 @@
           "losses": [
             "Withdrawn from marketing on 26 January 2026"
           ],
-          "requires": [],
+          "requires": [
+            "z14 or newer"
+          ],
           "note": "New orders receive 3.2.",
           "src": [
             "plc",
             "rb-z17-me2",
-            "rb-z17-intro"
+            "rb-z17-intro",
+            "zos31-plan"
           ],
           "confidence": "verified"
         },
@@ -9040,11 +9071,13 @@
             "On z17 the specification sheet rates it as toleration only"
           ],
           "requires": [
+            "z13 or newer",
             "Paid extended support"
           ],
           "src": [
             "plc",
-            "rb-z17-me2"
+            "rb-z17-me2",
+            "zos25-plan"
           ],
           "confidence": "verified"
         },
@@ -9736,12 +9769,14 @@
             "Withdrawn from marketing on 2 March 2026"
           ],
           "requires": [
+            "z14 or newer",
             "Service VM66832 on every cluster member before one starts on z17"
           ],
           "src": [
             "zvm-eos",
             "plc",
-            "zvm-z17"
+            "zvm-z17",
+            "zvm73-gi"
           ],
           "confidence": "verified"
         },
@@ -9756,11 +9791,14 @@
             "Does not support z17",
             "No regular service"
           ],
-          "requires": [],
+          "requires": [
+            "z13 or newer"
+          ],
           "note": "Fixes only under a paid extension.",
           "src": [
             "zvm-eos",
-            "plc"
+            "plc",
+            "zvm75-mig"
           ],
           "confidence": "verified"
         },
@@ -11547,7 +11585,6 @@
     "z/OS 2.5 on z17: one IBM guide lists it as supported, the ME2 sheet as toleration only with paid support. IBM standard support ended on 30 September 2026 either way. The guide also gives both 200 and 208 as its processor limit.",
     "VSEn release dates and support policy were not found in open IBM sources. They should come from 21st Century Software.",
     "Upgrade from z16 A02 or AGZ to the z17 rack mount (MER): the upgrade table in the October 2026 technical guide says no. The MER specification sheet, the introduction guide and another section of the same technical guide say yes.",
-    "Oldest machine that runs z/OS 2.5: not found in a document that could be read. z13 is likely but not confirmed.",
     "Extended support for z/OS 2.3 and 2.4: IBM's lifecycle file says an extension might still be available and gives no end date. The 2025 and 2027 dates here come from IBM hardware guides.",
     "Single-phase power on the z17 rack mount: one section of the guide allows it with one processor drawer only, a table note says one or two.",
     "Largest coupling facility on z17: 16 processors in most passages, 32 in one list of the same guides.",

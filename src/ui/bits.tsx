@@ -70,7 +70,9 @@ export function duration(min: number): string {
   const d = min / 1440
   return `${d < 10 ? Math.round(d * 2) / 2 : Math.round(d)} days`
 }
-export const span = (r: { min: number; max: number } | null | undefined) => (!r ? 'not known' : duration(r.min) === duration(r.max) ? duration(r.min) : r.min === 0 ? `up to ${duration(r.max)}` : `${duration(r.min)} to ${duration(r.max)}`)
+/** An estimate, rounded the way the sentences round it: to half an hour, not to five minutes. */
+const rough = (min: number) => duration(min >= 90 && min < 600 ? Math.round(min / 30) * 30 : min)
+export const span = (r: { min: number; max: number } | null | undefined) => (!r ? 'not known' : r.min === r.max ? duration(r.min) : rough(r.min) === rough(r.max) ? rough(r.min) : r.min === 0 ? `up to ${rough(r.max)}` : `${rough(r.min)} to ${rough(r.max)}`)
 
 const fmt = (v: number, unit: string) => `${v >= 100 ? Math.round(v).toLocaleString('en-US') : v >= 10 ? Math.round(v) : +v.toFixed(v >= 1 ? 1 : 2)} ${unit}`
 /** A time in microseconds, in the unit that suits it. */

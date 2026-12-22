@@ -47,7 +47,9 @@ fails, and leaves with a brief that says what they have, what it exposes them to
 - **It reads as a pitch.** Limits and trade-offs are first-class. Options include "keep what you have" and
   non-IBM paths where they are realistic. Trust is the product.
 - **Client data leaks.** Everything runs in the browser. There is no server and no telemetry. Files are saved
-  by the user, to the user's disk.
+  by the user, to the user's disk. One exception, and only on the claude.ai page: the button "Let Claude read it" sends the
+  notes to Claude in the reader's own account, after saying so. Without the button nothing is sent, and a copy of the app
+  hosted anywhere else does not have it.
 
 ## Approaches considered
 
@@ -95,7 +97,8 @@ Sites, racks, devices, partitions, workloads, links, protections and installed s
 
 - **layout** packs racks (heavy low, switches high, power and weight limits), places racks in hot and cold aisles,
   and routes cables from real port positions through rack side channels and overhead trays.
-- **connect** validates and proposes links: port kind, speed negotiation, optics and distance, dual fabric, path count.
+- **connect** checks a link: the speeds both ports share, the optics and fiber it needs, how far that reaches, buffer credits over
+  distance. Dual fabrics and path counts are findings; new links are proposed by the options that need them.
 - **findings** runs independent rules over the environment. Each finding names its evidence objects, the business
   consequence in plain words, its confidence, and the options that close it.
 - **options** are transforms `Environment → Environment` with prerequisites, gains, trade-offs, and alternatives.
@@ -108,7 +111,7 @@ Sites, racks, devices, partitions, workloads, links, protections and installed s
 Format detection, then a parser per format, then a merge into one Environment, then sensible completion (fabrics, HMC,
 racks) marked as assumed. The result is a review screen: understood, assumed, not understood. A last-resort path gives the
 user a prompt and schema to run through whatever AI tool their company approves, and accepts the JSON back. The app itself
-never sends client data anywhere.
+sends nothing by itself. On the claude.ai page a button can do the same step with the reader's own Claude account, when they press it.
 
 ### 5. Hardware models: `tools/blender/*`
 

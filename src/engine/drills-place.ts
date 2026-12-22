@@ -2,6 +2,7 @@ import type { Device, Partition } from '@/model/environment'
 import type { World } from './drills-world'
 import { terabytes } from './flows-text'
 import { LAN, SAN } from './graph'
+import { overCap } from './ibmi'
 
 const ANY = [...SAN, ...LAN]
 
@@ -18,18 +19,22 @@ export function fitOn(w: World, d: Device, parts: Partition[]): Fit {
   const needMem = sum(parts, 'memoryGB'), needCores = sum(parts.filter((p) => p.kind !== 'vm'), 'cores') // virtual machines share cores
   const usedMem = sum(staying, 'memoryGB'), usedCores = sum(staying.filter((p) => p.kind !== 'vm'), 'cores')
   const other = (n: number, unit: string) => (n ? `, with ${n}${unit} already in use` : '')
+  // One system without a size on record is enough to leave the answer open. A Virtual I/O Server is too small to matter.
+  const all = [...staying, ...parts], sized = (k: 'cores' | 'memoryGB') => all.every((p) => p[k] !== undefined || p.kind === 'vios' || (k === 'cores' && p.kind === 'vm'))
   let known = false
   if (d.config.memoryGB !== undefined && needMem) {
-    known = true
+    known = sized('memoryGB')
     if (needMem > d.config.memoryGB - usedMem) gaps.push(`${d.name} is too small: it has ${d.config.memoryGB} GB of memory${other(usedMem, ' GB')}, and ${who} ${verb} ${needMem} GB.`)
   }
   if (cores !== undefined && needCores) {
-    known = true
+    known ||= sized('cores')
     if (needCores > cores - usedCores) {
       const spare = d.config.coresInstalled !== undefined && needCores <= d.config.coresInstalled - usedCores
       gaps.push(`${d.name} is too small: it has ${cores} ${d.config.coresActive === undefined ? '' : 'active '}processor cores${other(usedCores, '')}, and ${who} ${verb} ${needCores}.${spare ? ' Enough cores are installed, but more would have to be activated.' : ''}`)
     }
   }
+  const product = w.catalog.product(d.productId), cap = gaps.length ? undefined : overCap(product, all, d.config.coresInstalled), before = overCap(product, staying, d.config.coresInstalled)
+  if (cap && !before) gaps.push(`${d.name} is too small: ${cap.limit}, and ${staying.some((p) => p.osId === 'ibm-i') ? 'the systems there would use' : `${who} ${verb}`} ${cap.use}.`)
   return { fits: gaps.length ? false : known ? true : 'unknown', gaps }
 }
 

@@ -27,8 +27,10 @@ describe('proposals one step at a time', () => {
   it('ends with the same proposals, and counts up to the number of ideas', () => {
     const e = { ...sample('freight'), name: 'Not asked before' }, seen: Progress[] = [], steps = optionsInSteps(e, c, today)
     let s = steps.next(); while (!s.done) { seen.push(s.value); s = steps.next() }
-    expect(seen.map((x) => x.done)).toEqual(seen.map((_, i) => i))
-    expect(seen.length).toBe(seen[0]!.of)
+    const looking = seen.filter((x) => !x.of), tried = seen.filter((x) => x.of) // first the findings, whose number of ideas is not known yet
+    expect(seen).toEqual([...looking, ...tried])
+    expect(tried.map((x) => x.done)).toEqual(tried.map((_, i) => i))
+    expect(tried.length).toBe(tried[0]!.of)
     const plain = (l: unknown) => JSON.parse(JSON.stringify(l))
     expect(plain(s.value)).toEqual(plain(options({ ...e, name: 'Asked in one go' }, c, today)))
   })

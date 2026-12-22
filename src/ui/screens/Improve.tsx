@@ -7,7 +7,7 @@ import { LENSES } from '@/scene/palette'
 import { Stage } from '@/scene/Stage'
 import { Cite, Section } from '../bits'
 import { Ref } from '../ProductPage'
-import { findingsOf, optionsOf, racked, sceneOf, useComparison, useProposal, useView } from '../derive'
+import { clashText, findingsOf, optionsOf, racked, sceneOf, useComparison, useProposal, useView } from '../derive'
 import { useStore } from '../store'
 import { worst } from '../worst'
 
@@ -37,8 +37,21 @@ function OptionCard({ o, on, findings }: { o: Option; on: boolean; findings: Fin
   </article>
 }
 
+/** Living with it is a choice like the others, and one worth writing down. */
+function KeepCard({ f, on, others }: { f: Finding; on: boolean; others: number }) {
+  const toggle = useStore((s) => s.toggleKept), env = useStore((s) => s.env)!
+  const near = f.evidence.map((e) => env.workloads.find((w) => w.id === e.id)?.name).filter(Boolean)
+  return <article className={on ? 'option on' : 'option'}>
+    <h3>Leave it as it is</h3><p>Nothing to buy, no project, and nothing new to learn.</p>
+    {on && <div className="tags"><span className="tag aqua">Decided</span></div>}
+    <div><h4>When that is reasonable</h4><ul className="points good"><li>The systems behind it are due to be replaced or closed soon anyway.</li><li>{near.length ? `The people who depend on ${near.join(' and ')}` : 'The people who depend on it'} have said they can live with it.</li></ul></div>
+    <div><h4>What it costs you</h4><ul className="points bad"><li>{f.title}. That does not change.</li><li>{others ? 'The work does not get smaller by waiting. ' : ''}Someone has to own the decision, and look at it again when something changes.</li></ul></div>
+    <button className="btn" onClick={() => toggle(f.id)}>{on ? 'Open it again' : 'Decide to live with it'}</button>
+  </article>
+}
+
 export function Improve() {
-  const env = useStore((s) => s.env)!, view = useView(), scene = sceneOf(view), { finding, applied, proposed, set, select, go, presenting } = useStore()
+  const env = useStore((s) => s.env)!, view = useView(), scene = sceneOf(view), { finding, applied, kept, proposed, set, select, go, presenting } = useStore()
   const list = findingsOf(env), choices = optionsOf(env), plan = useProposal(), cmp = useComparison()
   const chosen = plan.used.length > 0
   // A finding can come with the proposal, and then today's list does not have it.
@@ -55,10 +68,12 @@ export function Improve() {
     return ids.length && ids.length < 12 ? { kind: 'devices' as const, ids } : { kind: 'all' as const }
   }, [proposed, cmp, states, view])
   const groups: Finding['severity'][] = ['critical', 'high', 'medium', 'low', 'strength']
+  // An open question has to be answered before anybody can decide to live with the answer.
+  const keepable = (f: Finding) => f.severity !== 'strength' && f.confidence !== 'ask' && list.includes(f)
   const answers = current ? choices.filter((o) => o.closes.includes(current.id)) : []
   return <div className={presenting ? 'work no-left' : 'work wide-left'}>
     {!presenting && <aside className="side left pad"><div className="stack">
-      {groups.map((g) => { const some = list.filter((f) => f.severity === g); return some.length > 0 && <section key={g}><h3>{g === 'strength' ? 'What they did well' : SEVERITY[g]}</h3><div style={{ display: 'grid', gap: 6 }}>{some.map((f) => <button key={f.id} className={closed.has(f.id) ? 'rowbtn closed' : 'rowbtn'} aria-current={f.id === finding} onClick={() => set({ finding: f.id, proposed: false })}><span>{f.title}</span>{closed.has(f.id) ? <small className="tag good">Settled by the proposal</small> : f.confidence === 'ask' && <small className="tag medium">Ask the client</small>}</button>)}</div></section> })}
+      {groups.map((g) => { const some = list.filter((f) => f.severity === g); return some.length > 0 && <section key={g}><h3>{g === 'strength' ? 'What they did well' : SEVERITY[g]}</h3><div style={{ display: 'grid', gap: 6 }}>{some.map((f) => <button key={f.id} className={closed.has(f.id) ? 'rowbtn closed' : 'rowbtn'} aria-current={f.id === finding} onClick={() => set({ finding: f.id, proposed: false })}><span>{f.title}</span>{closed.has(f.id) ? <small className="tag good">Settled by the proposal</small> : kept.includes(f.id) ? <small className="tag">Left as it is</small> : f.confidence === 'ask' && <small className="tag medium">Ask the client</small>}</button>)}</div></section> })}
       {!list.length && <p>Nothing to raise yet. Add equipment and applications in Build.</p>}
     </div></aside>}
     <div className="stage">
@@ -73,10 +88,11 @@ export function Improve() {
           {current.confidence === 'likely' && <p className="soft small">Likely, going by what we were told. Confirm it with the client.</p>}</section>
         {current.evidence.length > 0 && <Section title="What this is based on"><ul className="points">{current.evidence.map((e) => { const k = evidenceKind(e.kind); return <li key={e.kind + e.id}>{k ? <button className="linkish" onClick={() => { select({ kind: k, id: e.id }); go('explore') }}>{e.note}</button> : e.note}</li> })}</ul></Section>}
         <p className="small">{current.explain && <><Ref id={current.explain}>How this works</Ref>. </>}{current.src.map((s) => <Cite key={s.owner} owner={s.owner} src={s.ids} />)}</p>
-        {answers.length > 0 && <Section title={answers.length === 1 ? 'A way to settle it' : `${answers.length} ways to settle it`}>{answers.map((o) => <OptionCard key={o.id} o={o} on={applied.includes(o.id)} findings={list} />)}</Section>}
+        {(answers.length > 0 || keepable(current)) && <Section title={!answers.length ? 'What to do about it' : `${answers.length === 1 ? 'A way' : `${answers.length} ways`} to settle it${keepable(current) ? ', or not' : ''}`}>{answers.map((o) => <OptionCard key={o.id} o={o} on={applied.includes(o.id)} findings={list} />)}{keepable(current) && <KeepCard f={current} on={kept.includes(current.id)} others={answers.length} />}</Section>}
       </> : <>
         <section><h2>{chosen ? 'The proposal so far' : 'Choose a finding'}</h2><p>{chosen ? 'What changes when everything chosen is in place.' : 'Each one shows what it is based on, what it could cost the business, and the ways to settle it, including the drawbacks.'}</p></section>
         {plan.used.map((o) => <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><b>{o.title}</b><button className="btn compact" onClick={() => useStore.getState().toggleOption(o.id)}>Take out</button></div>)}
+        {plan.clashes.map((x) => <p key={x.optionId + x.deviceId} className="notice medium small" role="status">{clashText(x, plan.used)} Take one of the two out if that is not what you mean.</p>)}
         <Section title="Bad days, compared"><DrillTable /></Section>
         {chosen && <Section title="New abilities"><ul className="points good">{cmp.capabilities.filter((c) => c.after && !c.before).map((c) => <li key={c.id}>{CAPABILITIES[c.id]}</li>)}</ul></Section>}
         {chosen && cmp.findings.added.length > 0 && <Section title="New things to watch"><ul className="points bad">{cmp.findings.added.map((f) => <li key={f.id}>{f.title}<small>{f.consequence}</small></li>)}</ul></Section>}

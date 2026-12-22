@@ -5,9 +5,10 @@ import type { ModelManifest, Scene } from '@/engine/scene'
 import { buildScene, completeRacks } from '@/engine/layout'
 import { nominalManifest } from '@/engine/models'
 import { facilities } from '@/engine/facilities'
-import { capabilities, compare, findings, issues, options, type Option } from '@/engine/advice'
-import { singlePointsOfFailure } from '@/engine/drills'
+import { capabilities, clashes, compare, findings, issuesInSteps, options, type Clash, type Option } from '@/engine/advice'
+import { weakPoint, weakPointsInSteps, type WeakPoint } from '@/engine/drills'
 import { useStore } from './store'
+import { stepped, type Job } from './steps'
 import { spoken } from './units'
 
 let manifest: ModelManifest = nominalManifest()
@@ -40,20 +41,42 @@ function toldPerEnvironment<T>(f: (env: Environment) => T) {
 export const racked = perEnvironment((env) => completeRacks(env, catalog))
 export const sceneOf = perEnvironment((env): Scene => buildScene(racked(env), catalog, manifest))
 export const findingsOf = toldPerEnvironment((env) => findings(env, catalog, today))
-export const issuesOf = toldPerEnvironment((env) => issues(env, catalog, today))
+const useIssueJob = stepped((env) => issuesInSteps(env, catalog, today))
+/** Undefined while a very large client is still being looked through. */
+export const useIssues = (env: Environment) => useTold(useIssueJob(env))
 export const optionsOf = toldPerEnvironment((env) => options(env, catalog, today))
-export const facilitiesOf = perEnvironment((env) => facilities(racked(env), catalog))
+export const facilitiesOf = toldPerEnvironment((env) => facilities(racked(env), catalog))
 export const capabilitiesOf = perEnvironment((env) => capabilities(env, catalog))
-export const weakPointsOf = toldPerEnvironment((env) => singlePointsOfFailure(env, catalog))
+const useWeakJob = stepped((env) => weakPointsInSteps(env, catalog))
+/** Everything that stops an application when it fails alone. Undefined while a very large client is still being tried out. */
+export const useWeakPoints = (env: Environment) => useTold(useWeakJob(env))
+/** The answer for one machine, which is quick for any client. */
+const single = perEnvironment(() => new Map<string, WeakPoint | undefined>())
+export function useWeakPoint(env: Environment, id: string): WeakPoint | undefined {
+  const us = useStore((s) => s.units === 'us'), known = single(env)
+  if (!known.has(id)) known.set(id, env.workloads.length ? weakPoint(env, catalog, { kind: 'device', id }) : undefined)
+  const w = known.get(id)
+  return us && w ? spoken(w, true) : w
+}
+function useTold<T>(job: Job<T>): T | undefined {
+  const us = useStore((s) => s.units === 'us')
+  return useMemo(() => (job.ready && us ? spoken(job.value!, true) : job.value), [job, job.ready, job.value, us])
+}
 
 /** Applies chosen options in the order they were chosen. One that no longer fits the environment is left out. */
-const proposals = new WeakMap<Environment, Map<string, Environment>>()
-export function proposalFor(env: Environment, applied: string[]): { env: Environment; used: Option[] } {
+interface Proposed { env: Environment; /** Chosen changes that cannot both be true of one machine. */ clashes: Clash[] }
+const proposals = new WeakMap<Environment, Map<string, Proposed>>()
+export function proposalFor(env: Environment, applied: string[]): Proposed & { used: Option[] } {
   const used = applied.map((id) => optionsOf(env).find((o) => o.id === id)).filter((o): o is Option => !!o)
-  const byKey = proposals.get(env) ?? new Map<string, Environment>(), key = used.map((o) => o.id).join('|')
+  const byKey = proposals.get(env) ?? new Map<string, Proposed>(), key = used.map((o) => o.id).join('|')
   proposals.set(env, byKey)
-  if (!byKey.has(key)) byKey.set(key, used.reduce((e, o) => o.apply(e), env))
-  return { env: byKey.get(key)!, used }
+  if (!byKey.has(key)) { const made = used.reduce((e, o) => o.apply(e), env); byKey.set(key, { env: made, clashes: clashes(env, used, made) }) }
+  return { ...byKey.get(key)!, used }
+}
+/** "With “Put a server at Dayton” chosen as well, Power S814 becomes a Power S1122 here, not a Power S1112." */
+export function clashText(x: Clash, used: Option[]): string {
+  const short = (id: string) => catalog.nameOf(id).replace(/\s*\(.*$/, ''), by = used.find((o) => o.id === x.byId)
+  return `With ${by ? `“${by.title}”` : 'the other changes'} chosen as well, ${x.name} ${x.got ? `becomes ${short(x.got)}` : 'goes'}, and not ${short(x.wanted)}.`
 }
 export function useProposal() {
   const env = useStore((s) => s.env)!, applied = useStore((s) => s.applied), units = useStore((s) => s.units)

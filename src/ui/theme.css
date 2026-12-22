@@ -43,6 +43,7 @@ input[type='range'], input[type='checkbox'], progress { accent-color: var(--aqua
 .seg button { flex: none; border: 0; border-right: 1px solid var(--line); background: none; padding: 6px 13px; min-height: 34px; cursor: pointer; font-size: 14px; font-weight: 540; white-space: nowrap; }
 .seg button:last-child { border-right: 0; }
 .seg button:hover { background: var(--sunk); }
+.seg button:disabled { color: var(--soft); opacity: .55; cursor: default; background: none; }
 .seg button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .field { display: grid; gap: 4px; font-size: 13.5px; color: var(--soft); font-weight: 540; }
 .field input, .field select, .field textarea, .input { min-height: 38px; padding: 6px 10px; border: 1px solid var(--line-strong); border-radius: 5px; background: var(--panel); font-size: 15px; font-weight: 420; color: var(--ink); width: 100%; }

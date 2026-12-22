@@ -13,7 +13,13 @@ describe('one line about a bad day', () => {
     expect(both(of(load('a', 'down'), load('b', 'down', hour)))).toEqual(['No way back for Rating', 'All of it for Rating'])
     expect(both(of(load('a', 'down')))).toEqual(['No way back', 'All of it'])
   })
-  it('does not let a known time hide an unknown one', () => { expect(both(of(load('a', 'down', { rtoMin: null, rpoMin: null }), load('b', 'down', hour)))).toEqual(['30 min to 60 min, or longer', 'up to 15 min, or more']) })
+  it('does not let a known time hide an unknown one', () => { expect(both(of(load('a', 'down', { rtoMin: null, rpoMin: null }), load('b', 'down', hour)))).toEqual(['30 min to 60 min; not known for Rating', 'Up to 15 min; not known for Rating']) })
+  it('says when there is nowhere to run, and for whom', () => {
+    const stuck = { ...hour, fits: false }
+    expect(both(of(load('a', 'down', stuck), load('b', 'down', hour)))[0]).toBe('30 min to 60 min; no machine with room for Rating')
+    expect(both(of(load('a', 'down', stuck)))[0]).toBe('No machine with room')
+    expect(both(of(load('a', 'down', { ...hour, complete: false })))[0]).toBe('30 min to 60 min, or longer')
+  })
   it('says nothing is known when nothing is', () => { expect(both(of(load('a', 'down', { rtoMin: null, rpoMin: null })))).toEqual(['Not known', 'Not known']) })
   it('is plain when all is well', () => {
     expect(both(of(load('a', 'degraded'), load('b', 'unaffected')))).toEqual(['No stop', 'None'])

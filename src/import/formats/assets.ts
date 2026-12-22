@@ -46,7 +46,7 @@ function headings(cells: string[]): (Field | null)[] {
     return null
   })
 }
-const isHeading = (cells: string[]) => { const keys = headings(cells).filter(Boolean).map((f) => f!.key); return keys.length >= 3 && ['name', 'model', 'category', 'mtm'].some((k) => keys.includes(k)) && ['model', 'category', 'serial', 'mtm', 'os', 'site', 'host', 'app', 'role'].filter((k) => keys.includes(k)).length >= 1 && keys.length >= cells.filter(Boolean).length / 2 }
+const isHeading = (cells: string[]) => { const keys = headings(cells).filter(Boolean).map((f) => f!.key); return keys.length >= 3 && ['name', 'model', 'category', 'mtm'].some((k) => keys.includes(k)) && ['model', 'category', 'serial', 'mtm', 'os', 'site', 'host', 'app', 'role'].filter((k) => keys.includes(k)).length >= 1 && (keys.length >= 5 || keys.length >= cells.filter(Boolean).length / 2) }
 
 function read(lines: Line[], i: number): Table | null {
   const text = lines[i]!.text, by = delimiter(text)

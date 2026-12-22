@@ -27,7 +27,7 @@ export const Site = z.strictObject({
   ...provenance,
 })
 
-export const Rack = z.strictObject({ id, siteId: id, name: z.string(), units: z.number().int().default(42), ...provenance })
+export const Rack = z.strictObject({ id, siteId: id, name: z.string(), units: z.number().int().min(1).max(100).default(42), ...provenance })
 
 export const Device = z.strictObject({
   id, name: z.string(), siteId: id,
@@ -105,7 +105,7 @@ export const Protection = z.strictObject({
   offsiteEveryMin: z.number().positive().optional(), // how often tape cartridges leave the building
   retentionDays: z.number().nonnegative().optional(),
   immutable: z.boolean().default(false), offline: z.boolean().optional(),
-  automated: z.boolean().default(false), // failover or restore is scripted or orchestrated
+  automated: z.boolean().optional(), // failover or restore is scripted or orchestrated; a cluster does it by itself unless this says no
   lastTested: z.string().optional(), // ISO date, or 'never'
   testTookMin: z.number().positive().optional(), // how long that recovery took, start to finish
   ...provenance,

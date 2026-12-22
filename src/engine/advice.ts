@@ -1,8 +1,8 @@
 import type { Catalog } from '@/catalog/load'
 import type { Environment } from '@/model/environment'
-import { contextFor, raise } from './findings'
-import type { Finding } from './findings/types'
-import { options } from './options'
+import { contextFor, raise, raiseInSteps } from './findings'
+import type { Finding, Raised } from './findings/types'
+import { options, type Progress } from './options'
 
 /**
  * What a client has to know, worst first. Each finding lists the options that would settle it.
@@ -14,9 +14,13 @@ export function findings(env: Environment, catalog: Catalog, today: string): Fin
 }
 
 /** The same list without the options, which take most of the time to work out. */
-export const issues = (env: Environment, catalog: Catalog, today: string): Omit<Finding, 'closes'>[] => raise(contextFor(env, catalog, today)).map(({ breadth: _, guess: _g, closes: _c, ...f }) => f)
+export const issues = (env: Environment, catalog: Catalog, today: string): Issue[] => raise(contextFor(env, catalog, today)).map(plain)
+export function* issuesInSteps(env: Environment, catalog: Catalog, today: string): Generator<Progress, Issue[]> { return (yield* raiseInSteps(contextFor(env, catalog, today))).map(plain) }
+export type Issue = Omit<Finding, 'closes'>
+const plain = ({ breadth: _, guess: _g, closes: _c, ...f }: Raised): Issue => f
 
 export { capabilities, type Capability } from './capabilities'
+export { clashes, type Clash } from './options/clash'
 export { compare, type Comparison, type Footprint } from './compare'
 export type { Area, Evidence, Finding, Severity } from './findings/types'
 export { options, optionsInSteps, type Option, type Progress } from './options'

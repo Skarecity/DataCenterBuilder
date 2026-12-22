@@ -31,7 +31,7 @@ describe('synchronous means nothing is lost', () => {
     ['Global Mirror from the FlashSystem 9500 to Dayton', 'async-mirror', undefined, false],
   ] as const)('%s', (line, k, rpo, auto) => {
     const r = read(`Columbus is production, Dayton is DR.\nPower S1024 and FlashSystem 9500 in Columbus. Power S1022 and FlashSystem 9500 in Dayton.\nLPARs on the S1024: hana1, hana2, both SLES 15 with SAP HANA.\n${line}`), p = prot(r, k)[0]!
-    expect([p?.rpoMin, p?.automated]).toEqual([rpo, auto])
+    expect([p?.rpoMin, !!p?.automated]).toEqual([rpo, auto])
     expect(p.assumed.map((a) => a.field)).not.toContain('rpoMin')
   })
 })
@@ -98,7 +98,7 @@ describe('copies of virtual machines are not copies of a database', () => {
   ] as const)('%s', (line, name, auto) => {
     const r = read(base + line), p = r.env.protections[0]!
     expect(r.env.protections).toHaveLength(1)
-    expect(p).toMatchObject({ kind: 'async-mirror', name, rpoMin: 15, automated: auto })
+    expect({ ...p, automated: !!p?.automated }).toMatchObject({ kind: 'async-mirror', name, rpoMin: 15, automated: auto })
     expect([p.fromDeviceId, p.toDeviceId].map((id) => kind(r.env.devices.find((x) => x.id === id)!))).toEqual(['storage-array', 'storage-array'])
     expect(p.scope.partitionIds).not.toContain(r.env.partitions.find((x) => x.name === 'dc09')!.id)
   })

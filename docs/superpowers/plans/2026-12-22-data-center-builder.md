@@ -16,7 +16,8 @@ options). The layout engine emits one `Scene` in metres, read by both the three.
 
 - Contracts, already written: `src/catalog/schema.ts`, `src/catalog/registry.ts`, `src/model/environment.ts`, `src/engine/scene.ts`.
   Extend one only if your task cannot work without it, and say so in your report.
-- Client data never leaves the browser. No network calls, telemetry or remote fonts at run time.
+- Client data never leaves the browser unless the reader presses "Let Claude read it", which exists only on the claude.ai page and
+  says what it sends. No other network calls, no telemetry, no remote fonts at run time.
 - Engine and importer are pure: no DOM, no clock, no randomness. Callers pass `today: string` (ISO date) where time matters.
 - Facts come from the catalog. Code never hard-codes a product fact; it reads `catalog.limit(id, fallback)` or product fields,
   and copes with a product that is missing or half filled in.

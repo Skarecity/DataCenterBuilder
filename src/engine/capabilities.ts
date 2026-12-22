@@ -40,7 +40,7 @@ export function capabilities(env: Environment, catalog: Catalog): Map<Capability
   add('sync-replication', ...covering((x) => ['active-active', 'sync-mirror', 'db-active-active'].includes(x.kind) || (x.kind === 'db-replication' && x.rpoMin === 0)))
   add('async-replication', ...covering((x) => x.kind === 'async-mirror'))
   add('logical-replication', ...covering((x) => x.kind === 'logical-replication' || x.kind === 'db-replication'))
-  add('dr-orchestration', ...covering((x, p) => x.automated && !isBackup(x) && away(x, p)))
+  add('dr-orchestration', ...covering((x, p) => !!x.automated && !isBackup(x) && away(x, p)))
   add('cloud-dr', ...covering((x, p) => !isBackup(x) && c.targetSite(x, p)?.kind === 'cloud'))
   add('point-in-time-copy', ...covering((x) => isSnapshot(x)))
   add('immutable-copy', ...covering((x) => x.immutable || x.kind === 'immutable-snapshot' || x.kind === 'vault'))

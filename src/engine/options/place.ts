@@ -49,9 +49,9 @@ export function wake(b: Build, id: string, parts: Partition[]) {
 }
 
 /** The model and size a new server for these partitions should have. */
-export function serverFor(c: Ctx, arch: Arch, parts: Partition[], old?: string) {
+export function serverFor(c: Ctx, arch: Arch, parts: Partition[], old?: string, standIn: Partition[] = []) {
   const need = needOf(c, parts, arch === 'power'), like = old ?? c.product(c.hostOf(parts[0]!))?.id
-  if (arch === 'power') { const m = powerModel(c, like, parts, need); return { productId: m.id, coresInstalled: m.coresInstalled, coresActive: need.cores, memoryGB: need.memoryGB, guessed: need.guessed, open: need.open } }
+  if (arch === 'power') { const m = powerModel(c, like, [...parts, ...standIn], need); return { productId: m.id, coresInstalled: m.coresInstalled, coresActive: need.cores, memoryGB: need.memoryGB, guessed: need.guessed, open: need.open } }
   return { productId: otherModel(c, arch, like), coresInstalled: need.cores, coresActive: undefined, memoryGB: need.memoryGB, guessed: need.guessed, open: need.open }
 }
 type Size = Partial<Pick<Device['config'], 'coresInstalled' | 'coresActive' | 'memoryGB'>>
@@ -91,9 +91,10 @@ export function addVios(b: Build, deviceId: string, name: string, like?: Partiti
 
 export function replaceServer(b: Build, id: string, productId: string, config: Partial<Device['config']>, why: Reasons) {
   const d = b.device(id)!, { machineType: _m, serial: _s, firmware: _f, coresActive: _c, coresInstalled, memoryGB, ...keep } = d.config, on = b.c.on(id)
+  const other = renamed(b.catalog, d.name, b.c.product(d)?.id ?? d.productId, productId)
   // What the old box had says nothing about a new one that is still to be sized.
   const was = typeof why.memoryGB === 'object' ? {} : { ...(coresInstalled ? { coresInstalled } : {}), ...(memoryGB ? { memoryGB } : {}) }
-  b.change('devices', id, { productId, name: renamed(b.catalog, d.name, b.c.product(d)?.id ?? d.productId, productId), label: undefined, u: undefined, config: { ...keep, ...was, ...config } }, { productId: `Takes the place of ${b.c.model(d)}.`, ...why })
+  b.change('devices', id, { productId, name: other === d.name ? other : b.freeName(other), label: undefined, u: undefined, config: { ...keep, ...was, ...config } }, { productId: `Takes the place of ${b.c.model(d)}.`, ...why })
   dropContract(b, id)
   b.liftFor(on.map((p) => p.id), productId)
   // A new server gets a fresh Virtual I/O Server installation, so there is no reason to carry an old level across.
@@ -102,7 +103,10 @@ export function replaceServer(b: Build, id: string, productId: string, config: P
 }
 /** Large enough for what is on the machine today, and never smaller than what it replaces. */
 export function sizeLike(c: Ctx, d: Device, parts: Partition[]) {
-  const arch = c.arch(d) ?? 'x86', m = serverFor(c, arch, parts, c.product(d)?.id)
+  const arch = c.arch(d) ?? 'x86', idle = !parts.length && arch === 'power' && c.env.partitions.some((p) => p.osId === 'ibm-i') && !c.env.partitions.some((p) => p.osId === 'ibm-aix' || p.osId === 'red-hat-enterprise-linux')
+  // An empty Power server beside IBM i systems is there to take them over, so its successor has to be able to.
+  const standIn: Partition[] = idle ? [{ id: `${d.id}:idle`, name: d.name, deviceId: d.id, kind: 'lpar', osId: 'ibm-i', storage: [], purpose: 'production', assumed: [], cores: d.config.coresActive ?? d.config.coresInstalled, memoryGB: d.config.memoryGB } as Partition] : []
+  const m = serverFor(c, arch, parts, c.product(d)?.id, standIn)
   const active = arch === 'power' ? Math.max(d.config.coresActive ?? 0, m.coresActive ?? 0) : undefined
   return { productId: m.productId, open: m.open, config: { coresInstalled: Math.max(m.coresInstalled, active ?? d.config.coresInstalled ?? 0), ...(active ? { coresActive: active } : {}), memoryGB: Math.max(m.memoryGB, d.config.memoryGB ? roundMemory(d.config.memoryGB) : 0) } }
 }

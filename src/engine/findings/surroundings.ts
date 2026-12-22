@@ -1,6 +1,7 @@
 import type { Device } from '@/model/environment'
 import { isSynchronous } from '../drills-protection'
 import { facilities } from '../facilities'
+import { connection } from '../connect'
 import { crossing, siteDistanceKm } from '../graph'
 import { isGuess, isProposed, type Ctx } from './context'
 import { brief, count, list, num, percent, verb } from './text'
@@ -49,6 +50,19 @@ export function speedMismatch(c: Ctx): Draft[] {
     id: 'speed-mismatch', area: 'network', explain: 'buffer-credits', impact: c.ids(ws), severity: 'low', confidence: 'certain', title: `${brief(uneven.map((x) => x.d.name))} ${verb(uneven.map((x) => x.d.id), 'has', 'have')} one fast and one slow storage path`,
     consequence: `Traffic is shared over both fabrics, so the slow side holds back the fast one at busy times. If the fast fabric fails, ${list(ws.map((w) => w.name)) || 'the systems'} ${verb(ws.map((w) => w.id), 'runs', 'run')} on the slow one alone.`,
     evidence: uneven.map((x) => c.ev('device', x.d.id, `${x.d.name}: ${num(x.a)} Gb/s on fabric A, ${num(x.b)} Gb/s on fabric B`)),
+  }]
+}
+
+/** Two machines on one Fibre Channel cable whose ports have no speed in common. */
+export function noSharedSpeed(c: Ctx): Draft[] {
+  const odd = c.env.links.filter((l) => l.kind === 'fc' || l.kind === 'ficon').map((l) => ({ l, x: connection(c.env, c.catalog, l) })).filter(({ x }) => x.sure && x.a.length > 0 && x.b.length > 0 && !x.shared.length)
+  if (!odd.length) return []
+  const name = (id: string) => c.devices.get(id)?.name ?? id, pairs = [...new Map(odd.map((o) => [[o.l.a, o.l.b].sort().join(), o])).values()], ws = c.workloadsOf(odd.flatMap(({ l }) => [l.a, l.b].flatMap((id) => [...c.on(id), ...c.usersOf(id)])))
+  return [{
+    id: 'no-shared-speed', area: 'network', explain: 'buffer-credits', impact: c.ids(ws), severity: 'medium', confidence: 'ask', title: `${list(pairs.map(({ l }) => `${name(l.a)} and ${name(l.b)}`))} have no port speed in common`,
+    consequence: 'A Fibre Channel port runs at its own speed and the two below it. Without a shared speed the link never comes up, so either the ports are not what we think, or something sits between them.',
+    question: 'Which adapters are in these machines, and what speed does the switch show for the port?',
+    evidence: pairs.map(({ l, x }) => c.ev('link', l.id, `${name(l.a)}: ${x.a.join(', ')} Gb. ${name(l.b)}: ${x.b.join(', ')} Gb`)),
   }]
 }
 
@@ -178,4 +192,4 @@ export function besideCluster(c: Ctx): Draft[] {
   }]
 }
 
-export const surroundings = { storageFull, serverFull, syncDistance, singleCarrier, speedMismatch, operations, room, besideCluster, noCabling }
+export const surroundings = { storageFull, serverFull, syncDistance, singleCarrier, speedMismatch, noSharedSpeed, operations, room, besideCluster, noCabling }

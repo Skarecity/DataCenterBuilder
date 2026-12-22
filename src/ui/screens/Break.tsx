@@ -5,7 +5,7 @@ import type { DeviceState } from '@/scene/Machines'
 import { LENSES } from '@/scene/palette'
 import { Stage } from '@/scene/Stage'
 import { duration, span } from '../bits'
-import { racked, sceneOf, useProposal, useView, weakPointsOf } from '../derive'
+import { racked, sceneOf, useProposal, useView, useWeakPoints } from '../derive'
 import { WhichView } from '../WhichView'
 import { useStore } from '../store'
 import { spoken } from '../units'
@@ -53,7 +53,7 @@ export function Break() {
   const dead = useMemo(() => new Set(scene.cables.filter((c) => [c.fromDeviceId, c.toDeviceId].some((id) => faults.some((f) => f.kind === 'device' && f.id === id) || dark.has(device(id)?.siteId ?? '')) || faults.some((f) => (f.kind === 'link' && f.id === c.linkId) || inFabric(f, env.links.find((l) => l.id === c.linkId)))).map((c) => c.id)),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [scene, faults, dark, env])
-  const weak = weakPointsOf(env)
+  const points = useWeakPoints(env), weak = points ?? []
   const main = env.sites.find((s) => s.role === 'production') ?? env.sites[0]!
   const fabrics = [...new Set(env.links.flatMap((l) => (l.fabric && device(l.a)?.siteId === main.id ? [l.fabric] : [])))].sort()
   const hit = result?.workloads.filter((w) => w.status === 'down' || w.status === 'interrupted').length ?? 0, all = result?.workloads.length ?? 0
@@ -74,6 +74,7 @@ export function Break() {
         </div>
         <label className="field">Days the attacker was hidden<input type="range" min={1} max={120} value={dwell} onChange={(e) => { const d = Number(e.target.value); setDays(d); if (struck) set({ faults: chosen.map((f) => (f.kind === 'ransomware' ? { ...f, dwellDays: d } : f)) }) }} /><span className="num">{dwell} days</span></label>
         <label className="field">Any machine<select value="" onChange={(e) => e.target.value && toggle({ kind: 'device', id: e.target.value })}><option value="">Choose one to break</option>{env.devices.filter((d) => !has({ kind: 'device', id: d.id })).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
+        {!points && <p className="soft small" role="status">Trying out the failure of each machine, one by one, to find the weak points.</p>}
         {weak.length > 0 && <section><h3>One failure away</h3><p className="soft small">Each of these, alone, stops an application.</p><div style={{ display: 'grid', gap: 6 }}>{weak.filter((w) => w.kind === 'device').slice(0, 12).map((w) => <button key={w.id} className="rowbtn" aria-current={has({ kind: 'device', id: w.id })} onClick={() => toggle({ kind: 'device', id: w.id })}><b>{device(w.id)?.name}</b><span className="soft small">Stops {w.workloads.map((x) => env.workloads.find((y) => y.id === x)?.name ?? x).join(', ')}</span></button>)}</div></section>}
       </div></aside>}
       <div className="stage">

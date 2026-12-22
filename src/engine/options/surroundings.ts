@@ -3,7 +3,7 @@ import { PROPOSED, type Ctx } from '../findings/context'
 import { list, verb } from '../findings/text'
 import type { Raised } from '../findings/types'
 import type { Build } from './build'
-import { current, limitOf } from './landing'
+import { current, limitOf, renamed } from './landing'
 import type { Alternative, Prerequisite, Proposal } from './types'
 import { few, names, what } from './words'
 import { byId } from '../by-id'
@@ -18,7 +18,9 @@ const twinName = (name: string) => (/(^|[^\d])1$/.test(name) ? name.replace(/1$/
 function twin(b: Build, id: string, productId?: string) {
   const d = b.device(id)
   if (!d) return
-  const { serial: _s, ...config } = d.config, other = b.addDevice({ name: b.freeName(twinName(d.name)), siteId: d.siteId, ...(productId ?? d.productId ? { productId: productId ?? d.productId! } : {}), ...(d.label && !d.productId ? { label: d.label } : {}), ...(b.c.category(d) ? { category: b.c.category(d)! } : {}), ...(d.role ? { role: d.role } : {}), config })
+  // A newer model beside the old one has its own type, firmware and name.
+  const { serial: _s, machineType, firmware, ...rest } = d.config, newer = !!productId && productId !== b.c.product(d)?.id, config = { ...rest, ...(newer ? {} : { ...(machineType ? { machineType } : {}), ...(firmware ? { firmware } : {}) }) }
+  const other = b.addDevice({ name: b.freeName(twinName(newer ? renamed(b.catalog, d.name, b.c.product(d)?.id ?? d.productId, productId!) : d.name)), siteId: d.siteId, ...(productId ?? d.productId ? { productId: productId ?? d.productId! } : {}), ...(d.label && !d.productId ? { label: d.label } : {}), ...(b.c.category(d) ? { category: b.c.category(d)! } : {}), ...(d.role ? { role: d.role } : {}), config })
   for (const l of b.env.links.filter((x) => x.a === id || x.b === id)) {
     const { id: _i, origin: _o, assumed: _a, ...cable } = l
     b.addLink({ ...cable, a: l.a === id ? other : l.a, b: l.b === id ? other : l.b, ...(l.purpose === 'wan' || l.purpose === 'cloud' ? { why: { count: 'Both boxes need the outside line: through a second handoff from the carrier, or a small switch in front.' } } : {}) })

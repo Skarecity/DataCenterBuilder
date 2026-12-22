@@ -1,7 +1,7 @@
 /** Prompts and command lines. They are not data, but they say which machine the data came from. */
 export interface Command { name: string; line: string; n: number; host?: string; on?: string; fields?: string[]; delim: string; header: boolean; level?: string }
 
-const KNOWN = /^(?:svcinfo\s+|svctask\s+)?(lssyscfg|lshwres|lslic|lshmc|lsconfig|lssystem|lscluster|lsnodecanister|lsnode|lsenclosure|lsmdiskgrp|lsmdisk|lsvdisk|lsdrive|lshost|lsrcrelationship|lsrcconsistgrp|lspartnership|lsvolumegroup\w*|switchshow|zoneshow|cfgshow|chassisshow|fabricshow|version|show\s+\w+|prtconf|oslevel|ioslevel|hostname|lparstat|uname|lspv|lsvg|lsdev|dspptf|wrkhdwrsc|dspsyssts|wrksyssts|wrkptfgrp|dspsoftrsc)\b/i
+const KNOWN = /^(?:svcinfo\s+|svctask\s+)?(lssyscfg|lshwres|lslic|lshmc|lsconfig|lssystem|lscluster|lsnodecanister|lsnode|lsenclosure|lsmdiskgrp|lsmdisk|lsvdisk|lsdrive|lshost|lsrcrelationship|lsrcconsistgrp|lspartnership|lsvolumegroup\w*|switchshow|zoneshow|cfgshow|chassisshow|fabricshow|version|show\s+\w+|prtconf|oslevel|ioslevel|hostname|lparstat|uname|lspv|lsvg|lsdev|dspptf|wrkhdwrsc|dspsyssts|wrksyssts|wrkptfgrp|dspsoftrsc)\b(?!\s*[,;|\t])/i // "Hostname,Model,Serial" is the heading of a table
 const PROMPTS = [
   /^\s*[\w.-]+@([\w.-]+):[^\s>#$]*\s*[>#$]\s*(.*)$/, // hscroot@hmc1:~> , root@ora1:/#
   /^\s*(?:IBM_[\w ]+|\w+):([\w.-]+):[\w.-]+\s*[>#]\s*(.*)$/, // IBM_FlashSystem:NAME:superuser>

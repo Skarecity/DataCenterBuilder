@@ -2,10 +2,12 @@ import { catalog } from '@/catalog/browser'
 import { siteOf, type Device, type Environment } from '@/model/environment'
 import { Assumed, Points, Section, kilos, span, when } from './bits'
 import { AddOns, ComponentCard, Lifecycle, PhysicalFacts, Ref, Status, Versions } from './ProductPage'
-import { facilitiesOf, issuesOf, weakPointsOf } from './derive'
+import { facilitiesOf, sceneOf, useIssues, useWeakPoint, useWeakPoints } from './derive'
 import { useStore, type Selection } from './store'
 import { versionOf } from '@/engine/findings/lifecycle'
-import { distance } from './units'
+import { protectionsFor } from '@/engine/drills-protection'
+import { connection } from '@/engine/connect'
+import { distance, inFeet } from './units'
 
 const PROTECTION: Record<string, string> = {
   'active-active': 'Both arrays live', 'sync-mirror': 'Synchronous mirror', 'async-mirror': 'Asynchronous mirror', 'logical-replication': 'Logical replication',
@@ -17,7 +19,9 @@ const num = (n?: number) => n?.toLocaleString('en-US')
 
 function Findings({ env, ids }: { env: Environment; ids: string[] }) {
   const { go, set } = useStore.getState()
-  const list = issuesOf(env).filter((f) => f.evidence.some((e) => ids.includes(e.id)))
+  const all = useIssues(env)
+  if (!all) return <p className="soft small" role="status">Looking for what stands out here. With this many machines that takes a moment.</p>
+  const list = all.filter((f) => f.evidence.some((e) => ids.includes(e.id)))
   if (!list.length) return null
   return <Section title="What stands out"><div style={{ display: 'grid', gap: 7 }}>{list.map((f) => <button key={f.id} className="rowbtn" onClick={() => { set({ finding: f.id }); go('improve') }}><span><span className={`tag ${f.severity}`}>{f.severity[0]!.toUpperCase() + f.severity.slice(1)}</span></span><b>{f.title}</b></button>)}</div></Section>
 }
@@ -35,7 +39,7 @@ function DeviceView({ env, d }: { env: Environment; d: Device }) {
     ['Usable capacity', c.usableTB ? `${num(c.usableTB)} TB${c.usedTB ? `, ${Math.round((c.usedTB / c.usableTB) * 100)}% full` : ''}` : undefined], ['Drives', num(c.drives ?? c.drivesInstalled)],
     ['Firmware', c.firmware], ['Machine type', c.machineType], ['Position', env.racks.find((r) => r.id === d.rackId)?.name], ['Notes', c.notes],
   ]
-  const weak = weakPointsOf(env).find((w) => w.id === d.id)
+  const weak = useWeakPoint(env, d.id)
   const chosen = part && p?.components.filter((x) => x.kind === part.component)
   return <div className="stack">
     <section>
@@ -68,7 +72,7 @@ function PartitionView({ env, id }: { env: Environment; id: string }) {
   const os = catalog.product(p.osId), known = versionOf(os, p.osVersion), level = known?.v
   const host = env.devices.find((d) => d.id === p.deviceId)
   const work = env.workloads.filter((w) => w.members.some((m) => m.partitionId === id))
-  const guard = env.protections.filter((x) => x.scope.partitionIds.includes(id) || p.storage.some((s) => x.scope.deviceIds.includes(s.deviceId)))
+  const guard = protectionsFor(env, p)
   return <div className="stack">
     <section><h2>{p.name}</h2><p className="soft">{p.kind === 'vios' ? 'Virtual I/O Server' : p.kind === 'lpar' ? 'Logical partition' : p.kind === 'vm' ? 'Virtual machine' : p.kind === 'cloud-instance' ? 'Cloud instance' : p.kind} on <button className="linkish" onClick={() => host && select({ kind: 'device', id: host.id })}>{host?.name}</button>, {p.purpose}</p></section>
     <Findings env={env} ids={[p.id]} />
@@ -91,7 +95,7 @@ function SiteView({ env, id }: { env: Environment; id: string }) {
   const us = useStore((s) => s.units === 'us')
   const s = env.sites.find((x) => x.id === id), f = facilitiesOf(env).find((x) => x.siteId === id)
   if (!s) return null
-  const weak = weakPointsOf(env).filter((w) => w.kind !== 'site' && (w.id === id || siteOf(env, w.id)?.id === id))
+  const weak = (useWeakPoints(env) ?? []).filter((w) => w.kind !== 'site' && (w.id === id || siteOf(env, w.id)?.id === id))
   return <div className="stack">
     <section><h2>{s.name}</h2><p className="soft">{s.kind === 'cloud' ? `${catalog.nameOf(s.providerId)}${s.region ? `, ${s.region}` : ''}` : s.location ?? { own: 'Client-owned room', colo: 'Colocation space' }[s.kind]}{s.distanceKm ? `, ${distance(s.distanceKm, us)} from production` : ''}</p></section>
     <Findings env={env} ids={[id]} />
@@ -114,9 +118,11 @@ function LinkView({ env, id }: { env: Environment; id: string }) {
   const l = env.links.find((x) => x.id === id)
   if (!l) return null
   const name = (d: string) => <button className="linkish" onClick={() => select({ kind: 'device', id: d })}>{env.devices.find((x) => x.id === d)?.name}</button>
-  const about = l.kind === 'fc' ? 'dual-fabric' : l.kind === 'ficon' ? 'ficon-channel-subsystem' : l.purpose === 'replication' ? 'sync-vs-async' : l.kind === 'dark-fibre' ? 'dwdm' : 'link-aggregation-mlag'
+  const c = connection(env, catalog, l, sceneOf(env).cables.find((x) => x.linkId === id)?.lengthM)
+  const about = l.kind === 'fc' ? 'dual-fabric' : l.kind === 'ficon' ? 'ficon-channel-subsystem' : l.purpose === 'replication' ? 'sync-vs-async' : l.kind === 'dark-fibre' ? 'dwdm' : l.purpose === 'cloud' ? 'cloud-connectivity' : l.kind === 'wan' || l.kind === 'internet' ? 'latency-vs-bandwidth' : l.kind === 'coupling' ? 'parallel-sysplex' : l.purpose === 'mgmt' ? 'out-of-band-management' : l.kind === 'eth' ? 'link-aggregation-mlag' : ''
   return <div className="stack"><section><h2>{l.fabric ? `Fabric ${l.fabric} connection` : l.purpose === 'replication' ? 'Replication link' : 'Connection'}</h2><p>{name(l.a)} to {name(l.b)}</p></section>
-    <dl className="facts"><dt>Cables</dt><dd>{l.count}</dd><dt>Type</dt><dd>{{ fc: 'Fibre Channel', eth: 'Ethernet', ficon: 'FICON', sas: 'SAS', wan: 'Wide area network', 'dark-fibre': 'Dark fiber', internet: 'Internet', coupling: 'Coupling link' }[l.kind]}</dd>{l.speedGb && <><dt>Speed</dt><dd>{l.speedGb} Gb each</dd></>}{l.distanceKm != null && <><dt>Distance</dt><dd>{distance(l.distanceKm, us)}</dd></>}{l.rttMs != null && <><dt>Round trip</dt><dd>{l.rttMs} ms</dd></>}<dt>Encrypted</dt><dd>{l.encrypted == null ? 'Not stated' : l.encrypted ? 'Yes' : 'No'}</dd></dl>
+    <dl className="facts"><dt>Cables</dt><dd>{l.count}</dd><dt>Type</dt><dd>{{ fc: 'Fibre Channel', eth: 'Ethernet', ficon: 'FICON', sas: 'SAS', wan: 'Wide area network', 'dark-fibre': 'Dark fiber', internet: 'Internet', coupling: 'Coupling link' }[l.kind]}</dd>{l.speedGb ? <><dt>Speed</dt><dd>{l.speedGb} Gb each</dd></> : c.shared.length > 0 && <><dt>Speed</dt><dd>{c.speed ? `Not stated. Left to themselves, the two would settle on the fastest they share, up to ${c.speed} Gb` : 'Not stated. The adapters and the switch ports decide it'}</dd></>}{c.shared.length > 0 && <><dt>Both ends offer</dt><dd>{c.shared.join(', ')} Gb</dd></>}{c.cable && <><dt>Optics and cable</dt><dd>{us ? inFeet(c.cable) : c.cable}</dd></>}{l.distanceKm != null && <><dt>Distance</dt><dd>{distance(l.distanceKm, us)}</dd></>}{l.rttMs != null && <><dt>Round trip</dt><dd>{l.rttMs} ms</dd></>}<dt>Encrypted</dt><dd>{l.encrypted == null ? 'Not stated' : l.encrypted ? 'Yes' : 'No'}</dd></dl>
+    {c.problems.map((x) => <p key={x}><span className="tag high">Check</span> {us ? inFeet(x) : x}</p>)}
     {catalog.concepts.has(about) && <section><h3>Why it is built this way</h3><p>{catalog.concepts.get(about)!.why}</p><p><Ref id={about}>How it works</Ref></p></section>}
     <Assumed items={l.assumed} /></div>
 }

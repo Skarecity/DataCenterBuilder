@@ -140,6 +140,6 @@ describe('the paste the coordinator tried', () => {
     const r = read(readFileSync(new URL('./import-notes.test.ts', import.meta.url), 'utf8').split('const harlow = `')[1]!.split('`')[0]!)
     expect(r.env.sites.map((s) => s.name)).toEqual(['Columbus', 'Dayton', 'Azure'])
     expect(r.unread.map((u) => u.text)).toEqual(['Office 365 and some web apps'])
-    expect(r.questions.join('\n')).toMatch(/Which Nexus 9300 is it/)
+    expect(r.env.devices.filter((x) => x.productId === 'cisco-nexus-9300')).toHaveLength(1) // the family is known, the model is not
   })
 })

@@ -84,6 +84,20 @@ describe('an assistant\'s answer is finished the way notes are', () => {
     const e = answer({ sites: [site('hq', 'production')], devices: [box('z', 'hq', 'IBM z16 Model A02')], partitions: [{ id: 'zos', name: 'PRODA', deviceId: 'z', kind: 'lpar', osVersion: 'z/OS 2.5' }], software: [{ id: 'db', label: 'DB2', on: { kind: 'partition', id: 'zos' } }] }).env
     expect([e.devices[0]!.productId, e.software[0]!.productId]).toEqual(['ibm-z16-a02', 'ibm-db2-zos'])
   })
+  it('never lets a copy cover everything because the system it names is missing', () => {
+    const with_ = (scope: object) => answer({ ...base, protections: [{ id: 'm', name: 'MIMIX', kind: 'logical-replication', scope }] })
+    const gone = with_({ partitionIds: ['TEST-LPAR'], deviceIds: [] })
+    expect(gone.env.protections).toEqual([])
+    expect(JSON.stringify(gone)).toMatch(/MIMIX: TEST-LPAR is not in the answer/)
+    const half = with_({ partitionIds: ['erp', 'TEST-LPAR'] })
+    expect(half.env.protections[0]!.scope).toEqual({ partitionIds: ['erp'], deviceIds: [] })
+    expect(JSON.stringify(half)).toMatch(/TEST-LPAR is not in the answer/)
+    expect(with_({ partitionIds: [], deviceIds: [] }).env.protections[0]!.scope).toEqual({ partitionIds: [], deviceIds: [] })
+  })
+  it('takes an application as the systems that run it', () => {
+    const e = answer({ ...base, workloads: [{ id: 'jde', name: 'JDE', members: [{ partitionId: 'erp', tier: 'all' }] }], protections: [{ id: 'm', name: 'MIMIX', kind: 'logical-replication', scope: { partitionIds: ['JDE'] } }] }).env
+    expect(e.protections[0]!.scope.partitionIds).toEqual(['erp'])
+  })
   it('leaves a saved file alone, even one with nothing the library knows', () => {
     const saved = importJson(text({ ...minimal, devices: [{ id: 'x', name: 'Box', siteId: 'hq', label: 'Homemade server', category: 'server' }] })).env
     expect(importJson(JSON.stringify(saved), real).env).toEqual(saved)

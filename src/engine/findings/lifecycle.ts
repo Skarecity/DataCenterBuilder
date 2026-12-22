@@ -104,8 +104,8 @@ export function cannotRun(catalog: Catalog, osId: string | undefined, version: s
   if (!osId || !version || !hostId) return undefined
   const os = catalog.product(osId), machine = catalog.product(hostId), name = `${os?.name ?? osId} ${version}`, on = machine?.name ?? hostId
   const gen = powerGeneration(hostId), z = mainframeGeneration(hostId), v = versionOf(os, version)?.v
-  const requires = (v?.requires ?? []).join('; ')
-  const needs = gen ? oldest(requires, /power\s?(\d+)/gi) : z ? oldest(requires, /\bz(\d+)\b/gi) : undefined
+  const requires = (v?.requires ?? []).join('; '), newer = (v?.requires ?? []).filter((x) => /\bor (?:newer|later)\b/i.test(x)).join('; ') // not "service X before one starts on z17"
+  const needs = gen ? oldest(requires, /power\s?(\d+)/gi) : z ? oldest(newer, /\bz(\d+)\b/gi) : undefined
   if (needs && needs > (gen ?? z)!) return `${name} needs ${gen ? `Power${needs}` : `z${needs}`} or later`
   const last = gen && /power\s?\d+\s+to\s+power\s?(\d+)/i.exec(requires)?.[1]
   if (last && gen > Number(last)) return `${name} goes up to Power${last} and does not run on Power${gen}`

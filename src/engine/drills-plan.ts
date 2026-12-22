@@ -2,7 +2,7 @@ import type { Device, Partition, Protection } from '@/model/environment'
 import { planCopy } from './drills-backup'
 import { copiesMachine, copyTrouble, standbyOn } from './drills-copies'
 import { canHost, fitOn, hosts, reaches, type Fit } from './drills-place'
-import { isBackup, isComputeHa, isSnapshot, isSynchronous, targetOf } from './drills-protection'
+import { isAutomatic, isBackup, isComputeHa, isSnapshot, isSynchronous, targetOf } from './drills-protection'
 import { HYPERSWAP, STEPS, total } from './drills-steps'
 import type { Recovery, RecoveryStep } from './drills-types'
 import type { Health, World } from './drills-world'
@@ -58,7 +58,7 @@ function lag(p: Protection): { rpo: Range | null; needs: string[] } {
   return { rpo: null, needs: [`How far ${p.name} runs behind`] }
 }
 
-const siteChange = (c: Case, target: Device, automated: boolean) => (target.siteId === c.host?.siteId ? [] : [STEPS.redirect(c.w.site(target.siteId)?.name ?? target.name, automated)])
+const siteChange = (c: Case, target: Device, automated?: boolean) => (target.siteId === c.host?.siteId ? [] : [STEPS.redirect(c.w.site(target.siteId)?.name ?? target.name, automated)])
 
 /** z/OS can move to the mirror without a restart, but only when the client has switched HyperSwap on. */
 function hyperSwap(c: Case, p: Protection, copy: Device): Recovery['quicker'] {
@@ -156,7 +156,7 @@ function restarted(c: Case, p: Protection): Answer {
   if (c.corrupt) return { no: 'It would restart the same damaged data.' }
   if (sharesWork(p)) return { no: c.storesUp ? 'It lets other systems carry on with the work, but none of them is running.' : `All its systems use the same data on ${c.stores.find((d) => !w.storeUp(d.id))!.name}, which ${w.fate(c.stores.find((d) => !w.storeUp(d.id))!.id)}.` }
   if (c.inside) return { no: `The disks of ${part.name} are inside ${host?.name}, so no other server can reach them.` }
-  let extra: RecoveryStep[] = [], via = w.label(p), rpo: Range | null = ZERO, needs: string[] = [], quick = p.automated || p.kind === 'cluster-ha', stores = c.stores
+  let extra: RecoveryStep[] = [], via = w.label(p), rpo: Range | null = ZERO, needs: string[] = [], quick = isAutomatic(p), stores = c.stores
   if (!c.storesUp) {
     const lostStore = c.stores.find((d) => !w.storeUp(d.id))!
     const r = w.protections(part).filter((x) => ['active-active', 'host-mirror', 'sync-mirror', 'async-mirror'].includes(x.kind)).map((x) => ({ x, to: targetOf(w.env, x, part, w.catalog).device })).find((y) => w.storeUp(y.to?.id))
@@ -174,7 +174,7 @@ function restarted(c: Case, p: Protection): Answer {
     .filter((x) => stores.every((s) => reaches(w, x.device.id, s.id))).sort((a, b) => Number(a.fit.fits === false) - Number(b.fit.fits === false))[0]
   if (!place) return { no: `${named ? `It is set up to use ${w.name(named)}, which ${w.alive(named) ? 'cannot reach the data now' : w.fate(named)}.` : `No other working server at ${w.siteOf(part.deviceId)?.name ?? 'this site'} can reach the data and take over ${part.name}.`}` }
   const on = place.device
-  return plan(c, p, { via, quick, target: on, ...place.fit, rpo, needs, steps: [...extra, ...(quick || p.kind === 'cluster-ha' ? [STEPS.notice()] : []), ...(p.kind === 'cluster-ha' ? [STEPS.takeOver(on.name)] : [STEPS.restart(part, on.name)]), STEPS.appStart(), ...(quick ? [] : siteChange(c, on, p.automated))] })
+  return plan(c, p, { via, quick, target: on, ...place.fit, rpo, needs, steps: [...extra, ...(quick ? [STEPS.notice()] : []), ...(p.kind === 'cluster-ha' ? [STEPS.takeOver(on.name)] : [STEPS.restart(part, on.name)]), STEPS.appStart(), ...(quick ? [] : siteChange(c, on, p.automated))] })
 }
 
 function answer(c: Case, p: Protection): Answer {

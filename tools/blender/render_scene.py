@@ -371,8 +371,6 @@ def film(args, routes, links, size):
     path = []
     for name in links:
         strands = [(c, p) for c, p in routes.values() if c.get('linkId') == name]
-        if not strands:
-            sys.exit(f'No cable for link {name}. Links here: {sorted({c.get("linkId") for c, _ in routes.values()})}')
         pts = strands[0][1]
         path += pts if not path or (pts[0] - path[-1]).length <= (pts[-1] - path[-1]).length else pts[::-1]
     packet = box('packet', (size, size, size), (0, 0, 0), material('packet', '#00c4d1', 0.3, 0, 6), 0.01)
@@ -389,6 +387,28 @@ def film(args, routes, links, size):
             bpy.context.scene.render.filepath = f'{tmp}/{f:05d}.png'
             bpy.ops.render.render(write_still=True)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '24', '-i', f'{tmp}/%05d.png', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', '20', str(args.out)], check=True)
+
+
+SHOTS = {'site': ('sites', 'siteId'), 'aisle': ('sites', 'siteId'), 'rack': ('racks', 'rackId'), 'device': ('devices', 'deviceId')}
+
+
+def check(scene, args):
+    """Says what is wrong with a request before Blender spends a minute on it."""
+    kind, _, ident = args.shot.partition(':')
+    if kind not in (*SHOTS, 'overview', 'flow'):
+        sys.exit(f'No shot called {kind}. Use overview, aisle[:SITE], site:ID, rack:ID, device:ID or flow.')
+    if kind in SHOTS and (ident or kind != 'aisle'):
+        items, key = SHOTS[kind]
+        ids = [x[key] for x in scene[items]]
+        if ident not in ids:
+            sys.exit(f'No {kind} called {ident or "(none given)"}. Try one of: {", ".join(ids)}')
+    here = sorted({c['linkId'] for c in scene['cables'] if c.get('linkId')})
+    links = [x for x in args.links.split(',') if x]
+    if kind == 'flow' and not links:
+        sys.exit(f'A flow needs --links, the cables to follow in order. Links here: {", ".join(here)}')
+    missing = [x for x in links if x not in here]
+    if missing:
+        sys.exit(f'No cable for link {", ".join(missing)}. Links here: {", ".join(here)}')
 
 
 def main():
@@ -409,6 +429,9 @@ def main():
     if args.draft:
         args.width, args.height, args.samples = args.width // 2, args.height // 2, min(args.samples, 20)
     scene = json.loads(args.scene.read_text())
+    check(scene, args)
+    if args.open and args.shot.startswith('device:'):  # a cable in front of the opened machine only hides its parts
+        scene['cables'] = [c for c in scene['cables'] if c.get('linkId') in args.links.split(',')]
     bpy.ops.wm.read_factory_settings(use_empty=True)
     setup(args)
     kind, _, ident = args.shot.partition(':')

@@ -43,7 +43,8 @@ function tape(c: Ctx): Proposal[] {
   if (seldom.length) return sendOften(c, seldom)
   const tapes = c.env.protections.filter((x) => (x.kind === 'backup-tape' || x.kind === 'backup-vtl') && !isCollected(x) && c.important.some((p) => c.protections(p).includes(x) && !c.away(p).includes(x))), covered = c.important.filter((p) => tapes.some((x) => c.protections(p).includes(x))), bare = c.important.filter((p) => !c.backups(p).length && !virtualTape(c, p)), parts = tapes.length ? covered : bare, home = c.siteOf(parts[0])
   if (!home || (!tapes.length && c.env.devices.some((d) => c.is(d, 'tape-library') && d.siteId !== home.id))) return []
-  const other = recoverySiteOf(c, home.id), library = c.devices.get(tapes[0]?.toDeviceId ?? ''), there = other?.name ?? 'an outside vault', needs = tapes.length ? !!other && !c.env.devices.some((d) => d.siteId === other.id && c.is(d, 'tape-library', 'virtual-tape')) : true
+  const other = recoverySiteOf(c, home.id), library = c.devices.get(tapes[0]?.toDeviceId ?? ''), there = other?.name ?? 'an outside vault', reads = tapes.length && tapes.every((x) => x.kind === 'backup-vtl') ? ['tape-library', 'virtual-tape'] : ['tape-library'], // a cartridge needs a drive
+    needs = tapes.length ? !!other && !c.env.devices.some((d) => d.siteId === other.id && c.is(d, ...reads)) : true
   const drive = library && c.is(library, 'tape-library') && library.productId ? library.productId : 'ibm-ts4300'
   return [{
     id: 'tape-offsite', area: 'recovery', effort: tapes.length ? 'days' : 'weeks', vendorNeutral: true, products: [drive], title: tapes.length ? `Send the tapes to ${there} every working day` : `Write ${few(parts, 'systems')} to tape, and keep the tapes at ${there}`,
@@ -55,7 +56,7 @@ function tape(c: Ctx): Proposal[] {
       const site = other ? other.id : b.env.sites.find((s) => s.name === 'Off-site tape vault')?.id ?? b.addSite({ name: 'Off-site tape vault', role: 'backup', kind: 'colo' })
       if (!b.site(site)) return
       const add = (at: string) => { const id = b.addDevice({ name: b.freeName(`TAPE-${at === home.id ? 'LIBRARY' : 'DR'}`), siteId: at, productId: drive, category: 'tape-library', config: { drivesInstalled: 2, encrypted: true }, why: { drivesInstalled: 'Two, so that one can fail.' } }); b.attachSan(id, false); return id }
-      const reader = () => (other && !b.env.devices.some((d) => d.siteId === other.id && b.c.is(d, 'tape-library', 'virtual-tape')) ? add(other.id) : undefined)
+      const reader = () => (other && !b.env.devices.some((d) => d.siteId === other.id && b.c.is(d, ...reads)) ? add(other.id) : undefined)
       if (tapes.length) { // the first set stays in the library, so an everyday restore is as quick as before
         for (const x of tapes) b.addProtection({ name: b.freeName(`${x.name}, second set`), kind: 'backup-tape', ...(x.productId ? { productId: x.productId } : {}), scope: x.scope, ...(x.toDeviceId ? { toDeviceId: x.toDeviceId } : {}), toSiteId: site, everyMin: x.everyMin ?? 1440, retentionDays: Math.max(SNAP.retentionDays, x.retentionDays ?? 0), offline: true, why: { toSiteId: 'A set leaves the building every working day.' } })
         reader(); return

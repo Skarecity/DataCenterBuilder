@@ -143,6 +143,13 @@ export const SCOPES: Scope[] = [
     focus: 'Machine types, end of service dates, last software level supported, what they cannot do that current models can. DS8A00 in real depth since IBM Z clients depend on it.',
   },
   {
+    id: 'ibm-earlier-generations',
+    title: 'Earlier IBM mainframe, DS8000 and tape generations',
+    products: ['ibm-z14', 'ibm-z14-zr1', 'ibm-z13', 'ibm-ds8870', 'ibm-ts7760', 'ibm-ts3500', 'ibm-ts3310', 'ibm-ts3100-ts3200', 'ibm-ts7650-protectier'],
+    concepts: [],
+    focus: 'IBM machines clients still run after IBM stopped selling them. How to recognize one, when support ends or ended, the last z/OS, z/VM or tape drive generation that works on it, floor space, weight and power for the 3D room, and what comes next.',
+  },
+  {
     id: 'storage-virtualize-functions',
     title: 'Storage Virtualize software functions',
     products: ['ibm-storage-virtualize', 'ibm-storage-insights'],
@@ -274,6 +281,13 @@ export const SCOPES: Scope[] = [
     products: ['pure-flasharray-x', 'pure-flasharray-c', 'pure-flashblade-s', 'dell-powerstore', 'dell-powermax', 'dell-unity-xt', 'dell-powerscale', 'netapp-aff-a', 'netapp-fas', 'hpe-alletra-mp', 'hpe-primera', 'hitachi-vsp-one', 'hitachi-vsp-5000'],
     concepts: ['array-architectures', 'nas-vs-san-vs-object'],
     focus: 'Rack units, controllers, media, ports, latency claims, replication and immutable snapshot features with their product names (SafeMode, SnapLock, and so on), IBM i support status for each since that decides feasibility.',
+  },
+  {
+    id: 'other-vendors-common',
+    title: 'Common non-IBM hardware, software and cloud services',
+    products: ['hpe-storeonce', 'hpe-msa-2060', 'hpe-proliant-dl560-gen10', 'hpe-proliant-dl580-gen10', 'lenovo-sr630', 'lenovo-sr850', 'lenovo-sr860', 'cisco-nexus-9300', 'dell-poweredge-r840', 'dell-poweredge-r940', 'dell-powervault-me5', 'dell-powervault-me4', 'dell-sc-series', 'synology-rackstation', 'exagrid', 'oracle-peoplesoft', 'sap-bw4hana', 'oracle-health-millennium', 'intersystems-iris', 'intersystems-cache', 'citrix-virtual-apps-desktops', 'vmware-nsx', 'vmware-vsan', 'proxmox-ve', 'azure-backup', 'azure-site-recovery', 'wasabi'],
+    concepts: [],
+    focus: 'Products of other makers that turn up constantly in client notes. Enough to recognize them, draw them and say something true: size, weight, power, ports, capacity limits, what they run on, versions with end of support dates. Strengths as plain as limits, no selling.',
   },
   {
     id: 'file-object-ai',

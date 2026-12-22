@@ -4,6 +4,7 @@ import type { Product } from '@/catalog/schema'
 import type { Device, Partition } from '@/model/environment'
 import type { Ctx } from '../findings/context'
 import { cannotRun } from '../findings/lifecycle'
+import { ibmiCap } from '../ibmi'
 
 /**
  * Which current machine takes over from an old one, and how large. The catalog decides wherever it can: the successor
@@ -11,7 +12,6 @@ import { cannotRun } from '../findings/lifecycle'
  * The result is a starting point for a sizing, and every value is marked as such.
  */
 
-const WORDS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, eight: 8, ten: 10 }
 const numbers = (s: string) => [...s.matchAll(/\d+(?:\.\d+)?/g)].map((m) => Number(m[0]))
 const fact = (p: Product | undefined, label: RegExp) => (p?.specs ?? []).find((s) => label.test(s.label))
 
@@ -72,25 +72,25 @@ function coreSizes(p: Product | undefined): number[] {
   const [low, high] = [Math.min(...total), Math.max(...total)]
   return [...new Set([...total, ...each.flatMap((n) => [n, n * 2, n * 4])])].filter((n) => n >= low && n <= high).sort((a, b) => a - b)
 }
-/** What the catalog says about IBM i on a small server: "at most four cores per partition", "capped at 4 cores, 64 GB". */
-function ibmiCap(p: Product | undefined): { each?: number; all?: number; gb?: number } {
-  const rule = (p?.compat ?? []).find((x) => x.with === 'ibm-i')
-  if (rule?.support !== 'limited') return {}
-  const note = rule.note ?? '', n = (s: string | undefined) => (s ? WORDS[s.toLowerCase()] ?? Number(s) : undefined)
-  const each = n(/(\w+) cores per partition/i.exec(note)?.[1]), all = n(/capped at (\w+) cores/i.exec(note)?.[1]), gb = Number(/(\d+) GB/i.exec(note)?.[1] ?? 0)
-  return { ...(each ? { each } : {}), ...(all ? { all } : {}), ...(gb ? { gb } : {}) }
-}
-
 const POWER = ['ibm-power-s1112', 'ibm-power-s1122', 'ibm-power-s1124', 'ibm-power-e1180'] // smallest first
+/** What IBM i uses here. A partition nobody gave a size for may use whatever is left of its server, and without a size for that either it may use any amount. */
+function ibmiUse(c: Ctx, ibmi: Partition[], k: 'cores' | 'memoryGB'): { all: number; each: number } {
+  const hosts = [...new Set(ibmi.map((p) => p.deviceId))].map((id) => {
+    const mine = ibmi.filter((p) => p.deviceId === id), open = mine.filter((p) => p[k] === undefined).length, d = c.devices.get(id)?.config, size = k === 'cores' ? d?.coresActive ?? d?.coresInstalled : d?.memoryGB
+    const known = mine.reduce((n, p) => n + (p[k] ?? 0), 0), left = !open ? 0 : size === undefined ? Infinity : Math.max(0, size - c.on(id).reduce((n, p) => n + (p[k] ?? 0), 0))
+    return { all: known + left, each: Math.max(0, ...mine.map((p) => p[k] ?? 0), Number.isFinite(left) && open ? left / open : 0) }
+  })
+  return { all: hosts.reduce((n, h) => n + h.all, 0), each: Math.max(0, ...hosts.map((h) => h.each)) }
+}
 /** The current Power server for this much work. IBM i goes to the smallest that carries it, because its price tier follows the model. */
 export function powerModel(c: Ctx, old: string | undefined, parts: Partition[], need: Need): { id: string; coresInstalled: number } {
-  const next = current(c.catalog, old), ibmi = parts.filter((p) => p.osId === 'ibm-i'), oses = new Set(parts.map((p) => p.osId))
+  const next = current(c.catalog, old), ibmi = parts.filter((p) => p.osId === 'ibm-i'), oses = new Set(parts.map((p) => p.osId)), cores = ibmiUse(c, ibmi, 'cores'), memory = ibmiUse(c, ibmi, 'memoryGB')
   const from = ibmi.length ? 0 : Math.max(0, POWER.indexOf(next ?? ''))
   const fits = (id: string) => {
-    const p = c.catalog.product(id), cap = ibmiCap(p), sum = (k: 'cores' | 'memoryGB') => ibmi.reduce((n, x) => n + (x[k] ?? 0), 0)
+    const p = c.catalog.product(id), cap = ibmiCap(p)
     if (!p || need.memoryGB > maxMemory(p) || need.cores > (coreSizes(p).at(-1) ?? Infinity)) return false
     if ([...oses].some((o) => (p.compat ?? []).some((x) => x.with === o && x.support === 'unsupported'))) return false
-    return !(ibmi.some((x) => (x.cores ?? 0) > (cap.each ?? Infinity)) || sum('cores') > (cap.all ?? Infinity) || sum('memoryGB') > (cap.gb ?? Infinity))
+    return cores.each <= (cap.each ?? Infinity) && cores.all <= (cap.all ?? Infinity) && memory.all <= (cap.gb ?? Infinity)
   }
   const large = next && /-e\d/.test(next) && fits(next) ? next : undefined
   const id = large ?? POWER.slice(from).find(fits) ?? POWER.find((x) => c.catalog.product(x)) ?? 'ibm-power-s1124'

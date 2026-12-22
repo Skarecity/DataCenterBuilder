@@ -103,7 +103,7 @@ export function Build() {
         <header><div><ClientName name={env.name} onChange={(name) => edit({ ...env, name })} /><p className="soft num">{[s(env.sites.length, 'site'), s(env.devices.length, 'machine'), s(env.partitions.length, 'partition or VM', 'partitions and VMs'), s(env.workloads.length, 'application'), s(env.links.length, 'connection'), s(env.protections.length, 'kind of protection', 'kinds of protection')].join(', ')}</p></div>
           <div className="tags"><button className="btn" onClick={() => saveEnvironment(env)}>Save a copy</button><button className="btn main" disabled={!env.devices.length} onClick={() => go('explore')}>Walk through it</button></div></header>
         <RackElevation env={env} onPick={(id) => { useStore.getState().select({ kind: 'device', id }); go('explore') }} />
-        {result && mode === 'paste' && <Review key={text.length} r={result} />}
+        {result && (mode === 'paste' || !edited) && <Review key={text.length} r={result} />}
       </>}
     </section>
   </div>

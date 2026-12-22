@@ -3,7 +3,7 @@ import type { Environment, Workload } from '@/model/environment'
 import type { Fault } from '../drills'
 import { capabilities } from '../capabilities'
 import { DWELL_DAYS, weightOf, type Ctx } from '../findings/context'
-import { contextFor, raise, SEVERITIES } from '../findings'
+import { contextFor, raise, raiseInSteps, SEVERITIES } from '../findings'
 import { day, list, minutes, span } from '../findings/text'
 import type { Finding, Raised } from '../findings/types'
 import { Build, isApplied } from './build'
@@ -153,9 +153,12 @@ export function* optionsInSteps(env: Environment, catalog: Catalog, today: strin
   recent.unshift({ key, catalog, made }); recent.length = Math.min(recent.length, 3)
   return [...made]
 }
-export interface Progress { done: number; of: number }
+export interface Progress { done: number; /** Zero while the number is not known yet. */ of: number }
 function* work(env: Environment, catalog: Catalog, today: string): Generator<Progress, Option[]> {
-  const c = contextFor(env, catalog, today), found = raise(c), open = found.filter((f) => f.severity !== 'strength'), known = new Set(found.map((f) => f.id)), have = capabilities(env, catalog)
+  const c = contextFor(env, catalog, today)
+  const looked = raiseInSteps(c); let found: Raised[]
+  for (;;) { const s = looked.next(); if (s.done) { found = s.value; break } yield { done: 0, of: 0 } }
+  const open = found.filter((f) => f.severity !== 'strength'), known = new Set(found.map((f) => f.id)), have = capabilities(env, catalog)
   const seen = new Set<string>()
   const ideas = areas.flatMap((area) => area(c, open)).filter((p) => !seen.has(p.id) && seen.add(p.id))
   const attempt = (p: Proposal) => {

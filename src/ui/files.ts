@@ -37,8 +37,9 @@ export function saveText(name: string, text: string, type = 'application/json', 
 }
 
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'client'
-export const saveEnvironment = (env: Environment) => saveText(`${slug(env.name)}.json`, JSON.stringify(env, null, 1))
-export const saveScene = (env: Environment) => saveText(`${slug(env.name)}-scene.json`, JSON.stringify(sceneOf(env)))
+/** `what` keeps today's file and the proposed one apart in the same folder. */
+export const saveEnvironment = (env: Environment, what = '') => saveText(`${slug(env.name)}${what && `-${what}`}.json`, JSON.stringify(env, null, 1))
+export const saveScene = (env: Environment, what = '') => saveText(`${slug(env.name)}${what && `-${what}`}-scene.json`, JSON.stringify(sceneOf(env)))
 
 const inline = async (url: string) => {
   const blob = await (await fetch(url)).blob()

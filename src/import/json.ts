@@ -189,9 +189,17 @@ function connect(env: Loose, fixes: Repairs, saved: boolean) {
   need('links', 'a', 'devices', (x) => `Connection ${x.id}: one end is missing`); need('links', 'b', 'devices', (x) => `Connection ${x.id}: one end is missing`)
   for (const p of env.protections!) {
     const s = (p.scope ??= {}) as Record<string, unknown[] | undefined>
-    for (const [k, list] of [['partitionIds', 'partitions'], ['deviceIds', 'devices']] as const) s[k] = (s[k] ?? []).map((v) => find(list, v)).filter((v) => v !== undefined)
+    const given = [...(s.partitionIds ?? []), ...(s.deviceIds ?? [])].map(String), lost = new Set(given)
+    // Naming an application means the systems that run it.
+    const app = (v: unknown) => { const id = find('workloads', v), w = id && env.workloads!.find((x) => x.id === id); return w ? (w.members as Item[]).map((m) => String(m.partitionId)) : [] }
+    const met = { partitions: [] as string[], devices: [] as string[] }
+    for (const v of given) for (const list of ['partitions', 'devices'] as const) { const id = find(list, v), all = id ? [id] : list === 'partitions' && !find('devices', v) ? app(v) : []; if (all.length) { lost.delete(v); met[list].push(...all) } }
+    s.partitionIds = [...new Set(met.partitions)]; s.deviceIds = [...new Set(met.devices)]
+    if (lost.size) fixes.dropped.push({ path: 'protections', text: `${p.name ?? p.id}: ${[...lost].join(', ')} ${lost.size === 1 ? 'is' : 'are'} not in the answer${lost.size === given.length ? ', so nobody can say what this protects, and it was left out' : ''}` })
+    if (given.length && lost.size === given.length) p.scope = undefined // two empty lists would mean everything
     point(p, 'fromDeviceId', 'devices'); point(p, 'toDeviceId', 'devices'); point(p, 'toSiteId', 'sites')
   }
+  env.protections = env.protections!.filter((p) => p.scope !== undefined)
   if (!saved) for (const p of env.protections!) if (p.kind === 'backup-tape' && env.sites!.find((s) => s.id === p.toSiteId)?.kind === 'cloud') { delete p.toSiteId; fixes.changed.push(`${p.name ?? p.id}: tapes cannot be sent to a cloud, so the cloud was removed as the place they go`) }
   for (const s of env.software!) {
     const on = (s.on ??= { kind: 'environment' }) as Item, list = { site: 'sites', device: 'devices', partition: 'partitions' }[String(on.kind)]

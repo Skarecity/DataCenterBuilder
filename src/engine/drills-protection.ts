@@ -11,6 +11,8 @@ const inGroup = <K extends ProtectionKind>(...kinds: K[]) => { const s = new Set
 export const isArrayCopy = inGroup('active-active', 'sync-mirror', 'async-mirror', 'snapshot', 'immutable-snapshot')
 export const isSnapshot = inGroup('snapshot', 'immutable-snapshot')
 export const isBackup = inGroup('backup-disk', 'backup-vtl', 'backup-tape', 'backup-cloud', 'vault')
+/** Takes over without a person: said to, or a cluster that nobody called manual. */
+export const isAutomatic = (p: Protection) => p.automated ?? p.kind === 'cluster-ha'
 export const isComputeHa = inGroup('cluster-ha', 'restart-ha')
 export const isContinuous = inGroup('active-active', 'sync-mirror', 'async-mirror', 'logical-replication', 'db-replication', 'db-active-active', 'host-mirror')
 const isHostLevel = inGroup('logical-replication', 'db-replication')

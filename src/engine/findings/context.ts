@@ -7,6 +7,7 @@ import { covers, isBackup, isContinuous, isProtectedFromAdmin, targetOf } from '
 import { productOf } from './lifecycle'
 import { brief } from './text'
 import { archOf, categoryOf, graph, isServer, isStorage, LAN, SAN, type Graph } from '../graph'
+import { overCap } from '../ibmi'
 import type { Evidence, EvidenceKind, Finding } from './types'
 
 export const WEIGHT = { mission: 3, business: 2, support: 1 } as const
@@ -181,5 +182,5 @@ export class Ctx {
 export function carries(c: Ctx, d: Device, parts: Partition[]): boolean {
   const staying = c.on(d.id).filter((p) => !parts.includes(p) && (p.purpose === 'production' || p.kind === 'vios')), sum = (l: Partition[], k: 'cores' | 'memoryGB') => l.filter((p) => k === 'memoryGB' || p.kind !== 'vm').reduce((n, p) => n + (p[k] ?? 0), 0)
   const cores = d.config.coresActive ?? d.config.coresInstalled
-  return !(d.config.memoryGB && sum(parts, 'memoryGB') + sum(staying, 'memoryGB') > d.config.memoryGB) && !(cores && sum(parts, 'cores') + sum(staying, 'cores') > cores)
+  return !(d.config.memoryGB && sum(parts, 'memoryGB') + sum(staying, 'memoryGB') > d.config.memoryGB) && !(cores && sum(parts, 'cores') + sum(staying, 'cores') > cores) && !overCap(c.product(d), [...staying, ...parts], d.config.coresInstalled)
 }
