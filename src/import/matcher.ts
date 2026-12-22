@@ -33,7 +33,7 @@ virtual virtualio vision warehouse wireless ibm sap cisco dell hpe hitachi vanta
 /** Makers whose name says what the box is, for equipment the catalog does not hold. An empty entry is a maker of many things. */
 const MAKERS: Record<string, string> = {
   emc: 'storage-array', nimble: 'storage-array', equallogic: 'storage-array', compellent: 'storage-array', isilon: 'file-object-storage', synology: 'file-object-storage', qnap: 'file-object-storage', nexsan: 'storage-array', infortrend: 'storage-array', tintri: 'storage-array',
-  exagrid: 'backup-appliance', quantum: 'tape-library', overland: 'tape-library', tandberg: 'tape-library', qualstar: 'tape-library', sonicwall: 'firewall', watchguard: 'firewall', sophos: 'firewall', supermicro: 'server', hp: '', compaq: '', fujitsu: '', huawei: '', netgear: 'lan-switch', ubiquiti: 'lan-switch', eaton: 'power', vertiv: 'power', liebert: 'power',
+  exagrid: 'backup-appliance', storeonce: 'backup-appliance', datto: 'backup-appliance', unitrends: 'backup-appliance', quantum: 'tape-library', overland: 'tape-library', tandberg: 'tape-library', qualstar: 'tape-library', sonicwall: 'firewall', watchguard: 'firewall', sophos: 'firewall', supermicro: 'server', hp: '', compaq: '', fujitsu: '', huawei: '', netgear: 'lan-switch', ubiquiti: 'lan-switch', eaton: 'power', vertiv: 'power', liebert: 'power',
 }
 
 interface Token { key: string; start: number; end: number; runStart: boolean; runEnd: boolean }
@@ -58,6 +58,10 @@ export class Matcher {
   private readonly vendors = new Map<string, Set<Product>>()
   private readonly shapes = new Map<string, Map<string, number>>() // vendor|shape -> category counts
   private readonly patterns = new Map<string, Map<string, number>>() // the look of a model code, whoever makes it
+  private readonly numbered: { letters: string; n: number; category: string }[] = [] // TS4300 is TS and 4300
+  private readonly codes = new Map<string, Product>() // the last letters of a licensed program number
+  private readonly long = new Set<string>() // names of one long word, which are the ones people misspell
+  private readonly misspelled = new Map<string, string | null>()
   private longest = 1
 
   constructor(readonly catalog: Catalog) {
@@ -69,10 +73,15 @@ export class Matcher {
       for (const t of p.machineTypes) this.types.set(t.toUpperCase(), p)
       for (const s of [bare, noVendor, ...(noVersion !== noVendor && /[a-z]{3}/i.test(noVersion) && !/\d/.test(noVersion) ? [noVersion] : []), ...p.aliases, ...p.machineTypes]) {
         if (s !== bare && !p.aliases.includes(s) && /^[a-z][a-z /-]*$/.test(s)) continue // "Manhattan warehouse management" without its maker is any warehouse system
+        if (s !== bare && !p.aliases.includes(s) && /^[A-Za-z]{1,2}$/.test(s)) continue // "Maxava HA" without its maker is any kind of high availability
         if (/^\d+$/.test(s) || !/[a-z]/i.test(s)) { if (!/-/.test(s)) continue } // a bare number is never a name
         this.add(s, p)
         if (p.aliases.includes(s) || s === bare) strong.set(keyOf(s), p)
       }
+      // "SAP ERP Central Component 6.0 (ECC, ...)": the short form in brackets is what people say. "the ICC product" is 5733-ICC
+      if (/^(?:application|database|file-object-storage|ha-dr|backup)$/.test(p.category)) for (const b of p.name.matchAll(/\(([^)]*)\)/g)) for (const w of b[1]!.split(/,\s*|\s+(?:or|and)\s+/)) if (/^[A-Z]{3,4}$/.test(w)) this.add(w, p)
+      for (const a of p.aliases) { const code = /^57\d\d-([A-Z]{3})$/.exec(a)?.[1]; if (code && p.category !== 'os') this.codes.set(code, p) }
+      for (const w of [...p.aliases, noVendor]) if (/^[a-z]{6,}$/i.test(w) && !EVERYDAY.has(w.toLowerCase()) && !TOO_GENERAL.has(w.toLowerCase())) this.long.add(w.toLowerCase())
       const model = /^FlashSystem (\d{4})$/.exec(noVendor)?.[1]
       if (model) this.add(`FS${model}`, p)
       // "Fortinet 600F" is how people say FortiGate 600F
@@ -80,6 +89,7 @@ export class Matcher {
       if (vendor.length > 1 && vendor !== 'generic' && vendor !== 'several') this.vendors.set(vendor, (this.vendors.get(vendor) ?? new Set()).add(p))
       this.addFamilies(p, noVendor)
       if (IS_BOX.test(p.category)) for (const w of new Set(p.aliases.flatMap((a) => a.split(/\s+/)).filter((x) => /^[A-Z]{1,4}-?\d{3,5}[A-Za-z]{0,3}$/.test(x)))) for (const k of new Set([pattern(w), pattern(w.replace(/[A-Za-z]+$/, ''))])) { const c = this.patterns.get(k) ?? new Map<string, number>(); c.set(p.category, (c.get(p.category) ?? 0) + 1); this.patterns.set(k, c) }
+      if (IS_BOX.test(p.category)) for (const a of p.aliases) { const m = /^([A-Z]{2,})(\d{4})$/.exec(a); if (m) this.numbered.push({ letters: m[1]!, n: +m[2]!, category: p.category }) }
       for (const a of [...p.aliases, ...p.machineTypes]) if (/\d/.test(a) && /^[A-Z][\w-]*$/i.test(a)) {
         const k = `${vendor}|${shape(a)}`, c = this.shapes.get(k) ?? new Map<string, number>()
         c.set(p.category, (c.get(p.category) ?? 0) + 1); this.shapes.set(k, c)
@@ -129,35 +139,71 @@ export class Matcher {
     const shouting = text.length > 12 && text === text.toUpperCase()
     for (let i = 0; i < toks.length; i++) {
       if (!toks[i]!.runStart) continue
-      let found: Hit | undefined, last = i
-      let key = ''
-      for (let j = i; j < toks.length && j - i < this.longest + 1; j++) {
-        const t = toks[j]!
-        if (j > i && !/^[\s\-_/.®™]{0,3}$/.test(text.slice(toks[j - 1]!.end, t.start))) break
-        key += t.key
-        const next = toks[j + 1], tailS = !t.runEnd && next?.key === 's' && next.runEnd && next.start === t.end
-        if (!t.runEnd && !tailS) continue
-        const end = tailS ? next!.end : t.end, raw = text.slice(toks[i]!.start, t.end)
-        let e = this.full.get(key), pluralWord = tailS
-        if (!e && t.runEnd && key.endsWith('s') && key.length > 4) { e = this.full.get(key.slice(0, -1)); pluralWord = !!e }
-        if (e && this.allowed(e.spellings, raw, text, toks[i]!.start, shouting)) {
-          found = hit(text, toks[i]!.start, end, [...e.products], pluralWord); last = tailS ? j + 1 : j
-          continue
-        }
-        const f = this.family.get(key) ?? (t.runEnd && key.endsWith('s') ? this.family.get(key.slice(0, -1)) : undefined)
-        if (f && !found?.product && /[A-Z0-9]/.test(raw) && (/\d/.test(raw) || !EVERYDAY.has(raw.toLowerCase()) || /^[A-Z]/.test(raw)) && (raw.length > 3 || /\d/.test(raw))) {
-          found = hit(text, toks[i]!.start, end, [...f], tailS || !this.family.has(key)); last = tailS ? j + 1 : j
-        }
-      }
+      let { found, last } = this.from(i, toks, text, shouting)
+      if (!found) ({ found, last } = this.spoken(i, toks, text, out.at(-1)))
+      // "IBM z16 A02": the library may list "IBM z16" and "z16 A02", and the longer of the two is what they own
+      const maker = found && toks[i]!.runEnd ? this.vendors.get(toks[i]!.key) : undefined, further = maker && toks[i + 1]?.runStart ? this.from(i + 1, toks, text, shouting) : undefined
+      if (found && further?.found && further.found.end > found.end && further.found.products.some((p) => maker!.has(p))) { found = hit(text, found.start, further.found.end, further.found.products, further.found.plural); last = further.last }
       if (found && this.anotherOf(found, text)) { i = last; continue }
       if (found) { const h = this.settle(found, text); if (h.products.length) out.push(h); i = last }
     }
     return joinParts(out, text)
   }
 
+  /** "V7k" is a V7000, and "server 2019" is Windows, unless it is somebody else's server. */
+  private spoken(i: number, toks: Token[], text: string, before: Hit | undefined): { found?: Hit; last: number } {
+    const at = toks[i]!.start, rest = text.slice(at), k = /^([A-Za-z]{1,4})(\d)k\b/.exec(rest), year = k ? null : /^server (20(?:08|12|16|19|22|25)(?: ?r2)?)\b(?!\s+(?:budget|refresh|project|plan|audit|renewal|migration))/i.exec(rest)
+    const e = k ? this.full.get(`${k[1]!.toLowerCase()}${k[2]}000`) : year && !(before && /^\s*$/.test(text.slice(before.end, at))) && !/\b(?:the|sql|exchange|sharepoint|project|web|app\w*|file|print|team|foundation|our|their|dynamics|biztalk|lync|dns|mail)\s+$/i.test(text.slice(0, at)) ? this.full.get(keyOf(`Windows Server ${year[1]}`)) ?? this.full.get('windowsserver') : undefined
+    if (!e || e.products.size !== 1) return { last: i }
+    const end = at + (k ?? year)![0].length
+    return { found: hit(text, at, end, [...e.products], false), last: toks.findLastIndex((t) => t.start < end) }
+  }
+
+  /** The longest name that starts at one word. */
+  private from(i: number, toks: Token[], text: string, shouting: boolean): { found?: Hit; last: number } {
+    let found: Hit | undefined, last = i
+    let key = ''
+    for (let j = i; j < toks.length && j - i < this.longest + 1; j++) {
+      const t = toks[j]!
+      if (j > i && t.key === 'model' && t.runStart && t.runEnd && /^\s*\(?$/.test(text.slice(toks[j - 1]!.end, t.start)) && toks[j + 1]) continue // "z15 (Model T02)"
+      if (j > i && !/^[\s\-_/.®™]{0,3}$/.test(text.slice(toks[j - 1]!.end, t.start))) break
+      key += t.key
+      const next = toks[j + 1], tailS = !t.runEnd && next?.key === 's' && next.runEnd && next.start === t.end
+      if (!t.runEnd && !tailS) continue
+      const end = (tailS ? next!.end : t.end) + Number(text[t.end] === ')' && /\(model /i.test(text.slice(toks[i]!.start, t.end))), raw = text.slice(toks[i]!.start, t.end)
+      let e = this.full.get(key), pluralWord = tailS
+      if (!e && t.runEnd && key.endsWith('s') && key.length > 4) { e = this.full.get(key.slice(0, -1)); pluralWord = !!e }
+      if (e && this.allowed(e.spellings, raw, text, toks[i]!.start, shouting)) {
+        found = hit(text, toks[i]!.start, end, [...e.products], pluralWord); last = tailS ? j + 1 : j
+        continue
+      }
+      const slip = !e && !found && j === i && t.runEnd ? this.spelledRight(key) : undefined
+      if (slip) { found = hit(text, t.start, t.end, [...this.full.get(slip)!.products], false); last = j; continue }
+      const code = !e && !found && j === i && t.runEnd && /^[A-Z]{3}$/.test(raw) && /^\s+(?:product|software|licen[cs]ed program|lpp)\b/i.test(text.slice(t.end)) ? this.codes.get(raw) : undefined
+      if (code) { found = hit(text, t.start, t.end, [code], false); last = j; continue }
+      const f = this.family.get(key) ?? (t.runEnd && key.endsWith('s') ? this.family.get(key.slice(0, -1)) : undefined)
+      if (f && !found?.product && /[A-Z0-9]/.test(raw) && (/\d/.test(raw) || !EVERYDAY.has(raw.toLowerCase()) || /^[A-Z]/.test(raw)) && (raw.length > 3 || /\d/.test(raw))) {
+        found = hit(text, toks[i]!.start, end, [...f], tailS || !this.family.has(key)); last = tailS ? j + 1 : j
+      }
+    }
+    return { found, last }
+  }
+
+  /** "rubrick", "commvalt", "storwise" would each be one slip away from a name. Only long words, and only slips that leave the first letter alone. */
+  private spelledRight(word: string): string | undefined {
+    if (word.length < 6 || !/^[a-z]+$/.test(word) || this.family.has(word) || this.vendors.has(word) || REAL_WORDS.has(word)) return undefined
+    const had = this.misspelled.get(word)
+    if (had !== undefined) return had ?? undefined
+    const near = [...this.long].filter((w) => w[0] === word[0] && Math.abs(w.length - word.length) < 2 && oneSlip(word, w) && this.full.get(w)?.products.size === 1)
+    this.misspelled.set(word, near.length === 1 ? near[0]! : null)
+    return near.length === 1 ? near[0] : undefined
+  }
+
   /** "Veritas" made NetBackup, and "Veritas Cluster Server" is something else: a former maker's name says nothing once another name follows it. */
   private anotherOf(h: Hit, text: string): boolean {
-    const word = h.text.toLowerCase()
+    const word = h.text.toLowerCase(), rest = text.slice(h.end)
+    if (/citrix$/.test(word) && /^\s+(?:adc|netscaler|sd-?wan|gateway|sharefile)\b/i.test(rest)) return true // Citrix makes load balancers as well
+    if (/proxmox(?: ve)?$/.test(word) && /^\s+(?:backup|mail)\b/i.test(rest)) return true
     return !!h.product && /^[a-z]+$/.test(word) && !this.full.has(keyOf(word)) && !plain(h.product.name).toLowerCase().split(/\W+/).includes(word) && /^\s+[A-Z][A-Za-z]/.test(text.slice(h.end))
   }
 
@@ -193,15 +239,20 @@ export class Matcher {
     // "AD server" is Active Directory, "the ad server" shows advertisements
     if (raw.split(/[\s/-]+/).some((w) => /^[A-Z]?[a-z]+$/.test(w) && w.length <= 3 && EVERYDAY.has(w.toLowerCase()) && [...spellings].every((s) => s.split(/[\s/-]+/).includes(w.toUpperCase())))) return false
     const single = /^[a-z]+$/i.test(raw)
+    if (raw === 'windows' && /^\s+(?:server\b|20\d\d\b|vms?\b|virtual|guests?\b|lpars?\b)/i.test(text.slice(at + 7))) return true
     if (single && EVERYDAY.has(lower)) return exact && !shouting && !(opensSentence(text, at) && /^[A-Z][a-z]/.test(raw) && !/^(Windows|Oracle|Epic|Splunk)$/.test(raw))
+    if (raw === 'ECC' && (/\b(?:[GT]B|DDR\d?)\s*$/.test(text.slice(0, at)) || /^\s+(?:memory|ram|dimms?|ddr)/i.test(text.slice(at + 3)))) return false // error correction in memory, not SAP
     if (single && raw.length <= 3) return exact || (raw === lower && [...spellings].some((s) => s.toLowerCase() === lower && s === s.toUpperCase()) && !EVERYDAY.has(lower))
     return true
   }
 
   /** "R7515" looks like the servers the library holds, "PA-850" like its firewalls. Nothing is said when the pattern fits several kinds. */
   kindOfModel(code: string): string | undefined {
+    // "TS3200" sits between the TS4300 and the TS7770, and the TS4300 is nearer
+    const [, letters, digits] = /^([A-Za-z]{2,})(\d{4})/.exec(code) ?? [], near = letters ? this.numbered.filter((x) => x.letters === letters.toUpperCase()).sort((a, b) => Math.abs(a.n - +digits!) - Math.abs(b.n - +digits!)) : []
+    if (near[0] && new Set(near.map((x) => x.category)).size > 1) return near[0].category
     const seen = this.patterns.get(pattern(code)) ?? this.patterns.get(pattern(code.replace(/[A-Za-z]+$/, ''))), all = [...(seen ?? [])].sort((a, b) => b[1] - a[1]), sum = all.reduce((n, [, k]) => n + k, 0)
-    return all[0] && all[0][1] / sum >= 0.75 ? all[0][0] : undefined
+    return all[0] && all[0][1] / sum >= 0.75 ? all[0][0] : near[0]?.category
   }
   /** The library lists blades under the chassis they slide into. Eight blades are not eight chassis. */
   isBladeOf(p: Product, words: string): boolean {
@@ -238,6 +289,16 @@ function joinParts(hits: Hit[], text: string): Hit[] {
 const IS_BOX = /^(?:server|mainframe|storage-|file-object|san-|lan-|tape-library|virtual-tape|backup-appliance|router|firewall)/
 const strongFor = (p: Product, key: string) => p.aliases.some((a) => keyOf(a) === key) || keyOf(plain(p.name)) === key
 /** Short prefixes say little, so the number of digits counts; "PA-" and "SR" speak for themselves. */
+/** Ordinary words that happen to be one letter away from a product. */
+const REAL_WORDS = new Set('instant instants citric spunk veritable coherent cohesive comprised mirrored'.split(' '))
+/** One letter dropped, added, doubled or swapped with its neighbor, or k, c and ck mixed up. A plural is not a slip. */
+function oneSlip(a: string, b: string): boolean {
+  if (a === `${b}s` || b === `${a}s`) return false
+  let i = 0
+  while (i < a.length && a[i] === b[i]) i++
+  const x = a.slice(i), y = b.slice(i)
+  return a.length === b.length ? (x.slice(2) === y.slice(2) && x[0] === y[1] && x[1] === y[0]) || (x.slice(1) === y.slice(1) && /^(?:ck|kc|sz|zs|iy|yi|ei|ie|ae|ea)$/.test(`${x[0]}${y[0]}`)) : a.length > b.length ? x.slice(1) === y : x === y.slice(1)
+}
 const pattern = (s: string) => s.replace(/\d+/, (n) => (/^[A-Z]{2,}/.test(s) ? '#' : '#'.repeat(n.length)))
 const shape = (s: string) => s.toUpperCase().replace(/\d/g, '#')
 const opensSentence = (text: string, at: number) => /(^|[.!?:]\s+|^\s*[-*]\s*)$/.test(text.slice(0, at))

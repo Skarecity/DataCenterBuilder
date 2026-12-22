@@ -15,7 +15,7 @@ export const isApp = (p: Product) => RUNS.has(p.category)
 const PLAIN: [RegExp, string][] = [
   [/\bwarehouse management(?: system)?\b|\bWMS\b/, 'Warehouse management'], [/\bpayroll\b/i, 'Payroll'], [/\bCRM\b/, 'CRM'], [/\b(?:EMR|EHR|electronic (?:health|medical) records?)\b/, 'Electronic health records'],
   [/\bMES\b|\bmanufacturing execution\b/, 'Manufacturing execution'], [/\bpoint of sale\b|\bPOS\b/, 'Point of sale'], [/\be-?commerce\b|\bweb ?(?:store|shop)\b/i, 'Web store'], [/\bbilling\b(?! (?:cycle|address))/i, 'Billing'], [/\bclaims(?: system| processing)?\b/i, 'Claims'],
-  [/\bgeneral ledger\b|\bfinance system\b/i, 'Finance system'], [/\bdata warehouse\b/i, 'Data warehouse'], [/\bfile (?:server|shares?|services?)\b/i, 'File services'], [/\bExchange\b(?! rate)|\be-?mail server\b/, 'Email'], [/\bCitrix\b/, 'Citrix'], [/\bSharePoint\b/i, 'SharePoint'],
+  [/\bgeneral ledger\b|\bfinance system\b/i, 'Finance system'], [/\bdata warehouse\b/i, 'Data warehouse'], [/\bfile (?:server|shares?|services?)\b/i, 'File services'], [/\bExchange\b(?! rate)|\be-?mail server\b/, 'Email'], [/\bCitrix\b(?!\s+(?:ADC|NetScaler|SD-?WAN|Gateway))/i, 'Citrix'], [/\bSharePoint\b/i, 'SharePoint'],
   [/\bEDI\b/, 'EDI'], [/\border entry\b/i, 'Order entry'], [/\bPACS\b/, 'Medical imaging (PACS)'], [/\b(?:card|payments?) (?:processing|switch|system|authori[sz]ation)\b/i, 'Card and payment processing'], [/\bonline banking\b/i, 'Online banking'], [/\bmobile banking\b/i, 'Mobile banking'],
   [/\bSAP\b/, 'SAP'], [/\bSQL Server\b/i, 'Microsoft SQL Server'], [/\bERP\b/, 'ERP'], [/\bSolution Manager\b/, 'SAP Solution Manager'],
 ]
@@ -61,6 +61,7 @@ export function appVersion(text: string, h: Hit): string | undefined {
   const at = text.slice(h.start, h.end + 26)
   const tail = at.slice(Math.max(0, h.text.search(/\s[vA-Z]?\d/) < 0 ? h.text.length : h.text.search(/\s[vA-Z]?\d/)))
   const m = /^[\s,(]*(?:enterpriseone |database |release |version |rel\.? |v|r)?\s*(A?\d+(?:\.\d+)*(?:[a-z]\b)?(?: ?R2)?(?:\s*(?:SPS?|EHP|TL|TR|FP)\s?\d+)?)(?!\.?\d|[\w%]|\s*(?:x|TB|GB|MB|cores?|c|LPARs?|partitions?|VMs?|users?|years?|days?|hours?|hrs?|min\w*|servers?|sites?|km|miles?|nodes?|databases|instances?)\b)/i.exec(tail)
+  if (m && /^\s*,/.test(tail) && !/^\s*(?:$|[,.;)])/.test(tail.slice(m[0].length))) return undefined // "Oracle, 2 Windows VMs"
   return m?.[1]?.replace(/\s+/g, ' ')
 }
 
@@ -100,6 +101,7 @@ function fitsOs(d: Draft, product: Product, p: DPartition): boolean {
   const os = p.osId ? d.catalog.nameOf(p.osId) : '', list = product.compat.filter((c) => d.catalog.product(c.with)?.category === 'os')
   if (!os || list.some((c) => c.with === p.osId && c.support !== 'unsupported')) return true
   if (/\bIBM i\b/.test(product.name)) return /\bIBM i\b/.test(os)
+  if (/\bz\/(?:OS|VM|VSE)\b/.test(os) && product.compat.some((c) => c.support !== 'unsupported' && d.catalog.product(c.with)?.category === 'mainframe')) return true // it runs on IBM Z, whatever system is listed
   return !(/\bz\/(?:OS|VM|VSE)\b/.test(os) && (list.length > 0 || /\b(?:Windows|UNIX|LUW)\b/.test(product.name)))
 }
 export function fitted(d: Draft, a: AppMention, parts: DPartition[]): AppMention {
@@ -134,10 +136,10 @@ export function appOn(d: Draft, text: string, parts: DPartition[], device: DDevi
 }
 
 /** A partition nobody named, but which must exist because something runs on the machine. */
-export function standIn(d: Draft, device: DDevice, line: Line, origin: string): DPartition {
-  const had = d.partitions.find((p) => p.device === device && !p.named && p.kind !== 'vios')
+export function standIn(d: Draft, device: DDevice, line: Line, origin: string, own?: string): DPartition {
+  const had = own ? undefined : d.partitions.find((p) => p.device === device && !p.named && p.kind !== 'vios')
   if (had) return had
-  const arch = d.archOf(device), p = d.partition({ said: `${device.name} partition`, device, kind: arch === 'x86' ? 'bare-metal' : d.is(device, 'cloud-compute') ? 'cloud-instance' : 'lpar', origin, line: line.n })
+  const arch = d.archOf(device), p = d.partition({ said: own ?? `${device.name} partition`, device, kind: d.hypervised.has(device) ? 'vm' : arch === 'x86' ? 'bare-metal' : d.is(device, 'cloud-compute') ? 'cloud-instance' : 'lpar', origin, line: line.n })
   d.assume(p, 'name', p.name, `nobody named the partition on ${device.name}`)
   return p
 }

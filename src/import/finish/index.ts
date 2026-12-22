@@ -6,6 +6,8 @@ import { purposeOf } from '../formats/format'
 import { familyOf } from '../notes/techniques'
 import { listing } from '../text'
 import { workFromNotes } from './jobs'
+import { settleDistances } from './distance'
+import { settleEditions } from './editions'
 import { nameApart, settleSites } from './sites'
 import { attachStorage } from './storage'
 
@@ -24,7 +26,9 @@ export function finish(d: Draft): DSite {
   placeApps(d)
   addVios(d)
   attachStorage(d)
+  settleEditions(d)
   settleCopies(d, main)
+  settleDistances(d, main)
   cableSan(d)
   cableLan(d)
   cableSites(d, main)

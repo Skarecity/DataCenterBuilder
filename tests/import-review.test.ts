@@ -119,7 +119,7 @@ describe('copies of virtual machines are not copies of a database', () => {
   })
   it('freight names the technique and leaves the domain controller alone', () => {
     const r = sample('freight'), p = r.env.protections.find((x) => x.name === 'vSphere Replication')!
-    expect([p.kind, r.env.devices.find((x) => x.id === p.fromDeviceId)!.name, r.env.devices.find((x) => x.id === p.toDeviceId)!.name]).toEqual(['async-mirror', 'FlashArray//X70', 'PowerStore'])
+    expect([p.kind, r.env.devices.find((x) => x.id === p.fromDeviceId)!.name, r.env.devices.find((x) => x.id === p.toDeviceId)!.name]).toEqual(['async-mirror', 'FlashArray//X70', 'PowerStore 1200T'])
     expect(said(r)).toMatch(/vSphere Replication: [^\n]*disks/)
   })
 })

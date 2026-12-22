@@ -35,7 +35,7 @@ export function questions(d: Draft, main: DSite): string[] {
   const own = d.sites.filter((s) => s.kind !== 'cloud').length
   if (d.siteCount && d.siteCount > own) ask(1, `The notes say there are ${d.siteCount} sites, but only ${own === 1 ? 'one is' : `${own} are`} described. What runs at the ${d.siteCount - own === 1 ? 'other' : 'others'}?`)
   if (backups.some((p) => p.kind === 'backup-tape' && p.offline && p.offsiteEveryMin === undefined)) ask(4, 'How often do the tapes leave the building? After losing the site, the newest usable copy is the last one that left.')
-  for (const s of d.sites) if (s.kind === 'cloud' && s.role === 'cloud' && !parts.some((p) => p.device?.site === s)) ask(5, `What runs in ${s.name}, does anything on site depend on it, and who backs it up?`)
+  for (const s of d.sites) if (s.kind === 'cloud' && s.role === 'cloud' && !parts.some((p) => p.device?.site === s) && !(backups.some((p) => p.toSite === s) && !d.devices.some((x) => x.site === s))) ask(5, `What runs in ${s.name}, does anything on site depend on it, and who backs it up?`)
   if (!d.tests.length && d.vagueTest) ask(4, 'When exactly was recovery last tested, and did it meet the times the business needs?')
   else if (!d.tests.length && (backups.length || crossing.length)) ask(3, crossing.length || second.length ? 'When did you last run a full recovery test, how long did it take, and what did not work?' : 'When did you last restore a whole system from backup, and how long did it take?')
   else if (d.tests.length && d.tests.every((t) => t.at === 'never')) ask(3, 'Recovery has never been tested. What would have to be true for a test to happen this year?')

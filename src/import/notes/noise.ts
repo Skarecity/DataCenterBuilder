@@ -16,7 +16,7 @@ const TITLE = /\b(?:account (?:executive|manager|rep\w*)|sales|director|manager|
 
 export function isNoise(line: string, afterSignOff: boolean): boolean {
   const t = line.trim().replace(/^[-*\u2022>\s]+/, '')
-  if (!/[\p{L}\p{N}]/u.test(t)) return true
+  if (!/[\p{L}\p{N}]/u.test(t) || /^(?:my |some |quick |rough |raw )?notes?\s*:?$/i.test(t)) return true
   if (LINES.some((re) => re.test(t))) return !CHAT.test(t) || !EQUIPMENT.test(t)
   if (!afterSignOff || EQUIPMENT.test(t)) return false
   // name, job title, company and address under a sign-off

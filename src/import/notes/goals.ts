@@ -1,5 +1,5 @@
 import type { Draft } from '../draft'
-import { COUNT_WORD, span, toMinutes, UNIT } from '../text'
+import { cap, COUNT_WORD, span, toMinutes, UNIT } from '../text'
 import type { DWorkload } from '../types'
 import { appsIn } from './apps'
 import { say, type Sentence } from './sentences'
@@ -17,8 +17,10 @@ const RPO = [
 const RTO = [
   new RegExp(String.raw`\bRTO\b[^.;]{0,30}?${VALUE}\s*-?\s*(${UNIT})\b`, 'i'), new RegExp(String.raw`\b${VALUE}\s*-?\s*(${UNIT})\s+RTO\b`, 'i'),
   new RegExp(String.raw`\b(?:be |survive |tolerate |stand |live with |afford )(?:down|offline|out|without (?:it|the system)|an outage)\s*(?:for |of |more than |longer than |up to |at most |about |around |max(?:imum)?(?: of)? |a max(?:imum)? of |only |~)*${VALUE}\s*-?\s*(${UNIT})\b`, 'i'),
-  new RegExp(String.raw`\b(?:back|running|recovered?|restored?|up)\s+(?:again |up |and running )*(?:with)?in\s+${VALUE}\s*-?\s*(${UNIT})\b`, 'i'), new RegExp(String.raw`\b${VALUE}\s*-?\s*(${UNIT})\s+(?:of\s+)?(?:downtime|outage)\b`, 'i'),
+  new RegExp(String.raw`\b(?:back|running|recovered?|restored?|up|flowing|working|live|going|available|operational|in service)\s+(?:again |up |online |on ?line |and running |to normal )*(?:(?:with)?in|inside(?: of)?|under|in under)\s+(?:at most |about |no more than )?${VALUE}\s*-?\s*(${UNIT})\b`, 'i'), new RegExp(String.raw`\b${VALUE}\s*-?\s*(${UNIT})\s+(?:of\s+)?(?:downtime|outage)\b`, 'i'),
 ]
+/** "a Recovery Time Objective of eight (8) hours" is "a RTO of 8 hours". */
+const plainly = (t: string) => t.replace(/\brecovery[- ]time(?:[- ](?:objectives?|targets?|goals?))?\b/gi, 'RTO').replace(/\brecovery[- ]point(?:[- ](?:objectives?|targets?|goals?))?\b/gi, 'RPO').replace(/\bRTO\s*\(RTO\)/g, 'RTO').replace(/\bRPO\s*\(RPO\)/g, 'RPO').replace(new RegExp(String.raw`\b(?:${COUNT_WORD}|[a-z]+(?:-[a-z]+)?)\s*\((\d+)\)(?=\s*(?:${UNIT})\b)`, 'gi'), '$1')
 const ACHIEVED = /\b(?:passed|completed|test|took|takes|taking|last (?:time|year|month|week|spring|summer|autumn|fall|winter)|(?:was|were|got)\s+(?:\w+\s+)?(?:restored|recovered|back)|actual(?:ly)?|measured|in the test|during the test)\b/i
 
 const BOTH = new RegExp(String.raw`(?<![\w/])${VALUE}\s*(${UNIT})\s*\/\s*${VALUE}\s*(${UNIT})\b(?:\s+(?:for|on)\s+(?:the\s+)?([\w &-]+?)(?=[,.;)]|$|\s+and\b))?`, 'gi')
@@ -37,13 +39,25 @@ function pairs(d: Draft, s: Sentence): boolean {
   return found.length > 0
 }
 
+/** "The dispatch system has a RTO of 2 hours": nobody says what product it is, but the business depends on it and it runs somewhere here. */
+const NAMELESS = /\b(?:[Tt]he|[Oo]ur|[Tt]heir|[Aa]n?)\s+((?:(?!(?:whole|entire|main|new|old|current|existing|production|primary|other|same|dr|disaster|recovery|backup|operating|power|storage|critical|core|this|that|first|second|last|computer|it|and|or|of|for)\s)[A-Za-z][\w-]*\s+){1,3})(system|application|app|platform)\s+(?:has|have|needs?|must|requires?|is|shall|should|can(?:not|'t)?|wants?)\b/
+function nameless(d: Draft, s: Sentence, t: string): DWorkload | undefined {
+  const m = NAMELESS.exec(t)
+  if (!m || s.base !== 'is' || d.matcher.scan(m[1]!).length || !d.devices.some((x) => d.is(x, 'server', 'mainframe', 'cloud-compute'))) return undefined
+  const name = cap(`${m[1]!.trim()} ${/^app/i.test(m[2]!) ? 'application' : m[2]!}`), w = d.workload(name)
+  if (!w.members.length && !d.unplaced.some((x) => x.app.name === name)) d.unplaced.push({ app: { start: 0, end: 0, text: name, name, tier: 'all', stance: 'is', kind: 'app' }, line: s.line, origin: s.text })
+  return w
+}
+
 export function readTargets(d: Draft, s: Sentence) {
-  const t = s.text
   if (pairs(d, s)) return
+  const t = plainly(s.text)
   const find = (list: RegExp[]) => { for (const re of list) { const m = re.exec(t); if (m) { const v = minutes(m[1]!, m[2]!); if (v !== undefined) return { v, at: m.index } } } return undefined }
   let rpo = find(RPO)?.v
   if (rpo === undefined && /\b(?:RPO\b[^.;,]{0,12}\b(?:zero|0|none)\b|zero (?:data loss|RPO)|(?:no|without) (?:data loss|lost (?:data|transactions?|orders?|work|records?)|losing (?:any|a|data))|(?:cannot|can't|can ?not) lose (?:any|a single|anything))/i.test(t)) rpo = 0
-  const rto = find(RTO)
+  // "ECC: next day is fine"
+  const nextDay = /\bRTO\b[^.;]{0,24}\bnext (?:business |working )?day\b|^[^:.]{2,40}:\s*(?:the )?next (?:business |working )?day\b|\bnext (?:business |working )?day (?:is|would be|will be) (?:fine|ok|okay|acceptable|good enough|soon enough|enough)\b|\b(?:back|up|running|restored) (?:by )?(?:the )?next (?:business |working )?day\b/i.exec(t)
+  const rto = find(RTO) ?? (nextDay ? { v: 1440, at: nextDay.index } : undefined)
   // "It took 3 hours; the business wants one."
   const wish = d.took && s.line.n - d.took.line < 2 ? new RegExp(String.raw`\b(?:wants?|needs?|expects?|asks? for|target is|goal is|should be)\s+(?:it\s+)?(?:in\s+|under\s+)?(\d+|${COUNT_WORD})\s*[.!]?$`, 'i').exec(t)?.[1] : undefined
   const real = wish ? toMinutes(wish, d.took!.unit) : rto && !/\bRTO\b/i.test(t) && ACHIEVED.test(t) ? undefined : rto?.v
@@ -51,7 +65,8 @@ export function readTargets(d: Draft, s: Sentence) {
   // a delay quoted for a mirror describes the mirror, not what the business needs
   if (rpo !== undefined && real === undefined && !/\b(?:need|want|target|require|goal|business|they say|must|should|only|can|lose)\b/i.test(t) && copiesIn(d, t, d.matcher.scan(t), s.base).some((c) => c.stance === 'is' && c.layer !== 'backup')) return
   const apps = appsIn(d, t).filter((a) => a.stance !== 'no'), named = d.workloads.filter((w) => apps.some((a) => a.name === w.name) || (w.name.length > 5 && t.toLowerCase().includes(w.name.toLowerCase()))), parts = d.workloads.filter((w) => w.members.some((m) => s.partitions.includes(m.partition)))
-  const on: DWorkload[] = named.length ? named : parts
+  const called = named.length || parts.length || apps.length || /\b(?:need|want|target|require|RTO|RPO|must|should|can|lose)\b/i.test(t) === false ? undefined : nameless(d, s, t)
+  const on: DWorkload[] = named.length ? named : parts.length ? parts : called ? [called] : []
   // how long the development system may be down is not what the business needs
   if (!named.length && s.partitions.length && s.partitions.every((p) => /^(?:development|test)$/.test(p.purpose ?? ''))) { d.notes.push(t.trim()); say(s, `Kept as a note: a target for ${s.partitions.map((p) => p.name).join(', ')} only`); return }
   d.targets.push({ workloads: on, rpoMin: rpo, rtoMin: real, line: s.line.n, origin: t })

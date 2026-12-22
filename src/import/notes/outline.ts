@@ -30,7 +30,7 @@ export function receivingEnd(d: Draft, all: Sentence[]) {
   const open = d.sites.filter((x) => x.kind !== 'cloud')
   if (!open.length || open.some((x) => x.roleSaid)) return
   if (open.length === 1) { // "vSphere Replication to the colo in Akron" is all that is said about places, so Akron is where the copies are
-    const site = open[0]!, sent = all.find((s) => [...site.aka].some((w) => w.length > 2 && new RegExp(String.raw`${COPIES}[^.;,]{0,30}?\b(?:to|into)\s+(?:(?:an?|the|our|their|another)\s+)?(?:(?:second|other|remote)\s+)?(?:(?:colo\w*|data ?cent(?:er|re)|site|facility|location|building|room)\s+(?:in|at)\s+)?${w.replace(/[^\p{L}\p{N}]/gu, '')}\b`, 'iu').test(s.text) && stanceOf(s.text, s.text.toLowerCase().indexOf(w), s.text.length, s.base) === 'is'))
+    const site = open[0]!, sent = all.find((s) => [...site.aka].some((w) => w.length > 2 && new RegExp(String.raw`${COPIES}[^.;,]{0,30}?\b(?:to|into)\s+(?:(?:an?|the|our|their|another|its)\s+)?(?:(?:second|other|remote|identical|matching|twin)\s+)?(?:(?:(?<=\b(?:second|other|another|identical|matching|twin)\s)[\w-]+|(?:[\w-]+\s+){0,2}[\w-]*\d[\w-]*)\s+(?:in|at)\s+(?:the\s+)?)?(?:(?:colo\w*|data ?cent(?:er|re)|site|facility|location|building|room)\s+(?:in|at)\s+)?${w.replace(/[^\p{L}\p{N}]/gu, '')}\b`, 'iu').test(s.text) && stanceOf(s.text, s.text.toLowerCase().indexOf(w), s.text.length, s.base) === 'is'))
     if (!sent) return
     site.role = 'dr'; site.roleSaid = true
     d.assume(site, 'role', 'recovery site', 'copies are sent there, and the text does not say what else is there')

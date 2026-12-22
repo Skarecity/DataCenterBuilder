@@ -44,7 +44,7 @@ export function readAsides(d: Draft, s: Sentence, last: Last) {
   }
   const direct = /\b(?:direct(?:ly)?[- ](?:attach\w*|connect\w*|cabled)|cabled straight)\b(?!\s+tape)/i.exec(t)
   if (direct && !/\btapes?\b/i.test(t) && stanceOf(t, direct.index, direct.index + direct[0].length, s.base) === 'is') { d.direct = true; say(s, 'Servers are cabled straight into the storage') }
-  const vsan = /\bv-?san\b|\bstorage spaces direct\b/i.exec(t)
+  const vsan = /\bv-?san\b(?!s?\s*(?:id\s*)?#?\d+\b(?!\.|\s*(?:hosts?|nodes?)))|\bstorage spaces direct\b/i.exec(t)
   if (vsan && stanceOf(t, vsan.index, vsan.index + vsan[0].length, s.base) === 'is') { // the hosts pool their own disks
     const here = s.devices.filter((x) => d.archOf(x) === 'x86'), hosts = here.length ? here : (last.group ?? []).filter((x) => d.archOf(x) === 'x86')
     for (const x of hosts) d.ownDisks.add(x)

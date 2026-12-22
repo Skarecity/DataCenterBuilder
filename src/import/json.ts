@@ -4,6 +4,7 @@ import { checkReferences, Environment } from '@/model/environment'
 import { complete, type Circuit } from './complete'
 import { matcherFor, type Matcher } from './matcher'
 import { isMachine } from './notes/machines'
+import { stanceOf } from './notes/stance'
 import { repair, type Repairs } from './repair'
 import { shape } from './shape'
 import { osLevel } from './formats/format'
@@ -213,10 +214,20 @@ function model(m: Matcher, label: string, want: (p: Product) => boolean) {
   return read.reduce((best, x) => (x.left < best.left ? x : best)).hit
 }
 
-/** Matches the client's words to the library, which the assistant could not see. */
 /** "Oracle", "Oracle 19c" or "Oracle RAC" in a list of software is the database. Oracle's other products are called by their own names. */
 const ORACLE = /^oracle(?:\s+(?:db|rac|real application clusters?|ee|se2?|enterprise|standard|edition|\d{1,2}(?:\.\d+)*(?:c|g|ai|i)?(?:r2)?))*(?:\s*\([^)]*\))?$/i
 
+/** "BRMS to TS4300" is made by BRMS. The machine a copy lands on is never what makes it, unless it is a backup appliance that does both. */
+function copier(m: Matcher, name: string, origin: string): Product | undefined {
+  const lead = name.split(/\s(?:to|into|onto|on|at|in)\s|\s*(?:->|\u2192)\s*/i)[0]!, makes = (y: Product) => y.category === 'backup' || y.category === 'ha-dr'
+  const own = (y: Product) => !isMachine(y) && !y.physical && y.category !== 'cloud-provider'
+  const named = m.best(name, makes)?.product ?? m.best(name, own)?.product ?? m.best(lead, (y) => /^(?:backup-appliance|virtual-tape)$/.test(y.category))?.product ?? m.best(name, (y) => /rubrik|cohesity/.test(y.id))?.product
+  if (named) return named
+  const said = [...new Set(m.scan(origin).flatMap((h) => (h.product && makes(h.product) && stanceOf(origin, h.start, h.end) === 'is' ? [h.product] : [])))]
+  return said.length === 1 ? said[0] : undefined
+}
+
+/** Matches the client's words to the library, which the assistant could not see. */
 function recognise(env: Loose, catalog: Catalog) {
   const m = matcherFor(catalog)
   for (const s of env.sites!) {
@@ -232,12 +243,13 @@ function recognise(env: Loose, catalog: Catalog) {
   for (const p of env.partitions!) {
     if (p.osId && !catalog.product(String(p.osId))) { p.osVersion = `${p.osId} ${p.osVersion ?? ''}`.trim(); delete p.osId }
     const said = String(p.osVersion ?? ''), h = said && !p.osId ? m.best(said, (y) => y.category === 'os' || /virtual i\/o server/i.test(y.name)) : undefined
-    if (h?.product) { p.osId = h.product.id; const v = osLevel(said) ?? /\b(\d{2,4}(?: ?R2)?)\b/.exec(said)?.[1]; if (v) p.osVersion = v; else delete p.osVersion }
+    if (h?.product) { p.osId = h.product.id; const v = osLevel(said) ?? /\b(\d{1,4}(?: ?SP\d+)?(?: ?R2)?)\b/.exec(said.slice(h.end))?.[1] ?? /\s(\d{1,4}(?: ?SP\d+)?(?: ?R2)?)\b/.exec(said)?.[1]; if (v) p.osVersion = v; else delete p.osVersion }
+    p.kind ??= p.osId === 'ibm-vios' ? 'vios' : ['ibm-i', 'ibm-aix', 'ibm-zos'].includes(String(p.osId)) ? 'lpar' : 'vm'
   }
   for (const k of ['workloads', 'protections', 'software']) for (const x of env[k]!) {
     if (x.productId && !catalog.product(String(x.productId))) { if (k === 'software') x.label ??= x.productId; delete x.productId }
-    const said = String(x.label ?? x.name ?? ''), h = x.productId ? undefined : m.best(k === 'software' && ORACLE.test(said) ? 'Oracle Database' : said)
-    if (h?.product) { x.productId = h.product.id; if (k === 'software') delete x.label }
+    const said = String(x.label ?? x.name ?? ''), hit = x.productId ? undefined : k === 'protections' ? copier(m, said, String(x.origin ?? '')) : m.best(k === 'software' && ORACLE.test(said) ? 'Oracle Database' : said)?.product
+    if (hit) { x.productId = hit.id; if (k === 'software') delete x.label }
     const on = x.on as Item | undefined, runs = env.partitions!.filter((p) => on?.kind === 'partition' ? p.id === on.id : on?.kind === 'device' ? p.deviceId === on.id : true)
     if (x.productId === 'ibm-db2' && runs.length && runs.every((p) => p.osId === 'ibm-zos')) x.productId = 'ibm-db2-zos' // on a mainframe "DB2" is another product
   }

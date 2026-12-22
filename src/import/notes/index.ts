@@ -8,12 +8,15 @@ import { capacityIn, configIn, coresIn, memoryIn } from './figures'
 import { CHANGED, pointedAt, pronoun, reviseMachine, soleSystem } from './later'
 import { leftovers } from './leftovers'
 import { readTargets, readTests } from './goals'
-import { readMachines, machinesIn, isMachine, type Last } from './machines'
+import { readMachines, type Last } from './machines'
+import { isMachine, machinesIn } from './mentions'
 import { isNoise, isSignOff } from './noise'
 import { namesIn } from './names'
 import { readPartitions, survey, versionAfter } from './partitions'
 import { outline, receivingEnd } from './outline'
 import { headingPlace, placesIn, readPlaces } from './places'
+import { headOffice } from './towns'
+import { leftBehind, SHUT } from './vacated'
 import { isGeneral, say, toPieces, type Heading, type Sentence } from './sentences'
 import { readRoom, readSoftware, settleHypervisor } from './software'
 import { labelStance, stanceOf, type Stance } from './stance'
@@ -39,8 +42,10 @@ export interface Noted { sentences: Sentence[]; siteAt(line: number): DSite | un
 export function readHeadings(d: Draft, lines: Line[]): { pieces: ReturnType<typeof toPieces>; siteAt: (line: number) => DSite | undefined } {
   const isProduct = (t: string) => d.matcher.scan(t).some((h) => h.product && isMachine(h.product)) || /\d+\s*(?:x|TB|GB|cores?)\b/i.test(t)
   const pieces = toPieces(lines, isProduct), marks: { line: number; site?: DSite }[] = []
-  for (const p of pieces) if ('heading' in p) {
-    const h = p.heading
+  for (const p of pieces) if ('sentence' in p) for (const name of leftBehind(p.sentence.text)) d.vacated.add(squash(name))
+  for (const [i, p] of pieces.entries()) if ('heading' in p) {
+    const h = p.heading, next = pieces[i + 1]
+    if (next && 'sentence' in next && SHUT.test(next.sentence.text) && !d.matcher.scan(h.text).length) { h.closed = true; marks.push({ line: h.line.n }); d.read(h.line.n, h.line.text, `Closed, so not drawn: ${h.text}`); d.read(next.sentence.line.n, next.sentence.text, `Closed, so not drawn: ${h.text}`); continue }
     if (titleOf(d, h.text)) continue
     if (labelStance(h.text) || topical(d, h)) { if (isGeneral(h.text)) marks.push({ line: h.line.n }); continue }
     const site = headingPlace(d, h)
@@ -80,6 +85,7 @@ export function readNotes(d: Draft, pieces: ReturnType<typeof toPieces>, lines: 
   for (const p of pieces) {
     if ('heading' in p) {
       const h: Heading = p.heading
+      if (h.closed) { site = undefined; base = 'was'; first = false; continue }
       if (titleOf(d, h.text) || (d.clientName && h.text.includes(d.clientName))) { d.read(h.line.n, h.line.text, `Client: ${d.clientName}${sitesSaid(d, h.text)}`); first = false; continue }
       const st = labelStance(h.text)
       base = st ?? 'is'
@@ -109,10 +115,13 @@ export function readNotes(d: Draft, pieces: ReturnType<typeof toPieces>, lines: 
   for (const s of all) if (/\b(?:lpars?|partitions?|vms?|IBM i|AIX|cores?|\d+\s?[GT]B)\b/i.test(s.text)) for (const g of namesIn(d, s.text, d.matcher.scan(s.text), [])) for (const n of g.names) d.runs.add(squash(n))
   for (const s of all) placesIn(d, s.text, s.line, d.matcher.scan(s.text), s.base)
   receivingEnd(d, all)
+  headOffice(d, all)
   for (const s of all) firstPass(d, s, last)
+  for (const s of d.waiting) { readPartitions(d, s, survey(d, s.text, d.matcher.scan(s.text), s.base, []), { partitions: [] }) }
   settleHypervisor(d)
   const copy: { copy?: DProtection } = {}
   for (const s of all) secondPass(d, s, copy)
+  retire(d)
   // one entry per line, because that is how people check what was missed
   const missed = new Map<number, string[]>(), read = new Map<string, { s: Sentence; as: string[]; objects: Sentence['objects'] }>()
   for (const s of all) {
@@ -123,6 +132,15 @@ export function readNotes(d: Draft, pieces: ReturnType<typeof toPieces>, lines: 
   }
   for (const { s, as, objects } of read.values()) d.read(s.line.n, s.text, as.join('. '), ...objects)
   for (const [n, texts] of missed) d.skip(n, texts.length === 1 && raw.get(n) ? texts[0]! : texts.join(' ... '))
+}
+
+/** "MIMIX replicates to Boise", and further on "they switched MIMIX off in November": the last word counts. */
+function retire(d: Draft) {
+  for (const r of d.remarks) {
+    if (r.stance !== 'was' || !/\b(?:turned|switched|shut|cancel+ed|dropped|binned|stopped|killed|removed|lapsed|gone|retired|decommissioned)\b/i.test(r.text)) continue
+    const earlier = (x: { line?: number; origin?: string }) => x.origin !== r.text && (x.line ?? 0) <= r.line, gone = d.matcher.best(r.topic)?.product?.id, about = (id?: string) => !!id && /^(?:ha-dr|backup)$/.test(d.catalog.product(id)?.category ?? '') && (d.catalog.nameOf(id) === r.topic || id === gone)
+    for (const list of [d.protections, d.software] as { productId?: string; line?: number; origin?: string }[][]) for (let i = list.length - 1; i >= 0; i--) if (about(list[i]!.productId) && earlier(list[i]!)) list.splice(i, 1)
+  }
 }
 
 const sitesSaid = (d: Draft, t: string) => (d.siteCount && /\b(?:sites|cent(?:er|re)s|locations)\b/i.test(t) ? `, ${d.siteCount} sites` : '')
@@ -137,7 +155,8 @@ function firstPass(d: Draft, s: Sentence, last: Last) {
   s.pointed = r.pointed
   const mentions = machinesIn(d, s.text, hits, s.base, stops, r.pointed)
   readMachines(d, s, mentions, last)
-  const named = [...new Set(found.map((f) => f.site).filter((x) => x.kind !== 'cloud'))]
+  r.groups = r.groups.filter((g) => !g.names.every((n) => !d.findPartition(n) && s.devices.some((x) => x.named && squash(x.name) === squash(n)))) // "2x S1022, names PWR1 and PWR2"
+  const named = [...new Set([...found].sort((a, b) => a.start - b.start).map((f) => f.site).filter((x) => x.kind !== 'cloud'))]
   last.sites = named.length > 1 ? named : s.devices.length ? undefined : last.sites
   readPartitions(d, s, r, last)
   const talked = r.groups.length || r.pointed.length ? s.partitions : undefined

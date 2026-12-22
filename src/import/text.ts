@@ -12,7 +12,7 @@ export const squash = (s: string) => s.toLowerCase().normalize('NFKD').replace(/
 
 const WORDS: Record<string, number> = {
   a: 1, an: 1, one: 1, single: 1, another: 1, two: 2, both: 2, dual: 2, pair: 2, couple: 2, twin: 2, three: 3, triple: 3, four: 4, five: 5, six: 6,
-  seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, dozen: 12, sixteen: 16, twenty: 20,
+  seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, dozen: 12, 'half a dozen': 6, sixteen: 16, twenty: 20,
 }
 export const COUNT_WORD = 'one|single|two|both|dual|twin|three|four|five|six|seven|eight|nine|ten|eleven|twelve|sixteen|twenty'
 /** "two", "2x", "a pair of", "(3)" as a number. */

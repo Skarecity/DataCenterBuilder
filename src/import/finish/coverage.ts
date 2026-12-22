@@ -17,35 +17,53 @@ function suits(a: AppMention, p: DPartition): number {
   return c ? (c.support === 'unsupported' ? -5 : 3) : 0
 }
 export function placeApps(d: Draft) {
-  for (const { app: a, on, line, origin } of d.unplaced) {
+  for (const { app: a, on, own, line, origin } of d.unplaced) {
     const w = a.kind === 'app' ? d.workload(a.name, a.product?.id, a.candidates) : undefined
     if (w?.members.length) continue
     if (a.kind !== 'app' && d.software.some((s) => s.on.kind === 'partition' && (a.product ? s.productId === a.product.id : s.label === a.name))) continue
-    const pool = running(d).filter((p) => (on ? p.device === on : true) && p.purpose !== 'infrastructure'), key = keysOf(a)
-    const score = (p: DPartition) => suits(a, p) + (key.some((k) => squash(p.name).includes(k)) ? 4 : 0) + (p.purpose === 'production' || !p.purpose ? 1 : -1) + (d.workloads.some((x) => x.members.some((m) => m.partition === p)) ? -0.5 : 0)
+    const busy = (p: DPartition) => d.workloads.some((x) => x !== w && x.members.some((m) => m.partition === p)) || d.software.some((x) => x.on.kind === 'partition' && x.on.at === p && isApp(x.productId, d))
+    const pool = running(d).filter((p) => (on ? p.device === on : true) && p.purpose !== 'infrastructure' && !((own || (on && a.kind === 'database')) && busy(p))), key = keysOf(a)
+    const holds = (p: DPartition) => (d.software.some((x) => x.on.kind === 'partition' && x.on.at === p && d.catalog.product(x.productId)?.category === 'database' && a.product?.compat.some((c) => c.with === x.productId && c.support === 'supported')) ? 3 : 0)
+    const score = (p: DPartition) => suits(a, p) + holds(p) + (/^(?:web|edi|archive|batch|reporting)\b/i.test(p.name) ? -2 : 0) + (key.some((k) => squash(p.name).includes(k)) ? 4 : 0) + (p.purpose === 'production' || !p.purpose ? 1 : -1) + (d.workloads.some((x) => x.members.some((m) => m.partition === p)) ? -0.5 : 0)
     const named = pool.filter((p) => key.some((k) => squash(p.name).includes(k)))
     if (named.length) { // several partitions carry its name, so each does part of the job
       for (const p of named) placeApp(d, { ...a, tier: tierOf(p.name) }, [p], line, origin)
       if (w) d.assume(w, 'members', `runs on ${named.length > 4 ? `${named.length} partitions` : named.map((p) => p.name).join(', ')}`, 'the names match')
       continue
     }
-    const ranked = pool.map((p) => ({ p, n: score(p) })).sort((x, y) => y.n - x.n), top = ranked[0], server = on ?? pickServer(d, a)
-    const target = top && top.n > 0 ? top.p : !pool.length && server ? standIn(d, server, line, origin) : undefined
+    const ranked = pool.map((p) => ({ p, n: score(p) })).sort((x, y) => y.n - x.n), top = ranked[0], server = on ?? pickServer(d, a, origin)
+    const target = top && top.n > 0 ? top.p : !pool.length && server ? standIn(d, server, line, origin, own || (on && running(d).some((p) => p.device === on)) ? a.name : undefined) : undefined
     if (!target) { d.ask(3, `Which server or partition runs ${a.name}?`); d.adrift.push({ name: a.name, line: line.n, origin }); continue }
     placeApp(d, a, [target], line, origin)
     const sure = pool.length === 1 || !!on
     if (w) d.assume(w, 'members', `runs on ${target.name}`, pool.length === 1 ? 'it is the only partition described' : on ? `it is on ${on.name}` : 'it is the likeliest place, given the operating system')
     if (!sure && ranked.filter((r) => r.n === top!.n).length > 1) d.ask(4, `Which partition runs ${a.name}? It is shown on ${target.name} for now.`)
   }
+  oneFamily(d)
   joinByName(d)
   databases(d)
 }
+/** "The SAP landscape" and "S/4HANA" are not two applications. The general word goes when a product of that family is there. */
+function oneFamily(d: Draft) {
+  for (const w of [...d.workloads]) {
+    const own = w.productId ? [] : d.workloads.filter((x) => x !== w && x.productId && x.members.length && x.name.startsWith(`${w.name} `))
+    if (!own.length) continue
+    const main = own.find((x) => w.candidates?.includes(x.productId!)) ?? own[0]!
+    if (own.length === 1 || !own.some((x) => x.members.some((m) => w.members.some((y) => y.partition === m.partition)))) for (const m of w.members) d.join(main, m.partition, m.tier)
+    for (const t of d.targets) t.workloads = t.workloads.map((x) => (x === w ? main : x))
+    d.workloads.splice(d.workloads.indexOf(w), 1)
+  }
+}
+const isApp = (id: string | undefined, d: Draft) => /^(?:application|database|middleware)$/.test(d.catalog.product(id)?.category ?? '')
 const keysOf = (a: AppMention) => (a.product ? [a.text, ...a.product.aliases] : [a.name, a.text]).map((x) => squash(x)).filter((x) => x.length > 2 && x.length < 9 && !/^\d/.test(x))
-function pickServer(d: Draft, a: AppMention): DDevice | undefined {
-  const servers = d.devices.filter((x) => d.is(x, 'server', 'mainframe') && x.site?.role === 'production'), arch = (x: DDevice) => d.archOf(x)
-  const names = (a.product?.compat ?? []).filter((c) => c.support !== 'unsupported').map((c) => d.catalog.nameOf(c.with)).join(' ')
-  const want = /\bIBM i\b|\bAIX\b/.test(names) ? 'power' : /windows/i.test(names) ? 'x86' : undefined
-  return servers.find((x) => want && arch(x) === want) ?? (servers.length === 1 ? servers[0] : undefined)
+/** A server for an application nobody placed: where the words point, else where a system it works with already runs, else x86 when it runs there at all. */
+function pickServer(d: Draft, a: AppMention, said: string): DDevice | undefined {
+  const servers = d.devices.filter((x) => d.is(x, 'server', 'mainframe') && x.site?.role === 'production'), of = (arch: string | undefined) => servers.filter((x) => arch && d.archOf(x) === arch)
+  const works = (a.product?.compat ?? []).filter((c) => c.support !== 'unsupported' && d.catalog.product(c.with)?.category === 'os'), names = works.map((c) => d.catalog.nameOf(c.with)).join(' ')
+  const x86 = /windows|linux|suse|ubuntu|debian/i.test(names), only = names && !x86 ? (/\bIBM i\b|\bAIX\b/.test(names) ? 'power' : /z\/OS/.test(names) ? 'z' : undefined) : undefined
+  const words = /\b(?:power|aix|ibm i|lpars?|as\/?400|iseries)\b/i.test(said) ? 'power' : /\b(?:windows|linux|rhel|red ?hat|sles|suse|ubuntu|vms?|vmware|hyper-v|x86|intel)\b/i.test(said) ? 'x86' : /\b(?:mainframe|z\/os)\b/i.test(said) ? 'z' : undefined
+  const there = servers.filter((x) => running(d).some((p) => p.device === x && works.some((c) => c.with === p.osId))), alike = (xs: DDevice[]) => (new Set(xs.map((x) => x.productId ?? x.label)).size === 1 ? xs[0] : undefined)
+  return only ? of(only)[0] : of(words)[0] ?? there[0] ?? (x86 ? of('x86')[0] : undefined) ?? alike(servers)
 }
 
 /** JDEWEB01 is part of JD Edwards, whether or not the notes say so. */
@@ -89,6 +107,14 @@ export function settleCopies(d: Draft, main: DSite) {
   for (const p of d.protections.filter((x) => x.standIn)) { // the copy it starts may be described elsewhere
     const real = d.protections.find((x) => x !== p && !x.standIn && /^(?:active-active|sync-mirror|async-mirror)$/.test(x.kind) && (!x.toSite || !p.toSite || x.toSite === p.toSite))
     if (real) { d.protections.splice(d.protections.indexOf(p), 1); real.automated ??= true } else d.ask(2, 'What copies the data for Site Recovery Manager: vSphere Replication, or the storage itself?')
+  }
+  for (const p of d.protections.filter((x) => /^gdps$/i.test(x.name) && x.kind === 'cluster-ha')) { // GDPS drives a mirror; without one there is nothing to fail over to
+    const real = d.protections.filter((x) => /^(?:active-active|sync-mirror|async-mirror)$/.test(x.kind))
+    if (!real.length) { d.ask(2, 'What copies the data for GDPS: Metro Mirror, Global Mirror or both, and to which array?'); continue }
+    d.protections.splice(d.protections.indexOf(p), 1)
+    d.install({ productId: p.productId, label: p.productId ? undefined : p.name, on: { kind: 'environment' }, origin: p.origin, line: p.line })
+    const run = real.find((x) => x.kind !== 'async-mirror') ?? real[0]!
+    run.automated ??= true; run.productId ??= p.productId
   }
   for (const p of [...d.protections].sort((a, b) => Number(a.kind === 'cluster-ha') - Number(b.kind === 'cluster-ha'))) {
     const home = p.reach.site && p.reach.site.role !== 'dr' ? p.reach.site : main
@@ -158,6 +184,9 @@ const brief = (ps: DPartition[]) => (ps.length > 6 ? `${ps.length} partitions` :
 
 const ARRAY = ['storage-array', 'storage-virtualizer'] as const
 function aim(d: Draft, p: DProtection, home: DSite) {
+  // the system that receives the copy is not one of those being copied
+  const gets = /^(?:async-mirror|sync-mirror|logical-replication|db-replication|host-mirror)$/.test(p.kind) ? p.toSite ?? d.sites.find((x) => x.role === 'dr') : undefined, sends = gets ? p.reach.partitions.filter((x) => x.device?.site !== gets) : []
+  if (sends.length) p.reach.partitions = sends
   const first = p.reach.partitions[0], here = (...c: string[]) => d.devices.filter((x) => x.site === (p.from?.site ?? home) && d.is(x, ...c))
   const other = d.sites.find((s) => s !== home && (s.role === 'dr' || s.role === 'ha')) ?? d.sites.filter((s) => s !== home && s.kind !== 'cloud')[0]
   if (!p.to && d.copying.has(p) && p.from) { // the policy names no second array, but a partner may
@@ -189,6 +218,7 @@ function aim(d: Draft, p: DProtection, home: DSite) {
   if (p.kind === 'cluster-ha' && !p.to && p.from) { const others = here('server', 'mainframe').filter((x) => x !== p.from && d.archOf(x) === d.archOf(p.from!)), spare = others.find((x) => x.productId === p.from!.productId) ?? others[0]; if (spare) { p.to = spare; d.assume(p, 'to', spare.name, 'it is the other server of the same kind') } }
   if (/^backup/.test(p.kind) && !p.to) target(d, p, home)
   if (p.to && !p.toSite && p.to.site !== p.from?.site) p.toSite = p.to.site
+  if (p.to && p.toSite?.kind === 'cloud' && p.to.site !== p.toSite && !/^backup/.test(p.kind)) p.to = undefined // a copy sent to a cloud does not end on a server in the building
 }
 /** The machine that writes the tapes. The cable and the backup both follow this one choice. */
 function tapeWriter(d: Draft, p: DProtection, home: DSite): DDevice | undefined {

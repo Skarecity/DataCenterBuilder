@@ -21,7 +21,8 @@ const WORDS: [RegExp, Technique][] = [
   [/\b(?:flash ?cop(?:y|ies)|snapshots?|snaps|point[- ]in[- ]time copies)\b/gi, T('snapshot', 'copy', 'Snapshots', { local: true })],
   [/\b(?:mimix|icluster|maxava|quick[- ]edd|robot ?ha|hvr)\b/gi, T('logical-replication', 'server', 'MIMIX', { os: 'i' })],
   [/\b(?:remote journal(?:ing|s)?)\b/gi, T('logical-replication', 'server', 'Remote journaling', { os: 'i' })],
-  [/\b(?:zerto|vsphere replication|hyper-v replica|recoverpoint for (?:vms?|virtual machines)|vmware live (?:site )?recovery|veeam (?:cdp|replicas?|replication|replicat(?:es|ing)))\b/gi, T('async-mirror', 'array', 'vSphere Replication', { vms: true })], // these copy the disks of virtual machines, not a database
+  [/\b(?:zerto|vsphere replication|hyper-v replica|recoverpoint for (?:vms?|virtual machines)|vmware live (?:site )?recovery|veeam (?:(?:also|only|then|just) )?(?:cdp|replicas?|replication|replicat(?:es|ing)))\b/gi, T('async-mirror', 'array', 'vSphere Replication', { vms: true })], // these copy the disks of virtual machines, not a database
+  [/\b(?:azure site recovery|(?:azure )?ASR(?=[^.;]{0,40}\bazure)|azure ASR|(?:aws )?elastic disaster recovery)\b/gi, T('async-mirror', 'array', 'Azure Site Recovery', { vms: true })],
   [/\b(?:site recovery manager|vmware srm|SRM)\b/gi, T('async-mirror', 'array', 'Site Recovery Manager', { vms: true, automated: true })],
   [/\b(?:(?:oracle )?(?:active )?data ?guard|goldengate)\b/gi, T('db-replication', 'server', 'Data Guard', { app: /oracle/i })],
   [/\b(?:hana (?:system )?replication|hsr|system replication)\b/gi, T('db-replication', 'server', 'HANA System Replication', { app: /hana|s\/4|\bsap\b/i })],
@@ -39,9 +40,13 @@ const WORDS: [RegExp, Technique][] = [
   [/\b(?:vsphere ha|vmware ha|ha cluster|vm (?:auto-?)?restart)\b/gi, T('restart-ha', 'cluster', 'vSphere HA', { vms: true, automated: true, local: true })],
   [/\b(?:vm recovery manager(?: (?:ha|dr))?|vmrm)\b/gi, T('restart-ha', 'cluster', 'VM Recovery Manager', { automated: true })],
 ]
-const PRODUCT_WORDS = /\b(?:brms|veeam|(?:ibm )?(?:spectrum|storage) protect(?: plus)?|tsm|commvault|net ?backup|rubrik|cohesity|avamar|networker|data protector|copy services manager|acronis|arcserve|backup exec|nakivo|dfsmshsm|fdr\w*|hycu|azure backup|aws backup)\b/gi
+const PRODUCT_WORDS = /\b(?:brms|veeam|(?:ibm )?(?:spectrum|storage) protect(?: plus)?|tsm|commvault|net ?backup|rubrik|cohesity|avamar|networker|data protector|copy services manager|acronis|arcserve|backup exec|rubrick|nakivo|dfsmshsm|fdr\w*|hycu|proxmox backup server|azure backup|aws backup)\b/gi
 const BACKUP = /\b(?:back(?:s|ed|ing)?[- ]?(?:it |them |everything |that |this |all |these )?up(?:s)?|backups?|saves|save (?:to|goes|everything|system)|saved to|full saves?|(?:gets?|is|are|all) saved|dumps? to)\b/gi
+/** Products that run a failover for copies something else makes. */
+export const RUNS_THE_FAILOVER = /^(?:GDPS|(?:VMware )?SRM|(?:VMware )?Site Recovery Manager)$/i
 const RHYTHM = /\b(?:nightly|daily|weekly|monthly)\s+(?:fulls?|incrementals?|saves?|dumps?)\b(?=[^.;]*\b(?:tapes?|disk|lto|cloud|ts\d{4})\b)|^\W*tapes?\s*[:-]\s*(?:nightly|daily|weekly|monthly|every)\b/gi // "Weekly full to LTO-8 tape", "Tapes: nightly"
+/** Option 21 of the SAVE menu writes the whole system, and it does so to tape or to something that behaves like tape. */
+export const SAVE_21 = /\b(?:go\s+)?(?:save\s+(?:menu\s+)?(?:option\s+)?21|option\s+21\s+(?:full\s+|system\s+)?saves?|(?:full|system)\s+saves?\s*\(?option\s+21\)?)(?!\s*(?:%|percent|[A-Za-z]*\s*(?:dollars|euros?|pounds|hours?|minutes))|[\d.,]*\d)/gi
 const REPLICATE = /\b(?:replicat(?:es?|ed|ing|ion)|mirror(?:s|ed|ing)?)\b(?!\s+(?:pair|of the))/gi
 
 const BACKED = /\b(?:back(?:ed|s)?[- ]?ups?|saves?|saved|tapes?|cartridges?)\b/i
@@ -53,6 +58,8 @@ export function copiesIn(d: Draft, text: string, hits: Hit[], base: Stance): Cop
   for (const [re, t] of WORDS) for (const m of text.matchAll(re)) {
     const start = m.index, end = start + m[0].length, h = productAt(start, end)
     if (!free(start, end) || (t.name === 'vSphere HA' && /^ha cluster$/i.test(m[0]) && !/vmware|vsphere|esx/i.test(text))) continue
+    // "Veeam to a StoreOnce plus an immutable copy in Wasabi": the locked copy is one of the backups
+    if (/^immutable cop/i.test(m[0]) && /^\s+(?:[\w-]+\s+){0,3}?(?:in|to|on|at|into|with)\s+(?:the\s+|an?\s+)?(?:\w+\s+)?(?:cloud|wasabi|s3|azure|aws|amazon|blob|object|google|backblaze|cos|tape|worm)\b/i.test(text.slice(end)) && new RegExp(PRODUCT_WORDS.source, 'i').test(text.slice(0, start))) continue
     const own = tidy(m[0]), named = /^(?:replicat|mirror|sync|async|array|storage|snap|point|immutable)/i.test(own) ? plainName(t.kind) : own
     out.push({ ...t, name: named, text: m[0], start, end, productId: h?.product && !/array/.test(h.product.category) ? h.product.id : undefined, stance: stanceOf(text, start, end, base), generic: false, immutable: t.immutable })
   }
@@ -62,12 +69,13 @@ export function copiesIn(d: Draft, text: string, hits: Hit[], base: Stance): Cop
   }
   for (const m of text.matchAll(REPLICATE)) {
     const start = m.index, end = start + m[0].length
-    if (!free(start, end) || out.some((x) => x.layer !== 'backup' && x.layer !== 'copy' && !(x.stance === 'is' ? /[.;]/ : /[.;,]|\b(?:but|and|now|so)\b/).test(text.slice(Math.min(x.end, end), Math.max(x.start, start))))) continue
+    if (!free(start, end) || out.some((x) => x.layer !== 'backup' && x.layer !== 'copy' && !RUNS_THE_FAILOVER.test(x.text) && !(x.stance === 'is' ? /[.;]/ : /[.;,]|\b(?:but|and|now|so)\b/).test(text.slice(Math.min(x.end, end), Math.max(x.start, start))))) continue
     out.push({ ...T('async-mirror', 'array', 'Replication'), text: m[0], start, end, stance: stanceOf(text, start, end, base), generic: true })
   }
   // "the virtual machines get copied across to Dayton": copying to a known place is replication, unless it is the backups that are copied
   const sent = out.length || BACKED.test(text) ? null : /\bcop(?:ies|ied)\b[^.;,]{0,30}?\bto\s+(?:the\s+|our\s+|their\s+)?(?=([\w. '-]+))/i.exec(text), to = sent?.[1]!.toLowerCase().split(/[^a-z\d]+/).slice(0, 3) ?? []
   if (sent && d.sites.some((x) => x.kind !== 'cloud' && to.some((w) => w.length > 2 && x.aka.has(w)))) out.push({ ...T('async-mirror', 'array', 'Replication'), text: sent[0], start: sent.index, end: sent.index + 6, stance: stanceOf(text, sent.index, sent.index + 6, base), generic: true })
+  if (!out.some((m) => m.layer === 'backup' && !m.generic)) for (const m of [...text.matchAll(SAVE_21)].slice(0, 1)) if (free(m.index, m.index + m[0].length)) out.push({ ...backup(d, text, m.index, m.index + m[0].length, 'Full system save', undefined, base, false), kind: 'backup-tape', os: 'i' })
   for (const m of text.matchAll(BACKUP)) {
     const start = m.index, end = start + m[0].length
     if (!free(start, end) || /\b(?:backup|dr)\s+(?:site|data ?cent(?:er|re)|lpar|server|generator|plan|window|link|line|circuit|power)\b/i.test(text.slice(start, end + 14)) || /^(?:back(?:ed)? up)$/i.test(m[0]) && /\b(?:come|came|get|be|bring|is|was) $/i.test(text.slice(0, start)) && !/\b(?:to|with|by|nightly|daily)\b/i.test(text.slice(end))) continue
@@ -91,7 +99,7 @@ function backup(d: Draft, text: string, start: number, end: number, name: string
   return { ...T('backup-disk', 'backup', name, { os, vms: /veeam|nakivo|hycu/i.test(name) || undefined }), text: text.slice(start, end), start, end, productId, stance: stanceOf(text, start, end, base), generic }
 }
 const ACRONYM = /^(?:brms|tsm|glvm|pprc|gmcv|hadr|hsr|srm|vmrm|rac|gdps|srdf.*|pbr|hvr|hacmp)$/i
-const tidy = (s: string) => { const t = s.trim().replace(/\s+/g, ' ').replace(/\bmirroring$/i, 'Mirror'); return /^vsphere rep/i.test(t) ? 'vSphere Replication' : /^veeam (?:rep|cdp)/i.test(t) ? 'Veeam replication' : /^recoverpoint/i.test(t) ? t.replace(/^recoverpoint/i, 'RecoverPoint') : /^(?:SRM|vmware srm|site recovery manager)$/i.test(t) ? 'Site Recovery Manager' : ACRONYM.test(t) ? t.toUpperCase() : /^[a-z]/.test(t) || t === t.toUpperCase() && t.length > 5 ? t.toLowerCase().replace(/\b(?!of\b|for\b|with\b)[a-z]/g, (c, i: number) => (i === 0 || /mirror|copy|manager|guard|replication|journal|protect|sysplex|recovery/i.test(t) ? c.toUpperCase() : c)) : t }
+const tidy = (s: string) => { const t = s.trim().replace(/\s+/g, ' ').replace(/\bmirroring$/i, 'Mirror'); return /^vsphere rep/i.test(t) ? 'vSphere Replication' : /^veeam (?:(?:also|only|then|just) )?(?:rep|cdp)/i.test(t) ? 'Veeam replication' : /^recoverpoint/i.test(t) ? t.replace(/^recoverpoint/i, 'RecoverPoint') : /^(?:SRM|vmware srm|site recovery manager)$/i.test(t) ? 'Site Recovery Manager' : ACRONYM.test(t) ? t.toUpperCase() : /^[a-z]/.test(t) || t === t.toUpperCase() && t.length > 5 ? t.toLowerCase().replace(/\b(?!of\b|for\b|with\b)[a-z]/g, (c, i: number) => (i === 0 || /mirror|copy|manager|guard|replication|journal|protect|sysplex|recovery/i.test(t) ? c.toUpperCase() : c)) : t }
 export const plainName = (k: ProtectionKind): string => ({ 'async-mirror': 'Storage replication', 'sync-mirror': 'Synchronous storage mirroring', snapshot: 'Snapshots', 'immutable-snapshot': 'Locked snapshots' } as Partial<Record<ProtectionKind, string>>)[k] ?? 'Protection'
 
 /** The operating system family of a partition, by name rather than by id. */

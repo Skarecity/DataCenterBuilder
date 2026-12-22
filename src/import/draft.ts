@@ -1,6 +1,7 @@
 import type { Catalog } from '@/catalog/load'
 import { matcherFor, type Matcher } from './matcher'
 import type { AppMention } from './notes/apps'
+import type { Sentence } from './notes/sentences'
 import { squash } from './text'
 import type { Circuit, DDevice, DeviceConfig, DLink, DObject, DPartition, DProtection, DRack, DSite, DSoftware, DWorkload, Line, Reach, Remark, Volume } from './types'
 
@@ -34,7 +35,7 @@ export class Draft {
   /** Servers that run a hypervisor, so what runs on them is a virtual machine. */
   readonly hypervised = new Set<DDevice>()
   /** Applications the notes name without saying which partition runs them. */
-  readonly unplaced: { app: AppMention; on?: DDevice; line: Line; origin: string }[] = []
+  readonly unplaced: { app: AppMention; on?: DDevice; own?: boolean; line: Line; origin: string }[] = []
   /** Applications that could not be placed anywhere sensible. They are asked about, not drawn. */
   readonly adrift: { name: string; line: number; origin: string }[] = []
   /** Servers with their data on their own disks. */
@@ -63,6 +64,12 @@ export class Draft {
   readonly at: { system?: DDevice; array?: DDevice } = {}
   /** Machines each line of the notes mentions, for the sentences that follow on the same line. */
   readonly onLine = new Map<number, DDevice[]>()
+  /** Sentences about systems whose server had not been named yet. */
+  readonly waiting: Sentence[] = []
+  /** Smaller places named together, by the word used for them: yard -> Lubbock, Midland, Hobbs. */
+  readonly places = new Map<string, DSite[]>()
+  /** Places the client has left: "moved DR out of the old Duluth room". */
+  readonly vacated = new Set<string>()
   /** Names the notes give to partitions, collected before places are looked for. */
   readonly runs = new Set<string>()
   readonly targets: { workloads: DWorkload[]; rpoMin?: number; rtoMin?: number; line: number; origin: string }[] = []

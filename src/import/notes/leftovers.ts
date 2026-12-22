@@ -65,6 +65,6 @@ function specific(part: string, opens: boolean, said: string): boolean {
 const drawn = (d: Draft, id: string) => d.devices.some((x) => x.productId === id || x.candidates?.includes(id)) || d.software.some((x) => x.productId === id) || d.workloads.some((x) => x.productId === id) || d.partitions.some((x) => x.osId === id) || d.protections.some((x) => x.productId === id) || d.sites.some((x) => x.providerId === id) || d.unplaced.some((x) => x.app.product?.id === id)
 const remarked = (d: Draft, s: Sentence, words: string) => d.remarks.some((r) => r.line === s.line.n && r.text.includes(words))
 function namesKnown(d: Draft, s: Sentence): string[] {
-  const out = [d.clientName, ...d.sites.flatMap((x) => [x.name, x.location, ...x.aka]), ...d.partitions.map((x) => x.name), ...d.devices.flatMap((x) => [x.name, x.label]), ...d.workloads.map((x) => x.name), ...d.software.map((x) => x.label), ...d.protections.map((x) => x.name), s.label]
+  const out = [d.clientName, ...d.sites.flatMap((x) => [x.name, x.location, x.location?.replace(',', ''), ...x.aka]), ...d.partitions.map((x) => x.name), ...d.devices.flatMap((x) => [x.name, x.label]), ...d.workloads.map((x) => x.name), ...d.software.map((x) => x.label), ...d.protections.map((x) => x.name), s.label]
   return [...new Set(out.filter((x): x is string => !!x && x.length > 1).map((x) => x.toLowerCase()))].sort((a, b) => b.length - a.length)
 }

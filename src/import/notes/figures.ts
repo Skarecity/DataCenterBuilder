@@ -90,7 +90,7 @@ export function configIn(text: string, category?: string): DeviceConfig & { perc
     if (engines && c.coresInstalled === undefined && c.coresActive === undefined) c.coresActive = toCount(engines[1]!)
     c.firmware = /\bFW\s?\d{3,4}(?:\.\w+)?\b/i.exec(text)?.[0].replace(/\s/, '').toUpperCase()
   }
-  if (category === 'storage-array' || category === 'storage-virtualizer' || category === 'virtual-tape' || category === 'backup-appliance') {
+  if (category === 'storage-array' || category === 'storage-virtualizer' || category === 'virtual-tape' || category === 'backup-appliance' || category === 'file-object-storage') {
     const s = capacityIn(text)
     c.usableTB = s.usableTB; c.usedTB = s.usedTB; c.effectiveTB = s.effectiveTB; c.percent = s.percent; c.bare = s.bare
     if (s.usedTB === undefined && s.percent !== undefined && s.usableTB) c.usedTB = +((s.usableTB * s.percent) / 100).toFixed(2)

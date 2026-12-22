@@ -5,7 +5,7 @@ import { appsIn } from './apps'
 import { siteRefs } from './places'
 import { say, type Sentence } from './sentences'
 import { stanceOf } from './stance'
-import { copiesIn, familiesIn, plainName, saysVms, type CopyMention } from './techniques'
+import { copiesIn, familiesIn, plainName, RUNS_THE_FAILOVER, saysVms, type CopyMention } from './techniques'
 import type { Hit } from '../matcher'
 
 /** Replication, snapshots and backups: what copies what to where, how often, and how long copies are kept. */
@@ -16,10 +16,13 @@ export function intervalIn(t: string): number | undefined {
   if (every) return toMinutes(every[1] ?? '1', every[2]!)
   const times = new RegExp(String.raw`\b(\d+|${COUNT_WORD}|twice)\s*(?:x|times)?\s*(?:copies |snapshots |snaps )?(?:a|per|each)\s*(day|week|hour)\b`, 'i').exec(t)
   if (times) { const n = /twice/i.test(times[1]!) ? 2 : toMinutes(times[1]!, 'min') ?? 1; return toMinutes(String(1 / n), times[2]!) }
+  const once = /\bonce (?:an?|per|every|each) (hour|day|night|week|month|quarter)\b/i.exec(t)?.[1]
+  if (once) return { hour: 60, day: 1440, night: 1440, week: 10080, month: 43200, quarter: 129600 }[once.toLowerCase()]
   if (/\bhourly\b/i.test(t)) return 60
   if (/\b(?:nightly|daily|every (?:night|nite|evening|day|morning)|each (?:night|nite)|overnight|at night|nights?|mon(?:day)?\s*(?:-|to|through)\s*(?:fri|sat|sun)\w*)\b/i.test(t)) return 1440
   if (/\b(?:weekly|every (?:week|weekend|(?:mon|tues|wednes|thurs|fri|satur|sun)day)|(?:mon|tues|wednes|thurs|fri|satur|sun)days?|weekends?)\b/i.test(t)) return 10080
   if (/\bmonthly\b/i.test(t)) return 43200
+  if (/\bquarterly\b|\bevery quarter\b/i.test(t)) return 129600
   return undefined
 }
 export function retentionIn(t: string): number | undefined {
@@ -136,6 +139,8 @@ export function readCopies(d: Draft, s: Sentence, hits: Hit[], last: { copy?: DP
     }
     if (box) { d.ask(2, `${box.name} copies the backups somewhere else. Where, and could an administrator delete that copy too?`); say(s, `${box.name} copies the backups to a second place, but the text does not say where, so that copy is not drawn`); return }
     if (m.generic && m.layer === 'array' && !worthDrawing(d, s, own)) return
+    // "BRMS saves go to the cloud using the ICC product": ICC carries the backups that BRMS makes
+    if (m.layer === 'backup' && m.productId && drawn.some((p) => /^backup/.test(p.kind)) && /\b(?:using|via|through|thru|by way of|by means of)\s+(?:the\s+|our\s+|ibm\s+)*$/i.test(text.slice(0, m.start))) { say(s, `${d.catalog.nameOf(m.productId)} carries the backups there`, d.install({ productId: m.productId, version: versionBeside(d, text, m), on: { kind: 'environment' }, origin: text, line: s.line.n })); return }
     if (RUNS_THE_FAILOVER.test(m.text) && (found.some((x) => x !== m && x.stance === 'is' && /array|server/.test(x.layer)) || crossingNow(d).length)) { conductors.push({ name: /gdps/i.test(m.text) ? 'GDPS' : 'VMware Site Recovery Manager', version: versionBeside(d, text, m) }); return }
     const p = draw(d, s, m, own, found.length === 1)
     if (p) { last.copy = p; made++; drawn.push(p) }
@@ -144,7 +149,7 @@ export function readCopies(d: Draft, s: Sentence, hits: Hit[], last: { copy?: DP
   })
   for (const { name, version } of conductors) { // it starts the recovery; something else moves the data
     const run = crossingNow(d).filter((p) => p.line === s.line.n), on = run.length ? run : crossingNow(d).slice(-1)
-    for (const p of on) p.automated ??= true
+    for (const p of on) { p.automated ??= true; if (name === 'GDPS' && /mirror|active-active/.test(p.kind)) p.productId ??= known(d, name).productId }
     d.install({ ...known(d, name), version, on: { kind: 'environment' }, origin: text, line: s.line.n })
     say(s, `${name}${version ? ` ${version}` : ''} runs the failover`, ...on)
   }
@@ -168,15 +173,15 @@ function versionBeside(d: Draft, text: string, m: CopyMention): string | undefin
   if (!p.versions.length) return new RegExp(`${v}\\s*(?:$|[.,;)]|(?:backs?|does|is|runs?|for|to|on|with|and|protects?|handles?|covers?|copies|replicates?)\\b)`, 'i').test(text.slice(h.start, h.end + 24)) ? v : undefined // the library lists no releases to check against
   return [...p.versions.map((x) => x.version), ...p.aliases].some((x) => new RegExp(`(?:^|\\D)${v}(?:\\D|$)`).test(x)) ? v : undefined // "Veeam 14 restore points"
 }
-/** Products that run a failover for copies something else makes. */
-const RUNS_THE_FAILOVER = /^(?:GDPS|(?:VMware )?SRM|(?:VMware )?Site Recovery Manager)$/i
 const crossingNow = (d: Draft) => d.protections.filter((p) => /^(?:active-active|sync-mirror|async-mirror|logical-replication)$/.test(p.kind))
 /** "Replication" alone, as a topic, is not a statement that something replicates. */
 const worthDrawing = (d: Draft, s: Sentence, own: string) => /\b(?:to|between|across|from|with|over)\b/i.test(own) && (d.sites.length > 1 || d.sites.some((x) => x.roleSaid && x.role === 'dr') || /\b(?:sites?|dr|data ?cent(?:er|re)s?|arrays?|boxes)\b/i.test(own) || s.devices.length > 1)
 
 function draw(d: Draft, s: Sentence, m: CopyMention, own: string, only: boolean): DProtection | undefined {
   const text = s.text, refs = siteRefs(d, text).filter((r) => only || (r.start >= text.indexOf(own) && r.end <= text.indexOf(own) + own.length))
-  const to = refs.find((r) => /\b(?:to|into|at|in|over to|toward[s]?|with|between|and)\s+(?:the\s+|our\s+|their\s+)?(?:\w+\s+){0,2}$/i.test(text.slice(Math.max(0, r.start - 24), r.start)) && r.site !== (s.site ?? d.home))?.site ?? refs.find((r) => r.site !== d.home)?.site ?? (m.layer === 'backup' ? undefined : s.clouds?.find((c) => c !== s.site))
+  // "it runs from Memphis to Little Rock" says it outright
+  const way = refs.find((r, i) => i > 0 && /\b(?:to|into)\s+(?:the\s+|our\s+)?$/i.test(text.slice(refs[i - 1]!.end, r.start)) && r.start - refs[i - 1]!.end < 24 && /\bfrom\s+(?:the\s+|our\s+)?$/i.test(text.slice(0, refs[i - 1]!.start)) && r.site !== refs[i - 1]!.site)
+  const to = way?.site ?? refs.find((r) => /\b(?:to|into|at|in|over to|toward[s]?|with|between|and)\s+(?:the\s+|our\s+|their\s+)?(?:\w+\s+){0,2}$/i.test(text.slice(Math.max(0, r.start - 24), r.start)) && r.site !== (s.site ?? d.home))?.site ?? refs.find((r) => r.site !== d.home)?.site ?? (m.layer === 'backup' ? undefined : s.clouds?.find((c) => c !== s.site)) ?? (/^(?:array|server)$/.test(m.layer) && !m.local && (s.spot ?? s.site)?.role === 'dr' && !s.devices.some((x) => x.site !== (s.spot ?? s.site)) ? s.spot ?? s.site : undefined)
   const gear = s.devices.filter((x) => only || own.toLowerCase().includes((x.label ?? x.name).toLowerCase()) || d.matcher.scan(own).some((h) => h.product && h.product.id === x.productId) || (d.is(x, 'tape-library', 'virtual-tape') && /tape|vtl/i.test(own)))
   const reach = reachOf(d, s, m, own, only), base = { reach, productId: m.productId, origin: text, line: s.line.n }
   if (m.layer === 'backup') return backup(d, s, m, own, gear, to, base)
@@ -187,7 +192,9 @@ function draw(d: Draft, s: Sentence, m: CopyMention, own: string, only: boolean)
     say(s, `${m.kind === 'immutable-snapshot' ? 'Locked snapshots' : 'Snapshots'}${from ? ` on ${from.name}` : ''}${p.everyMin ? `, ${often(p.everyMin)}` : ''}${p.retentionDays ? `, kept ${p.retentionDays} days` : ''}`, p)
     return p
   }
-  const vtl = m.generic ? gear.filter((x) => d.is(x, 'virtual-tape')).sort((a, b) => Number(b.site === d.home) - Number(a.site === d.home)) : [], arrays = vtl.length > 1 ? vtl : gear.filter((x) => d.is(x, 'storage-array', 'storage-virtualizer', 'mainframe', 'server')), dir = arrays.length > 1 ? arrays : []
+  const vtl = m.generic ? gear.filter((x) => d.is(x, 'virtual-tape')).sort((a, b) => Number(b.site === d.home) - Number(a.site === d.home)) : [], stores = m.layer === 'array' && !m.vms ? gear.filter((x) => d.is(x, 'storage-array', 'storage-virtualizer')) : [], arrays = vtl.length > 1 ? vtl : stores.length ? stores : gear.filter((x) => d.is(x, 'storage-array', 'storage-virtualizer', 'mainframe', 'server')), together = arrays.length > 1 && arrays[0]!.site && arrays[0]!.site === arrays[1]!.site ? arrays[0]!.site : undefined
+  // "Dayton (DR): 4 R750, Zerto for 40 VMs": the copies arrive there, they do not go from one of these to the next
+  const dir = together?.role === 'dr' && m.layer !== 'cluster' && !m.local ? [] : together && to && to !== together ? arrays.slice(0, 1) : arrays.length > 1 ? arrays : []
   const rpo = /\bRPO\b[^.;,]{0,24}?(\d+(?:\.\d+)?)\s*(\w+)/i.exec(own), behind = new RegExp(String.raw`\b(?:about|around|roughly|~)?\s*${VALUE}\s*(${UNIT})\s+(?:behind|lag|delay|delta)`, 'i').exec(own)
   const target = /\b(?:target|need|want|require|should|goal|they say)\b/i.test(own)
   if (m.os && m.layer !== 'array') for (const x of own.matchAll(/\b(?:from |replicat\w+ |mirrors? )([A-Z][A-Z0-9_-]{2,})\s+(?:to|->|=>)\s+([A-Z][A-Z0-9_-]{2,})\b/g)) for (const [k, n] of [x[1]!, x[2]!].entries()) if (!d.findPartition(n) && !d.named(n) && !d.matcher.scan(n).length && !d.findSite(n)) nameEnd(d, s, m, n, k > 0)
@@ -200,7 +207,7 @@ function draw(d: Draft, s: Sentence, m: CopyMention, own: string, only: boolean)
   if (pair && (!pair[1].device || pair[1].device === pair[0].device)) d.ask(2, `Which machine does ${pair[1].name} run on, and is it in a different building from ${pair[0].name}?`)
   const p = d.protect({
     ...base, name: m.name, kind, app: m.app, standIn: m.vms && RUNS_THE_FAILOVER.test(m.text) ? true : undefined, from: pair ? pair[0].device : dir[0], to: pair ? pair[1].device : dir[1], toSite: m.local || pair ? undefined : to, automated: m.automated,
-    everyMin: kind === 'async-mirror' && !/\b(?:test|drill|exercise|check|review|report|fail)\w*/i.test(own) ? intervalIn(own) : undefined, // "replicated every 15 minutes"
+    everyMin: /^(?:async-mirror|logical-replication|db-replication|host-mirror)$/.test(kind) && !/\b(?:test|drill|exercise|check|review|report|fail)\w*/i.test(own) ? intervalIn(own) : undefined, // "replicated every 15 minutes"
     rpoMin: rpo && !target ? toMinutes(rpo[1]!, rpo[2]!) : behind ? toMinutes(behind[1]!, behind[2]!) : sync ? 0 : undefined,
   })
   if (pair) { p.from = pair[0].device; p.to = pair[1].device; p.reach = { ...reach, partitions: [pair[0]], os: new Set(), workloads: [], vms: false, said: true } }
@@ -231,15 +238,18 @@ const SYSTEM: Record<NonNullable<CopyMention['os']>, RegExp> = { i: /^IBM i\b/, 
 
 function backup(d: Draft, s: Sentence, m: CopyMention, own: string, gear: DDevice[], to: DSite | undefined, base: { reach: Reach; productId?: string; origin: string; line: number }): DProtection {
   const has = (...c: string[]) => gear.find((x) => d.is(x, ...c)), tape = has('tape-library'), vtl = has('virtual-tape'), disk = has('backup-appliance') ?? has('file-object-storage', 'storage-array')
-  let guessed: DDevice | undefined
+  let guessed: DDevice | undefined, taped = false
   const cloud = to?.kind === 'cloud' ? to : s.clouds?.[0], saysTape = /\btapes?\b|\blto\b|\bTS\d{4}\b/i.test(own) && !/\bno tapes?\b/i.test(own)
   const kinds: { kind: DProtection['kind']; to?: DDevice; toSite?: DSite; said: string }[] = []
   if (vtl || /\bvtl\b|virtual tape/i.test(own)) kinds.push({ kind: 'backup-vtl', to: vtl, said: 'virtual tape' })
-  if (disk || /\b(?:to|on) (?:\w+ ){0,3}(?:disk|nas|repo(?:sitory)?|usb|share|backup server)\b/i.test(own)) kinds.push({ kind: 'backup-disk', to: disk, said: 'disk' })
+  const box = disk || vtl || tape ? undefined : gear.find((x) => d.is(x, 'server') && x.origin === s.text && new RegExp(String.raw`(?:\bto|->|=>|\u2192|\bonto)\s+(?:an?\s+|the\s+|our\s+|its own\s+)?(?:[A-Z][a-z]+\s+)?${x.name.replace(/\s\d$/, '').replace(/[^\w]/g, '.')}`, 'i').test(own)) // "Veeam -> R740xd with local disk"
+  if (disk || box || /\b(?:to|on) (?:\w+ ){0,3}(?:disk|nas|repo(?:sitory)?|usb|share|backup server)\b|\b(?:disk|container|directory|storage|file) pools?\b/i.test(own)) kinds.push({ kind: 'backup-disk', to: disk ?? box, said: 'disk' })
   if (tape || (saysTape && !kinds.some((k) => k.kind === 'backup-vtl' && !/\b(?:physical|real) tape|to tape\b/i.test(own)))) kinds.push({ kind: 'backup-tape', to: tape, said: 'tape' })
   if ((cloud && !(tape && !/\b(?:cloud|object|cos|s3|blob)\b/i.test(own))) || /\b(?:cloud|s3|object storage|blob|wasabi|cos)\b/i.test(own)) kinds.push({ kind: 'backup-cloud', toSite: cloud, said: 'the cloud' })
   if (!kinds.length) { // "TS4300 with 2 drives. BRMS does a full save every night": the machine was named just before
     const target = (x: DDevice) => d.is(x, 'tape-library', 'virtual-tape', 'backup-appliance'), beside = [...new Set((d.onLine.get(s.line.n) ?? []).filter(target))], ownBox = /cohesity|rubrik|datto|unitrends|data ?domain|avamar/i.test(m.name), all = ownBox ? [] : d.devices.filter((x) => target(x) && !(m.vms && d.is(x, 'virtual-tape')) && !(base.reach.vms && d.is(x, 'virtual-tape')) && (!x.site || !s.site || x.site === s.site)), x = beside.length === 1 ? beside[0] : all.length === 1 ? all[0] : undefined
+    // a full system save, or BRMS with nothing else said, goes to tape or to something that behaves like tape
+    if (!x && (m.kind === 'backup-tape' || /^brms$/i.test(m.name))) { kinds.push({ kind: 'backup-tape', said: 'tape' }); taped = true }
     if (x) { const kind = d.is(x, 'tape-library') ? 'backup-tape' : d.is(x, 'virtual-tape') ? 'backup-vtl' : 'backup-disk'; kinds.push({ kind, to: x, said: kind === 'backup-tape' ? 'tape' : kind === 'backup-vtl' ? 'virtual tape' : 'disk' }); if (!beside.length) guessed = x }
   }
   const removable = /\brdx\b|\b(?:removable|usb|external)[ -](?:disks?|drives?|hard drives?|cartridges?)\b/i.test(own)
@@ -255,13 +265,21 @@ function backup(d: Draft, s: Sentence, m: CopyMention, own: string, gear: DDevic
     const what = every === 1440 ? 'Nightly' : every === 10080 ? 'Weekly' : every === 60 ? 'Hourly' : ''
     const p = d.protect({ ...base, productId: base.productId ?? (k.kind === 'backup-cloud' ? store?.id : undefined), name: m.generic ? `${what || 'Backup'}${what ? ' backup' : ''} to ${k.said}` : `${m.name} to ${k.said}`, kind: k.kind, to: k.to, toSite: k.toSite ?? (to && to.kind !== 'cloud' && to !== s.site && /\bto\b/i.test(own) ? to : undefined), everyMin: every, retentionDays: i === 0 || kinds.length === 1 ? keep : undefined })
     if (unsure && !p.to) { p.name = m.generic ? 'Backup' : m.name; d.assume(p, 'kind', 'Backup to disk', 'the notes say backups run but not where they are written'); d.ask(2, `${m.generic ? 'Backups run' : `${m.name} runs the backups`}, but where are the copies written, and is any copy kept away from the building?`) }
+    if (taped) { d.assume(p, 'kind', 'Backup to tape', `${m.name} normally writes to tape or virtual tape, and the text does not say which`); d.ask(2, `${m.name} runs, but what does it write to: tape, virtual tape or the cloud? And where is that copy kept?`) }
     if (guessed) d.assume(p, 'to', guessed.name, 'it is the only place for backups the notes describe')
     if ((k.kind === 'backup-tape' || k.said === 'removable disk') && away) { const st = stanceOf(s.text, s.text.indexOf(away[0]), s.text.indexOf(away[0]) + away[0].length, s.base); if (st === 'is') { p.offline = true; p.offsiteEveryMin ??= awayEvery(s.text); toWhom(d, p, s.text) } else if (st === 'no') { p.offline = false; d.remarks.push({ topic: 'offline', stance: 'no', text: s.text, line: s.line.n }) } }
-    if (lock && stanceOf(s.text, s.text.indexOf(lock[0]), s.text.indexOf(lock[0]) + lock[0].length, s.base) === 'is') { if (kinds.length === 1 || k.kind !== 'backup-tape' || /worm/i.test(lock[0])) p.immutable = true }
+    if (lock && stanceOf(s.text, s.text.indexOf(lock[0]), s.text.indexOf(lock[0]) + lock[0].length, s.base) === 'is') { if (kinds.length === 1 || locks(own, lock.index, k.said, kinds.map((x) => x.said))) p.immutable = true }
     first ??= p
     say(s, `${cap(p.name)}${k.to ? ` (${k.to.name})` : ''}${every ? `, ${often(every)}` : ''}${keep && i === 0 ? `, kept ${keep} days` : ''}${p.offline ? `, and the ${k.kind === 'backup-tape' ? 'tapes' : 'disks'} leave the building${p.offsiteEveryMin ? ` ${often(p.offsiteEveryMin)}` : ''}` : ''}${describeReach(p.reach)}`, p)
   })
   return first!
+}
+
+const WHERE: Record<string, RegExp> = { tape: /\btapes?\b|\blto\b|\bts\d{4}\b/i, 'the cloud': /\b(?:cloud|s3|object storage|blob|wasabi|cos|azure|aws)\b/i, disk: /\bdisk\b|\brepo|\bnas\b|\bappliance\b/i }
+/** "to a StoreOnce plus an immutable copy in Wasabi": only the copy those words belong to is locked. */
+function locks(own: string, at: number, said: string, all: string[]): boolean {
+  const cuts = [0, ...[...own.matchAll(/[;,]\s|\s(?:and|then|plus|with)\s/g)].map((x) => x.index), own.length], i = cuts.findLastIndex((c) => c <= at), part = own.slice(cuts[i], cuts[i + 1]), owners = all.filter((x) => WHERE[x]?.test(part))
+  return owners.length ? owners.includes(said) : said !== 'tape' || /worm/i.test(own)
 }
 
 /** "Commvault to a DD6400, copy to S3 weekly": weekly is the cloud copy. "To disk and tape nightly" is both. */

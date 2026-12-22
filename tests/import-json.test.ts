@@ -99,6 +99,19 @@ describe('an assistant\'s answer is finished the way notes are', () => {
     expect(e.software.map((x) => x.productId)).toEqual(['oracle-database', 'oracle-database', 'oracle-database', 'oracle-linux', 'oracle-ebs'])
     expect(e.sites.slice(-2).map((x) => x.providerId)).toEqual(['azure', 'ibm-power-virtual-server'])
   })
+  it('names what makes a copy, not the machine it lands on', () => {
+    const made = (name: string, origin = '', kind = 'backup-disk') => answer({ ...base, protections: [{ id: 'p', name, kind, scope: { partitionIds: [], deviceIds: [] }, origin }] }).env.protections[0]!.productId
+    expect(made('BRMS to TS4300', '', 'backup-tape')).toBe('ibm-brms')
+    expect(made('Veeam to StoreOnce')).toBe('veeam')
+    expect(made('Nightly backups to StoreOnce', 'Veeam 12.1 to a StoreOnce at Bradford')).toBe('veeam')
+    expect(made('Backups to Rubrik')).toBe('rubrik')
+    expect(made('Backups to StoreOnce')).toBeUndefined()
+    expect(made('Metro Mirror', 'Metro Mirror between them, no GDPS', 'sync-mirror')).not.toBe('ibm-gdps')
+  })
+  it('keeps a level of one digit', () => {
+    const levels = answer({ ...base, partitions: ['RHEL 8', 'SLES 15 SP5', 'AIX 7.3', 'Windows Server 2012 R2'].map((osVersion, i) => ({ id: `q${i}`, name: `Q${i}`, deviceId: base.devices[0]!.id, osVersion })) }).env.partitions
+    expect(levels.map((p) => [p.osId, p.osVersion])).toEqual([['red-hat-enterprise-linux', '8'], ['suse-sles', '15 SP5'], ['ibm-aix', '7.3'], ['windows-server', '2012 R2']])
+  })
   it('takes an application as the systems that run it', () => {
     const e = answer({ ...base, workloads: [{ id: 'jde', name: 'JDE', members: [{ partitionId: 'erp', tier: 'all' }] }], protections: [{ id: 'm', name: 'MIMIX', kind: 'logical-replication', scope: { partitionIds: ['JDE'] } }] }).env
     expect(e.protections[0]!.scope.partitionIds).toEqual(['erp'])

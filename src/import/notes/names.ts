@@ -1,9 +1,10 @@
 import type { Draft } from '../draft'
 import type { Hit } from '../matcher'
+import { toCount } from '../text'
 
 /** Partition and server names in running text: "LPARs: KRPROD (IBM i 7.3), KRDEV" or "JDE runs on ORAPRD1 and ORAPRD2". */
 
-export interface Group { names: string[]; start: number; end: number; body: [number, number] }
+export interface Group { names: string[]; start: number; end: number; body: [number, number]; shut?: number }
 
 const NOT_NAMES = new Set(`IBM AIX LPAR LPARS VIOS HMC VHMC SAN LAN WAN RPO RTO ERP MPLS HADR NPIV SMTP VLAN VLANS RAID SSD SSDS NVME FICON LUNS LUN JBOD DWDM ASAP HIPAA PCI DORA SOX MFA SIEM TSM VTL VTLS CICS EDI SQL
 RACF JCL TCP HTTP HTTPS SFTP FTP DHCP DNS LDAP CPU CPUS CPW RPERF RAM DIMM DIMMS FCM FCMS SAS SATA HBA HBAS WWPN WWPNS SFP QSFP MDS NOTE NOTES TODO TBD TBC FYI ETA CIO CTO CFO CISO COO CEO MSP ISV KVM PDU UPS CRAC HVAC GDPS SRDF SVC
@@ -33,7 +34,8 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
     if (!strong(t) || shouting || d.named(t) || CALLED.test(text.slice(0, at))) continue
     const after = text.slice(at + t.length), before = text.slice(0, at)
     // a bare capitalised word is only a name when the words around it treat it as one
-    const listed = at === 0 && /^\s+[-\u2013\u2014]\s/.test(after)
+    const listed = at === 0 && /^\s+[-\u2013\u2014]\s/.test(after), host = /([\w.-]+)\s+(?:runs?|hosts?|has|holds?|carries)\s+$/i.exec(before)?.[1]
+    if (host && d.named(host)) { add(t, at); continue } // "PWR1 runs ERPPROD"
     if (listed || /^\s*(?:\(|:|=|,?\s*(?:is|runs?|hosts?|holds?|has|does|serves)\b|,\s*(?:and\s+)?[A-Z][A-Z0-9_-]{3,}|\s*(?:and|&|\/)\s*[A-Za-z][\w-]*\d)/.test(after) || (at === 0 && /^\s+(?:is |runs |lives |sits )?on\s+(?:an?|the|our|one)\s/i.test(after)) || (/\bwith\s*$/i.test(before) && /^\s+on\s+(?:IBM i|AIX|Linux|RHEL|SLES|Windows|z\/OS)\b/i.test(after)) || /\b(?:on|called|named|lpars?|partitions?|vms?|server|from|to|between|and|,|&|\/|:)\s*$/i.test(before) || /^\s*(?:lpars?|partitions?|vms?|server)\b/i.test(after)) if (/\d|PRD|PROD|DEV|TST|TEST|QA|DB|APP|WEB|SQL|SAP|ERP/i.test(t) || listed || new RegExp(LIST_NOUN).test(text) || /^\s*\(/.test(after)) add(t, at)
   }
   // "LPARs: PROD, DEV and TEST" and "PROD, DEV and TEST LPARs": here even plain words are names
@@ -49,6 +51,15 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
     const all = [...m[1]!.matchAll(new RegExp(TOKEN, 'g'))].filter((t) => !ENGLISH.test(t[0]))
     if (all.length > 1 || (all[0] && strong(all[0][0]))) for (const t of all) if (/^[A-Z][A-Z0-9_-]+$/.test(t[0]) && !/^(?:IBM|AIX|RHEL|SLES|VIOS|SAP|SQL)$/.test(t[0])) add(t[0], m.index + t.index)
   }
+  // "2 x IBM i 7.5 (ERPPROD and EDI)": as many names as there are partitions, or at least one that can be nothing else
+  for (const h of hits) {
+    const m = h.product?.category === 'os' ? /^(?:\s*(?:v|version |release )?\d[\w.]*(?:\s*(?:TL|TR|SP)\s?\d+)*)?\s*(?:lpars?|partitions?|vms?)?\s*\(([^()]*)\)/i.exec(text.slice(h.end)) : null, items = m?.[1]!.split(/\s*,\s*(?:and\s+)?|\s+(?:and|&|\+)\s+|\s*\/\s*/) ?? []
+    if (!m || items.length < 2 || !items.every((x) => new RegExp(`^${TOKEN}$`).test(x) && !ENGLISH.test(x) && !/^(?:prod\w*|test|dev\w*|qa|uat|dr|ha|live|staging|training)$/i.test(x))) continue
+    const n = toCount(/(\w+)\s*x?\s*$/i.exec(text.slice(0, h.start))?.[1] ?? ''), ofApps = (s: number, e: number) => hits.some((x) => x.start === s && x.end === e && x.products.every((p) => p.category === 'application'))
+    if (n !== items.length && !items.some(strong)) continue
+    let at = h.end + m[0].length - m[1]!.length - 1
+    for (const x of items) { at = text.indexOf(x, at); if (ofApps(at, at + x.length) && !spots.some((y) => y.start === at)) spots.push({ name: x, start: at, end: at + x.length }); else add(x, at); at += x.length }
+  }
   spots.sort((a, b) => a.start - b.start)
 
   const groups: Group[] = []
@@ -58,7 +69,9 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
   }
   groups.forEach((g, i) => { // what follows a name, up to the next one, describes it
     const bracket = /^\s*\(([^)]*)\)/.exec(text.slice(g.end)), stop = groups[i + 1]?.start ?? text.length
-    g.body = [g.end, bracket ? Math.min(stop, g.end + bracket[0].length) : stop]
+    const open = text.lastIndexOf('(', g.start), close = open >= 0 && !text.slice(open, g.start).includes(')') ? text.indexOf(')', g.end) : -1
+    if (close >= 0 && hits.some((h) => h.product?.category === 'os' && h.end <= open && open - h.end < 24)) g.shut = close
+    g.body = [g.end, g.shut !== undefined ? Math.min(stop, g.shut) : bracket ? Math.min(stop, g.end + bracket[0].length) : stop]
   })
   return groups
 }
@@ -68,8 +81,8 @@ export function groupFor(groups: Group[], text: string, start: number, end: numb
   const next = groups.find((g) => g.start >= end)
   if (next) {
     const gap = text.slice(end, next.start), quiet = !/[.;](?=\s|$)|,\s*(?:and\s+)?(?:the|a|an)\b/.test(gap)
-    if (quiet && (/\b(?:on|in|under|inside|across|between|to)\s+(?:the\s+|an?\s+|their\s+)?(?:[\w-]+\s+){0,3}$/i.test(gap) || /^[\s,]*(?:[\w.-]+\s+){0,3}(?:lpars?|partitions?|vms?|servers?|called|named)\s*(?:called|named|:|-|\()?\s*$/i.test(gap) || /^\s*(?:\d[\w.]*\s*)?(?:-|:)?\s*$/.test(gap))) return next
+    if (quiet && (/\b(?:on|in|under|inside|across|between|to)\s+(?:the\s+|an?\s+|their\s+)?(?:[\w-]+\s+){0,3}$/i.test(gap) || /^[\s,]*(?:[\w.-]+\s+){0,3}(?:lpars?|partitions?|vms?|servers?|called|named)\s*(?:called|named|:|-|\()?\s*$/i.test(gap) || /^\s*(?:\d[\w.]*\s*)?(?:-|:|\()?\s*$/.test(gap))) return next
   }
   const inBracket = groups.find((g) => start >= g.body[0] && end <= g.body[1])
-  return inBracket ?? groups.filter((g) => g.end <= start).at(-1)
+  return inBracket ?? groups.filter((g) => g.end <= start && !(g.shut !== undefined && start > g.shut)).at(-1)
 }
