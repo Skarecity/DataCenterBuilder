@@ -82,14 +82,15 @@ function Site({ site, dark, walls, showLabel, onPick }: { site: SceneSite; dark:
           <pointLight position={[w / 2 - 0.6, 1.4, -d / 2 + 0.7]} color="#ff4a3a" intensity={5} distance={6} />
         </>}
       </>}
-      {showLabel && <Label position={[-w / 2, -0.3, d / 2 + 0.8]} align="left" priority={3} className="site-tag" text={site.name} note={dark ? 'No power' : ROLE[site.role] ?? site.role} />}
+      {showLabel && <Label nudge position={walls ? [-w / 2, -0.3, d / 2 + 0.8] : [w / 2, -0.3, -d / 2 - 0.8]} align="left" priority={3} className="site-tag" text={site.name} note={dark ? 'No power' : ROLE[site.role] ?? site.role} />}
     </group>
   )
 }
 
+/** Without `walls` we look from behind: the back wall and the generator outside it would hide the racks. */
 export function Rooms({ scene, dark, walls, showLabels, onPickSite }: { scene: Scene; dark: Set<string>; walls: boolean; showLabels: boolean; onPickSite?: (id: string) => void }) {
   return <>
     {scene.sites.map((s) => <Site key={s.siteId} site={s} dark={dark.has(s.siteId)} walls={walls} showLabel={showLabels} onPick={onPickSite && (() => onPickSite(s.siteId))} />)}
-    {scene.furniture.filter((f) => f.kind !== 'wall' && f.kind !== 'door' && f.kind !== 'cloud-pad').map((f) => <Unit key={f.id} item={f} dark={dark.has(f.siteId)} />)}
+    {scene.furniture.filter((f) => f.kind !== 'wall' && f.kind !== 'door' && f.kind !== 'cloud-pad' && (walls || f.kind !== 'generator')).map((f) => <Unit key={f.id} item={f} dark={dark.has(f.siteId)} />)}
   </>
 }

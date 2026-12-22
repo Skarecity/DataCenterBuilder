@@ -144,7 +144,7 @@ export function Machine({ d, near, dark, state, selected, open, slideOut, part, 
 }
 
 /** Frame, rails and side panels. The door is left open so the client sees their own equipment. */
-export function RackFrame({ r, dark, selected, glass, onPick, showName }: { r: SceneRack; dark: boolean; selected: boolean; glass?: boolean; showName: boolean; onPick?: (id: string) => void }) {
+export function RackFrame({ r, dark, selected, glass, onPick, showName, rear }: { r: SceneRack; dark: boolean; rear?: boolean; selected: boolean; glass?: boolean; showName: boolean; onPick?: (id: string) => void }) {
   const [w, h, d] = r.size
   const post = 0.045, c = dark ? '#1a1f21' : '#20272a'
   const pick = (e: ThreeEvent<MouseEvent>) => { if (e.delta > 4 || !onPick) return; e.stopPropagation(); onPick(r.rackId) }
@@ -154,7 +154,7 @@ export function RackFrame({ r, dark, selected, glass, onPick, showName }: { r: S
       {[0.025, h - 0.015].map((y) => <mesh key={y} position={[0, y, -d / 2]} castShadow receiveShadow><boxGeometry args={[w, y < 0.1 ? 0.05 : 0.03, d]} /><meshStandardMaterial color={c} roughness={0.5} metalness={0.5} /></mesh>)}
       {[-1, 1].map((s) => <mesh key={s} position={[(s * (w - 0.004)) / 2, h / 2, -d / 2]} castShadow={!glass}><boxGeometry args={[0.004, h - 0.08, d - post * 2]} /><meshStandardMaterial key={glass ? 'glass' : 'steel'} color={c} roughness={0.55} metalness={0.4} transparent={glass} opacity={glass ? 0.1 : 1} depthWrite={!glass} /></mesh>)}
       {selected && <mesh position={[0, h / 2, -d / 2]} raycast={() => null}><boxGeometry args={[w + 0.01, h + 0.01, d + 0.01]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /><Edges lineWidth={2.5} color={SELECT} /></mesh>}
-      {showName && <Label position={[0, h + 0.06, 0]} className="rack-tag" text={r.name} />}
+      {showName && <Label position={[0, h + 0.06, rear ? -d : 0]} className="rack-tag" text={r.name} />}
     </group>
   )
 }

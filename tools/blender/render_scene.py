@@ -183,7 +183,8 @@ def frame_rack(r):
 CUT = 1.15  # walls are drawn cut low, as an architect cuts a model
 
 
-def build(scene, quiet, radius, whole_walls=False):
+def build(scene, quiet, radius, whole_walls=False, from_behind=False):
+    """from_behind leaves out the back wall and what stands outside it, which would block a close look at the rear."""
     lib = Library()
     white, plinth, tray = material('wall', '#f4f6f6', 0.9), material('plinth', '#9aa6aa', 0.8), material('tray', '#a3adb1', 0.35, 0.8)
     cut = material('cut edge', '#59666b', 0.9)
@@ -195,9 +196,10 @@ def build(scene, quiet, radius, whole_walls=False):
         label(s['name'], (x - w / 2, y - 0.3, z + d / 2 + 0.2), 0.3)
         if s['kind'] != 'cloud':
             t = h if whole_walls else min(h, CUT)
-            box('back wall', (w + 0.2, t, 0.1), (x, y + t / 2, z - d / 2 - 0.05), white)
+            if not from_behind:
+                box('back wall', (w + 0.2, t, 0.1), (x, y + t / 2, z - d / 2 - 0.05), white)
+                box('cut edge', (w + 0.2, 0.008, 0.1), (x, y + t + 0.004, z - d / 2 - 0.05), cut)
             box('side wall', (0.1, t, d), (x - w / 2 - 0.05, y + t / 2, z), white)
-            box('cut edge', (w + 0.2, 0.008, 0.1), (x, y + t + 0.004, z - d / 2 - 0.05), cut)
             box('cut edge', (0.1, 0.008, d), (x - w / 2 - 0.05, y + t + 0.004, z), cut)
         for i in range(max(1, round(w / 2.6))):
             light = bpy.data.lights.new('strip', 'AREA')
@@ -209,6 +211,8 @@ def build(scene, quiet, radius, whole_walls=False):
         frame_rack(r)
     for f in scene['furniture']:
         key = {'crac': 'crac', 'ups': 'ups', 'pdu-floor': 'floor-pdu', 'generator': 'generator'}.get(f['kind'])
+        if from_behind and f['kind'] == 'generator':
+            continue
         if key:
             lib.place(key, f['position'], f['rotationY'], f['size'], f['id'])
         elif f['kind'] == 'tray':
@@ -387,7 +391,7 @@ def main():
     setup(args)
     kind, _, ident = args.shot.partition(':')
     links = [x for x in args.links.split(',') if x]
-    lib, placed, routes = build(scene, set(links), 0.0045 if kind in ('rack', 'device') else 0.011, kind == 'aisle')
+    lib, placed, routes = build(scene, set(links), 0.0045 if kind in ('rack', 'device') else 0.011, kind == 'aisle', args.side == 'rear' and kind in ('rack', 'device'))
     if args.open and kind == 'device':
         open_machine(lib, next(d for d in scene['devices'] if d['deviceId'] == ident), placed)
     camera(scene, args.shot, args.side, args.open, args.width / args.height)
