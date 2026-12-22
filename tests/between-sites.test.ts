@@ -3,6 +3,7 @@ import type { Catalog } from '@/catalog/load'
 import { loadCatalog } from '@/catalog/node'
 import { options } from '@/engine/advice'
 import { drill } from '@/engine/drills'
+import { tapeDrives } from '@/engine/flows-tape'
 import { minutes } from '@/engine/flows-text'
 import { renamed } from '@/engine/options/landing'
 import { importText } from '@/import'
@@ -64,4 +65,13 @@ describe('a new way of copying', () => {
     expect([is.kind, is.testTookMin, is.lastTested]).toEqual(['active-active', undefined, undefined])
   })
   it('counts long losses in days', () => { expect(minutes({ min: 510 * 60, max: 510 * 60 })).toBe('21 days') })
+})
+
+describe('tapes read by a drive that nobody has bought yet', () => {
+  it.each([[10, 'Only an LTO-10 drive'], [9, 'Only an LTO-9 drive'], [8, 'An LTO-9 drive can read them as well'], [7, 'An LTO-8 drive can read them as well. LTO-9 cannot'], [6, 'up to LTO-7'], [5, 'up to LTO-7'], [4, 'up to LTO-6']])('LTO-%i', (gen, want) => {
+    const e = sample('distributor'), library = e.devices.find((d) => /TS4300/.test(d.name))!
+    const t = tapeDrives(e, c, undefined, { ...library, config: { ...library.config, notes: `LTO-${gen}` } })
+    expect(t.notes.join(' ')).toContain(want)
+    expect(t.notes.join(' ')).not.toMatch(/generation of the tape drives is not recorded/)
+  })
 })

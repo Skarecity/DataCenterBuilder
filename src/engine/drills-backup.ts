@@ -86,7 +86,7 @@ export function planCopy(c: Case, p: Protection): Answer {
   const reader = p.kind === 'backup-tape' ? tapeAt(w, p, on, target.device, steps, gaps) : target.device
   if (moved) steps.push(STEPS.prepare(part, on.name))
   const place = best.room.device?.id ?? on.id, landing = part.storage.length && !part.storage.some((s) => s.deviceId === place) ? { ...part, storage: [{ deviceId: place, via: 'internal' as const, ...(tb === null ? {} : { usableTB: tb }) }] } : part
-  const t = transfer(w.env, w.catalog, w.after, reader === target.device ? p : { ...p, toDeviceId: reader?.id }, [landing], on.id), needs = [...known.needs, ...t.needs]
+  const t = transfer(w.env, w.catalog, w.after, reader === target.device ? p : { ...p, toDeviceId: reader?.id }, [landing], on.id, target.device), needs = [...known.needs, ...t.needs]
   const unread = p.kind === 'backup-tape' && !reader
   if (t.minutes) steps.push({ title: `Data is restored from ${p.kind === 'backup-tape' ? 'tape' : p.kind === 'backup-cloud' ? 'cloud' : 'backup'}`, minutes: t.minutes, basis: t.slowest!.basis, detail: `Set by ${t.slowest!.name}.${t.unknown.length && !unread ? ` The speed of ${list(t.unknown)} is not recorded, so it may take longer.` : ''}` })
   steps.push(STEPS.testRestored())

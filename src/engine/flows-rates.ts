@@ -56,7 +56,7 @@ export function isTape(env: Environment, catalog: Catalog, p: Protection): boole
   return kind === 'tape-library' || (p.kind === 'backup-tape' && !['virtual-tape', 'backup-appliance', 'storage-array', 'storage-virtualizer', 'file-object-storage', 'cloud-storage'].includes(kind ?? ''))
 }
 
-export function transfer(env: Environment, catalog: Catalog, g: Graph, p: Protection, parts: Partition[], hostId: string): Transfer {
+export function transfer(env: Environment, catalog: Catalog, g: Graph, p: Protection, parts: Partition[], hostId: string, writer?: Device): Transfer {
   const name = (id: string) => env.devices.find((d) => d.id === id)?.name ?? id
   const notes: string[] = [], needs: string[] = [], stages: Stage[] = [], unknown: string[] = []
   const tb = dataSize(parts), storage = parts[0]?.storage[0]?.deviceId, { device: target, exact } = copyDevice(env, catalog, g, p, hostId)
@@ -73,7 +73,7 @@ export function transfer(env: Environment, catalog: Catalog, g: Graph, p: Protec
   if (!toCopy && target?.id !== hostId) unknown.push(`${name(hostId)} to ${target?.name ?? `the copy made by ${p.name}`}`)
 
   if (isTape(env, catalog, p)) {
-    const t = tapeDrives(env, catalog, target), rate = t.each * t.count
+    const t = tapeDrives(env, catalog, target, writer), rate = t.each * t.count
     stages.push({ name: t.count === 1 ? `the tape drive${target && !/^tape drive\b/i.test(target.name) ? ` in ${target.name}` : ''}` : `the ${t.count} tape drives in ${target!.name}`, deviceId: target?.id, rate, ...(t.count > 1 ? { each: t.each } : {}), best: rate * 2, worst: t.each, basis: t.basis })
     notes.push(streams(t), ...t.notes)
   } else if (stages.length) {
