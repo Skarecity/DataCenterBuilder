@@ -26,15 +26,22 @@ interface Props { scene: Scene; leg: Leg | undefined; playing: boolean; seconds:
 /** The thing being followed. A small sphere is a request; a cube is a block of data. */
 export function Packet({ scene, leg, playing, seconds, color, carrying, follow, onDone }: Props) {
   const group = useRef<Group>(null), ring = useRef<Mesh>(null)
-  const t = useRef(0), last = useRef<Leg | undefined>(undefined), done = useRef(false)
+  const t = useRef(0), last = useRef<Leg | undefined>(undefined), done = useRef(false), moving = useRef(true), was = useRef(playing)
   const curve = useMemo(() => legCurve(scene, leg), [scene, leg])
   const device = useMemo(() => (leg?.kind === 'device' ? scene.devices.find((d) => d.deviceId === leg.deviceId) : undefined), [scene, leg])
+  /** The machine doing the work now, or the two ends of the cable being crossed. */
+  const lit = useMemo(() => {
+    if (device) return [device]
+    const c = leg?.kind === 'cable' ? scene.cables.find((x) => x.id === leg.cableId) : undefined
+    return c ? scene.devices.filter((d) => d.deviceId === c.fromDeviceId || d.deviceId === c.toDeviceId) : []
+  }, [scene, leg, device])
   const { invalidate, controls } = useThree()
   const tmp = useMemo(() => new Vector3(), [])
   useFrame((_, dt) => {
-    if (last.current !== leg) { last.current = leg; t.current = 0; done.current = false }
+    if (last.current !== leg) { last.current = leg; t.current = 0; done.current = false; moving.current = true } // a step taken by hand still shows its movement
+    if (was.current !== playing) { was.current = playing; moving.current = playing }
     if (!leg || !group.current) return
-    if (playing && t.current < 1) t.current = Math.min(1, t.current + Math.min(dt, 0.1) / seconds)
+    if (moving.current && t.current < 1) t.current = Math.min(1, t.current + Math.min(dt, 0.1) / seconds)
     if (curve) curve.getPoint(t.current, tmp); else if (device) deviceCentre(device, tmp)
     group.current.position.copy(tmp)
     group.current.rotation.y += dt * 1.5
@@ -50,6 +57,6 @@ export function Packet({ scene, leg, playing, seconds, color, carrying, follow, 
         : <mesh renderOrder={5}><sphereGeometry args={[0.042, 20, 14]} /><meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.8} depthTest={!device} /></mesh>}
       <pointLight color={color} intensity={0.6} distance={1.4} />
     </group>
-    {device && <group position={device.position} rotation-y={device.rotationY}><mesh ref={ring} position={[0, device.size[1] / 2, -device.size[2] / 2]} raycast={() => null}><boxGeometry args={[device.size[0] + 0.02, device.size[1] + 0.02, device.size[2] + 0.02]} /><meshBasicMaterial color={color} transparent opacity={0.16} depthWrite={false} /><Edges lineWidth={3} color={color} /></mesh></group>}
+    {lit.map((d) => <group key={d.deviceId} position={d.position} rotation-y={d.rotationY}><mesh ref={device ? ring : undefined} position={[0, d.size[1] / 2, -d.size[2] / 2]} raycast={() => null} renderOrder={4}><boxGeometry args={[d.size[0] + 0.02, d.size[1] + 0.02, d.size[2] + 0.02]} /><meshBasicMaterial color={color} transparent opacity={device ? 0.2 : 0.07} depthWrite={false} /><Edges lineWidth={device ? 3.5 : 1.5} color={color} /></mesh></group>)}
   </>
 }

@@ -5,6 +5,7 @@ import { Color, Group, Mesh, MeshStandardMaterial, SRGBColorSpace, Vector3 } fro
 import type { SceneDevice, SceneRack } from '@/engine/scene'
 import { Label } from './Label'
 import { ModelBoundary } from './ModelBoundary'
+import { Shade } from './Room'
 import { faceUrl, useClosedModel, useOpenModel, type OpenPart } from './useModel'
 
 export type DeviceState = 'normal' | 'failed' | 'affected' | 'new' | 'removed' | 'faded'
@@ -91,6 +92,7 @@ function PartTag({ part }: { part: OpenPart }) {
 export interface MachineProps {
   d: SceneDevice
   near: boolean
+  dark?: boolean
   state: DeviceState
   selected: boolean
   open: boolean
@@ -100,7 +102,7 @@ export interface MachineProps {
   onPart?: OpenProps['onPart']
 }
 
-export function Machine({ d, near, state, selected, open, slideOut, part, onPick, onPart }: MachineProps) {
+export function Machine({ d, near, dark, state, selected, open, slideOut, part, onPick, onPart }: MachineProps) {
   const group = useRef<Group>(null)
   const { invalidate } = useThree()
   const slide = useRef(0)
@@ -120,8 +122,9 @@ export function Machine({ d, near, state, selected, open, slideOut, part, onPick
       <ModelBoundary key={`${d.model}/${open}/${detailed}`} fallback={stand}>
         {open && onPart ? <Opened model={d.model} amount={1} part={part} onPart={onPart} /> : detailed ? <Closed model={d.model} /> : <Faced d={d} />}
       </ModelBoundary>
+      {dark && <Shade size={[w, h, depth]} at={[0, h / 2, -depth / 2]} />}
       {!open && (state !== 'normal' || selected) && (
-        <mesh position={[0, h / 2, -depth / 2]} raycast={() => null} scale={1.004}>
+        <mesh position={[0, h / 2, -depth / 2]} raycast={() => null} scale={1.012} renderOrder={8}>
           <boxGeometry args={[w, h, depth]} />
           <meshBasicMaterial color={state === 'normal' ? '#ffffff' : STATE_COLOR[state]} transparent opacity={state === 'normal' ? 0 : state === 'faded' ? 0.72 : state === 'failed' ? 0.5 : 0.26} depthWrite={false} />
           {state !== 'faded' && <Edges lineWidth={selected ? 3 : 2} color={state === 'normal' ? SELECT : STATE_COLOR[state]} />}
@@ -132,7 +135,7 @@ export function Machine({ d, near, state, selected, open, slideOut, part, onPick
 }
 
 /** Frame, rails and side panels. The door is left open so the client sees their own equipment. */
-export function RackFrame({ r, dark, selected, onPick, showName }: { r: SceneRack; dark: boolean; selected: boolean; showName: boolean; onPick?: (id: string) => void }) {
+export function RackFrame({ r, dark, selected, glass, onPick, showName }: { r: SceneRack; dark: boolean; selected: boolean; glass?: boolean; showName: boolean; onPick?: (id: string) => void }) {
   const [w, h, d] = r.size
   const post = 0.045, c = dark ? '#1a1f21' : '#20272a'
   const pick = (e: ThreeEvent<MouseEvent>) => { if (e.delta > 4 || !onPick) return; e.stopPropagation(); onPick(r.rackId) }
@@ -140,7 +143,7 @@ export function RackFrame({ r, dark, selected, onPick, showName }: { r: SceneRac
     <group position={r.position} rotation-y={r.rotationY} onClick={pick}>
       {[[-1, 0], [1, 0], [-1, 1], [1, 1]].map(([x, z], i) => <mesh key={i} position={[(x! * (w - post)) / 2, h / 2, z ? -d + post / 2 : -post / 2]} castShadow><boxGeometry args={[post, h, post]} /><meshStandardMaterial color={c} roughness={0.5} metalness={0.5} /></mesh>)}
       {[0.025, h - 0.015].map((y) => <mesh key={y} position={[0, y, -d / 2]} castShadow receiveShadow><boxGeometry args={[w, y < 0.1 ? 0.05 : 0.03, d]} /><meshStandardMaterial color={c} roughness={0.5} metalness={0.5} /></mesh>)}
-      {[-1, 1].map((s) => <mesh key={s} position={[(s * (w - 0.004)) / 2, h / 2, -d / 2]} castShadow><boxGeometry args={[0.004, h - 0.08, d - post * 2]} /><meshStandardMaterial color={c} roughness={0.55} metalness={0.4} transparent opacity={0.92} /></mesh>)}
+      {[-1, 1].map((s) => <mesh key={s} position={[(s * (w - 0.004)) / 2, h / 2, -d / 2]} castShadow={!glass}><boxGeometry args={[0.004, h - 0.08, d - post * 2]} /><meshStandardMaterial key={glass ? 'glass' : 'steel'} color={c} roughness={0.55} metalness={0.4} transparent={glass} opacity={glass ? 0.1 : 1} depthWrite={!glass} /></mesh>)}
       {selected && <mesh position={[0, h / 2, -d / 2]} raycast={() => null}><boxGeometry args={[w + 0.01, h + 0.01, d + 0.01]} /><meshBasicMaterial transparent opacity={0} depthWrite={false} /><Edges lineWidth={2.5} color={SELECT} /></mesh>}
       {showName && <Label position={[0, h + 0.06, 0]} className="rack-tag" text={r.name} />}
     </group>

@@ -22,9 +22,18 @@ function tileTexture(dark: boolean) {
   return t
 }
 
-function Unit({ item }: { item: SceneFurniture }) {
+/** Lights out: a shade that hugs one object, so the surviving site stays bright. */
+export function Shade({ size, at }: { size: [number, number, number]; at: [number, number, number] }) {
+  return <mesh position={at} scale={1.006} renderOrder={7} raycast={() => null}><boxGeometry args={size} /><meshBasicMaterial color="#06080a" transparent opacity={0.66} depthWrite={false} /></mesh>
+}
+
+function Unit({ item, dark }: { item: SceneFurniture; dark: boolean }) {
   const key = { crac: 'crac', ups: 'ups', 'pdu-floor': 'floor-pdu', generator: 'generator' }[item.kind as string]
-  return key ? <ModelBoundary fallback={<Block item={item} />}><Placed item={item} model={key} /></ModelBoundary> : <Block item={item} />
+  const [w, h, d] = item.size
+  return <>
+    {key ? <ModelBoundary fallback={<Block item={item} />}><Placed item={item} model={key} /></ModelBoundary> : <Block item={item} />}
+    {dark && key && <group position={item.position} rotation-y={item.rotationY}><Shade size={[w, h, d]} at={[0, h / 2, -d / 2]} /></group>}
+  </>
 }
 function Placed({ item, model }: { item: SceneFurniture; model: string }) {
   const parts = useClosedModel(model)
@@ -39,14 +48,15 @@ function Block({ item }: { item: SceneFurniture }) {
       <mesh position={[0, 0.004, 0]}><boxGeometry args={[w, 0.006, d]} /><meshStandardMaterial color={color} metalness={0.7} roughness={0.4} transparent opacity={0.35} /></mesh>
     </group>
   )
-  return <mesh position={[item.position[0], item.position[1] + h / 2, item.position[2]]} rotation-y={item.rotationY} castShadow receiveShadow><boxGeometry args={[w, h, d]} /><meshStandardMaterial color={color} roughness={0.7} /></mesh>
+  const back = item.kind === 'carrier-panel' ? 0 : -d / 2 // machines are placed by their front edge, panels by their centre
+  return <group position={item.position} rotation-y={item.rotationY}><mesh position={[0, h / 2, back]} castShadow receiveShadow><boxGeometry args={[w, h, d]} /><meshStandardMaterial color={color} roughness={0.7} /></mesh></group>
 }
 
 /** Walls are drawn cut low, the way an architect cuts a model, so they never hide or outweigh the equipment. */
 const CUT = 1.15
 const ROLE: Record<string, string> = { production: 'Production', ha: 'High availability', dr: 'Recovery site', backup: 'Backup site', branch: 'Branch', cloud: 'Cloud' }
 
-function Site({ site, dark, showLabel, onPick }: { site: SceneSite; dark: boolean; showLabel: boolean; onPick?: () => void }) {
+function Site({ site, dark, walls, showLabel, onPick }: { site: SceneSite; dark: boolean; walls: boolean; showLabel: boolean; onPick?: () => void }) {
   const [w, h, d] = site.size
   const cut = Math.min(h, CUT)
   const floor = useMemo(() => { const t = tileTexture(dark); t.repeat.set(w / 2.4, d / 2.4); return t }, [dark, w, d])
@@ -59,7 +69,7 @@ function Site({ site, dark, showLabel, onPick }: { site: SceneSite; dark: boolea
         {cloud ? <meshStandardMaterial color={dark ? '#1d2a33' : '#cfe4f2'} roughness={0.35} /> : <meshStandardMaterial map={floor} roughness={0.62} />}
       </mesh>
       <mesh position={[0, -0.16, 0]}><boxGeometry args={[w + 0.1, 0.3, d + 0.1]} /><meshStandardMaterial color={dark ? '#14181a' : cloud ? '#a9cbe0' : '#aab4b7'} roughness={0.8} /></mesh>
-      {!cloud && <>
+      {!cloud && walls && <>
         <mesh position={[0, cut / 2, -d / 2 - 0.05]} receiveShadow><boxGeometry args={[w + 0.2, cut, 0.1]} /><meshStandardMaterial color={wall} roughness={0.9} /></mesh>
         <mesh position={[-w / 2 - 0.05, cut / 2, 0]} receiveShadow><boxGeometry args={[0.1, cut, d]} /><meshStandardMaterial color={wall} roughness={0.9} /></mesh>
         {[[0, -d / 2 - 0.05, w + 0.2, 0.1], [-w / 2 - 0.05, 0.025, 0.1, d - 0.05]].map(([x, z, a, b], i) => <mesh key={i} position={[x!, cut + 0.004, z!]}><boxGeometry args={[a!, 0.008, b!]} /><meshStandardMaterial color={dark ? '#0f1314' : '#59666b'} roughness={0.9} /></mesh>)}
@@ -67,16 +77,19 @@ function Site({ site, dark, showLabel, onPick }: { site: SceneSite; dark: boolea
         {Array.from({ length: Math.max(1, Math.round(w / 3)) }, (_, i, n = Math.max(1, Math.round(w / 3))) => (
           <mesh key={i} position={[-w / 2 + ((i + 0.5) * w) / n, cut - 0.12, -d / 2 + 0.03]}><boxGeometry args={[1.3, 0.07, 0.05]} /><meshStandardMaterial color={dark ? '#30383b' : '#ffffff'} emissive={dark ? '#000000' : '#ffffff'} emissiveIntensity={dark ? 0 : 1.4} /></mesh>
         ))}
-        {dark && <><mesh position={[w / 2 - 0.4, cut - 0.3, -d / 2 + 0.04]}><boxGeometry args={[0.34, 0.14, 0.04]} /><meshStandardMaterial color="#7a1d16" emissive="#e23b2e" emissiveIntensity={2.2} /></mesh><pointLight position={[w / 2 - 0.6, 1.4, -d / 2 + 0.7]} color="#ff4a3a" intensity={5} distance={6} /></>}
+        {dark && <>
+          <mesh position={[w / 2 - 0.4, cut - 0.3, -d / 2 + 0.04]} renderOrder={9}><boxGeometry args={[0.34, 0.14, 0.04]} /><meshStandardMaterial color="#7a1d16" emissive="#e23b2e" emissiveIntensity={3} transparent /></mesh>
+          <pointLight position={[w / 2 - 0.6, 1.4, -d / 2 + 0.7]} color="#ff4a3a" intensity={5} distance={6} />
+        </>}
       </>}
-      {showLabel && <Label position={[-w / 2, 0.02, d / 2 + 0.35]} align="left" priority={3} className="site-tag" text={site.name} note={dark ? 'No power' : ROLE[site.role] ?? site.role} />}
+      {showLabel && <Label position={[-w / 2, -0.3, d / 2 + 0.8]} align="left" priority={3} className="site-tag" text={site.name} note={dark ? 'No power' : ROLE[site.role] ?? site.role} />}
     </group>
   )
 }
 
-export function Rooms({ scene, dark, showLabels, onPickSite }: { scene: Scene; dark: Set<string>; showLabels: boolean; onPickSite?: (id: string) => void }) {
+export function Rooms({ scene, dark, walls, showLabels, onPickSite }: { scene: Scene; dark: Set<string>; walls: boolean; showLabels: boolean; onPickSite?: (id: string) => void }) {
   return <>
-    {scene.sites.map((s) => <Site key={s.siteId} site={s} dark={dark.has(s.siteId)} showLabel={showLabels} onPick={onPickSite && (() => onPickSite(s.siteId))} />)}
-    {scene.furniture.filter((f) => f.kind !== 'wall' && f.kind !== 'door' && f.kind !== 'cloud-pad').map((f) => <Unit key={f.id} item={f} />)}
+    {scene.sites.map((s) => <Site key={s.siteId} site={s} dark={dark.has(s.siteId)} walls={walls} showLabel={showLabels} onPick={onPickSite && (() => onPickSite(s.siteId))} />)}
+    {scene.furniture.filter((f) => f.kind !== 'wall' && f.kind !== 'door' && f.kind !== 'cloud-pad').map((f) => <Unit key={f.id} item={f} dark={dark.has(f.siteId)} />)}
   </>
 }

@@ -4,7 +4,7 @@ import { CameraControls, Environment, Lightformer } from '@react-three/drei'
 import { NeutralToneMapping, Vector3 } from 'three'
 import type { CableKind, Scene, SceneCable } from '@/engine/scene'
 import { Cables } from './Cables'
-import { LabelLayer } from './Label'
+import { Label, LabelLayer } from './Label'
 import { Machine, RackFrame, type DeviceState } from './Machines'
 import { Packet, deviceCentre, type Leg } from './Packet'
 import { Rooms } from './Room'
@@ -54,6 +54,10 @@ function frame(scene: Scene, focus: Focus, side: 'front' | 'rear', opened: strin
         add(c, new Vector3(r, Math.max(d.size[1], 0.25), r))
         return { points, dir: f.clone().multiplyScalar(flip).add(new Vector3(f.z * 0.75, 0.72, -f.x * 0.75)) }
       }
+      if (!d.rackId) {
+        add(c, new Vector3(d.size[0] / 2, d.size[1] / 2, d.size[2] / 2).multiplyScalar(1.12))
+        return { points, dir: f.multiplyScalar(flip).add(new Vector3(f.z * 0.5, 0.42, -f.x * 0.5)) }
+      }
       const r = Math.max(d.size[0], d.size[1]) * 0.62
       add(c.addScaledVector(f, (d.size[2] / 2) * flip), new Vector3(r, d.size[1] * 0.7, r))
       return { points, dir: f.multiplyScalar(flip).add(new Vector3(f.z * 0.35, 0.22, -f.x * 0.35)) }
@@ -71,11 +75,11 @@ function frame(scene: Scene, focus: Focus, side: 'front' | 'rear', opened: strin
   }
   if (focus.kind === 'devices') {
     for (const id of focus.ids) { const d = scene.devices.find((x) => x.deviceId === id); if (d) add(deviceCentre(d), new Vector3(0.55, 0.45, 0.55)) }
-    if (points.length) return { points, dir: new Vector3(0.62, 0.5, flip) }
+    if (points.length) return { points, dir: new Vector3(0.3, 0.3, flip) }
   }
   for (const s of scene.sites) {
     if (focus.kind === 'site' && s.siteId !== focus.id) continue
-    add(new Vector3(s.origin[0], s.origin[1] + 1.0, s.origin[2]), new Vector3(s.size[0] / 2 + 0.1, 1.0, s.size[2] / 2 + 0.3))
+    add(new Vector3(s.origin[0], s.origin[1] + 1.0, s.origin[2]), new Vector3(s.size[0] / 2 + 0.1, 1.0, s.size[2] / 2 + 0.6))
   }
   const several = focus.kind === 'all' && scene.sites.length > 1
   return { points, dir: several ? new Vector3(0.2, 0.62, flip) : new Vector3(0.5, 0.56, flip) }
@@ -116,26 +120,26 @@ function Rig({ scene, focus, side, opened }: { scene: Scene; focus: Focus; side:
   return <CameraControls ref={ref} makeDefault maxPolarAngle={Math.PI / 2 - 0.03} minDistance={0.35} maxDistance={90} smoothTime={0.32} draggingSmoothTime={0.09} />
 }
 
-function Lights({ dim }: { dim: boolean }) {
+function Lights() {
   return <>
-    <Environment resolution={128} frames={1} key={dim ? 'dim' : 'lit'} environmentIntensity={dim ? 0.38 : 0.85}>
-      <color attach="background" args={[dim ? '#5c666a' : '#dfe6e7']} />
-      <Lightformer intensity={dim ? 1.2 : 3.4} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[9, 1.2, 1]} />
-      <Lightformer intensity={dim ? 0.8 : 2.4} position={[0, 5, 4]} rotation-x={Math.PI / 2} scale={[9, 0.8, 1]} />
-      <Lightformer intensity={dim ? 0.6 : 2} position={[-6, 2.5, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
-      <Lightformer intensity={dim ? 0.4 : 1.4} position={[6, 2, 3]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
+    <Environment resolution={128} frames={1} environmentIntensity={0.85}>
+      <color attach="background" args={['#dfe6e7']} />
+      <Lightformer intensity={3.4} position={[0, 5, 0]} rotation-x={Math.PI / 2} scale={[9, 1.2, 1]} />
+      <Lightformer intensity={2.4} position={[0, 5, 4]} rotation-x={Math.PI / 2} scale={[9, 0.8, 1]} />
+      <Lightformer intensity={2} position={[-6, 2.5, 2]} rotation-y={Math.PI / 2} scale={[6, 2, 1]} />
+      <Lightformer intensity={1.4} position={[6, 2, 3]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} />
     </Environment>
-    <ambientLight intensity={dim ? 0.16 : 0.35} />
+    <ambientLight intensity={0.35} />
   </>
 }
-function Sun({ scene, dim }: { scene: Scene; dim: boolean }) {
+function Sun({ scene }: { scene: Scene }) {
   const w = useMemo(() => {
     const xs = scene.sites.flatMap((s) => [s.origin[0] - s.size[0] / 2, s.origin[0] + s.size[0] / 2]), zs = scene.sites.flatMap((s) => [s.origin[2] - s.size[2] / 2, s.origin[2] + s.size[2] / 2])
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2
     return { cx, cz, r: Math.max(Math.max(...xs) - cx, Math.max(...zs) - cz, 3) + 1 }
   }, [scene])
   const target = useMemo(() => new Vector3(w.cx, 0, w.cz), [w])
-  return <directionalLight position={[w.cx + w.r * 0.35, w.r * 1.5 + 4, w.cz + w.r * 0.9]} intensity={dim ? 0.5 : 1.9} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02} shadow-radius={5}
+  return <directionalLight position={[w.cx + w.r * 0.35, w.r * 1.5 + 4, w.cz + w.r * 0.9]} intensity={1.9} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02} shadow-radius={5}
     onUpdate={(l) => { l.target.position.copy(target); l.target.updateMatrixWorld() }}>
     <orthographicCamera attach="shadow-camera" args={[-w.r, w.r, w.r, -w.r, 0.1, w.r * 4 + 12]} />
   </directionalLight>
@@ -147,25 +151,24 @@ export function Stage(p: StageProps) {
   const { scene, focus, selected, opened, darkSites = NONE, states } = p
   const nearRack = focus.kind === 'rack' ? focus.id : focus.kind === 'device' ? scene.devices.find((d) => d.deviceId === focus.id)?.rackId : undefined
   const close = focus.kind === 'rack' || focus.kind === 'device'
-  const allDark = darkSites.size > 0 && scene.sites.every((s) => s.kind === 'cloud' || darkSites.has(s.siteId))
-  const dim = darkSites.size > 0
   const racks = useMemo(() => new Map(scene.racks.map((r) => [r.rackId, r])), [scene])
   return (
     <Canvas shadows="soft" dpr={[1, 2]} camera={{ fov: 32, near: 0.05, far: 200, position: [6, 5, 9] }} frameloop="demand"
       gl={{ antialias: true, toneMapping: NeutralToneMapping, toneMappingExposure: 1.02, powerPreference: 'high-performance' }} onPointerMissed={(e) => { if (e.type === 'click') p.onAway?.() }}>
-      <color attach="background" args={[allDark ? '#2b3336' : dim ? '#a9b3b6' : '#e6ebeb']} />
-      <Lights dim={dim} />
-      <Sun scene={scene} dim={dim} />
+      <color attach="background" args={['#e6ebeb']} />
+      <Lights />
+      <Sun scene={scene} />
       <Rig scene={scene} focus={focus} side={p.side} opened={opened} />
-      <Rooms scene={scene} dark={darkSites} showLabels={!close} onPickSite={p.onSite} />
-      {scene.racks.map((r) => <RackFrame key={r.rackId} r={r} dark={darkSites.has(r.siteId)} selected={selected === r.rackId} showName={!opened && focus.kind !== 'device'} onPick={p.onRack} />)}
+      <Rooms scene={scene} dark={darkSites} walls={p.side === 'front'} showLabels={!close && focus.kind !== 'devices'} onPickSite={p.onSite} />
+      {scene.racks.map((r) => <RackFrame key={r.rackId} r={r} dark={darkSites.has(r.siteId)} selected={selected === r.rackId} glass={focus.kind === 'devices'} showName={!opened && focus.kind !== 'device'} onPick={p.onRack} />)}
       {scene.devices.map((d) => {
         const hidden = opened && opened !== d.deviceId && !!d.rackId && d.rackId === nearRack && racks.has(d.rackId)
         const state = states?.get(d.deviceId) ?? (darkSites.has(d.siteId) ? 'faded' : 'normal')
-        return <Machine key={d.deviceId} d={d} near={!!d.rackId && d.rackId === nearRack && !hidden} state={darkSites.has(d.siteId) && state === 'faded' ? 'normal' : state} selected={selected === d.deviceId}
+        return <Machine key={d.deviceId} d={d} dark={darkSites.has(d.siteId)} near={!!d.rackId && d.rackId === nearRack && !hidden} state={darkSites.has(d.siteId) && state === 'faded' ? 'normal' : state} selected={selected === d.deviceId}
           open={opened === d.deviceId} slideOut={opened === d.deviceId && !!d.rackId} part={p.part} onPick={p.onDevice} onPart={p.onPart} />
       })}
       {!opened && <Cables cables={scene.cables} kinds={p.kinds} radius={close ? 0.0042 : 0.011} lit={p.litCables} dead={p.deadCables} onPick={p.onCable} />}
+      {focus.kind === 'devices' && scene.devices.filter((d) => focus.ids.includes(d.deviceId)).map((d) => <group key={d.deviceId} position={d.position} rotation-y={d.rotationY}><Label position={p.side === 'rear' ? [d.size[0] / 2 - 0.01, d.size[1] / 2, -d.size[2] - 0.02] : [-d.size[0] / 2 + 0.01, d.size[1] / 2, 0.02]} align="left" priority={5} className="name-tag" text={d.name} /></group>)}
       <LabelLayer />
       {p.journey && <Packet scene={scene} seconds={1.6} {...p.journey} />}
     </Canvas>

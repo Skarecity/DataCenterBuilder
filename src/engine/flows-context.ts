@@ -26,7 +26,7 @@ export class Ctx {
   /** A sourced figure when the catalog has one, otherwise the textbook range. */
   time(id: LimitId, typical: Range, perUnit = 1): { us: Range; basis: Basis } {
     const known = this.catalog.limits.get(id)
-    if (known) this.caveats.add('Figures marked as catalog are published ones for a system that is not busy. Queues on a loaded system add to them.')
+    if (known) this.caveats.add('Published figures are for a system that is not busy. Queues on a loaded system add to them.')
     return known ? { us: { min: known.value * perUnit, max: known.value * perUnit }, basis: 'catalog' } : { us: typical, basis: 'typical' }
   }
 
