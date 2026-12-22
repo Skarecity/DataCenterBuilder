@@ -287,7 +287,7 @@ def film_ends(scene, links):
 
 def camera(scene, shot, side, opened, aspect, links=()):
     kind, _, ident = shot.partition(':')
-    flip = -1 if side == 'rear' else 1
+    flip, stand = -1 if side == 'rear' else 1, None
 
     def find(items, key):
         found = next((x for x in items if x[key] == ident), None)
@@ -317,9 +317,17 @@ def camera(scene, shot, side, opened, aspect, links=()):
         points = [p for s in sites for p in corners((s['origin'][0], s['origin'][1] + 1, s['origin'][2]), (s['size'][0] / 2 + 0.1, 1.0, s['size'][2] / 2 + 0.9))]
         way = Vector((0.2, 0.62, flip)) if len(sites) > 1 else Vector((0.5, 0.56, flip))
         if kind == 'aisle':
-            racks = [r for r in scene['racks'] if r['siteId'] == (ident or scene['racks'][0]['siteId'])] or scene['devices']
-            points = [p for r in racks for p in corners((r['position'][0], r['size'][1] / 2, r['position'][2]), (r['size'][0] / 2, r['size'][1] / 2, 0.1))]
+            home = ident or (scene['racks'] or scene['devices'])[0]['siteId']
+            standing = [x for x in scene['racks'] + [d for d in scene['devices'] if not d.get('rackId')] if x['siteId'] == home]
+            points = [p for r in standing for p in corners((r['position'][0], r['size'][1] / 2, r['position'][2]), (r['size'][0] / 2, r['size'][1] / 2, 0.1))]
             way = Vector((0.55, 0.16, flip))
+            back = [r for r in standing if math.cos(r['rotationY']) > 0]  # fronts towards the viewer
+            front = [r for r in standing if math.cos(r['rotationY']) < 0]
+            if back and front and max(r['position'][2] for r in back) < min(r['position'][2] for r in front):
+                near, far = max(r['position'][2] for r in back), min(r['position'][2] for r in front)
+                right, left = max(r['position'][0] + r['size'][0] / 2 for r in standing), min(r['position'][0] for r in standing)
+                beyond = [f['position'][0] - f['size'][0] / 2 - 0.3 for f in scene['furniture'] if f['siteId'] == home and f['kind'] in ('crac', 'ups', 'pdu-floor') and f['position'][0] > right]
+                stand = Vector((min([right + 1.7, *beyond]), 1.75, near + (far - near) * 0.72)), Vector((left, 0.85, near + (far - near) * 0.35))
         ends, home = film_ends(scene, links) if kind == 'flow' else ([], None)
         if home:  # within one hall: stand behind the machines, where the cables are
             points = [Vector(q) for c in scene['cables'] if c.get('linkId') in links for q in c['points']]
@@ -327,8 +335,8 @@ def camera(scene, shot, side, opened, aspect, links=()):
             f = Vector((math.sin(ends[0]['rotationY']), 0, math.cos(ends[0]['rotationY'])))
             way = -f + Vector((f.z * 0.25, 0.12, -f.x * 0.25))
     data = bpy.data.cameras.new('camera')
-    data.lens, data.clip_start, data.clip_end = 45, 0.02, 300
-    eye, target = fit(points, way, math.atan(18 / 45), aspect)
+    data.lens, data.clip_start, data.clip_end = 22 if stand else 45, 0.02, 300
+    eye, target = stand or fit(points, way, math.atan(18 / 45), aspect)
     eye.y = max(eye.y, 0.3)
     o = bpy.data.objects.new('camera', data)
     o.location = to_blender(eye)
@@ -406,7 +414,7 @@ def main():
     kind, _, ident = args.shot.partition(':')
     links = [x for x in args.links.split(',') if x]
     behind = kind == 'flow' and film_ends(scene, links)[1] is not None
-    lib, placed, routes = build(scene, set(links), 0.0045 if behind or kind in ('rack', 'device') else 0.011, kind == 'aisle', behind or args.side == 'rear' and kind in ('rack', 'device'))
+    lib, placed, routes = build(scene, set(links), 0.0045 if behind or kind in ('rack', 'device', 'aisle') else 0.011, kind == 'aisle', behind or args.side == 'rear' and kind in ('rack', 'device'))
     if args.open and kind == 'device':
         open_machine(lib, next(d for d in scene['devices'] if d['deviceId'] == ident), placed)
     camera(scene, args.shot, args.side, args.open, args.width / args.height, links)
