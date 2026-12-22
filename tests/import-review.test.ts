@@ -235,3 +235,13 @@ RTO/RPO: 4h / 15m for planning, everything else 24h/24h`) })
   it('reads two pairs of targets', () => expect(r.env.workloads.find((w) => /Kinaxis/.test(w.name))).toMatchObject({ rtoTargetMin: 240, rpoTargetMin: 15 }))
   it('lets the machine that Veeam covers write the Veeam tapes', () => expect(kind(r.env.devices.find((x) => x.id === r.env.protections.find((p) => p.productId === 'veeam')!.fromDeviceId)!)).toBe('server'))
 })
+
+describe('a maker is not a model', () => {
+  it.each([
+    ['Core network is a pair of Arista 7050X3, Palo Alto PA-5400 firewalls', ['arista-7050x3', 'arista-7050x3', 'palo-alto-pa-5400', 'palo-alto-pa-5400']],
+    ['a pair of Palo Alto PA-5410 in Columbus', ['palo-alto-pa-5400', 'palo-alto-pa-5400']],
+    ['Palo Alto PA-3220 firewall', ['palo-alto-pa-3200']],
+    ['2 Juniper EX4300 switches', [undefined, undefined]],
+    ['one Palo Alto PA-850', [undefined]],
+  ])('%s', (text, want) => { expect(read(text).env.devices.map((d) => d.productId)).toEqual(want) })
+})

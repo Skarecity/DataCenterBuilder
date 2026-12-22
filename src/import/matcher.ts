@@ -99,6 +99,7 @@ export class Matcher {
 
   /** "SAN24B", "FlashSystem", "JD Edwards": the opening words of several product names. */
   private addFamilies(p: Product, noVendor: string) {
+    const maker = new Set(plain(p.vendor).toLowerCase().split(' '))
     for (const s of new Set([noVendor, plain(p.family), ...p.aliases])) {
       const words = s.split(/[\s,-]+/)
       for (let n = 1; n <= Math.min(words.length, 3); n++) {
@@ -106,6 +107,7 @@ export class Matcher {
         const last = head[n - 1]!.toLowerCase()
         if (head.every((w) => TOO_GENERAL.has(w.toLowerCase())) || (n > 1 && TOO_GENERAL.has(last)) || (head.join('').length < 4 && !/^[A-Z]{3}$/.test(head.join('')))) continue
         if (/^\d+$/.test(head[0]!)) continue
+        if (head.filter((w) => !maker.has(w.toLowerCase())).length === 0 || (/^[A-Z]+$/i.test(head[n - 1]!) && s.includes(`${head[n - 1]!}-${words[n]}`) && /^\d/.test(words[n]!))) continue // "Palo Alto" is who made it, and "Palo Alto PA" is no more than that. Which one it is comes after
         const k = keyOf(head.join(' '))
         this.family.set(k, (this.family.get(k) ?? new Set()).add(p))
       }
