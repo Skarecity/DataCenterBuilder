@@ -3,6 +3,7 @@ import type { LimitId } from '@/catalog/registry'
 import type { Device, Environment, Rack, Site } from '@/model/environment'
 import type { ModelKey } from './model-keys'
 import { buildingRole, loadOf, modelFor } from './models'
+import { byId } from './by-id'
 
 /** Limits used when research has not supplied one. */
 export const HEAT_KW: [LimitId, number] = ['rack-air-cooled-kw', 15]
@@ -95,7 +96,7 @@ export function completeRacks(env: Environment, catalog: Catalog): Environment {
       settle(d, 'rackId', bay.rack.id, why)
     }
     for (const bay of bays) for (const item of bay.floating) {
-      const d = devices.find((x) => x.id === item.id)!
+      const d = byId(devices, item.id)!
       settle(d, 'u', String(bay.spots.get(item.id)), reason.get(d.id) ?? 'Position not given. Placed by the usual practice: heavy equipment low, network at the top.')
     }
     for (const d of accessories) if (!bays.some((b) => b.rack.id === d.rackId)) {

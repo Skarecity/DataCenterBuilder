@@ -5,6 +5,7 @@ import { runDrill } from './drills-run'
 import type { Fault, WorkloadResult } from './drills-types'
 import { baseline, opening } from './drills-world'
 import { list } from './flows-text'
+import { byId } from './by-id'
 
 export interface WeakPoint {
   id: string
@@ -18,14 +19,14 @@ const automatic = (p: Protection) => p.automated || ['cluster-ha', 'active-activ
 
 /** What the automation on record does about this stop. Never "nothing" when something is set up to act by itself. */
 function takeover(env: Environment, down: WorkloadResult[]): string {
-  const parts = [...new Set(down.flatMap((d) => d.stopped))].map((id) => env.partitions.find((p) => p.id === id)!)
+  const parts = [...new Set(down.flatMap((d) => d.stopped))].map((id) => byId(env.partitions, id)!)
   if (!parts.length) return 'No second way through the network is on record.'
   const by = new Map(parts.map((p) => [p, protectionsFor(env, p).filter(automatic)])), all = [...new Set([...by.values()].flat())]
   if (!all.length) return 'Nothing on record takes over by itself.'
   const swap = down.find((d) => d.recovery?.quicker)?.recovery, bare = parts.filter((p) => !by.get(p)!.length)
-  const home = new Set(parts.map((p) => env.devices.find((d) => d.id === p.deviceId)?.siteId))
+  const home = new Set(parts.map((p) => byId(env.devices, p.deviceId)?.siteId))
   const said = all.slice(0, 2).map((p) => {
-    const name = labelOf(env, p), to = env.devices.find((d) => d.id === p.toDeviceId)?.siteId ?? p.toSiteId, away = to && !home.has(to) ? env.sites.find((s) => s.id === to)?.name : undefined
+    const name = labelOf(env, p), to = byId(env.devices, p.toDeviceId)?.siteId ?? p.toSiteId, away = to && !home.has(to) ? byId(env.sites, to)?.name : undefined
     if (swap?.quicker && swap.protectionId === p.id) return `${name} is recorded as automatic. If ${swap.quicker.via} is switched on, the work only pauses, so check that first.`
     const no = down.flatMap((d) => d.ruledOut).find((r) => r.protectionId === p.id)
     if (no) return `${name} acts by itself, but does not help here. ${no.why}`
@@ -48,7 +49,7 @@ export function singlePointsOfFailure(env: Environment, catalog: Catalog): WeakP
     const down = runDrill(env, catalog, [t as Fault], base).workloads.filter((w) => w.status === 'down')
     if (!down.length) return []
     const name = (id: string) => env.workloads.find((w) => w.id === id)!.name
-    const part = t.kind === 'fabric' ? `fabric ${t.id}` : t.kind === 'power-feed' ? `the power feed at ${env.sites.find((s) => s.id === t.id)!.name}` : (t.kind === 'device' ? env.devices : env.partitions).find((x) => x.id === t.id)!.name
+    const part = t.kind === 'fabric' ? `fabric ${t.id}` : t.kind === 'power-feed' ? `the power feed at ${byId(env.sites, t.id)!.name}` : (t.kind === 'device' ? env.devices : env.partitions).find((x) => x.id === t.id)!.name
     const guessed = down.every((d) => d.cablingAssumed), reasons = [...new Set(down.map((d) => d.dependsOn!))], shown = opening(base, reasons.slice(0, 2).map((x, i) => (i ? x.replace(/^(The|Users|Everything) /, (y) => y.toLowerCase()) : x)).join('; '))
     const why = `If ${part} fails, ${list(down.map((d) => name(d.workloadId)))} ${down.length === 1 ? 'stops' : 'stop'}. ${shown}. ${takeover(env, down)}${guessed ? ' The cabling behind this was assumed, so check it first.' : ''}`
     return [{ ...t, workloads: down.map((d) => d.workloadId), why, ...(guessed ? { cablingAssumed: true as const } : {}) }]

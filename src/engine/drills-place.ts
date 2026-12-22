@@ -1,7 +1,9 @@
 import type { Device, Partition } from '@/model/environment'
 import type { World } from './drills-world'
 import { terabytes } from './flows-text'
-import { isStorage, LAN, SAN } from './graph'
+import { LAN, SAN } from './graph'
+
+const ANY = [...SAN, ...LAN]
 
 /** Where a partition could run after a failure, and whether it would fit. */
 
@@ -37,7 +39,7 @@ export const canHost = (w: World, id: string, arch: ReturnType<World['arch']>) =
 export function hosts(w: World, part: Partition, prefer: { deviceId?: string; siteId?: string } = {}): { device: Device; fit: Fit }[] {
   const arch = w.arch(part.deviceId)
   const score = (x: { device: Device; fit: Fit }) => (x.device.id === prefer.deviceId ? 8 : 0) + (x.device.siteId === prefer.siteId ? 4 : 0) + (x.fit.fits === true ? 2 : x.fit.fits === 'unknown' ? 1 : 0)
-  return w.env.devices
+  return w.base.servers
     .filter((d) => d.id !== part.deviceId && w.alive(d.id) && canHost(w, d.id, arch))
     .map((device) => ({ device, fit: fitOn(w, device, [part]) }))
     .sort((a, b) => score(b) - score(a) || (b.device.config.memoryGB ?? 0) - (a.device.config.memoryGB ?? 0))
@@ -48,7 +50,7 @@ export function reaches(w: World, hostId: string, storageId: string, everywhere 
   if (hostId === storageId) return true
   if (!w.storeUp(storageId)) return false
   const near = w.dev(hostId)?.siteId === w.dev(storageId)?.siteId
-  if (w.after.path(hostId, storageId, near || everywhere ? [...SAN, ...LAN] : SAN)) return true // a line that only carries replication does not count: nothing is zoned or mapped across it
+  if (w.stillReaches(hostId, storageId, near || everywhere ? ANY : SAN)) return true // a line that only carries replication does not count: nothing is zoned or mapped across it
   const cabled = w.env.links.some((l) => (l.a === hostId || l.b === hostId) && (l.purpose === 'san' || l.kind === 'fc'))
   return !cabled && near
 }
@@ -60,7 +62,7 @@ export function roomFor(w: World, host: Device, tb: number | null, part: Partiti
   const free = (d: Device) => (d.config.usableTB === undefined ? undefined : d.config.usableTB - (d.config.usedTB ?? 0))
   const own = part.storage.find((s) => w.storeUp(s.deviceId) && (s.deviceId !== part.deviceId || host.id === part.deviceId) && reaches(w, host.id, s.deviceId))
   if (own) return { state: 'ok', device: w.dev(own.deviceId), gaps: [] } // the original volumes can be written over
-  const near = w.env.devices.filter((d) => isStorage(d, w.catalog) && w.storeUp(d.id) && d.siteId === host.siteId && reaches(w, host.id, d.id))
+  const near = (w.base.stores.get(host.siteId) ?? []).filter((d) => w.storeUp(d.id) && reaches(w, host.id, d.id))
   const size = tb === null ? 'the data' : terabytes(tb)
   const fits = near.find((d) => tb !== null && (free(d) ?? -1) >= tb)
   if (fits) {

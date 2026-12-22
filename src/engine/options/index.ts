@@ -17,6 +17,7 @@ import { storage } from './storage'
 import { support } from './support'
 import { surroundings } from './surroundings'
 import type { Option, Proposal } from './types'
+import { byId } from '../by-id'
 
 const areas: ((c: Ctx, found: Raised[]) => Proposal[])[] = [activate, recovery, copies, safety, storage, availability, support, surroundings, operations]
 
@@ -100,7 +101,7 @@ function unmoved(before: Ctx, after: Ctx, closes: string[]): string[] {
 
 /** A test proves the way it was done with. When a proposal changes that way, the proof is gone until somebody tests again. */
 function unproven(env: Environment, next: Environment): string[] {
-  const lost = env.protections.filter((p) => p.lastTested && p.lastTested !== 'never' && !next.protections.find((x) => x.id === p.id)?.lastTested && next.protections.some((x) => x.id === p.id))
+  const lost = env.protections.filter((p) => p.lastTested && p.lastTested !== 'never' && !byId(next.protections, p.id)?.lastTested && next.protections.some((x) => x.id === p.id))
   return lost.length ? [`${list(lost.map((p) => p.name))} ${lost.length === 1 ? 'was' : 'were'} tested, and what replaces ${lost.length === 1 ? 'it' : 'them'} has not been. Test the move again before you rely on it.`] : []
 }
 /** Making a pair often takes a second machine of a model that has left the price list. The client should hear that from us first. */
@@ -112,7 +113,7 @@ function offMarket(env: Environment, next: Environment, catalog: Catalog): strin
 
 /** A new line between two buildings costs every month and takes long to arrive, so a proposal that needs one says so. */
 function newLine(p: Proposal, env: Environment, next: Environment): string[] {
-  const site = new Map(next.devices.map((d) => [d.id, d.siteId])), old = new Set(env.links.map((l) => l.id)), name = (id?: string) => next.sites.find((s) => s.id === id)?.name ?? 'the other site'
+  const site = new Map(next.devices.map((d) => [d.id, d.siteId])), old = new Set(env.links.map((l) => l.id)), name = (id?: string) => byId(next.sites, id)?.name ?? 'the other site'
   const added = next.links.find((l) => !old.has(l.id) && l.kind !== 'internet' && site.get(l.a) !== site.get(l.b))
   if (!added || /line (?:between|to|for)/i.test([p.title, ...p.tradeoffs].join(' '))) return []
   return [`It needs a network line between ${name(site.get(added.a))} and ${name(site.get(added.b))}. None is on record. If there really is none, it has to be ordered, which adds a monthly cost and can take months.`]
@@ -141,23 +142,32 @@ const recent: { key: string; catalog: Catalog; made: Option[] }[] = []
  * the proposals need the result. So the last few answers are kept, by what the environment says and not by which object it is.
  */
 export function options(env: Environment, catalog: Catalog, today: string): Option[] {
+  const steps = optionsInSteps(env, catalog, today)
+  for (;;) { const s = steps.next(); if (s.done) return s.value }
+}
+/** The same work, one proposal at a time, so that a screen can stay alive and show how far it is. Afterwards `options` answers at once. */
+export function* optionsInSteps(env: Environment, catalog: Catalog, today: string): Generator<Progress, Option[]> {
   const key = `${today} ${JSON.stringify(env)}`, had = recent.find((x) => x.key === key && x.catalog === catalog)
   if (had) return [...had.made]
-  const made = work(structuredClone(env), catalog, today) // a copy, so that a later edit of the original cannot reach the proposals
+  const made = yield* work(structuredClone(env), catalog, today) // a copy, so that a later edit of the original cannot reach the proposals
   recent.unshift({ key, catalog, made }); recent.length = Math.min(recent.length, 3)
   return [...made]
 }
-function work(env: Environment, catalog: Catalog, today: string): Option[] {
+export interface Progress { done: number; of: number }
+function* work(env: Environment, catalog: Catalog, today: string): Generator<Progress, Option[]> {
   const c = contextFor(env, catalog, today), found = raise(c), open = found.filter((f) => f.severity !== 'strength'), known = new Set(found.map((f) => f.id)), have = capabilities(env, catalog)
   const seen = new Set<string>()
-  const made = areas.flatMap((area) => area(c, open)).filter((p) => !seen.has(p.id) && seen.add(p.id)).flatMap((p) => {
+  const ideas = areas.flatMap((area) => area(c, open)).filter((p) => !seen.has(p.id) && seen.add(p.id))
+  const attempt = (p: Proposal) => {
     const next = run(p, env, catalog, today)
     if (next === env) return []
     const after = contextFor(next, catalog, today), left = raise(after), closes = open.filter((f) => !survivor(f, left, known)).map((f) => f.id)
     if (!closes.length) return []
     const gained = capabilities(next, catalog)
     return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs, ...unproven(env, next), ...newLine(p, env, next), ...offMarket(env, next, catalog)], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
-  })
+  }
+  const made: ReturnType<typeof attempt> = []
+  for (const [i, p] of ideas.entries()) { yield { done: i, of: ideas.length }; made.push(...attempt(p)) }
   const offered = new Set(made.map((x) => x.p.id)), guesses = new Set(open.filter((f) => f.guess).map((f) => f.id))
   const unchecked = (closes: string[]) => (closes.every((id) => guesses.has(id)) ? [{ text: 'The cabling has been checked on site. We assumed it, and this is only needed if we assumed right.', met: 'unknown' as const }] : [])
   return inOrder(made, open).map(({ p: { build: _, alternatives, stopgap: _s, ...p }, closes, gains, tradeoffs, adds }): Option => ({

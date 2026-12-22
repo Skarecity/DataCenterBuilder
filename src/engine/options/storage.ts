@@ -12,6 +12,7 @@ import { dataOf, ensureArray, lockCopies, lockName, recoverySiteOf, replaceArray
 import { tooFar } from './recovery'
 import type { Proposal } from './types'
 import { an, are, few, model, names, what } from './words'
+import { byId } from '../by-id'
 
 /** The arrays themselves: replacing, joining, growing and mirroring them. */
 
@@ -130,7 +131,7 @@ function liveMirror(c: Ctx): Proposal[] {
 
 function relaxMirror(c: Ctx, found: Raised[]): Proposal[] {
   return found.filter((f) => f.ruleId === 'sync-distance').flatMap((f) => {
-    const x = c.env.protections.find((p) => p.id === f.id.slice('sync-distance:'.length)), to = x && (c.sites.get(x.toSiteId ?? '') ?? c.siteOf(c.devices.get(x.toDeviceId ?? '')))
+    const x = byId(c.env.protections, f.id.slice('sync-distance:'.length)), to = x && (c.sites.get(x.toSiteId ?? '') ?? c.siteOf(c.devices.get(x.toDeviceId ?? '')))
     if (!x || !to) return []
     return [{
       id: `run-behind:${x.id}`, area: 'network', effort: 'weeks', vendorNeutral: true, products: [], title: `Let ${x.name} run a few minutes behind`, pitch: `The application stops waiting for ${to.name}. Changes are sent on right after, over the same line.`,

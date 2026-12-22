@@ -1,4 +1,5 @@
 import { Component, createElement, type ReactNode } from 'react'
+import { Advised } from './Advised'
 import { Brief } from './screens/Brief'
 import { Break } from './screens/Break'
 import { Build } from './screens/Build'
@@ -23,7 +24,7 @@ class Guard extends Component<{ children: ReactNode; onReset: () => void }, { er
 const HOST_TOOLS = ['claude-people', 'claude-comment', 'claude-share']
 
 export function App() {
-  const { screen, go, env, units, presenting, set } = useStore()
+  const { screen, go, env, units, applied, presenting, set } = useStore()
   const usable = (s: Screen) => s === 'build' || s === 'library' || !!env?.devices.length
   const Current = SCREENS.find(([s]) => s === (usable(screen) ? screen : 'build'))![2]
   return <div className="app">
@@ -32,6 +33,6 @@ export function App() {
       <nav aria-label="Screens">{SCREENS.map(([s, name]) => <button key={s} aria-current={s === screen ? 'page' : undefined} disabled={!usable(s)} onClick={() => go(s)}>{name}</button>)}</nav>
       <div className="end"><button className="btn compact" onClick={() => set({ units: units === 'us' ? 'metric' : 'us' })} title="Switch units">{units === 'us' ? 'US units' : 'Metric'}</button><button className={presenting ? 'btn compact on' : 'btn compact'} aria-pressed={presenting} onClick={() => set({ presenting: !presenting })}>{presenting ? 'Presenting' : 'Present'}</button>{HOST_TOOLS.map((t) => createElement(t, { key: t }))}</div>
     </header>
-    <main><Guard key={screen} onReset={() => go('build')}><Current /></Guard></main>
+    <main><Guard key={screen} onReset={() => go('build')}>{env && usable(screen) && (screen === 'improve' || screen === 'brief' || (applied.length > 0 && screen !== 'build' && screen !== 'library')) ? <Advised env={env}><Current /></Advised> : <Current />}</Guard></main>
   </div>
 }

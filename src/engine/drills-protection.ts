@@ -1,6 +1,7 @@
 import type { Catalog } from '@/catalog/load'
 import type { Device, Environment, Partition, Protection, ProtectionKind, Site } from '@/model/environment'
 import { archOf, isServer, isStorage } from './graph'
+import { byId } from './by-id'
 
 /** What each kind of protection covers and where its copy lives. Shared by flows, drills and findings. */
 
@@ -22,8 +23,8 @@ export const isAsynchronous = (p: Protection) => isContinuous(p) && !isSynchrono
 export const isUnsureTape = (p: Protection, target?: string) => p.kind === 'backup-tape' && p.offline === undefined && !p.immutable && target !== 'virtual-tape'
 export const isProtectedFromAdmin = (p: Protection) => p.immutable || p.offline || p.kind === 'immutable-snapshot' || p.kind === 'vault'
 
-const deviceOf = (env: Environment, id?: string) => env.devices.find((d) => d.id === id)
-const siteById = (env: Environment, id?: string) => env.sites.find((s) => s.id === id)
+const deviceOf = (env: Environment, id?: string) => byId(env.devices, id)
+const siteById = (env: Environment, id?: string) => byId(env.sites, id)
 
 export function covers(env: Environment, p: Protection, part: Partition): boolean {
   if (part.kind === 'vios') return p.scope.partitionIds.includes(part.id)

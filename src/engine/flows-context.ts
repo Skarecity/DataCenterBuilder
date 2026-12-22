@@ -4,6 +4,7 @@ import type { Device, Environment, Link, Partition, Protection, StorageAttach, W
 import type { Basis, Hop, Range } from './flows-types'
 import { holdsDatabase } from './flows-technique'
 import { categoryOf, crossing, graph, LAN, SAN, type Graph, type Purpose } from './graph'
+import { byId } from './by-id'
 
 const IP_KINDS = new Set(['eth', 'wan', 'internet']), FC_KINDS = new Set(['fc', 'ficon', 'sas', 'coupling'])
 const SAN_BOXES = ['san-switch', 'san-director', 'san-extension']
@@ -25,7 +26,7 @@ export class Ctx {
   dev(id: string | undefined) { return id ? this.devices.get(id) : undefined }
   part(id: string | undefined) { return id ? this.parts.get(id) : undefined }
   name(id: string) { return this.dev(id)?.name ?? id }
-  siteName(deviceId: string) { return this.env.sites.find((s) => s.id === this.dev(deviceId)?.siteId)?.name ?? 'the site' }
+  siteName(deviceId: string) { return byId(this.env.sites, this.dev(deviceId)?.siteId)?.name ?? 'the site' }
   is(id: string, ...categories: string[]) { const d = this.dev(id); return !!d && categories.includes(categoryOf(d, this.catalog) ?? '') }
 
   /** Ethernet only. Servers copy to each other over the network, never over the Fibre Channel SAN. */

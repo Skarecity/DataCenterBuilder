@@ -5,7 +5,7 @@ import type { ModelManifest, Scene } from '@/engine/scene'
 import { buildScene, completeRacks } from '@/engine/layout'
 import { nominalManifest } from '@/engine/models'
 import { facilities } from '@/engine/facilities'
-import { capabilities, compare, findings, options, type Option } from '@/engine/advice'
+import { capabilities, compare, findings, issues, options, type Option } from '@/engine/advice'
 import { singlePointsOfFailure } from '@/engine/drills'
 import { useStore } from './store'
 import { spoken } from './units'
@@ -40,6 +40,7 @@ function toldPerEnvironment<T>(f: (env: Environment) => T) {
 export const racked = perEnvironment((env) => completeRacks(env, catalog))
 export const sceneOf = perEnvironment((env): Scene => buildScene(racked(env), catalog, manifest))
 export const findingsOf = toldPerEnvironment((env) => findings(env, catalog, today))
+export const issuesOf = toldPerEnvironment((env) => issues(env, catalog, today))
 export const optionsOf = toldPerEnvironment((env) => options(env, catalog, today))
 export const facilitiesOf = perEnvironment((env) => facilities(racked(env), catalog))
 export const capabilitiesOf = perEnvironment((env) => capabilities(env, catalog))

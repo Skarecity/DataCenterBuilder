@@ -1,13 +1,16 @@
 import type { ReactNode } from 'react'
 import { catalog } from '@/catalog/browser'
 import type { Claim, Confidence, Fact } from '@/catalog/schema'
-import type { Assumption } from '@/model/environment'
+import type { Assumption, Device } from '@/model/environment'
 
 const CONF: Record<Confidence, { text: string; help: string }> = {
   verified: { text: 'read at source', help: 'Read in a vendor datasheet, manual, Redbook, announcement or standard' },
   reported: { text: 'reported', help: 'From a secondary source or a search summary. Confirm before relying on it' },
   estimated: { text: 'estimate', help: 'Reasoned from related products, not confirmed' },
 }
+
+/** A machine the notes never mentioned, drawn because something needs it. That is not the same as one we failed to recognize. */
+export const drawnByUs = (d: Device) => !d.productId && d.assumed.some((a) => a.field === 'product')
 
 /** Where a fact comes from, always next to the fact. */
 export function Cite({ owner, src, confidence }: { owner: string; src: string[]; confidence?: Confidence }) {

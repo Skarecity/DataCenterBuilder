@@ -144,7 +144,7 @@ export const sharesWork = (p: Protection) => p.kind === 'cluster-ha' && /sysplex
 export function lostStandby(w: World, part: Partition, p: Protection): boolean {
   if (!isComputeHa(p) || sharesWork(p) || !w.dead.size) return false
   const home = w.dev(part.deviceId)?.siteId, named = namedStandby(w, part, p)
-  const any = (alive: (id: string) => boolean) => w.env.devices.some((d) => d.id !== part.deviceId && (named ? d.id === named : d.siteId === home || d.siteId === p.toSiteId) && canHost(w, d.id, w.arch(part.deviceId)) && alive(d.id))
+  const any = (alive: (id: string) => boolean) => w.base.servers.some((d) => d.id !== part.deviceId && (named ? d.id === named : d.siteId === home || d.siteId === p.toSiteId) && canHost(w, d.id, w.arch(part.deviceId)) && alive(d.id))
   const key = `${p.id}|${part.deviceId}|${part.osId}`
   const before = w.base.standby.get(key) ?? w.base.standby.set(key, any(() => true)).get(key)!
   return before && !any((id) => w.alive(id))

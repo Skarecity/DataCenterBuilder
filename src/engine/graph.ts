@@ -1,6 +1,7 @@
 import type { Catalog } from '@/catalog/load'
 import type { Device, Environment, Link, Site } from '@/model/environment'
 import { modelKey } from './model-keys'
+import { byId } from './by-id'
 
 /** Who is connected to whom, over what, once the failed parts are taken away. */
 
@@ -131,7 +132,7 @@ export interface Crossing { km?: number; rttMs?: number; from: 'link' | 'site' |
 
 /** How far a link reaches, or null for a cable inside one building. */
 export function crossing(env: Environment, l: Link): Crossing | null {
-  const site = (id: string) => env.sites.find((s) => s.id === env.devices.find((d) => d.id === id)?.siteId)
+  const site = (id: string) => byId(env.sites, byId(env.devices, id)?.siteId)
   const a = site(l.a), b = site(l.b)
   const rtt = l.rttMs === undefined ? {} : { rttMs: l.rttMs }
   if (l.distanceKm) return { km: l.distanceKm, ...rtt, from: 'link' }

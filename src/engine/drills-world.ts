@@ -5,7 +5,8 @@ import { isSynchronous, labelOf, protectionsFor, targetOf } from './drills-prote
 import type { Fault } from './drills-types'
 import { hasTwoSupplies } from './facilities'
 import { capital, count, list } from './flows-text'
-import { archOf, categoryOf, graph, isStorage, LAN, SAN, type Graph, type Purpose } from './graph'
+import { archOf, categoryOf, graph, isServer, isStorage, LAN, SAN, type Graph, type Purpose } from './graph'
+import { byId } from './by-id'
 
 /** The environment after the faults: what is gone, and what each partition can still reach. */
 
@@ -20,12 +21,16 @@ export interface Baseline {
   graph: Graph; routes: Map<string, Link[][]>; edges: Map<string, string[]>; standby: Map<string, boolean>
   category: Map<string, string | undefined>; arch: Map<string, ReturnType<typeof archOf>>; on: Map<string, Partition[]>; covered: Map<string, Protection[]>
   words: Set<string> // the first word of every name, which keeps its spelling at the start of a sentence
+  servers: Device[]; stores: Map<string, Device[]> // what can run work, and what can hold data at each site
   behind: Map<string, { array?: string; maybe: string[] }> // for each virtualizer: the array that holds its data, or the ones that might
 }
 export function baseline(env: Environment, catalog: Catalog): Baseline {
   const on = new Map<string, Partition[]>()
   for (const p of env.partitions) { const at = on.get(p.deviceId); if (at) at.push(p); else on.set(p.deviceId, [p]) }
+  const stores = new Map<string, Device[]>()
+  for (const d of env.devices) if (isStorage(d, catalog)) { const at = stores.get(d.siteId); if (at) at.push(d); else stores.set(d.siteId, [d]) }
   return {
+    servers: env.devices.filter((d) => isServer(d, catalog)), stores,
     graph: graph(env, undefined, catalog), routes: new Map(), edges: new Map(), standby: new Map(), on, covered: new Map(), behind: new Map(),
     words: new Set([...env.partitions, ...env.devices, ...env.sites].map((x) => x.name.split(' ')[0]!)),
     category: new Map(env.devices.map((d) => [d.id, categoryOf(d, catalog)])), arch: new Map(env.devices.map((d) => [d.id, archOf(d, env, catalog)])),
@@ -70,7 +75,7 @@ export class World {
   dev(id: string | undefined) { return id ? this.devices.get(id) : undefined }
   part(id: string) { return this.parts.get(id) }
   name(id: string | undefined) { return this.dev(id)?.name ?? id ?? 'an unnamed device' }
-  site(id: string | undefined) { return this.env.sites.find((s) => s.id === id) }
+  site(id: string | undefined) { return byId(this.env.sites, id) }
   siteOf(deviceId: string | undefined) { return this.site(this.dev(deviceId)?.siteId) }
   alive(deviceId: string | undefined) { return !!deviceId && this.devices.has(deviceId) && !this.dead.has(deviceId) }
   /** What takes a store away: the box itself, or the array that holds the data for it. */
@@ -120,7 +125,7 @@ export class World {
       if (!p) return miss(f.id)
       this.deadParts.add(p.id); this.names.push(p.name)
     } else if (f.kind === 'link') {
-      const l = this.env.links.find((x) => x.id === f.id)
+      const l = byId(this.env.links, f.id)
       if (!l) return miss(f.id)
       links.add(l.id); this.names.push(`the link between ${this.name(l.a)} and ${this.name(l.b)}`)
     } else {
@@ -169,6 +174,12 @@ export class World {
     const before = this.base.routes.get(key) ?? this.base.routes.set(key, this.base.graph.routes(a, b, purposes)).get(key)!
     const hit = (l: Link) => [l.id, l.a, l.b].some((x) => this.gone.has(x))
     return { before, after: before.some((r) => r.some(hit)) ? this.after.routes(a, b, purposes) : before }
+  }
+
+  /** Can one still reach the other? A route that met nothing broken is still there, so most answers need no search. */
+  stillReaches(a: string, b: string, purposes: readonly Purpose[]): boolean {
+    const way = this.base.graph.path(a, b, purposes)
+    return !!way && (!way.some((l) => this.gone.has(l.id) || this.gone.has(l.a) || this.gone.has(l.b)) || !!this.after.path(a, b, purposes))
   }
 
   /** What was lost on the way, named for people. */

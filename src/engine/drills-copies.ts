@@ -54,7 +54,7 @@ function recoveryOut(w: World, part: Partition, p: Protection): string[] {
   }
   const key = `${to.siteId}|${arch}|${to.id}`, hit = w.recoverySite.get(key)
   if (hit) return hit
-  const there = w.env.devices.filter((d) => d.siteId === to.siteId && d.id !== part.deviceId && canHost(w, d.id, arch)), out = there.length && !there.some((d) => w.alive(d.id) && reaches(w, d.id, to.id)) ? there.filter((d) => !w.alive(d.id)).map((d) => d.name) : []
+  const there = w.base.servers.filter((d) => d.siteId === to.siteId && d.id !== part.deviceId && canHost(w, d.id, arch)), out = there.length && !there.some((d) => w.alive(d.id) && reaches(w, d.id, to.id)) ? there.filter((d) => !w.alive(d.id)).map((d) => d.name) : []
   w.recoverySite.set(key, out)
   return out
 }
@@ -64,7 +64,7 @@ const isDead = (w: World, to: Device, part: Partition, p: Protection) => !!copyT
 function restoreOut(w: World, part: Partition, workload: string): string[] {
   const home = w.dev(part.deviceId)?.siteId, arch = w.arch(part.deviceId)
   if (!arch || !w.protections(part).some(isBackup)) return []
-  const key = `restore|${home}|${arch}`, hit = w.recoverySite.get(key), far = hit ? [] : w.env.devices.filter((d) => d.siteId !== home && canHost(w, d.id, arch))
+  const key = `restore|${home}|${arch}`, hit = w.recoverySite.get(key), far = hit ? [] : w.base.servers.filter((d) => d.siteId !== home && canHost(w, d.id, arch))
   const out = hit ?? (far.some((d) => w.alive(d.id)) ? [] : far.map((d) => d.name))
   w.recoverySite.set(key, out)
   return out.length ? [`${workload} has no server at another site to be restored on until ${list(out)} ${out.length === 1 ? 'is' : 'are'} back`] : []
@@ -84,7 +84,7 @@ export function brokenProtections(w: World, part: Partition, workload: string): 
     if (!to || !from || to === from || isSnapshot(p)) return []
     const all = ['replication', 'backup', ...SAN, ...LAN] as const
     const way = w.base.graph.path(from, to, all)
-    return way && !w.after.path(from, to, all) ? [`${w.label(p)} cannot run, because ${w.name(from)} no longer reaches ${t.device!.name}${way.some((l) => l.assumed.length) ? ', going by cabling that was assumed' : ''}`] : []
+    return way && !w.stillReaches(from, to, all) ? [`${w.label(p)} cannot run, because ${w.name(from)} no longer reaches ${t.device!.name}${way.some((l) => l.assumed.length) ? ', going by cabling that was assumed' : ''}`] : []
   })
   const out = away.filter((x) => x.out.length), back = (names: string[]) => `until ${list(names)} ${new Set(names).size === 1 ? 'is' : 'are'} back`
   if (!away.length && w.dead.size) return [...broken, ...restoreOut(w, part, workload)]

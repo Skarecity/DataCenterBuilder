@@ -2,8 +2,8 @@ import { useId, useState, type ReactNode } from 'react'
 import { catalog } from '@/catalog/browser'
 import type { Category } from '@/catalog/schema'
 import { add, patch, problem, remove, type Kind } from '@/model/edit'
-import { ProtectionKind, type Environment } from '@/model/environment'
-import { Assumed } from './bits'
+import { ProtectionKind, type Device, type Environment } from '@/model/environment'
+import { Assumed, drawnByUs } from './bits'
 import { protectionName } from './Inspector'
 import { useStore } from './store'
 
@@ -85,7 +85,7 @@ export function Editor({ env }: { env: Environment }) {
     <div className="seg wrap" role="group" aria-label="What to edit">{TABS.map(([k, t]) => <button key={k} aria-pressed={k === kind} onClick={() => { setKind(k); setOpen(null); setQ('') }}>{t} <span className="num">{env[k].length}</span></button>)}</div>
     <div className="tags"><button className="btn main" onClick={make} disabled={!possible}>Add a {noun}</button><button className="btn" onClick={undo} disabled={!past.length}>Undo</button>{env[kind].length > 8 && <input className="input" style={{ width: 200 }} type="search" aria-label="Filter" placeholder="Filter" value={q} onChange={(e) => setQ(e.target.value)} />}{!possible && <span className="soft small">{{ partitions: 'Add a machine first.', workloads: 'Add a partition first.', links: 'Add two machines first.', protections: 'Add a machine first.', devices: 'Add a site first.', sites: '' }[kind]}</span>}</div>
     <ul className="items">{list.slice(0, 200).map((x) => <li key={x.id}>
-      <button className="head" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}><b>{title(env, kind, x)}</b><span className="soft small">{kind === 'devices' ? catalog.product(x.productId as string)?.name ?? `${x.label ?? 'No product chosen'}, not recognized` : kind === 'partitions' ? `${catalog.nameOf(x.osId as string)} ${x.osVersion ?? ''}` : kind === 'protections' ? protectionName(x.kind as string) : ''}</span>{(x.assumed as unknown[]).length > 0 && <span className="tag assumed">Has assumptions</span>}</button>
+      <button className="head" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}><b>{title(env, kind, x)}</b><span className="soft small">{kind === 'devices' ? catalog.product(x.productId as string)?.name ?? `${x.label ?? 'No product chosen'}${drawnByUs(x as unknown as Device) ? '' : ', model not known'}` : kind === 'partitions' ? `${catalog.nameOf(x.osId as string)} ${x.osVersion ?? ''}` : kind === 'protections' ? protectionName(x.kind as string) : ''}</span>{(x.assumed as unknown[]).length > 0 && <span className="tag assumed">Has assumptions</span>}</button>
       {open === x.id && <div className="form"><Form env={env} kind={kind} item={x} set={(c) => { const next = patch(env, kind, x.id, c), why = problem(kind, next[kind].find((y) => y.id === x.id)!); if (!why) edit(next); return why }} /><div className="span"><Assumed items={x.assumed as never} /></div><div className="span"><button className="btn danger compact" disabled={kind === 'sites' && env.sites.length === 1} onClick={() => { edit(remove(env, kind, x.id)); setOpen(null) }}>Remove this {noun}{['sites', 'devices'].includes(kind) && ' and everything on it'}</button></div></div>}
     </li>)}</ul>
     {list.length > 200 && <p className="soft small">Showing 200 of {list.length}. Filter to find the rest.</p>}

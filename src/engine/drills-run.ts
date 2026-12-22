@@ -173,7 +173,9 @@ export function runDrill(env: Environment, catalog: Catalog, faults: Fault[], ba
     const cause = remote ? `The servers are running, but users outside the building cannot get in without ${e.cut.by}. People on the local network can still work.${e.cut.guessed ? check : ''}` : status === 'degraded' ? 'It keeps running, with less protection than before.' : 'Nothing it depends on has failed.'
     return { ...base, status, cause, ...(remote ? { usersCutOff: 'remote' as const, ...flag(e.cut.guessed) } : {}), ...verdict(load, status, undefined) }
   })
-  return { workloads, timeline: timeline(w, workloads), headline: headline(w, workloads) }
+  // The story is written when somebody reads it. The findings run hundreds of drills and look only at the outcomes.
+  let told: DrillResult['timeline'] | undefined, title: string | undefined
+  return { workloads, get timeline() { return (told ??= timeline(w, workloads)) }, get headline() { return (title ??= headline(w, workloads)) } }
 }
 
 function verdict(load: Workload, status: Status, r: Recovery | undefined): { meetsRpo?: boolean; meetsRto?: boolean } {

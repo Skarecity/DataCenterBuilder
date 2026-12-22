@@ -4,6 +4,7 @@ import { streams, tapeDrives } from './flows-tape'
 import type { Basis, Range } from './flows-types'
 import { terabytes } from './flows-text'
 import { categoryOf, LAN, SAN, type Graph } from './graph'
+import { byId } from './by-id'
 
 /** How long it takes to move a client's data, worked out from its size and the slowest stage on the way. */
 
@@ -42,7 +43,7 @@ export const copyPath = (g: Graph, from: string, to: string): Link[] | null => g
 
 /** Where the copy stands. A backup in the cloud often names a service and a place but no machine, so the way there ends at the first machine recorded at that place. */
 export function copyDevice(env: Environment, catalog: Catalog, g: Graph, p: Protection, from: string): { device?: Device; exact: boolean } {
-  const named = env.devices.find((d) => d.id === p.toDeviceId)
+  const named = byId(env.devices, p.toDeviceId)
   if (named || p.kind !== 'backup-cloud' || !p.toSiteId) return { ...(named ? { device: named } : {}), exact: true }
   const there = env.devices.filter((d) => d.siteId === p.toSiteId && d.id !== from), store = there.find((d) => ['cloud-storage', 'file-object-storage'].includes(categoryOf(d, catalog) ?? ''))
   if (store) return { device: store, exact: true }
@@ -52,12 +53,12 @@ export function copyDevice(env: Environment, catalog: Catalog, g: Graph, p: Prot
 
 /** Cartridges and drives, as opposed to a disk system that behaves like tape. */
 export function isTape(env: Environment, catalog: Catalog, p: Protection): boolean {
-  const target = env.devices.find((d) => d.id === p.toDeviceId), kind = target && categoryOf(target, catalog)
+  const target = byId(env.devices, p.toDeviceId), kind = target && categoryOf(target, catalog)
   return kind === 'tape-library' || (p.kind === 'backup-tape' && !['virtual-tape', 'backup-appliance', 'storage-array', 'storage-virtualizer', 'file-object-storage', 'cloud-storage'].includes(kind ?? ''))
 }
 
 export function transfer(env: Environment, catalog: Catalog, g: Graph, p: Protection, parts: Partition[], hostId: string, writer?: Device): Transfer {
-  const name = (id: string) => env.devices.find((d) => d.id === id)?.name ?? id
+  const name = (id: string) => byId(env.devices, id)?.name ?? id
   const notes: string[] = [], needs: string[] = [], stages: Stage[] = [], unknown: string[] = []
   const tb = dataSize(parts), storage = parts[0]?.storage[0]?.deviceId, { device: target, exact } = copyDevice(env, catalog, g, p, hostId)
   const toStorage = !storage || storage === hostId ? [] : g.path(hostId, storage, [...SAN, 'lan'])

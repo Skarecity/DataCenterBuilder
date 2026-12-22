@@ -2,7 +2,7 @@ import { catalog } from '@/catalog/browser'
 import { siteOf, type Device, type Environment } from '@/model/environment'
 import { Assumed, Points, Section, kilos, span, when } from './bits'
 import { AddOns, ComponentCard, Lifecycle, PhysicalFacts, Ref, Status, Versions } from './ProductPage'
-import { facilitiesOf, findingsOf, weakPointsOf } from './derive'
+import { facilitiesOf, issuesOf, weakPointsOf } from './derive'
 import { useStore, type Selection } from './store'
 import { versionOf } from '@/engine/findings/lifecycle'
 import { distance } from './units'
@@ -17,7 +17,7 @@ const num = (n?: number) => n?.toLocaleString('en-US')
 
 function Findings({ env, ids }: { env: Environment; ids: string[] }) {
   const { go, set } = useStore.getState()
-  const list = findingsOf(env).filter((f) => f.evidence.some((e) => ids.includes(e.id)))
+  const list = issuesOf(env).filter((f) => f.evidence.some((e) => ids.includes(e.id)))
   if (!list.length) return null
   return <Section title="What stands out"><div style={{ display: 'grid', gap: 7 }}>{list.map((f) => <button key={f.id} className="rowbtn" onClick={() => { set({ finding: f.id }); go('improve') }}><span><span className={`tag ${f.severity}`}>{f.severity[0]!.toUpperCase() + f.severity.slice(1)}</span></span><b>{f.title}</b></button>)}</div></Section>
 }
@@ -40,7 +40,7 @@ function DeviceView({ env, d }: { env: Environment; d: Device }) {
   return <div className="stack">
     <section>
       <h2>{d.name}</h2>
-      <p className="soft">{p ? p.name : d.label ?? 'Not recognized'} {p && <Status p={p} />}</p>
+      <p className="soft">{p ? p.name : d.label ?? 'Model not known'} {p && <Status p={p} />}</p>
       {p ? <p>{p.oneLiner}</p> : <p>This was in the inventory, but it does not match anything in the library, so it is drawn as a plain box. Pick the right product in Build to fill it in.</p>}
       <div className="tags" style={{ marginTop: 4 }}>
         <button className="btn main" onClick={() => open(opened === d.id ? null : d.id)}>{opened === d.id ? 'Close the machine' : 'Open the machine'}</button>
@@ -130,7 +130,7 @@ function RackView({ env, id }: { env: Environment; id: string }) {
   return <div className="stack"><section><h2>{r.name}</h2>{f && <p className="soft num">{f.units} of {r.units}U used, {some(site?.unknownPower)}{(f.watts / 1000).toFixed(1)} kW, {some(site?.unknownWeight)}{kilos(f.kg, us)} of equipment</p>}</section>
     {f?.warnings.map((w) => <p key={w}><span className="tag high">Check</span> {w}</p>)}
     <Findings env={env} ids={[id]} />
-    <div style={{ display: 'grid', gap: 6 }}>{list.map((d) => <button key={d.id} className="rowbtn" onClick={() => select({ kind: 'device', id: d.id })}><b>{d.name}</b><span className="soft small">{d.u && `U${d.u}. `}{catalog.product(d.productId)?.name ?? d.label ?? 'Not recognized'}</span></button>)}</div><Assumed items={r.assumed} /></div>
+    <div style={{ display: 'grid', gap: 6 }}>{list.map((d) => <button key={d.id} className="rowbtn" onClick={() => select({ kind: 'device', id: d.id })}><b>{d.name}</b><span className="soft small">{d.u && `U${d.u}. `}{catalog.product(d.productId)?.name ?? d.label ?? 'Model not known'}</span></button>)}</div><Assumed items={r.assumed} /></div>
 }
 
 function WorkloadView({ env, id }: { env: Environment; id: string }) {

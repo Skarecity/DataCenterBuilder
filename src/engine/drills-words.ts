@@ -2,6 +2,7 @@ import type { TimelineEntry, WorkloadResult } from './drills-types'
 import type { World } from './drills-world'
 import { about, capital, list, minutes } from './flows-text'
 import type { Range } from './flows-types'
+import { byId } from './by-id'
 
 /** What an executive hears, and what happens when. */
 
@@ -53,7 +54,7 @@ export function headline(w: World, all: WorkloadResult[]): string {
     const time = r.rtoMin ? `for ${about(r.rtoMin)}${r.complete && r.fits !== false && !r.atLeast ? '' : ' or longer'}` : `for a time that depends on ${short}`
     const tight = r.fits === false ? r.gaps.map((g) => /^(.+?) is too small/.exec(g)?.[1]).find((x) => x) : undefined, small = tight ? `${tight}, where it would run, is too small for it` : ''
     const mended = lead.repair && (r.protectionId || !w.dead.has(r.targetDeviceId ?? '')) && !/^Repair|^Return/.test(r.via) ? `, unless ${w.names.length === 1 ? 'it is' : 'they are'} repaired first,` : ''
-    const proof = r.unproven && r.protectionId ? `, going by a recovery that has ${w.env.protections.find((p) => p.id === r.protectionId)?.lastTested === 'never' ? 'never been tested' : 'no test on record'}` : ''
+    const proof = r.unproven && r.protectionId ? `, going by a recovery that has ${byId(w.env.protections, r.protectionId)?.lastTested === 'never' ? 'never been tested' : 'no test on record'}` : ''
     const tail = [small, rest.length ? `${names(w, rest)} ${verb(rest.length, 'stops', 'stop')} as well` : '', never, pause.length ? `${names(w, pause)} ${verb(pause.length, 'pauses', 'pause')} briefly` : ''].filter(Boolean).join(', and ')
     return `${what} stops ${nameOf(w, lead)} ${time}${swap || mended} and ${loses(r.rpoMin)}${test || proof}${guess}${tail ? `; ${tail}` : ''}.`
   }

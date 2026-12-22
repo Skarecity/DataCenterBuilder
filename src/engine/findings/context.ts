@@ -2,7 +2,7 @@ import type { Catalog } from '@/catalog/load'
 import type { CapabilityId } from '@/catalog/registry'
 import type { Product } from '@/catalog/schema'
 import type { Device, Environment, Link, Partition, Protection, Site, Workload } from '@/model/environment'
-import { drill, type DrillResult, type Fault } from '../drills'
+import { baseline, drill, type Baseline, type DrillResult, type Fault } from '../drills'
 import { covers, isBackup, isContinuous, isProtectedFromAdmin, targetOf } from '../drills-protection'
 import { productOf } from './lifecycle'
 import { brief } from './text'
@@ -50,6 +50,7 @@ export class Ctx {
   private readonly arches = new Map<string, ReturnType<typeof archOf>>()
   private readonly scopes = new Map<string, Partition[]>()
   private readonly drills = new Map<string, DrillResult>()
+  private base?: Baseline // the same for every drill on this environment
   private readonly ways = new Map<string, Link[][]>()
   private net?: Graph
   private readonly bar: number
@@ -166,7 +167,7 @@ export class Ctx {
   onExtension(id: string) { return this.env.software.some((s) => s.on.id === id && s.label === EXTENDED_SUPPORT) }
 
   drill(...faults: Fault[]): DrillResult {
-    const key = JSON.stringify(faults), hit = this.drills.get(key) ?? drill(this.env, this.catalog, faults)
+    const key = JSON.stringify(faults), hit = this.drills.get(key) ?? drill(this.env, this.catalog, faults, (this.base ??= baseline(this.env, this.catalog)))
     this.drills.set(key, hit)
     return hit
   }

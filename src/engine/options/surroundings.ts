@@ -6,6 +6,7 @@ import type { Build } from './build'
 import { current, limitOf } from './landing'
 import type { Alternative, Prerequisite, Proposal } from './types'
 import { few, names, what } from './words'
+import { byId } from '../by-id'
 
 /** Networks, consoles, lines and power: the things around the servers and storage. */
 
@@ -57,7 +58,7 @@ function lines(c: Ctx, found: Raised[]): Proposal[] {
     out.push({
       id: 'second-line', area: 'network', effort: 'months', vendorNeutral: true, products: [], title: `Order a second line to ${to}, from another carrier`, pitch: 'Copying then carries on when one line is cut, and the second copy stays minutes behind instead of days.', gains: ['A cut cable no longer leaves you with an aging copy that nobody notices.', 'Both lines can share the load in normal times.'],
       tradeoffs: ['It is a monthly cost for as long as the second site exists.', 'Two carriers often rent the same duct. Ask for the route on a map, and have it written into the contract.', 'Delivery can take months if fiber has to be laid.'], prerequisites: [{ text: 'A second carrier reaches both buildings by another road.', met: 'unknown' }], disruption: 'None.', alternatives: ['An encrypted path over the internet as the spare, slower but quick to get'],
-      build(b) { for (const id of ids) { const l = b.env.links.find((x) => x.id === id); if (l && l.count < 2) b.change('links', id, { count: 2 }, { count: 'The second line, from another carrier.' }) } },
+      build(b) { for (const id of ids) { const l = byId(b.env.links, id); if (l && l.count < 2) b.change('links', id, { count: 2 }, { count: 'The second line, from another carrier.' }) } },
     })
   }
   if (open) out.push({
