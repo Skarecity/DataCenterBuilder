@@ -56,7 +56,7 @@ export async function savePage(title: string, paper: HTMLElement) {
   for (const el of copy.querySelectorAll<HTMLElement>('[style*="background-image"]')) { const url = el.style.backgroundImage.slice(5, -2); faces.set(url, [...(faces.get(url) ?? []), el]) }
   await Promise.all([...faces].map(async ([url, els], i) => {
     const data = await inline(url).catch(() => '')
-    if (data) rules.push(`.face-${i} { background-image: url("${data}"); }`)
+    if (data) rules.push(`.face-${i} { background-image: url("${data}") !important; }`)
     for (const el of els) { el.style.backgroundImage = ''; el.classList.add(`face-${i}`) }
   }))
   style.textContent = `${rules.join('\n')}\nhtml, body { height: auto; overflow: auto; } body { padding: 20px 12px; }`
