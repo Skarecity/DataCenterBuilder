@@ -25,8 +25,9 @@ function survives(c: Case, p: Protection): Verdict {
     const home = at ? w.site(at.siteId) : w.site(c.host?.siteId)
     if (offsite) { if (w.lostSites.has(offsite.id)) return { no: `The cartridges are at ${offsite.name}, which is lost.` } }
     else if (home && w.lostSites.has(home.id)) {
-      if (!p.offline) return { no: `The cartridges were in the library at ${home.name}, and are lost with it.` }
-      assumptions.push(`Assumes that recent cartridges are kept away from ${home.name}. That is not recorded, and if they were in the building there is nothing to restore.`)
+      if (p.offsiteEveryMin) assumptions.push(`Goes back to the last cartridges that left ${home.name}. The newer ones were in the building.`)
+      else if (!p.offline) return { no: `The cartridges were in the library at ${home.name}, and are lost with it.` }
+      else assumptions.push(`Assumes that recent cartridges are kept away from ${home.name}. That is not recorded, and if they were in the building there is nothing to restore.`)
     }
   } else if (at && !w.alive(at.id)) return { no: `The copy is on ${at.name}, which ${w.fate(at.id)}.` }
   else if (t.site && w.lostSites.has(t.site.id)) return { no: `The copy is at ${t.site.name}, which is lost.` }
@@ -42,8 +43,10 @@ function survives(c: Case, p: Protection): Verdict {
 }
 
 /** Work lost by going back to the copy. */
-function loss(w: World, p: Protection): { rpo: Range | null; needs: string[] } {
-  const window = p.everyMin ?? p.rpoMin, back = (w.dwellDays ?? 0) * 1440
+function loss(w: World, p: Protection, home?: string): { rpo: Range | null; needs: string[] } {
+  // After losing the building, the newest copy left is the one that was collected last, and it was already a cycle old.
+  const collected = p.kind === 'backup-tape' && !p.toSiteId && home && w.lostSites.has(home) ? p.offsiteEveryMin ?? 0 : 0
+  const every = p.everyMin ?? p.rpoMin, window = every === undefined ? undefined : every + collected, back = (w.dwellDays ?? 0) * 1440
   return window === undefined ? { rpo: null, needs: [`How often ${p.name} runs`] } : { rpo: { min: back, max: back + window }, needs: [] }
 }
 
@@ -54,7 +57,7 @@ export function planCopy(c: Case, p: Protection): Answer {
   // Going back in time throws work away, so it only makes sense when the live data is gone or damaged, or the server is.
   if (!c.corrupt && c.h.why !== 'host' && c.h.why !== 'storage') return { no: 'The live data is intact, so going back to an older copy would lose work for nothing.' }
   if (!c.corrupt && c.h.why === 'host' && w.dead.get(part.deviceId) === 'power' && c.stores.every((d) => w.dead.get(d.id) !== 'failed')) return { no: 'Nothing is destroyed. The data is back when the power is, so an older copy would lose work for nothing.' }
-  const lost = loss(w, p), base = { part, protection: p, quick: false, rpo: lost.rpo, assumptions: ok.assumptions }
+  const lost = loss(w, p, host?.siteId), base = { part, protection: p, quick: false, rpo: lost.rpo, assumptions: ok.assumptions }
 
   if (isSnapshot(p)) {
     if (!c.corrupt && c.storesUp) return { no: 'It is a copy of data that is still intact. What is missing is a server.' }

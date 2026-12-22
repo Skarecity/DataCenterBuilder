@@ -102,6 +102,7 @@ export const Protection = z.strictObject({
   fromDeviceId: z.string().optional(), toDeviceId: z.string().optional(), toSiteId: z.string().optional(),
   rpoMin: z.number().nonnegative().optional(), // stated or derived data-loss window
   everyMin: z.number().positive().optional(), // interval for copies and backups
+  offsiteEveryMin: z.number().positive().optional(), // how often tape cartridges leave the building
   retentionDays: z.number().nonnegative().optional(),
   immutable: z.boolean().default(false), offline: z.boolean().default(false),
   automated: z.boolean().default(false), // failover or restore is scripted or orchestrated

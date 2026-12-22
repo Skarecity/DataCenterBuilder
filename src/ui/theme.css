@@ -38,7 +38,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .btn.plain:hover { background: var(--sunk); }
 .btn.danger { border-color: var(--critical); color: var(--critical); }
 .btn.compact { min-height: 30px; padding: 3px 10px; font-size: 13.5px; }
-.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 5px; overflow: auto hidden; max-width: 100%; scrollbar-width: none; background: var(--panel); }
+input[type='range'], input[type='checkbox'], progress { accent-color: var(--aqua-ink); }
+.seg { display: inline-flex; flex: none; min-height: min-content; border: 1px solid var(--line-strong); border-radius: 5px; overflow: auto hidden; max-width: 100%; scrollbar-width: none; background: var(--panel); }
 .seg button { flex: none; border: 0; border-right: 1px solid var(--line); background: none; padding: 6px 13px; min-height: 34px; cursor: pointer; font-size: 14px; font-weight: 540; white-space: nowrap; }
 .seg button:last-child { border-right: 0; }
 .seg button:hover { background: var(--sunk); }

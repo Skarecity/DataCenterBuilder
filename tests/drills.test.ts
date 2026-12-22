@@ -99,6 +99,15 @@ describe('losing the site', () => {
     expect(w.recovery!.assumptions.join(' ')).toMatch(/kept away from Columbus HQ/)
     expect(w.recovery!.gaps.join(' ')).toMatch(/JDEWEB/) // nothing on record brings the web server back
   })
+  it('counts the days since cartridges last left the building, not just since the last backup', () => {
+    const e = edit((x) => { Object.assign(x.protections![0]!, { offsiteEveryMin: 10080 }) })
+    const w = of(run(e, { kind: 'site', id: 'hq' }), 'jde')
+    expect(w.recovery!.rpoMin).toEqual({ min: 0, max: 11520 })
+    expect(w.recovery!.assumptions.join(' ')).toMatch(/last cartridges that left Columbus HQ/)
+    expect(w.recovery!.assumptions.join(' ')).not.toMatch(/kept away from/)
+    // the cartridges in the library are still there when only the array is lost
+    expect(of(run(e, dev('fs')), 'jde').recovery!.rpoMin).toEqual({ min: 0, max: 1440 })
+  })
   it('a workload with no copy has no way back', () => {
     expect(of(r, 'wmsw')).toMatchObject({ status: 'down' })
     expect(of(r, 'wmsw').recovery).toBeUndefined()

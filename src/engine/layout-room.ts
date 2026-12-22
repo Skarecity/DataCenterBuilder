@@ -179,8 +179,9 @@ function planRoom({ site, racks, devices, hasOutsideLinks }: SiteInput, { catalo
   for (const x of [-T / 2, width + T / 2]) plain('wall', [T, height, depth], [x, 0, depth / 2])
   plain('door', [1, 2.1, T + 0.04], [westX, 0, depth + T / 2])
   if (hasOutsideLinks) {
-    plain('carrier-panel', [0.5, 0.7, 0.12], [eastX, 1.1, depth - 0.06], 'Carrier links')
-    routes.panel = [eastX, 1.45, depth - 0.06]
+    // stands on the floor: the wall behind it is cut away in every view, so a wall-mounted box would hang in the air
+    plain('carrier-panel', [0.6, 1, 0.3], [eastX, 0, depth - 0.15], 'Carrier links')
+    routes.panel = [eastX, 0.7, depth - 0.15]
   }
 
   // generators and chillers stand outside, behind the back wall

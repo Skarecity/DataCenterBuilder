@@ -50,6 +50,7 @@ export const MODELS = {
   // network
   'lan-switch-48': rackable(1, 0.5, '1U top-of-rack switch, 48 SFP28 and 6 QSFP28 ports'),
   'lan-switch-36q': rackable(1, 0.6, '1U spine switch, 36 QSFP28 ports'),
+  'lan-chassis-10u': rackable(10, 0.6, 'Chassis network switch: horizontal line cards, two supervisors, fan tray, power supplies'),
   'router-1u': rackable(1, 0.5, '1U WAN router'),
   'firewall-1u': rackable(1, 0.45, '1U firewall'),
   'firewall-2u': rackable(2, 0.6, '2U high-end firewall'),
@@ -95,8 +96,9 @@ const starts: [RegExp, ModelKey][] = [
   [/^ibm-ts4500/, 'tape-library-frame'], [/^ibm-diamondback/, 'tape-library-rack'], [/^ibm-ts4300/, 'tape-library-3u'], [/^ibm-ts2900/, 'tape-autoloader-1u'], [/^ibm-ts77/, 'virtual-tape-rack'],
   [/^ibm-storage-scale-system/, 'array-4u'], [/^ibm-storage-ceph|^ibm-cos-on-prem|^ibm-fusion-hci/, 'storage-node-2u'],
   [/^ibm-san(256|512)|^cisco-mds-97/, 'san-director'], [/^ibm-san42b-r/, 'san-extension-2u'], [/^ibm-san|^brocade/, 'san-switch-1u'],
+  [/^cisco-catalyst-6500|^cisco-nexus-7/, 'lan-chassis-10u'],
   [/^cisco-nexus-93180|^arista|^juniper/, 'lan-switch-48'], [/^cisco-nexus-9336|^cisco-catalyst/, 'lan-switch-36q'], [/^palo-alto/, 'firewall-2u'],
-  [/^cisco-ucs-x/, 'blade-chassis-7u'], [/^dell-poweredge-r6|^hpe-proliant-dl36/, 'x86-1u'], [/^lenovo-sr950|^hpe-superdome/, 'x86-4u'], [/^nvidia/, 'gpu-server-8u'], [/^oracle-exadata/, 'converged-rack'],
+  [/^cisco-ucs-(x|5108)|^dell-poweredge-mx|^hpe-(synergy|bladesystem)/, 'blade-chassis-7u'], [/^dell-poweredge-r6|^hpe-proliant-dl36|^cisco-ucs-c220/, 'x86-1u'], [/^lenovo-sr950|^hpe-superdome/, 'x86-4u'], [/^nvidia/, 'gpu-server-8u'], [/^oracle-exadata/, 'converged-rack'],
   [/^pure-flasharray|^pure-flashblade/, 'array-3u'], [/^dell-powermax|^hitachi-vsp-5/, 'array-rack'], [/^dell-powerscale|^netapp-fas/, 'array-4u'],
   [/^generic-in-row/, 'in-row-cooler'], [/^generic-rear-door/, 'rear-door-cooler'], [/^generic-crac/, 'crac'], [/^generic-ups/, 'ups'], [/^generic-generator/, 'generator'], [/^generic-rack-pdu/, 'rack-pdu'],
   [/^generic-patch/, 'patch-panel-1u'], [/^generic-kvm/, 'kvm-1u'], [/^generic-ats/, 'generic-1u'],
