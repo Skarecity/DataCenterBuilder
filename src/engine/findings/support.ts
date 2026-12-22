@@ -3,7 +3,7 @@ import type { Device, Partition, SoftwareInstall } from '@/model/environment'
 import { isContinuous } from '../drills-protection'
 import type { Ctx } from './context'
 import { addMonths, cannotRun, compareVersions, hardwareSupport, lookalike, normalVersion, osName, versionOf, versionSupport, type Support } from './lifecycle'
-import { capital, day, either, list, onDay, shortName, verb } from './text'
+import { brief, capital, day, either, list, onDay, shortName, verb } from './text'
 import type { Draft, Severity } from './types'
 
 /** What the manufacturer still stands behind, and until when. */
@@ -50,23 +50,30 @@ function ends(s: Support, plural: boolean): string {
   if (s.state === 'ended') return s.date ? `${plural ? 'have' : 'has'} been out of support since ${day(s.date)}` : `${plural ? 'are' : 'is'} out of support`
   return `${plural ? 'lose' : 'loses'} support ${onDay(s.date!)}`
 }
-function weigh(c: Ctx, s: Support, mission: boolean, recovery = false): Severity {
+type Stake = 'vital' | 'some' | 'none'
+/** One scale for machines, operating systems and software: what depends on it, and whether anyone still stands behind it. */
+function weigh(c: Ctx, s: Support, stake: Stake): Severity {
+  if (stake === 'none') return 'low'
   // With paid cover still on sale there is a way to stay safe while planning, so it can wait behind the things that cannot.
-  const urgent = s.state === 'ended' || (s.state === 'within-12' && s.date! <= addMonths(c.today, 3))
-  if (s.state === 'ended' || s.state === 'within-12') return urgent && mission && !recovery && !s.extended ? 'high' : 'medium'
-  return 'low'
+  if (s.state === 'ended') return stake === 'vital' && !s.extended ? 'high' : 'medium'
+  return s.date && s.date <= addMonths(c.today, 6) ? 'medium' : 'low'
 }
+/** Test systems and machines that carry nothing we know of can wait. */
+const stakeOf = (c: Ctx, parts: Partition[]): Stake => (c.isVital(c.workloadsOf(parts)) ? 'vital' : parts.some((p) => p.purpose === 'production' || c.workloadsOf([p]).length) ? 'some' : 'none')
 
 export function hardware(c: Ctx): Draft[] {
   return agedHardware(c).map((g) => {
     const worst = g.items[0]!, names = g.items.filter((x) => x.s.state === worst.s.state && x.s.date === worst.s.date).map((x) => x.d.name), rest = g.items.filter((x) => !names.includes(x.d.name))
-    const ws = c.workloadsOf(g.items.flatMap((x) => [...c.on(x.d.id), ...c.usersOf(x.d.id)])), past = worst.s.state === 'ended', mission = c.isMission(ws) || (g.cls === 'san' && c.isMission(c.env.workloads)), sure = g.items.every((x) => x.p.lifecycle?.confidence === 'verified')
+    const ws = c.workloadsOf(g.items.flatMap((x) => [...c.on(x.d.id), ...c.usersOf(x.d.id)])), past = worst.s.state === 'ended', sure = g.items.every((x) => x.p.lifecycle?.confidence === 'verified')
+    // Only the box that runs the work or holds its data takes it down for good. Around it, there is usually another way.
+    const own = stakeOf(c, g.items.filter((x) => x.s.state === worst.s.state).flatMap((x) => [...c.on(x.d.id), ...c.usersOf(x.d.id)])), bearing = ['power', 'x86', 'mainframe', 'storage'].includes(g.cls)
+    const stake: Stake = g.recovery ? 'some' : bearing ? own : g.cls === 'console' && !past ? 'none' : 'some'
     const twin = g.items.find((x) => !x.d.config.machineType && lookalike(c.catalog, x.p))
     const site = g.recovery ? ` at ${list(g.items.map((x) => c.sites.get(x.d.siteId)!.name))}` : ''
     return {
-      id: `hw-support:${g.id}`, area: 'support', explain: 'hardware-lifecycle', impact: c.ids(ws), severity: weigh(c, worst.s, mission, g.recovery), confidence: sure && !twin ? 'certain' : 'likely',
+      id: `hw-support:${g.id}`, area: 'support', explain: 'hardware-lifecycle', impact: c.ids(ws), severity: weigh(c, worst.s, stake), confidence: sure && !twin ? 'certain' : 'likely',
       ...(twin ? { question: `Which machine type is on the label of ${twin.d.name}: ${either([...twin.p.machineTypes.slice(0, 1), ...lookalike(c.catalog, twin.p)!.machineTypes.slice(0, 1)])}? Both are sold as ${shortName(twin.p.name)}, and their support dates differ.` } : {}),
-      title: `${list(names)}${site} ${ends(worst.s, names.length > 1)}${rest.length ? `, and ${list(rest.map((x) => x.d.name))} ${verb(rest.map((x) => x.d.id), 'follows', 'follow')}` : ''}`,
+      title: `${brief(names)}${site} ${ends(worst.s, names.length > 1)}${rest.length ? `, and ${brief(rest.map((x) => x.d.name))} ${verb(rest.map((x) => x.d.id), 'follows', 'follow')}` : ''}`,
       consequence: `${past ? 'The manufacturer no longer promises parts or fixes.' : 'After that date the manufacturer no longer promises parts or fixes.'} ${RISK[g.cls]}${ws.length ? ` ${list(ws.map((w) => w.name))} ${verb(ws.map((w) => w.id), 'depends', 'depend')} on ${g.items.length > 1 ? 'them' : 'it'}.` : ''}${g.recovery ? ' This is equipment you would lean on during a disaster.' : ''}`,
       evidence: g.items.map((x) => c.ev('device', x.d.id, `${x.d.name}, ${x.p.name}: support ${x.s.state === 'ended' ? 'ended' : 'ends'}${x.s.date ? ` ${day(x.s.date)}` : ''}`)),
       src: g.items.flatMap((x) => c.lifecycleSource(x.p.id)).filter((s, i, a) => a.findIndex((o) => o.owner === s.owner) === i),
@@ -89,7 +96,7 @@ export function oldGeneration(c: Ctx): Draft[] {
     const undated = ds.every((d) => !c.product(d)!.lifecycle?.endOfSupport)
     return {
       id: `old-generation:${cls}`, area: 'support', explain: 'hardware-lifecycle', impact: c.ids(ws), severity: 'low', confidence: 'certain',
-      title: `${list(names)} ${verb(names, 'is', 'are')} two generations old${shut.length ? ` and cannot run ${list(shut)}` : ''}`,
+      title: `${brief(names)} ${verb(names, 'is', 'are')} two generations old${shut.length ? ` and cannot run ${list(shut)}` : ''}`,
       consequence: `${verb(names, 'It is', 'They are')} no longer sold.${undated ? ' No end of support has been announced, so there is no rush, and there is time to plan it properly.' : ''}${shut.length ? ` The next operating system upgrade after this one will need new hardware, so the two are best planned together.` : ''}`,
       evidence: ds.map((d) => c.ev('device', d.id, `${d.name} is a ${c.model(d)}`)), src: ds.flatMap((d) => c.lifecycleSource(c.product(d)!.id)).filter((s, i, a) => a.findIndex((o) => o.owner === s.owner) === i),
     }
@@ -112,13 +119,13 @@ export function agedLevels(c: Ctx) {
 
 export function levels(c: Ctx): Draft[] {
   return agedLevels(c).map((g) => {
-    const os = shortName(c.catalog.nameOf(g.osId)), ws = c.workloadsOf(g.parts), names = list(g.parts.map((p) => p.name)), level = `${os} ${g.exact ? shortest(g.parts) : g.version}`, ended = g.s.state === 'ended', io = g.osId === 'ibm-vios'
-    const hosted = io ? c.workloadsOf(g.parts.flatMap((p) => c.on(p.deviceId))) : ws, mission = c.isMission(hosted)
+    const os = shortName(c.catalog.nameOf(g.osId)), ws = c.workloadsOf(g.parts), names = list(g.parts.map((p) => p.name)), short = brief(g.parts.map((p) => p.name), 'systems'), level = `${os} ${g.exact ? shortest(g.parts) : g.version}`, ended = g.s.state === 'ended', io = g.osId === 'ibm-vios'
+    const hosted = io ? c.workloadsOf(g.parts.flatMap((p) => c.on(p.deviceId))) : ws
     const paid = g.s.extended ? ` Paid extended support ${ended ? 'is' : 'will be'} available until ${day(g.s.extended)}, and it covers less than the normal contract.${ended ? ' Check whether you have it.' : ''}` : ended ? ' No extended support is sold any more.' : ''
     return {
-      id: `os-support:${g.osId}:${g.version}`, area: 'support', impact: c.ids(hosted), severity: weigh(c, g.s, mission), confidence: g.exact ? 'certain' : 'likely', explain: g.osId === 'ibm-aix' ? 'aix-technology-levels' : 'patch-pipeline',
+      id: `os-support:${g.osId}:${g.version}`, area: 'support', impact: c.ids(hosted), severity: weigh(c, g.s, io ? 'some' : stakeOf(c, g.parts)), confidence: g.exact ? 'certain' : 'likely', explain: g.osId === 'ibm-aix' ? 'aix-technology-levels' : 'patch-pipeline',
       ...(g.exact ? {} : { question: `Which technology level or service pack ${verb(g.parts.map((p) => p.id), 'is', 'are')} ${names} on? The support date depends on it.` }),
-      title: ended ? `${names} ${verb(g.parts.map((p) => p.id), 'runs', 'run')} ${level}, which left normal support ${g.s.date ? `${onDay(g.s.date)}` : 'some time ago'}` : `${level} on ${names} leaves normal support ${onDay(g.s.date!)}`,
+      title: ended ? `${short} ${verb(g.parts.map((p) => p.id), 'runs', 'run')} ${level}, which left normal support ${g.s.date ? `${onDay(g.s.date)}` : 'some time ago'}` : `${level} on ${short} leaves normal support ${onDay(g.s.date!)}`,
       consequence: `${ended ? 'New security holes are no longer fixed under a normal contract' : 'After that date new security holes are no longer fixed under a normal contract'}, and that is one of the first things auditors and insurers check${hosted.length ? ` on systems that run ${list(hosted.map((w) => w.name))}` : ''}.${paid}`,
       evidence: g.parts.map((p) => c.ev('partition', p.id, `${p.name} runs ${osName(c.catalog, p)}`)),
       src: g.src.length ? [{ owner: g.osId, ids: g.src }] : [],
@@ -154,7 +161,7 @@ export function software(c: Ctx): Draft[] {
     const parts = [...new Set(g.parts)], ws = c.workloadsOf(parts), name = `${shortName(g.product.name)} ${g.version}`, ended = g.s.state === 'ended', under = g.product.category === 'hypervisor'
     const where = g.installs.map((x) => x.on).map((o) => (o.kind === 'site' ? c.sites.get(o.id ?? '')?.name : o.kind === 'device' ? c.devices.get(o.id ?? '')?.name : o.kind === 'partition' ? c.partitions.get(o.id ?? '')?.name : undefined)).filter((x): x is string => !!x)
     return {
-      id: `sw-support:${g.product.id}:${g.version}`, area: 'support', explain: 'patch-pipeline', impact: c.ids(ws), confidence: 'certain', severity: weigh(c, g.s, c.isMission(ws) && under),
+      id: `sw-support:${g.product.id}:${g.version}`, area: 'support', explain: 'patch-pipeline', impact: c.ids(ws), confidence: 'certain', severity: weigh(c, g.s, under && c.isVital(ws) ? 'vital' : 'some'),
       title: ended ? `${name} left normal support${g.s.date ? ` ${onDay(g.s.date)}` : ''}` : `${name} leaves normal support ${onDay(g.s.date!)}`,
       consequence: under ? `It sits under every virtual machine${where.length ? ` at ${list(where)}` : ''}, so an unfixed hole in it exposes ${list(ws.map((w) => w.name)) || 'all of them'} at once.${g.s.extended ? ` Limited guidance or paid support runs until ${day(g.s.extended)}.` : ''}`
         : `Faults and security holes in it are no longer fixed under a normal contract${ws.length ? `, and ${list(ws.map((w) => w.name))} ${verb(ws.map((w) => w.id), 'relies', 'rely')} on it` : ''}.${g.s.extended ? ` Extended support is available until ${day(g.s.extended)}.` : ''}`,
@@ -168,7 +175,7 @@ export function software(c: Ctx): Draft[] {
     const ws = c.env.workloads.filter((w) => w.productId === p && !c.onExtension(w.id))
     if (!ws.length) continue
     out.push({
-      id: `app-support:${product.id}`, area: 'support', impact: c.ids(ws), confidence: 'certain', severity: weigh(c, s, c.isMission(ws)), title: `${product.name} ${ends(s, false)}`,
+      id: `app-support:${product.id}`, area: 'support', impact: c.ids(ws), confidence: 'certain', severity: weigh(c, s, 'some'), title: `${product.name} ${ends(s, false)}`,
       consequence: `The vendor ${s.state === 'ended' ? 'no longer makes' : 'will no longer make'} fixes or legal and tax updates. It also ties you to the operating system levels that were certified when it stopped, which limits every hardware choice around it.`,
       evidence: ws.map((w) => c.ev('workload', w.id, `${w.name} is ${product.name}`)), src: c.lifecycleSource(product.id),
     })
@@ -193,9 +200,9 @@ export function levelOnHardware(c: Ctx): Draft[] {
   if (!found.length) return []
   const ws = c.workloadsOf(found.map((x) => x.p)), first = found[0]!
   return [{
-    id: 'level-on-hardware', area: 'support', impact: c.ids(ws), severity: c.isMission(ws) ? 'high' : 'medium', confidence: 'likely', explain: 'hardware-lifecycle',
+    id: 'level-on-hardware', area: 'support', impact: c.ids(ws), severity: found.some((x) => x.later && c.isVital(c.workloadsOf([x.p]))) ? 'high' : 'medium', confidence: 'likely', explain: 'hardware-lifecycle',
     question: `Can you confirm the operating system level of ${list(found.map((x) => x.p.name))} and the model of ${list(found.map((x) => x.d.name))}?`,
-    title: `${list(found.map((x) => x.p.name))} ${verb(found.map((x) => x.p.id), 'is', 'are')} at a level that ${list(found.map((x) => x.d.name))} ${verb(found.map((x) => x.d.id), 'does', 'do')} not support`,
+    title: `${brief(found.map((x) => x.p.name), 'systems')} ${verb(found.map((x) => x.p.id), 'is', 'are')} at a level that ${brief(found.map((x) => x.d.name))} ${verb(found.map((x) => x.d.id), 'does', 'do')} not support`,
     consequence: `${capital(first.why)}. ${first.later ? 'The copy of the data would arrive after a disaster and then refuse to start.' : 'Nobody will take a support call for that combination.'}`,
     evidence: found.flatMap((x) => [c.ev('partition', x.p.id, x.why), c.ev('device', x.d.id, `${x.d.name} is a ${c.model(x.d)}`)]),
   }]
@@ -207,7 +214,7 @@ export function onExtension(c: Ctx): Draft[] {
   if (!names.length) return []
   const ws = [...new Set([...apps, ...c.workloadsOf([...ps, ...ds.flatMap((d) => [...c.on(d.id), ...c.usersOf(d.id)])])])]
   return [{
-    id: 'on-extension', area: 'support', explain: 'hardware-lifecycle', impact: c.ids(ws), severity: 'low', confidence: 'certain', title: `${list(names)} ${verb(names, 'depends', 'depend')} on an extended support contract`,
+    id: 'on-extension', area: 'support', explain: 'hardware-lifecycle', impact: c.ids(ws), severity: 'low', confidence: 'certain', title: `${brief(names)} ${verb(names, 'depends', 'depend')} on an extended support contract`,
     consequence: `Repairs are covered while the contract runs. New features and most new fixes are not, the price usually rises each year, and the replacement still has to be planned.`,
     evidence: [...ds.map((d) => c.ev('device', d.id, `${d.name} is on extended support`)), ...ps.map((p) => c.ev('partition', p.id, `${p.name} is on extended support`)), ...apps.map((w) => c.ev('workload', w.id, `${w.name} is on independent support`))],
   }]

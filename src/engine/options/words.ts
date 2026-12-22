@@ -1,13 +1,15 @@
 import type { Device, Partition } from '@/model/environment'
 import type { Ctx } from '../findings/context'
 import { bestLevel, cannotRun, compareVersions, normalVersion } from '../findings/lifecycle'
-import { list, shortName, verb } from '../findings/text'
+import { brief, list, shortName, verb } from '../findings/text'
 import type { Prerequisite } from './types'
 
 /** Phrases that several proposals share. */
 
 /** The applications, or the systems when no application is known. */
 export const what = (c: Ctx, parts: Partition[]) => list(c.workloadsOf(parts).map((w) => w.name)) || list(parts.map((p) => p.name)) || 'your systems'
+/** For titles: two by name, the rest as a number. */
+export const few = (xs: { name: string }[], noun = 'machines') => brief(xs.map((x) => x.name), noun)
 export const names = (xs: { name: string }[]) => list(xs.map((x) => x.name))
 export const model = (c: Ctx, id: string | undefined) => shortName(c.catalog.nameOf(id)).replace(/^IBM (?=Power|Flash|DS8)/, '')
 export const are = (xs: unknown[]) => (xs.length === 1 ? 'is' : 'are')

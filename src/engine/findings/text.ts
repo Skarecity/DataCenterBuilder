@@ -13,6 +13,8 @@ export const count = (n: number, one: string, many = `${one}s`) => `${['no', 'on
 /** "Red Hat Enterprise Linux (RHEL)" without the part in brackets. */
 export const shortName = (s: string) => s.replace(/\s*\([^)]*\)/g, '')
 export const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
+/** For titles: two are named, more are counted. The evidence lists them all. "PROD1 and three more machines". */
+export const brief = (names: string[], noun = 'machines') => { const all = [...new Set(names)]; return all.length < 3 ? list(all) : `${all[0]} and ${count(all.length - 1, '', `more ${noun}`)}` }
 /** Verb form for a list: is/are, runs/run. */
 export const verb = (names: string[], one: string, many: string) => (new Set(names).size === 1 ? one : many)
 
@@ -42,5 +44,7 @@ export function span(r: { min: number; max: number }): string {
   const [x, unit] = a.split(' '), [, other] = b.split(' ')
   return unit?.replace(/s$/, '') === other?.replace(/s$/, '') && x !== 'under' && x !== 'no' ? `${x} to ${b}` : `${a} to ${b}`
 }
+/** 1440 → "every day", 10080 → "once a week". */
+export const often = (n: number) => (n <= 1440 ? 'every day' : n === 10080 ? 'once a week' : n >= 40320 && n <= 44640 ? 'once a month' : `every ${count(Math.round(n / 1440), 'day')}`)
 export const num = (n: number) => (Math.round(n * 10) / 10).toLocaleString('en-US')
 export const percent = (x: number) => `${Math.round(x * 100)}%`

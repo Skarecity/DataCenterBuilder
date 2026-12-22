@@ -2,14 +2,14 @@ import type { Device, Partition } from '@/model/environment'
 import { hasHostCover, thinPaths } from '../findings/availability'
 import type { Ctx } from '../findings/context'
 import { bestLevel } from '../findings/lifecycle'
-import { list, num, verb } from '../findings/text'
+import { either, list, num, verb } from '../findings/text'
 import type { Raised } from '../findings/types'
 import type { Build } from './build'
 import { limitOf, roundMemory } from './landing'
 import { addVios, ensureServer, ensureStandby, serverFor } from './place'
 import { copyDatabases, copyMachines, databaseOn } from './recovery'
 import type { Prerequisite, Proposal } from './types'
-import { an, gapOf, levelsFirst, lowFirst, model, names, tooLow, what } from './words'
+import { an, few, gapOf, levelsFirst, lowFirst, model, names, tooLow, what } from './words'
 
 /** A second one of whatever stops the business when it fails. */
 
@@ -31,13 +31,13 @@ function restartOn(b: Build, arch: Arch, ids: string[], to?: string) {
 function restart(c: Ctx): Proposal[] {
   const all = exposed(c).filter((x) => x.peers.length && x.arch !== 'z').map((x) => ({ ...x, parts: x.parts.filter((p) => outside(c, p)) })).filter((x) => x.parts.length)
   if (!all.length) return []
-  const parts = all.flatMap((x) => x.parts), arches = [...new Set(all.map((x) => x.arch))], peers = [...new Set(all.flatMap((x) => x.peers))], ids = arches.map((a) => restarter(c, a)).filter((x): x is string => !!x)
+  const parts = all.flatMap((x) => x.parts), arches = [...new Set(all.map((x) => x.arch))], peers = [...new Set(all.flatMap((x) => x.peers))], mutual = peers.every((d) => all.some((x) => x.d.id === d.id)), ids = arches.map((a) => restarter(c, a)).filter((x): x is string => !!x)
   return [{
-    id: 'restart-ha', area: 'availability', effort: 'weeks', vendorNeutral: !arches.includes('power'), products: ids, title: `Let ${names(parts)} restart by ${parts.length > 1 ? 'themselves' : 'itself'} on ${names(peers)}`,
+    id: 'restart-ha', area: 'availability', effort: 'weeks', vendorNeutral: !arches.includes('power'), products: ids, title: `Let ${few(parts, 'systems')} restart by ${parts.length > 1 ? 'themselves' : 'itself'} ${mutual ? (peers.length < 3 ? `when ${either(peers.map((d) => d.name))} fails` : 'when a server fails') : `on ${few(peers)}`}`,
     pitch: `${list(arches.map((a) => restartName(c, a)))} watches the servers. When one stops, it starts the same systems on another, from the same storage, usually within minutes.`,
     gains: ['It uses servers you already have.', 'The same function moves running systems away before maintenance, so firmware updates no longer need a planned stop.', 'There is only one copy of each system to patch, unlike a cluster.'],
     tradeoffs: [...ids.flatMap((id) => limitOf(c.catalog, id, /boot|cold start|restart/i)), 'It does not help when the operating system or the data itself is damaged, because the same disks are started again.', 'Memory has to stay free on the other servers for the day it is needed.', ...(c.installed('oracle-database').length || parts.some((p) => databaseOn(c, p) === 'oracle-database') ? ['Oracle counts every server the database could start on. Check the licence before turning it on.'] : [])],
-    prerequisites: [{ text: `${names(peers)} can see the same disks and networks as ${names(all.map((x) => x.d))}.`, met: 'unknown' }, { text: 'Enough memory is free on the servers that stay up.', met: all.every((x) => x.peers.every((d) => d.config.memoryGB)) ? all.every((x) => x.peers.reduce((n, d) => n + d.config.memoryGB! - c.on(d.id).reduce((m, p) => m + (p.memoryGB ?? 0), 0), 0) >= x.parts.reduce((n, p) => n + (p.memoryGB ?? 0), 0)) : 'unknown' }],
+    prerequisites: [{ text: mutual ? `${names(peers)} can see the same disks and networks.` : `${names(peers)} can see the same disks and networks as ${names(all.map((x) => x.d))}.`, met: 'unknown' }, { text: 'Enough memory is free on the servers that stay up.', met: all.every((x) => x.peers.every((d) => d.config.memoryGB)) ? all.every((x) => x.peers.reduce((n, d) => n + d.config.memoryGB! - c.on(d.id).reduce((m, p) => m + (p.memoryGB ?? 0), 0), 0) >= x.parts.reduce((n, p) => n + (p.memoryGB ?? 0), 0)) : 'unknown' }],
     disruption: 'None for users. Test it once with a system that nobody needs.', alternatives: [{ id: 'power-cluster' }],
     build(b) {
       for (const a of arches) {
@@ -56,7 +56,7 @@ function secondServer(c: Ctx): Proposal[] {
   const parts = all.flatMap((x) => x.parts), plan = all.map((x) => ({ ...x, m: serverFor(c, x.arch, x.parts) })), inside = parts.filter((p) => !outside(c, p)), z = all.some((x) => x.arch === 'z'), licensed = [...new Set(parts.map((p) => p.osId))].some((o) => o === 'ibm-i' || o === 'ibm-aix')
   return [{
     id: 'second-server', area: 'availability', effort: 'weeks', vendorNeutral: all.every((x) => x.arch === 'x86'), products: [...new Set(plan.flatMap((x) => [x.m.productId, restarter(c, x.arch)]).filter((x): x is string => !!x))],
-    title: `Add a second server beside ${names(all.map((x) => x.d))}`,
+    title: `Add a second server beside ${few(all.map((x) => x.d))}`,
     pitch: `${plan.map((x) => `${an(model(c, x.m.productId)).replace(/^a/, 'A')} with ${num(x.m.memoryGB)} GB of memory can take over ${names(x.parts)}`).join('. ')}. ${inside.length ? 'The data on internal disks is copied to it all the time.' : z ? 'Both machines see the same storage and share the work.' : 'It uses the same storage, so systems restart on it within minutes.'}`,
     gains: ['Firmware updates and repairs can be done in working hours, by moving the work aside first.', 'It can carry test and development while nothing is wrong.'],
     tradeoffs: ['It is a full second server to buy, power, patch and support.', ...(licensed ? ['Operating system and application licences may be needed for the second server too. Ask about backup or failover terms before comparing prices.'] : []), 'It stands in the same building. A fire or a long power cut still takes both.', ...(inside.length ? [] : ['Both servers share the storage, so losing the array still stops everything.'])],
@@ -77,7 +77,7 @@ function secondServer(c: Ctx): Proposal[] {
 
 /** Partitions at the main site that a cluster could protect, with the machine that would hold the other half. */
 function pairs(c: Ctx, oses: string[]) {
-  return exposed(c).filter((x) => x.arch === 'power').map((x) => ({ ...x, parts: x.parts.filter((p) => oses.includes(p.osId ?? '') && outside(c, p)) })).filter((x) => x.parts.length && c.isMission(c.workloadsOf(x.parts)))
+  return exposed(c).filter((x) => x.arch === 'power').map((x) => ({ ...x, parts: x.parts.filter((p) => oses.includes(p.osId ?? '') && outside(c, p)) })).filter((x) => x.parts.length && c.isVital(c.workloadsOf(x.parts)))
 }
 const liftLow = (b: Build, ids: string[], productId: string) => { for (const x of tooLow(b.c, b.parts(ids), productId)) { const to = bestLevel(b.catalog, x.osId, b.c.hostOf(x.parts[0]!), b.today, x.from)?.v.version; if (to) b.liftTo(x.parts.map((p) => p.id), to, `${b.catalog.nameOf(productId)} needs ${x.min} or later.`) } }
 const partner = (b: Build, x: { d: Device; peers: Device[] }, ids: string[]) => { const siteId = b.device(x.d.id)!.siteId, id = x.peers.find((d) => b.device(d.id))?.id ?? ensureServer(b, siteId, 'power', ids, 'POWER-2', []); b.attachSan(id, false); return id }
@@ -88,7 +88,7 @@ function cluster(c: Ctx): Proposal[] {
   if (!all.length) return []
   const parts = all.flatMap((x) => x.parts), ids = [...new Set(parts.map((p) => (p.osId === 'ibm-i' ? 'ibm-powerha-i' : 'ibm-powerha-aix')))], ibmi = ids.includes('ibm-powerha-i')
   return [{
-    id: 'power-cluster', area: 'availability', effort: 'months', vendorNeutral: false, products: ids, title: `Cluster ${names(parts)} across two servers with PowerHA`,
+    id: 'power-cluster', area: 'availability', effort: 'months', vendorNeutral: false, products: ids, title: `Cluster ${few(parts, 'systems')} across two servers with PowerHA`,
     pitch: `A second partition stands ready on another server with its own operating system. PowerHA watches the application as well as the machine, and moves disks, address and application across when either fails.`,
     gains: ['It also covers a failed operating system or a hung application, which a plain restart does not.', 'Operating system updates go on the standby first, so users see only the few minutes of the switch.'],
     tradeoffs: ids.flatMap((id) => [...limitOf(c.catalog, id, /independent storage pool|cluster administration/i), ...limitOf(c.catalog, id, /separate licence|stop and restart/i), ...limitOf(c.catalog, id, /copies logical damage/i)]).filter((x) => !/kept alike/i.test(x)).concat('Two operating systems have to be kept alike by hand or by automation. Clusters fail most often because the two sides have drifted apart, so failover has to be tested.'),
@@ -110,7 +110,7 @@ function db2Mirror(c: Ctx): Proposal[] {
   if (!all.length) return []
   const parts = all.flatMap((x) => x.parts), id = 'ibm-db2-mirror', km = c.catalog.limit('db2-mirror-max-m', 10000) / 1000
   return [{
-    id: 'db2-mirror', area: 'availability', effort: 'months', vendorNeutral: false, products: [id], title: `Run ${names(parts)} on two servers at once with Db2 Mirror`,
+    id: 'db2-mirror', area: 'availability', effort: 'months', vendorNeutral: false, products: [id], title: `Run ${few(parts, 'systems')} on two servers at once with Db2 Mirror`,
     pitch: `Both partitions are live and hold the same database. Each change is written on both before it counts, so users on one side carry on when the other side stops.`, gains: ['No switch, no restart, and no finished work lost when one server or its storage fails.', 'Operating system upgrades can be done one side at a time.'],
     tradeoffs: [...limitOf(c.catalog, id, /full sets/i), ...limitOf(c.catalog, id, /replicated write waits/i), ...limitOf(c.catalog, id, /assume they are alone/i), ...limitOf(c.catalog, id, /logical errors/i), ...limitOf(c.catalog, id, /special adapters/i), `Both servers have to stand within ${num(km)} km, so it is not a recovery site.`],
     prerequisites: [...placeFor(c, all), ...lowFirst(c, parts, id), { text: `The application behind ${what(c, parts)} has been checked for running on two systems at once. Few packages are ready without changes.`, met: 'unknown' }], disruption: 'One longer stop to copy the system, then months of testing before both sides take users.', alternatives: [{ id: 'power-cluster' }, { id: 'second-server' }, { id: 'restart-ha' }],
@@ -130,7 +130,7 @@ function secondVios(c: Ctx): Proposal[] {
   if (!all.length) return []
   const users = all.flatMap((x) => c.on(x.d.id).filter((p) => p.kind !== 'vios')), gb = (d: Device) => (d.config.memoryGB ? d.config.memoryGB - c.on(d.id).reduce((n, p) => n + (p.memoryGB ?? 0), 0) : undefined), tight = all.some((x) => { const f = gb(x.d); return f !== undefined && f < (x.v.memoryGB ?? 8) })
   return [{
-    id: 'second-vios', area: 'availability', effort: 'days', vendorNeutral: false, products: ['ibm-vios'], title: `Add a second Virtual I/O Server to ${names(all.map((x) => x.d))}`,
+    id: 'second-vios', area: 'availability', effort: 'days', vendorNeutral: false, products: ['ibm-vios'], title: `Add a second Virtual I/O Server to ${few(all.map((x) => x.d))}`,
     pitch: `Half of the adapters move to a new partition, and ${names(users)} ${verb(users.map((p) => p.id), 'gets', 'get')} a path through each. One can then restart while the other carries the traffic.`, gains: ['Virtual I/O Servers can be patched during the day, so they will be.', 'A failed adapter card no longer takes every system on the server with it.', 'The software is part of PowerVM, so there is no licence to buy for it.'],
     tradeoffs: ['It takes processor and memory away from the systems on the server.', 'The server needs enough adapters to share out. If there is one of each, cards have to be bought.', 'Both have to be kept at the same level and set up alike.'],
     prerequisites: [{ text: `${names(all.map((x) => x.d))} ${verb(all.map((x) => x.d.id), 'has', 'have')} ${num(Math.max(...all.map((x) => x.v.memoryGB ?? 8)))} GB of memory free.`, met: all.every((x) => gb(x.d) !== undefined) ? !tight : 'unknown' }, { text: 'There are at least two storage adapters and two network adapters in different slots.', met: 'unknown' }],
@@ -140,15 +140,38 @@ function secondVios(c: Ctx): Proposal[] {
 }
 
 function secondFabric(c: Ctx): Proposal[] {
-  const thin = thinPaths(c), hosts = [...new Set(thin.map((x) => x.host))], arrays = [...new Set(thin.map((x) => x.array))], over = thin.filter((x) => x.parts.some((p) => p.storage.some((s) => s.deviceId === x.array.id && !['iscsi', 'nfs', 'smb', 'nvme-of'].includes(s.via))))
-  if (!over.length) return []
-  const via = [...new Set(over.flatMap((x) => x.via))].map((x) => c.devices.get(x)!)
+  const thin = thinPaths(c), over = thin.filter((x) => x.parts.some((p) => p.storage.some((s) => s.deviceId === x.array.id && !['iscsi', 'nfs', 'smb', 'nvme-of'].includes(s.via))))
+  const eth = thin.filter((x) => !over.includes(x))
+  return [...(over.length ? twinFabric(c, over) : []), ...(eth.length ? secondPort(c, eth, over.length > 0) : [])]
+}
+type Thin = ReturnType<typeof thinPaths>
+function twinFabric(c: Ctx, over: Thin): Proposal[] {
+  const hosts = [...new Set(over.map((x) => x.host))], arrays = [...new Set(over.map((x) => x.array))], via = [...new Set(over.flatMap((x) => x.via))].map((x) => c.devices.get(x)!)
   return [{
-    id: 'second-fabric', area: 'availability', effort: 'weeks', vendorNeutral: true, products: [...new Set(via.map((d) => d.productId).filter((x): x is string => !!x))], title: `Give ${names(hosts)} a second, separate route to ${names(arrays)}`,
+    id: 'second-fabric', area: 'availability', effort: 'weeks', vendorNeutral: true, products: [...new Set(via.map((d) => d.productId).filter((x): x is string => !!x))], title: `Give ${few(hosts)} a second, separate route to ${few(arrays)}`,
     pitch: `${via.length ? `A twin of ${names(via)} forms a second storage network that shares nothing with the first` : 'Two small switches, or a second direct cable, remove the single route'}. Every server and array is connected to both.`, gains: ['A failed switch, cable or adapter goes unnoticed by users.', 'Switches can be updated one at a time, in working hours.'],
     tradeoffs: ['It needs a switch, cables, and a free port on each server and array, or new adapters.', 'Path software has to be set up and tested on every system. Without it, the second route is there but unused.'],
     prerequisites: [{ text: `${names([...hosts, ...arrays])} ${[...hosts, ...arrays].length > 1 ? 'each have' : 'has'} a free storage port on a second adapter.`, met: 'unknown' }], disruption: 'None if ports are free. New adapters may need a stop of the server.', alternatives: ['For one or two servers, direct cables to both controllers of the array do the same for less, as long as nothing else has to join'],
     build(b) { for (const d of [...hosts, ...arrays]) if (b.device(d.id)) b.attachSan(d.id) },
+  }]
+}
+
+/** Storage over Ethernet, with two switches in the room and a machine that is plugged into only one of them. */
+function secondPort(c: Ctx, thin: Thin, both: boolean): Proposal[] {
+  const cables = (d: Device) => c.env.links.filter((l) => [l.a, l.b].includes(d.id)), switches = c.env.devices.filter((d) => c.is(d, 'lan-switch'))
+  const short = [...new Set(thin.flatMap((x) => [x.array, x.host]))].flatMap((d) => {
+    const used = switches.filter((s) => cables(d).some((l) => [l.a, l.b].includes(s.id))), free = switches.find((s) => s.siteId === d.siteId && !used.includes(s))
+    return used.length === 1 && free ? [{ d, free, like: cables(d).find((l) => [l.a, l.b].includes(used[0]!.id))! }] : []
+  })
+  if (!short.length) return []
+  const ds = short.map((x) => x.d), to = [...new Set(short.map((x) => x.free))]
+  return [{
+    id: both ? 'second-fabric:ethernet' : 'second-fabric', area: 'availability', effort: 'days', vendorNeutral: true, products: [], title: `Connect ${few(ds)} to ${few(to)} as well`,
+    pitch: `Both switches are there already. A cable from ${names(ds)} to ${names(to)}, on a second port or controller, gives the storage traffic its second route.`, gains: ['A failed switch, cable or port goes unnoticed by users.', 'Switches can be updated one at a time, in working hours.'],
+    tradeoffs: ['It needs a free port on both ends, at the same speed as the first.', 'Each path wants its own network range, and path software has to be set up and tested on every server.', 'Users and storage still share the same two switches, so a fault in their common settings can stop both.'],
+    prerequisites: [{ text: `${names(ds)} ${verb(ds.map((d) => d.id), 'has', 'have')} a free port on another controller or adapter.`, met: 'unknown' }, { text: 'The cable is really missing, and was not only left out of the list.', met: 'unknown' }],
+    disruption: 'None. The new path is added beside the one in use.', alternatives: ['Two small switches for storage alone keep user traffic and storage traffic out of each other\'s way'],
+    build(b) { for (const { d, free, like } of short) if (b.device(d.id) && b.device(free.id)) b.addLink({ a: d.id, b: free.id, kind: like.kind, purpose: like.purpose, count: like.count, ...(like.speedGb ? { speedGb: like.speedGb } : {}), why: { ...(like.speedGb ? { speedGb: 'The same speed as the first cable.' } : {}) } }) },
   }]
 }
 
@@ -161,13 +184,13 @@ function moreRoom(c: Ctx, found: Raised[]): Proposal[] {
   const want = (x: Ctx, d: Device) => { const g = kin(x, d); return roundMemory(Math.max(used(x, d) / 0.85, g.length > 1 ? (g.reduce((n, o) => n + used(x, o), 0) / (g.length - 1)) * 1.1 : 0)) }
   return [
     {
-      id: 'more-memory', area: 'capacity', effort: 'days', vendorNeutral: true, products: [...new Set(pool.map((d) => d.productId).filter((x): x is string => !!x))], title: `Add memory to ${names(pool)}`, pitch: `Going to about ${list([...new Set(pool.map((d) => `${num(want(c, d))} GB`))])} leaves room for a busy month-end${tight.length ? ', and for the systems of a server that has failed' : ''}.`,
+      id: 'more-memory', area: 'capacity', effort: 'days', vendorNeutral: true, products: [...new Set(pool.map((d) => d.productId).filter((x): x is string => !!x))], title: `Add memory to ${few(pool)}`, pitch: `Going to about ${list([...new Set(pool.map((d) => `${num(want(c, d))} GB`))])} leaves room for a busy month-end${tight.length ? ', and for the systems of a server that has failed' : ''}.`,
       gains: ['The smallest change that settles it, with nothing to move.'], tradeoffs: ['Memory for older servers is often expensive or hard to find.', 'All slots may be full, and then the present modules are thrown away.', 'It adds no processors. If those are busy too, another server is the better buy.'],
       prerequisites: [{ text: `${names(pool)} ${verb(pool.map((d) => d.id), 'has', 'have')} free memory slots, or can take larger modules.`, met: 'unknown' }], disruption: 'Each server is switched off once for about an hour. Work can be moved aside first where there is another server.', alternatives: [...(tight.length ? [{ id: 'add-host' }] : []), 'Look first for systems that were given more memory than they use'],
       build(b) { for (const d of pool) { const now = b.device(d.id); if (now) b.change('devices', d.id, { config: { ...now.config, memoryGB: Math.max(now.config.memoryGB ?? 0, want(b.c, now)) } }, { memoryGB: 'Worked out from the systems listed on it and on its neighbours.' }) } },
     },
     ...(tight.length ? [{
-      id: 'add-host', area: 'capacity', effort: 'weeks', vendorNeutral: true, products: [serverFor(c, c.arch(pool[0]!) ?? 'x86', c.on(pool[0]!.id).filter((p) => p.kind !== 'vios')).productId], title: `Add one more server beside ${names(pool)}`, pitch: 'With one more in the group, any single server can fail or be taken out for maintenance, and everything still fits.',
+      id: 'add-host', area: 'capacity', effort: 'weeks', vendorNeutral: true, products: [serverFor(c, c.arch(pool[0]!) ?? 'x86', c.on(pool[0]!.id).filter((p) => p.kind !== 'vios')).productId], title: `Add one more server beside ${few(pool)}`, pitch: 'With one more in the group, any single server can fail or be taken out for maintenance, and everything still fits.',
       gains: ['It adds processors and memory together.', 'Updates can roll through the group one server at a time.'], tradeoffs: ['Software that is licensed by core or by server costs more with each one added.', 'It needs rack space, power, and ports on every switch.', 'Mixed processor generations can stop running systems from moving freely between servers.'],
       prerequisites: [{ text: 'The new server can join the group. Processor generations that are too far apart cannot share live moves.', met: 'unknown' }], disruption: 'None.', alternatives: [{ id: 'more-memory' }],
       build(b) {

@@ -4,7 +4,7 @@ import { carries, type Ctx } from '../findings/context'
 import { count, list, num } from '../findings/text'
 import { sleeper, wake } from './place'
 import type { Proposal } from './types'
-import { names, what } from './words'
+import { few, names, what } from './words'
 
 /** Servers that are meant to take over, are too small as they run now, and have the missing cores inside, switched off. */
 function short(c: Ctx): { d: Device; parts: Partition[] }[] {
@@ -33,7 +33,7 @@ export function activate(c: Ctx): Proposal[] {
   if (!all.length) return []
   const parts = [...new Set(all.flatMap((x) => x.parts))], ds = all.map((x) => x.d)
   return [{
-    id: 'activate-cores', area: 'capacity', effort: 'days', vendorNeutral: false, products: [...new Set(ds.map((d) => c.product(d)?.id).filter((x): x is string => !!x))], title: `Switch on cores that are already inside ${names(ds)}`,
+    id: 'activate-cores', area: 'capacity', effort: 'days', vendorNeutral: false, products: [...new Set(ds.map((d) => c.product(d)?.id).filter((x): x is string => !!x))], title: `Switch on cores that are already inside ${few(ds)}`,
     pitch: `${list(ds.map((d) => `${d.name} has ${num(d.config.coresInstalled!)} cores, of which ${count(d.config.coresActive!, 'is', 'are')} active`))}. Activating more makes room for ${what(c, parts)} on the day another machine is lost.`,
     gains: ['No new machine, no rack space and no migration.', 'It can be ordered and switched on within days, while everything runs.'],
     tradeoffs: ['An activation belongs to that machine. It rarely moves to the next one.', 'Software that is priced by active cores or by capacity costs more from the same day, even while the cores sit idle.', 'Memory may have to be activated as well.'],

@@ -5,7 +5,7 @@ import type { Raised } from '../findings/types'
 import type { Build } from './build'
 import { limitOf } from './landing'
 import type { Proposal } from './types'
-import { names, what } from './words'
+import { few, names, what } from './words'
 
 /** Day-to-day running: doing work the same way each time, seeing trouble early, and rehearsing the hard day. */
 
@@ -54,7 +54,7 @@ function containers(c: Ctx, found: Raised[]): Proposal[] {
   if (!f) return []
   const parts = f.evidence.map((e) => c.partitions.get(e.id)).filter((p): p is Partition => !!p && p.kind !== 'container-node'), nodes = c.env.partitions.filter((p) => p.kind === 'container-node'), work = nodes.filter((p) => !/master|control|ctl|\bcp\d/i.test(p.name)), into = (work.length ? work : nodes).slice(0, 3), ws = c.workloadsOf(parts)
   return [{
-    id: 'containers', area: 'operations', effort: 'months', vendorNeutral: true, products: [...new Set(c.env.software.map((s) => s.productId).filter((x): x is string => x === 'red-hat-openshift' || x === 'kubernetes'))], title: `Run the application servers of ${names(ws)} on the cluster you already have`, pitch: `${names(parts)} ${verb(parts.map((p) => p.id), 'becomes a set', 'become sets')} of containers on ${names(into)}. The database stays where it is.`,
+    id: 'containers', area: 'operations', effort: 'months', vendorNeutral: true, products: [...new Set(c.env.software.map((s) => s.productId).filter((x): x is string => x === 'red-hat-openshift' || x === 'kubernetes'))], title: `Run the application servers of ${few(ws, 'applications')} on the cluster you already have`, pitch: `${names(parts)} ${verb(parts.map((p) => p.id), 'becomes a set', 'become sets')} of containers on ${names(into)}. The database stays where it is.`,
     gains: ['A new release goes out by replacing containers, and goes back the same way.', `${count(parts.length, 'operating system')} fewer to patch, back up and watch.`, 'The cluster starts another copy by itself when one stops.'], tradeoffs: ['It only pays off when the application is released often or needs to grow and shrink. For something that changes twice a year, a virtual machine is less work.', 'The team has to learn to build and run images, and logs and settings move to other places.', 'The cluster itself becomes more important, and so do its upgrades.', 'It does nothing for the database, which is usually the harder part.'],
     prerequisites: [{ text: `The vendor or team behind ${names(ws)} supports containers for the version in use.`, met: 'unknown' }, { text: `${names(into)} ${verb(into.map((p) => p.id), 'has', 'have')} room for it.`, met: 'unknown' }, { text: 'Both run on the same type of processor, or images exist for the cluster\'s type.', met: parts.every((p) => c.arch(c.hostOf(p)) === c.arch(c.hostOf(into[0]!))) ? true : 'unknown' }], disruption: 'Old and new can run side by side, and users move over a few at a time.', alternatives: ['Leave it as it is. Nothing is broken, and the effort may do more good elsewhere'],
     build(b) { moveIn(b, parts.map((p) => p.id), into.map((p) => p.id)) },

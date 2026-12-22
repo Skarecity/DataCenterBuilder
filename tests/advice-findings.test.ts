@@ -17,9 +17,9 @@ describe('Northgate, the client every architect has met', () => {
   const found = run(northgate())
 
   it('raises what an architect would raise, in that order', () => {
-    expect(strong(found).filter((f) => f.severity === 'critical' || f.severity === 'high').map((f) => f.id)).toEqual([
-      'site-loss:hq', 'targets-missed', 'no-backup', 'no-locked-copy:cannot', 'single-network', 'untested-recovery', 'backups-at-home', 'recovery-server:dr:power', 'single-server', 'single-vios', 'hw-support:storage',
-    ])
+    const at = (s: string) => strong(found).filter((f) => f.severity === s).map((f) => f.id)
+    expect([at('critical'), at('high')]).toEqual([[], ['site-loss:hq', 'targets-missed', 'no-backup', 'hw-support:storage']])
+    expect(at('medium').slice(0, 4)).toEqual(['no-locked-copy:cannot', 'backups-at-home', 'recovery-server:dr:power', 'untested-recovery'])
   })
   it('names their equipment and their business', () => {
     expect(about(found, 'site-loss')!.title).toBe('If Columbus HQ is lost, JD Edwards and Warehouse management have no current copy at Dayton warehouse')
@@ -32,7 +32,7 @@ describe('Northgate, the client every architect has met', () => {
     expect(level[0]!.evidence.map((e) => e.id).sort()).toEqual(['dev', 'prod'])
   })
   it('says what is good', () => {
-    expect(found.filter((f) => f.severity === 'strength').map((f) => f.id)).toEqual(['restart', 'dual-fabric', 'offline-copy'])
+    expect(found.filter((f) => f.severity === 'strength').map((f) => f.id)).toEqual(['offline-copy', 'restart', 'dual-fabric'])
   })
   it('asks about what the client did not mention, and never accuses', () => {
     for (const id of ['no-backup', 'backups-at-home', 'mfa-unknown', 'detection-unknown', 'monitoring-unknown', 'automation-unknown', 'no-targets']) {
@@ -113,6 +113,16 @@ const RULES: [rule: string, fires: Environment, silent: Environment][] = [
   ['no-cabling', messy(), northgate()],
   ['old-generation', northgate(), after(northgate, set('devices', 'p9', { productId: 'ibm-power-s1122', config: { coresInstalled: 8 } }))],
   ['app-support', messy(), northgate()],
+  ['first-test', after(northgate, plus('protections', { id: 'n', name: 'New copy', kind: 'async-mirror', scope: { partitionIds: ['prod'] }, fromDeviceId: 'fs', toSiteId: 'dr', rpoMin: 5, assumed: [{ field: 'proposed', value: 'x', why: 'y' }] })), northgate()],
+  ['recovery-order', after(meridian, plus('partitions', { id: 'big', name: 'REPORTS', deviceId: 'h1', kind: 'lpar', osId: 'suse-sles', osVersion: '15 SP7', cores: 2, memoryGB: 64, storage: [{ deviceId: 'a1', via: 'npiv', usableTB: 1 }] }), plus('workloads', { id: 'rep', name: 'Reports', criticality: 'support', members: [{ partitionId: 'big' }] }), set('protections', 'pbr', { scope: { partitionIds: ['as1', 'as2', 'w1', 'w2', 'w3', 'big'] } })), meridian()],
+  ['server-full', after(northgate, config('p9', { memoryGB: 450 })), northgate()],
+  ['speed-mismatch', after(northgate, set('links', 'l2', { speedGb: 4 })), northgate()],
+  ['single-carrier', after(harbour, drop('links', 'wan'), set('links', 'mir', { count: 1 })), harbour()],
+  ['rack-limits', after(brook, plus('racks', { id: 'r', siteId: 'o', name: 'Rack 1' }), plus('devices', ...Array.from({ length: 14 }, (_, i) => ({ id: `x${i}`, name: `NODE${i + 1}`, siteId: 'o', rackId: 'r', productId: 'dell-poweredge-r760' })))), brook()],
+  ['beside-cluster', after(meridian, plus('partitions', { id: 'was', name: 'wasapp01', deviceId: 'h2', kind: 'lpar', osId: 'red-hat-enterprise-linux', osVersion: '9' }), plus('workloads', { id: 'intra', name: 'Intranet', productId: 'websphere-application-server', criticality: 'support', members: [{ partitionId: 'was', tier: 'app' }] })), meridian()],
+  ['sw-support', northgate(), meridian()],
+  ['hw-support:power:recovery', northgate(), after(northgate, drop('devices', 'p8'))],
+  ['on-extension', after(northgate, plus('software', { id: 'x', label: 'Extended support contract', on: { kind: 'device', id: 'fs' } })), northgate()],
   ['level-on-hardware', after(northgate, plus('partitions', { id: 'x', name: 'DRTEST', deviceId: 'p8', kind: 'lpar', osId: 'ibm-i', osVersion: '7.5' })), northgate()],
 ]
 describe('each rule speaks when it should and is quiet when it should not', () => {
@@ -125,7 +135,8 @@ describe('each rule speaks when it should and is quiet when it should not', () =
 describe('silence and certainty', () => {
   it('asks about a second building when none was mentioned, and is sure when the paste shows what is there', () => {
     expect(about(run(messy()), 'site-loss')).toMatchObject({ confidence: 'ask', severity: 'high' })
-    expect(about(run(northgate()), 'site-loss')).toMatchObject({ confidence: 'likely', severity: 'critical' })
+    expect(about(run(northgate()), 'site-loss')).toMatchObject({ confidence: 'likely', severity: 'high' })
+    expect(about(run(brook()), 'site-loss')).toMatchObject({ confidence: 'likely', severity: 'critical' }) // every known copy is in the same room
   })
   it('does not count snapshots inside the same array as a backup, and says why', () => {
     const f = about(run(RULES.find((r) => r[0] === 'no-backup' && r[1].name.startsWith('Brook'))![1]), 'no-backup')!
@@ -144,19 +155,32 @@ describe('silence and certainty', () => {
   })
 })
 
+describe('more than one application on the day', () => {
+  it('does not blame the important application for a small one that lands on the same server', () => {
+    const found = run(RULES.find((r) => r[0] === 'recovery-order')![1])
+    expect(about(found, 'targets-missed')).toBeUndefined()
+    expect(about(found, 'recovery-order:h3')!.question).toMatch(/^HANA-3 can carry SAP S\/4HANA/)
+  })
+  it('sees an edit even when the same object is asked about again', () => {
+    const e = northgate(), had = run(e).length
+    e.protections = []
+    expect(run(e).length).not.toBe(had)
+  })
+})
+
 describe('support dates against today', () => {
   const box = after(meridian, set('devices', 'a1', { productId: 'dated' })), dated = (eos: string) => adviceCatalog((l) => [...l, { ...l.find((p) => p.id === 'ibm-flashsystem-7600')!, id: 'dated', name: 'Dated Array', status: 'withdrawn', lifecycle: { endOfSupport: eos, src: ['s1'], confidence: 'verified' } }])
   const at = (eos: string) => run(box, dated(eos)).find((f) => f.id === 'hw-support:storage')
-  it('separates ended, within 12 months, within 24, and later', () => {
+  it('separates ended, within six months, later, and far away', () => {
     expect(at('2026-12-21')).toMatchObject({ severity: 'high', title: 'FS-1 has been out of support since December 21, 2026' })
-    expect(at('2027-02-01')).toMatchObject({ severity: 'high', title: 'FS-1 loses support on February 1, 2027' })
-    expect(at('2027-12-01')).toMatchObject({ severity: 'medium' })
+    expect(at('2027-02-01')).toMatchObject({ severity: 'medium', title: 'FS-1 loses support on February 1, 2027' })
+    expect(at('2027-12-01')).toMatchObject({ severity: 'low' })
     expect(at('2028-11-30')).toMatchObject({ severity: 'low' })
     expect(at('2029-01-31')).toBeUndefined()
   })
   it('follows the date it is given, not the clock', () => {
     const e = harbour(), sev = (today: string) => run(e, catalog, today).find((f) => f.id === 'os-support:ibm-aix:7.2 TL5')?.severity
-    expect([sev('2025-01-01'), sev('2026-01-01'), sev('2026-12-22'), sev('2027-08-01')]).toEqual([undefined, 'low', 'medium', 'high'])
+    expect([sev('2025-01-01'), sev('2026-01-01'), sev('2026-12-22'), sev('2027-08-01')]).toEqual([undefined, 'low', 'low', 'high'])
   })
   it('gives the machine type the last word, because two servers can share a sales name', () => {
     expect(run(northgate()).some((f) => f.id === 'hw-support:power')).toBe(false) // a 9009-42G

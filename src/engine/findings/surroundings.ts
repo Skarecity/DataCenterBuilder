@@ -3,7 +3,7 @@ import { isSynchronous } from '../drills-protection'
 import { facilities } from '../facilities'
 import { crossing, siteDistanceKm } from '../graph'
 import { isProposed, type Ctx } from './context'
-import { count, list, num, percent, verb } from './text'
+import { brief, count, list, num, percent, verb } from './text'
 import type { Draft } from './types'
 
 /** Capacity, network, day-to-day running, and the room it all stands in. */
@@ -14,11 +14,11 @@ export const fullArrays = (c: Ctx) => c.env.devices.filter((d) => c.isStorage(d)
 export function storageFull(c: Ctx): Draft[] {
   const all = fullArrays(c).sort((a, b) => b.share - a.share)
   if (!all.length) return []
-  const ws = c.workloadsOf(all.flatMap((x) => c.usersOf(x.d.id))), first = all[0]!, over = first.share >= 0.9
+  const ws = c.workloadsOf(all.flatMap((x) => c.usersOf(x.d.id))), first = all[0]!
   const what = list(ws.map((w) => w.name)) || 'everything stored there'
   return [{
-    id: 'storage-full', area: 'capacity', explain: 'data-reduction', impact: c.ids(ws), confidence: 'certain', severity: over && c.isMission(ws) ? 'high' : 'medium',
-    title: `${list(all.map((x) => `${x.d.name} is ${percent(x.share)} full`))}`,
+    id: 'storage-full', area: 'capacity', explain: 'data-reduction', impact: c.ids(ws), confidence: 'certain', severity: 'medium',
+    title: all.length < 3 ? list(all.map((x) => `${x.d.name} is ${percent(x.share)} full`)) : `${all[0]!.d.name} is ${percent(all[0]!.share)} full, and ${count(all.length - 1, '', 'more machines')} are nearly full`,
     consequence: `${num(first.d.config.usableTB! - first.d.config.usedTB!)} TB is left on ${first.d.name}. Month-end, an upgrade or a round of snapshots can use that quickly, and when an array runs out of space writes fail and ${what} ${verb(ws.map((w) => w.id), 'stops', 'stop')}. It also leaves no room to keep protected copies.`,
     evidence: all.map((x) => c.ev('device', x.d.id, `${x.d.name}: ${num(x.d.config.usedTB!)} of ${num(x.d.config.usableTB!)} TB used`)),
   }]
@@ -29,7 +29,7 @@ export function serverFull(c: Ctx): Draft[] {
   if (!all.length) return []
   const ws = c.workloadsOf(all.flatMap((x) => c.on(x.d.id))), over = all.some((x) => x.used > x.d.config.memoryGB!)
   return [{
-    id: 'server-full', area: 'capacity', explain: 'lpar', impact: c.ids(ws), confidence: over ? 'ask' : 'certain', severity: 'medium', title: `${list(all.map((x) => x.d.name))} ${verb(all.map((x) => x.d.id), 'has', 'have')} no memory left to give`,
+    id: 'server-full', area: 'capacity', explain: 'lpar', impact: c.ids(ws), confidence: over ? 'ask' : 'certain', severity: 'medium', title: `${brief(all.map((x) => x.d.name))} ${verb(all.map((x) => x.d.id), 'has', 'have')} no memory left to give`,
     ...(over ? { question: `The systems listed on ${list(all.map((x) => x.d.name))} add up to more memory than the machine has. Are they all running at once?` } : {}),
     consequence: `There is no room to add a second I/O server, take over work from another machine, or give ${list(ws.map((w) => w.name)) || 'a busy system'} more at month-end.`,
     evidence: all.map((x) => c.ev('device', x.d.id, `${x.d.name}: ${num(x.used)} of ${num(x.d.config.memoryGB!)} GB of memory assigned`)),
@@ -46,7 +46,7 @@ export function speedMismatch(c: Ctx): Draft[] {
   if (!uneven.length) return []
   const ws = c.workloadsOf(uneven.flatMap((x) => [...c.on(x.d.id), ...c.usersOf(x.d.id)]))
   return [{
-    id: 'speed-mismatch', area: 'network', explain: 'buffer-credits', impact: c.ids(ws), severity: 'low', confidence: 'certain', title: `${list(uneven.map((x) => x.d.name))} ${verb(uneven.map((x) => x.d.id), 'has', 'have')} one fast and one slow storage path`,
+    id: 'speed-mismatch', area: 'network', explain: 'buffer-credits', impact: c.ids(ws), severity: 'low', confidence: 'certain', title: `${brief(uneven.map((x) => x.d.name))} ${verb(uneven.map((x) => x.d.id), 'has', 'have')} one fast and one slow storage path`,
     consequence: `Traffic is shared over both fabrics, so the slow side holds back the fast one at busy times. If the fast fabric fails, ${list(ws.map((w) => w.name)) || 'the systems'} ${verb(ws.map((w) => w.id), 'runs', 'run')} on the slow one alone.`,
     evidence: uneven.map((x) => c.ev('device', x.d.id, `${x.d.name}: ${num(x.a)} Gb/s on fabric A, ${num(x.b)} Gb/s on fabric B`)),
   }]
@@ -78,7 +78,7 @@ export function syncDistance(c: Ctx): Draft[] {
     if (!over && !far) return []
     const ms = `${num(Math.max(trip.ms, 0.1))} ms`
     return [{
-      id: `sync-distance:${x.id}`, area: 'network', explain: 'sync-vs-async', impact: c.ids(ws), severity: over ? 'high' : 'medium', confidence: trip.measured ? 'certain' : 'likely',
+      id: `sync-distance:${x.id}`, area: 'network', explain: 'sync-vs-async', impact: c.ids(ws), severity: 'medium', confidence: trip.measured ? 'certain' : 'likely',
       question: `What round-trip time do you measure between ${home.name} and ${to.name}?`,
       title: over ? `${x.name} is stretched further than its supported limit` : `${x.name} makes every write wait for ${to.name}`,
       consequence: `Each write goes to ${to.name} and back before ${list(ws.map((w) => w.name)) || 'the application'} can go on: about ${ms}${trip.measured ? '' : ' from the distance alone'}${over ? `, and the published limit is ${num(limit)} ms. The manufacturer may decline a support case` : ''}. Batch jobs that write one record at a time feel it most.`,
@@ -138,7 +138,7 @@ export function operations(c: Ctx): Draft[] {
   const strange = c.env.devices.filter((d) => !c.product(d))
   const named = strange.filter((d) => !d.productId), dark = named.filter((d) => !d.category).map((d) => d.name), dim = named.filter((d) => d.category).map((d) => d.name)
   if (named.length) out.push({
-    id: 'unrecognised', area: 'operations', severity: 'low', confidence: 'ask', impact: c.ids(c.workloadsOf(named.flatMap((d) => [...c.on(d.id), ...c.usersOf(d.id)]))), title: [dark.length ? `We could not identify ${list(dark)}` : '', dim.length ? `${dark.length ? 'do' : 'We do'} not know the model of ${list(dim)}` : ''].filter(Boolean).join(', and we ').replace('We do not know the model', 'We do not know the exact model'),
+    id: 'unrecognised', area: 'operations', severity: 'low', confidence: 'ask', impact: c.ids(c.workloadsOf(named.flatMap((d) => [...c.on(d.id), ...c.usersOf(d.id)]))), title: [dark.length ? `We could not identify ${brief(dark)}` : '', dim.length ? `${dark.length ? 'do' : 'We do'} not know the model of ${brief(dim)}` : ''].filter(Boolean).join(', and we ').replace('We do not know the model', 'We do not know the exact model'),
     question: `What make and model ${verb(named.map((d) => d.id), 'is', 'are')} ${list(named.map((d) => d.name))}, and what ${verb(named.map((d) => d.id), 'does it', 'do they')} do?`, consequence: 'Support dates, limits and weak points are missing from this review until we know what they are.', evidence: named.map((d) => c.ev('device', d.id, `Listed as "${d.label ?? d.name}"`)),
   })
   return out
@@ -151,7 +151,7 @@ export function room(c: Ctx): Draft[] {
     const devices = c.env.devices.filter((d) => loud.some((x) => x.r.rackId === d.rackId)), known = c.env.racks.filter((r) => loud.some((x) => x.r.rackId === r.id))
     return [{
       id: `rack-limits:${site.id}`, area: 'facility' as const, severity: 'medium' as const, confidence: 'likely' as const, explain: 'heat-to-cooling', impact: c.ids(c.workloadsOf(devices.flatMap((d) => [...c.on(d.id), ...c.usersOf(d.id)]))), question: `Which cooling and floor loading was the room at ${site.name} built for?`,
-      title: `${list(known.map((r) => r.name)) || 'A rack'} at ${site.name} ${verb(known.map((r) => r.id), 'is', 'are')} beyond what a rack should carry or cool`, consequence: `${loud.map((x) => x.w).join(' ')} Hot machines slow down first and then switch themselves off.`,
+      title: `${brief(known.map((r) => r.name), 'racks') || 'A rack'} at ${site.name} ${verb(known.map((r) => r.id), 'is', 'are')} beyond what a rack should carry or cool`, consequence: `${loud.map((x) => x.w).join(' ')} Hot machines slow down first and then switch themselves off.`,
       evidence: known.map((r) => c.ev('rack', r.id, loud.find((x) => x.r.rackId === r.id)!.w)),
     }]
   })
@@ -170,7 +170,7 @@ export function besideCluster(c: Ctx): Draft[] {
   const names = list(found.map((x) => x.w.name)), parts = found.flatMap((x) => x.parts)
   return [{
     id: 'beside-cluster', area: 'operations', severity: 'low', confidence: 'likely', impact: c.ids(found.map((x) => x.w)), explain: 'containers-vs-vms', question: `Does the vendor or team behind ${names} support running it in containers?`,
-    title: `The application servers of ${names} are kept apart from the container cluster you already run`, consequence: `${list(parts.map((p) => p.name))} each ${parts.length > 1 ? 'have' : 'has'} an operating system to patch, back up and watch. The cluster already does that work once for everything on it.`,
+    title: `The application servers of ${brief(found.map((x) => x.w.name), 'applications')} are kept apart from the container cluster you already run`, consequence: `${list(parts.map((p) => p.name))} each ${parts.length > 1 ? 'have' : 'has'} an operating system to patch, back up and watch. The cluster already does that work once for everything on it.`,
     evidence: [...parts.map((p) => c.ev('partition', p.id, `${p.name} is a separate server`)), ...nodes.slice(0, 3).map((p) => c.ev('partition', p.id, `${p.name} is part of the container cluster`))],
   }]
 }

@@ -1,4 +1,4 @@
-import type { Device, Partition } from '@/model/environment'
+import type { Device, Partition, Site } from '@/model/environment'
 import type { Ctx } from '../findings/context'
 import { uncovered } from '../findings/recovery'
 import { roundTrip } from '../findings/surroundings'
@@ -8,7 +8,7 @@ import type { Build } from './build'
 import { arrayModel, keepable, limitOf } from './landing'
 import { archOfPart, byArch, dataOf, ensureArray, ensureCloudSite, ensureRecoverySite, ensureServer, ensureStandby, goodServer, recoverySiteOf, replaceArray, serverFor, sleeper } from './place'
 import type { Prerequisite, Proposal } from './types'
-import { an, are, gapOf, levelsFirst, model, names, what } from './words'
+import { an, are, few, gapOf, levelsFirst, model, names, what } from './words'
 
 /** A second place to run. Each proposal here covers everything important at the site, because half a recovery is none. */
 
@@ -150,26 +150,32 @@ function replicateSoftware(p: Plan): Proposal[] {
   }]
 }
 
-function cloudRecovery(p: Plan): Proposal[] {
+/** The cloud where the data of these systems already has a live copy. */
+function landing(p: Plan): Site | undefined {
+  const mates = p.c.workloadsOf(p.parts).flatMap((w) => w.members.map((m) => p.c.partitions.get(m.partitionId)).filter((x): x is Partition => !!x))
+  return mates.flatMap((x) => p.c.liveAway(x).map((y) => p.c.targetSite(y, x))).find((s) => s?.kind === 'cloud' && p.c.env.devices.some((d) => d.siteId === s.id && d.productId === PVS))
+}
+/** `into`: a cloud that is in use for recovery already, and only lacks some of the systems. */
+function cloudRecovery(p: Plan, into?: Site): Proposal[] {
   const { c, parts, home } = p, groups = byArch(c, parts), power = groups.get('power') ?? [], vms = groups.get('x86') ?? []
   if (!power.length || groups.has('z')) return []
   const ibmi = power.filter((x) => x.osId === 'ibm-i'), images = power.filter((x) => x.osId !== 'ibm-i' && !databaseOn(c, x)), lifts = [...levelsFirst(c, images, PVS), ...gapOf(c, power.filter((x) => !images.includes(x)), PVS)]
   return [{
     id: 'powervs-recovery', area: 'recovery', effort: 'weeks', vendorNeutral: false, products: [PVS, 'ibm-cloud', ...(vms.length ? [VPC] : []), ...(ibmi.length ? [replicator(c)] : [])], adds: ['cloud-dr', 'logical-replication', 'capacity-on-demand'],
-    title: 'Recover in IBM Power Virtual Server instead of a second building',
-    pitch: `Small copies of ${names(power)} run on Power servers in IBM's cloud and take in every change. On the day they are needed, they are raised to full size.${vms.length ? ` ${names(vms)} ${verb(vms.map((x) => x.id), 'waits', 'wait')} beside them on x86 in the same cloud.` : ''}`,
-    gains: ['No second set of hardware to buy, house and replace every few years.', 'A test can run on full-size copies for a day and then be shrunk again, so testing twice a year is affordable.', ...(lifts.length || !levelsFirst(c, power, serverFor(c, 'power', power).productId).length ? [] : [`It still runs ${[...new Set(power.map((x) => x.osVersion))].join(' and ')}, so the copy can run the same operating system as today.`])],
+    title: into ? `Add ${few(parts, 'systems')} to the recovery at ${into.name}` : 'Recover in IBM Power Virtual Server instead of a second building',
+    pitch: `${into ? `The data of ${what(c, parts)} is there already. ` : ''}Small copies of ${names(power)} run on Power servers in IBM's cloud and take in every change. On the day they are needed, they are raised to full size.${vms.length ? ` ${names(vms)} ${verb(vms.map((x) => x.id), 'waits', 'wait')} beside them on x86 in the same cloud.` : ''}`,
+    gains: [into ? 'Everything needed on the day is in one place, and nothing has to be built from memory.' : 'No second set of hardware to buy, house and replace every few years.', 'A test can run on full-size copies for a day and then be shrunk again, so testing twice a year is affordable.', ...(lifts.length || !levelsFirst(c, power, serverFor(c, 'power', power).productId).length ? [] : [`It still runs ${[...new Set(power.map((x) => x.osVersion))].join(' and ')}, so the copy can run the same operating system as today.`])],
     tradeoffs: [
       'The monthly bill never stops, and it rises sharply for as long as you run there. Ask for the price of a full month in recovery, not just of standing by.',
       ...limitOf(c.catalog, PVS, /no storage replication from a client array/i), ...limitOf(c.catalog, PVS, /nothing is backed up unless/i),
       `Users reach it over a line to the cloud. Programs that make many small round trips to ${what(c, power)} from the office will feel the distance.`,
-      ...(p.there.id ? [`${p.there.name} no longer has a part in the recovery, unless its people and network are used as the way in.`] : []),
+      ...(p.there.id && !into ? [`${p.there.name} no longer has a part in the recovery, unless its people and network are used as the way in.`] : []),
     ],
     prerequisites: [{ text: 'A region can be chosen that suits your rules on where data may be kept.', met: 'unknown' }, ...lifts, ...(ibmi.length ? [{ text: `Everything that matters on ${names(ibmi)} is journaled.`, met: 'unknown' as const }] : []), { text: 'Licences for your applications allow them to run on a cloud server.', met: 'unknown' }, lineReady],
     disruption: 'None for users while it is set up. The first copy can travel on tape or a storage device if the line is thin. A planned switch proves it.',
     alternatives: [{ id: 'logical-replication' }, { id: 'replicate-async' }, 'A provider that runs Power servers in its own data center works the same way'],
     build(b) {
-      const site = ensureCloudSite(b, 'IBM Cloud', 'ibm-cloud'), group = (ids: Partition[]) => b.parts(ids.map((x) => x.id)), power2 = group(power), vms2 = group(vms)
+      const site = into?.id ?? ensureCloudSite(b, 'IBM Cloud', 'ibm-cloud'), group = (ids: Partition[]) => b.parts(ids.map((x) => x.id)), power2 = group(power), vms2 = group(vms)
       const host = (productId: string, name: string, on: Partition[], arch: 'power' | 'x86') => b.env.devices.find((d) => d.siteId === site && d.productId === productId)?.id ?? (() => { const m = serverFor(b.c, arch, on); return b.addDevice({ name: b.freeName(name), siteId: site, productId, category: 'cloud-compute', role: 'Recovery capacity', config: { coresInstalled: m.coresInstalled, memoryGB: m.memoryGB }, why: { memoryGB: `What ${names(on)} would be raised to on the day. Until then only the small copies are paid for.` } }) })()
       const link = (id: string) => { const edge = b.networkEdge(home.id); if (edge) b.addLink({ a: edge, b: id, kind: 'wan', purpose: 'cloud', count: 2, speedGb: 1, encrypted: true, why: { speedGb: 'A starting point. The real figure comes from how much data changes in the busiest hour.' } }) }
       if (power2.length) { const id = host(PVS, 'Power Virtual Server', power2, 'power'); link(id); b.liftFor(images.map((x) => x.id), PVS); copyDatabases(b, power2.map((x) => x.id), id, site, 'dr') }
@@ -180,11 +186,11 @@ function cloudRecovery(p: Plan): Proposal[] {
 
 function recoveryServers(c: Ctx, found: Raised[]): Proposal[] {
   return found.filter((f) => f.ruleId === 'recovery-server').flatMap((f): Proposal[] => {
-    const [, siteId, arch] = f.id.split(':') as [string, string, 'power' | 'x86' | 'z'], site = c.sites.get(siteId)!, parts = c.important.filter((p) => archOfPart(c, p) === arch && c.isMission(c.workloadsOf([p])) && c.siteOf(p)?.id !== siteId), m = serverFor(c, arch, parts), old = c.env.devices.find((d) => d.siteId === siteId && c.isServer(d) && c.arch(d) === arch)
+    const [, siteId, arch] = f.id.split(':') as [string, string, 'power' | 'x86' | 'z'], site = c.sites.get(siteId)!, parts = c.important.filter((p) => archOfPart(c, p) === arch && c.isVital(c.workloadsOf([p])) && c.siteOf(p)?.id !== siteId), m = serverFor(c, arch, parts), old = c.env.devices.find((d) => d.siteId === siteId && c.isServer(d) && c.arch(d) === arch)
     if (sleeper(c, siteId, arch, parts)) return [] // the cores are there already: see activate.ts
     return [{
       id: `recovery-server:${siteId}:${arch}`, area: 'recovery', effort: 'weeks', vendorNeutral: arch === 'x86', products: [m.productId], adds: [],
-      title: `Put a server at ${site.name} that can carry ${names(parts)}`,
+      title: `Put a server at ${site.name} that can carry ${few(parts, 'systems')}`,
       pitch: `${an(model(c, m.productId)).replace(/^a/, 'A')} with ${num(m.memoryGB)} GB of memory${m.coresActive ? ` and ${m.coresActive} active cores` : ''}${old ? ` takes the place of ${old.name}` : ''}, sized for ${what(c, parts)} as ${c.workloadsOf(parts).length > 1 ? 'they run' : 'it runs'} today.`,
       gains: [`${what(c, parts)} could run at ${site.name} at normal speed, not just start.`, 'Between emergencies it can carry test and development systems, so it is not idle money.'],
       tradeoffs: ['It is only a place to run. Without a current copy of the data beside it, recovery still starts from tapes or backups.', 'It needs the same upgrades and patches as production, or it will not be able to take over when it matters.', 'Operating system and application licences for a second server are often the larger part of the cost.'],
@@ -197,6 +203,6 @@ function recoveryServers(c: Ctx, found: Raised[]): Proposal[] {
 
 export const recovery = (c: Ctx, found: Raised[]): Proposal[] => [
   // Most clients have one site to protect. A second one gets its own set, told apart by its name.
-  ...plans(c, found).flatMap((p, i) => [...replicateAsync(p), ...replicateSoftware(p), ...cloudRecovery(p)].map((x) => (i ? { ...x, id: `${x.id}:${p.home.id}`, title: `${x.title}, for ${p.home.name}` } : x))),
+  ...plans(c, found).flatMap((p, i) => (landing(p) ? cloudRecovery(p, landing(p)) : [...replicateAsync(p), ...replicateSoftware(p), ...cloudRecovery(p)]).map((x) => (i ? { ...x, id: `${x.id}:${p.home.id}`, title: `${x.title}, for ${p.home.name}` } : x))),
   ...recoveryServers(c, found),
 ]

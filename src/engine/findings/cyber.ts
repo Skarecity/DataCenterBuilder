@@ -1,7 +1,7 @@
 import type { Device, Partition } from '@/model/environment'
-import { isBackup, isSnapshot } from '../drills-protection'
+import { isBackup, isProtectedFromAdmin, isSnapshot } from '../drills-protection'
 import { CLEAN_ROOM, DETECTION, DWELL_DAYS, type Ctx } from './context'
-import { count, either, list } from './text'
+import { brief, count, either, list } from './text'
 import type { Draft } from './types'
 
 /** What an intruder with an administrator password could destroy, and what would be left. */
@@ -18,21 +18,24 @@ export function lockAbility(c: Ctx, d: Device | undefined): LockAbility {
 }
 
 export function noLockedCopy(c: Ctx): Draft[] {
-  const open = c.important.filter((p) => !lockedOnline(c, p).length)
+  const bare = c.important.filter((p) => !lockedOnline(c, p).length)
   return (['cannot', 'can', 'unknown'] as const).flatMap((group) => {
-    const parts = open.filter((p) => lockAbility(c, byStorage(c, p)) === group)
+    const parts = bare.filter((p) => lockAbility(c, byStorage(c, p)) === group)
     if (!parts.length) return []
-    const ws = c.workloadsOf(parts), what = list(ws.map((w) => w.name)) || list(parts.map((p) => p.name)), arrays = [...new Set(parts.map((p) => byStorage(c, p)).filter((d): d is Device => !!d))], boxes = list(arrays.map((d) => d.name))
-    const copies = [...new Set(parts.flatMap((p) => c.protections(p).filter((x) => isBackup(x) || isSnapshot(x))))], offline = parts.every((p) => c.locked(p).length), silent = parts.filter((p) => !c.protections(p).some((x) => isBackup(x) || isSnapshot(x)))
-    const severity = !c.isMission(ws) ? 'medium' : copies.length && !silent.length && !offline ? 'critical' : 'high'
-    const last = offline
-      ? `The offline copy made by ${list(copies.filter((x) => x.offline).map((x) => x.name))} would survive, and everything entered since it was made would not. Restoring that way is also the slowest route back.`
-      : copies.length && silent.length < parts.length ? `${list(copies.map((x) => x.name))} can be deleted with the same rights, so nothing would be left to restore ${what} from.` : `We have no record of any other copy of ${either(silent.map((p) => p.name))}.`
+    const ws = c.workloadsOf(parts), called = (l: Partition[]) => list(c.workloadsOf(l).map((w) => w.name)) || list(l.map((p) => p.name)), what = called(parts), arrays = [...new Set(parts.map((p) => byStorage(c, p)).filter((d): d is Device => !!d))]
+    const of = (p: Partition) => c.protections(p).filter((x) => isBackup(x) || isSnapshot(x)), copies = [...new Set(parts.flatMap(of))], safe = copies.filter(isProtectedFromAdmin), open = copies.filter((x) => !safe.includes(x))
+    const silent = parts.filter((p) => !of(p).length), wiped = parts.filter((p) => of(p).length && !c.locked(p).length)
+    // Name only what an administrator can reach. Saying that an offline tape can be deleted would be wrong, and would frighten for nothing.
+    const last = [
+      open.length ? `${list(open.map((x) => x.name))} can be deleted with the same rights${!wiped.length ? '' : safe.length ? `, and with ${open.length > 1 ? 'them' : 'it'} the only copies of ${list(wiped.map((p) => p.name))}` : `, so nothing would be left to restore ${called(wiped)} from`}.` : '',
+      safe.length ? `The offline copy made by ${list(safe.map((x) => x.name))} would survive, and everything entered since it was made would not. Restoring from it takes hours or days, where a locked copy on the array itself is minutes away.` : '',
+      silent.length ? `We have no record of any ${copies.length ? 'copy' : 'other copy'} of ${either(silent.map((p) => p.name))}.` : '',
+    ].filter(Boolean).join(' ')
     return [{
-      id: `no-locked-copy:${group}`, area: 'cyber', explain: 'safeguarded-copy', impact: c.ids(ws), severity,
+      id: `no-locked-copy:${group}`, area: 'cyber', explain: 'safeguarded-copy', impact: c.ids(ws), severity: c.vitalData(wiped).length ? 'high' : 'medium',
       confidence: silent.length === parts.length ? 'ask' : 'likely',
-      title: group === 'can' ? `${boxes} can keep copies that nobody can delete, and we see no sign that ${arrays.length > 1 ? 'they do' : 'it does'}`
-        : group === 'cannot' ? `${boxes} cannot make copies that an administrator is unable to delete` : `We do not know of any copy of ${what} that an attacker could not delete`,
+      title: group === 'can' ? `${brief(arrays.map((d) => d.name))} can keep copies that nobody can delete, and we see no sign that ${arrays.length > 1 ? 'they do' : 'it does'}`
+        : group === 'cannot' ? `${brief(arrays.map((d) => d.name))} cannot make copies that an administrator is unable to delete` : `We do not know of any copy of ${c.called(parts)} that an attacker could not delete`,
       question: `Is there a copy of ${what} that even your own administrators cannot delete, and how old would it be on a bad day?`,
       consequence: `Attackers who get in usually go for the backups first, using an administrator's password. ${last}`,
       evidence: [
@@ -44,14 +47,21 @@ export function noLockedCopy(c: Ctx): Draft[] {
   })
 }
 
+/** How many days back the locked copies of these systems reach, when every one of them has some and says so. */
+export function lockedReach(c: Ctx, parts: Partition[]): { names: string[]; days: number } | undefined {
+  const each = parts.map((p) => lockedOnline(c, p).filter((x) => x.retentionDays !== undefined))
+  if (!each.length || each.some((l) => !l.length)) return undefined
+  return { names: [...new Set(each.flat().map((x) => x.name))], days: Math.min(...each.map((l) => Math.max(...l.map((x) => x.retentionDays!)))) }
+}
+
 export function shortRetention(c: Ctx): Draft[] {
   const parts = c.important.filter((p) => { const l = c.locked(p); return lockedOnline(c, p).length > 0 && l.every((x) => x.retentionDays !== undefined && x.retentionDays <= DWELL_DAYS) })
   const xs = [...new Set(parts.flatMap((p) => c.locked(p)))]
   if (!xs.length) return []
-  const ws = c.workloadsOf(parts), longest = Math.max(...xs.map((x) => x.retentionDays!)), names = list(ws.map((w) => w.name)) || list(parts.map((p) => p.name))
+  const ws = c.workloadsOf(parts), longest = Math.max(...xs.map((x) => x.retentionDays!))
   return [{
-    id: 'short-retention', area: 'cyber', explain: 'ransomware-timeline', impact: c.ids(ws), severity: c.isMission(ws) ? 'medium' : 'low', confidence: 'certain',
-    title: `The oldest locked copy of ${names} is ${count(longest, 'day')} old`,
+    id: 'short-retention', area: 'cyber', explain: 'ransomware-timeline', impact: c.ids(ws), severity: c.isVital(ws) ? 'medium' : 'low', confidence: 'certain',
+    title: `The oldest locked copy of ${c.called(parts)} is ${count(longest, 'day')} old`,
     consequence: `Intruders often wait days or weeks before they strike. If they were inside for ${DWELL_DAYS} days, every locked copy would have been made after they arrived, and none could be trusted as it is.`,
     evidence: xs.map((x) => c.ev('protection', x.id, `${x.name} keeps copies for ${count(x.retentionDays!, 'day')}`)),
   }]
@@ -68,7 +78,7 @@ export function mfaUnknown(c: Ctx): Draft[] {
     id: 'mfa-unknown', area: 'cyber', severity: 'medium', confidence: 'ask', explain: 'zero-trust-segmentation', impact: c.ids(c.env.workloads),
     title: 'We do not know whether administrators need a second factor to sign in',
     question: `When an administrator signs in to ${names || 'a server'}, is a password enough?`,
-    consequence: doors.length ? `If it is, one stolen password for ${names} is enough to stop servers or delete volumes. Insurers now ask about this as well.` : 'If a password is enough, one stolen password opens everything. Insurers now ask about this as well.',
+    consequence: doors.length ? `If they do not, one stolen password for ${names} is enough to stop servers or delete volumes. Insurers now ask about this as well.` : 'If a password is enough, one stolen password opens everything. Insurers now ask about this as well.',
     evidence: doors.map((d) => c.ev('device', d.id, `Sign-in to ${d.name} was not described`)),
   }]
 }
@@ -93,7 +103,7 @@ export function cleanRoom(c: Ctx): Draft[] {
   if (!parts.length || hasCleanRoom(c)) return []
   const ws = c.workloadsOf(parts), xs = [...new Set(parts.flatMap((p) => lockedOnline(c, p)))]
   return [{
-    id: 'clean-room', area: 'cyber', severity: c.isMission(ws) ? 'medium' : 'low', confidence: 'ask', explain: 'clean-room-recovery', impact: c.ids(ws),
+    id: 'clean-room', area: 'cyber', severity: c.isVital(ws) ? 'medium' : 'low', confidence: 'ask', explain: 'clean-room-recovery', impact: c.ids(ws),
     title: 'There are locked copies, but we know of no isolated place to open them',
     question: `Where would you open a copy of ${list(ws.map((w) => w.name)) || list(parts.map((p) => p.name))} to check that it is clean, without connecting it to the network the attacker is on?`,
     consequence: 'After an attack the hard part is knowing which copy is clean. Without a separate place to test, each check waits for equipment, or risks infecting the systems again.',
@@ -106,7 +116,7 @@ export function notEncrypted(c: Ctx): Draft[] {
   if (!ds.length) return []
   const names = ds.map((d) => d.name), ws = c.workloadsOf(ds.flatMap((d) => c.usersOf(d.id)))
   return [{
-    id: 'not-encrypted', area: 'cyber', severity: 'medium', confidence: 'certain', impact: c.ids(ws), title: `Data on ${list(names)} is not encrypted`,
+    id: 'not-encrypted', area: 'cyber', severity: 'medium', confidence: 'certain', impact: c.ids(ws), title: `Data on ${brief(names)} is not encrypted`,
     consequence: `A failed drive sent back to the manufacturer, or a lost cartridge, takes readable data with it. If personal or card data is on ${names.length > 1 ? 'them' : 'it'}, that can become a reportable breach.`,
     evidence: ds.map((d) => c.ev('device', d.id, `Encryption is recorded as off on ${d.name}`)),
   }]

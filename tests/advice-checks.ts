@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Catalog } from '@/catalog/load'
 import { compare, findings, options, type Option } from '@/engine/advice'
-import type { Fault } from '@/engine/drills'
+import { drill, type Fault } from '@/engine/drills'
 import { pain } from '@/engine/options'
 import { checkReferences, Environment, type EnvironmentInput } from '@/model/environment'
 import { TODAY } from './advice-catalog'
@@ -10,7 +10,7 @@ import { TODAY } from './advice-catalog'
 export type Change = (e: Environment) => void
 type Listed = { id: string }[]
 export const after = (make: () => Environment, ...changes: Change[]) => { const e = make(); for (const f of changes) f(e); return Environment.parse(e) }
-export const drop = (list: 'links' | 'protections' | 'software' | 'devices' | 'partitions', ...ids: string[]): Change => (e) => { (e as unknown as Record<string, Listed>)[list] = (e[list] as Listed).filter((x) => !ids.includes(x.id)) }
+export const drop = (list: 'links' | 'protections' | 'software' | 'devices' | 'partitions' | 'workloads', ...ids: string[]): Change => (e) => { (e as unknown as Record<string, Listed>)[list] = (e[list] as Listed).filter((x) => !ids.includes(x.id)) }
 export const set = (list: 'devices' | 'partitions' | 'protections' | 'sites' | 'links' | 'workloads', id: string, x: object): Change => (e) => { Object.assign((e[list] as Listed).find((y) => y.id === id)!, x) }
 export const config = (id: string, x: object): Change => (e) => { const d = e.devices.find((y) => y.id === id)!; d.config = { ...d.config, ...x } }
 export const plus = <K extends 'devices' | 'partitions' | 'protections' | 'software' | 'links' | 'sites' | 'racks' | 'workloads'>(list: K, ...xs: NonNullable<EnvironmentInput[K]>[number][]): Change => (e) => {
@@ -60,7 +60,13 @@ export function keepsItsWord(name: string, env: Environment, catalog: Catalog) {
       for (const d of drills) if (!(owned && d.fault.kind === 'device')) expect(total(d.after), `${o.id}: ${d.label}`).toBeLessThanOrEqual(total(d.before) * 1.05 + 1)
       for (const id of o.closes) {
         const day = DAY[before.find((f) => f.id === id)!.ruleId.split(':')[0]!]
-        if (day) expect(drills.some((d) => day(d.fault) && total(d.after) < total(d.before)), `${o.id} closes ${id}, and no drill goes better`).toBe(true)
+        if (!day || drills.some((d) => day(d.fault) && total(d.after) < total(d.before))) continue
+        // A second way back does not make a day go better when the first one is as good. The client has to be told that, and it has to be true.
+        expect(o.tradeoffs.join(' '), `${o.id} closes ${id}, and no drill goes better`).toMatch(/would already survive an attack|already covers? what is found within/)
+        const f = before.find((x) => x.id === id)!, parts = f.evidence.filter((e) => e.kind === 'partition').map((e) => e.id)
+        const covered = f.ruleId === 'no-backup' ? parts.map((partitionId): Fault => ({ kind: 'admin-error', partitionId })) : drills.filter((d) => day(d.fault)).map((d) => d.fault)
+        expect(covered.length).toBeGreaterThan(0)
+        for (const fault of covered) for (const w of drill(env, catalog, [fault]).workloads.filter((x) => x.status === 'down')) expect(w.recovery?.protectionId, `${o.id}: ${w.workloadId} had no way back before`).toBeDefined()
       }
     })
 

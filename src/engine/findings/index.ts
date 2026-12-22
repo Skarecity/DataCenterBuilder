@@ -1,7 +1,7 @@
 import type { Catalog } from '@/catalog/load'
 import type { Environment } from '@/model/environment'
 import { availability } from './availability'
-import { Ctx, WEIGHT } from './context'
+import { Ctx, weightOf } from './context'
 import { cyber } from './cyber'
 import { recovery } from './recovery'
 import { strengths } from './strengths'
@@ -9,21 +9,33 @@ import { support } from './support'
 import { surroundings } from './surroundings'
 import type { Draft, Raised, Severity } from './types'
 
-/** Every rule, by name. The order here settles ties between findings of the same weight. */
+/** Every rule, by name. */
 const rules: Record<string, (c: Ctx) => Draft[]> = { ...recovery, ...cyber, ...availability, ...support, ...surroundings, strengths }
 
 export const SEVERITIES: Severity[] = ['critical', 'high', 'medium', 'low', 'strength']
 const SURE = { certain: 0, likely: 1, ask: 2 } as const
 
+/**
+ * What would happen, worst first. This is the order inside each level: first what the business might not come back from,
+ * then what stops it for long, then what wears it down, then what only makes life harder.
+ */
+export const CONSEQUENCE = [
+  'site-loss', 'targets-missed', 'no-backup', 'no-locked-copy', 'backups-at-home', 'recovery-server', 'level-on-hardware', 'untested-recovery', 'hw-support', 'short-retention',
+  'single-server', 'single-array', 'single-fabric', 'single-network', 'single-vios', 'headroom', 'mfa-unknown', 'no-restart', 'os-support', 'stale-test', 'test-unknown', 'first-test', 'manual-failover', 'recovery-order',
+  'no-ups', 'single-feed', 'storage-full', 'sw-support', 'sync-distance', 'single-carrier', 'app-support', 'server-full', 'open-line', 'not-encrypted', 'rack-limits', 'no-generator', 'single-cord', 'clean-room',
+  'detection-unknown', 'monitoring-unknown', 'no-targets', 'single-console', 'automation-unknown', 'on-extension', 'old-generation', 'speed-mismatch', 'beside-cluster', 'no-cabling', 'unrecognised',
+  'second-site', 'tested-recovery', 'locked-copies', 'offline-copy', 'tapes-collected', 'restart', 'dual-fabric', 'dual-vios', 'in-support',
+]
 /** Rule id: the part of the finding id that does not depend on the client. */
 export const ruleOf = (findingId: string) => findingId.split(':')[0]!
 
-/** What the rules have to say, worst and widest first, before options are attached. */
+/** What the rules have to say, worst first, before options are attached. */
 export function raise(c: Ctx): Raised[] {
-  const weight = new Map(c.env.workloads.map((w) => [w.id, WEIGHT[w.criticality]]))
+  const rank = (rule: string) => { const at = CONSEQUENCE.indexOf(rule); return at < 0 ? CONSEQUENCE.length : at }
+  const weight = new Map(c.env.workloads.map((w) => [w.id, weightOf(w)]))
   return Object.values(rules).flatMap((rule, order) => rule(c).map((d) => ({ d, order })))
     .map(({ d: { impact, ...d }, order }) => ({ order, f: { ...d, src: d.src ?? [], ruleId: ruleOf(d.id), closes: [], breadth: [...new Set(impact)].reduce((n, id) => n + (weight.get(id) ?? 0), 0) } satisfies Raised }))
-    .sort((a, b) => SEVERITIES.indexOf(a.f.severity) - SEVERITIES.indexOf(b.f.severity) || b.f.breadth - a.f.breadth || a.order - b.order || SURE[a.f.confidence] - SURE[b.f.confidence])
+    .sort((a, b) => SEVERITIES.indexOf(a.f.severity) - SEVERITIES.indexOf(b.f.severity) || rank(a.f.ruleId) - rank(b.f.ruleId) || b.f.breadth - a.f.breadth || a.order - b.order || SURE[a.f.confidence] - SURE[b.f.confidence])
     .map((x) => x.f)
 }
 export const contextFor = (env: Environment, catalog: Catalog, today: string) => new Ctx(env, catalog, today)

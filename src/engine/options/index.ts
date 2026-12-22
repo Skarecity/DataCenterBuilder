@@ -2,9 +2,9 @@ import type { Catalog } from '@/catalog/load'
 import type { Environment, Workload } from '@/model/environment'
 import type { Fault } from '../drills'
 import { capabilities } from '../capabilities'
-import { DWELL_DAYS, WEIGHT, type Ctx } from '../findings/context'
+import { DWELL_DAYS, weightOf, type Ctx } from '../findings/context'
 import { contextFor, raise, SEVERITIES } from '../findings'
-import { minutes, span } from '../findings/text'
+import { list, minutes, span } from '../findings/text'
 import type { Finding, Raised } from '../findings/types'
 import { Build, isApplied } from './build'
 import { activate } from './activate'
@@ -12,12 +12,13 @@ import { availability } from './availability'
 import { copies } from './copies'
 import { operations } from './operations'
 import { recovery } from './recovery'
+import { safety } from './safety'
 import { storage } from './storage'
 import { support } from './support'
 import { surroundings } from './surroundings'
 import type { Option, Proposal } from './types'
 
-const areas: ((c: Ctx, found: Raised[]) => Proposal[])[] = [activate, recovery, copies, storage, availability, support, surroundings, operations]
+const areas: ((c: Ctx, found: Raised[]) => Proposal[])[] = [activate, recovery, copies, safety, storage, availability, support, surroundings, operations]
 
 const EFFORT = ['days', 'weeks', 'months']
 
@@ -41,11 +42,11 @@ export function survivor<T extends Finding>(f: Finding, after: T[], before: Set<
 
 /** The faults people judge a design by. */
 export function hardFaults(c: Ctx): { label: string; fault: Fault; name: string }[] {
-  const main = [...c.env.workloads].sort((a, b) => WEIGHT[b.criticality] - WEIGHT[a.criticality])[0]
+  const main = [...c.env.workloads].sort((a, b) => weightOf(b) - weightOf(a))[0]
   const parts = (main?.members ?? []).map((m) => ({ tier: m.tier, p: c.partitions.get(m.partitionId) })).filter((x) => x.p), data = (parts.find((x) => x.tier === 'db') ?? parts.find((x) => x.tier === 'all') ?? parts[0])?.p ?? c.important[0]
   const site = (data && c.siteOf(data)) ?? c.homeSites[0] ?? c.env.sites.find((s) => s.role === 'production') ?? c.env.sites[0]
   // The array that carries the most weight, not the one with the most disks.
-  const load = (id: string) => c.workloadsOf(c.usersOf(id)).reduce((n, w) => n + WEIGHT[w.criticality], 0)
+  const load = (id: string) => c.workloadsOf(c.usersOf(id)).reduce((n, w) => n + weightOf(w), 0)
   const array = (data && c.storageOf(data)[0]) ?? c.env.devices.filter((d) => c.isStorage(d) && d.siteId === site?.id).sort((a, b) => load(b.id) - load(a.id))[0], host = data && c.hostOf(data)
   return [
     ...(site ? [{ label: `${site.name} is lost`, fault: { kind: 'site', id: site.id } as Fault, name: site.name }] : []),
@@ -81,12 +82,20 @@ function measured(before: Ctx, after: Ctx): string[] {
   return hardFaults(before).flatMap(({ fault, name }) => {
     if (fault.kind === 'device' && !after.devices.has(fault.id)) return []
     const a = before.drill(fault), b = after.drill(fault), of = (r: typeof a, w: Workload) => r.workloads.find((x) => x.workloadId === w.id)
-    const better = [...before.env.workloads].sort((x, y) => WEIGHT[y.criticality] - WEIGHT[x.criticality]).find((w) => { const [x, y] = [pain(of(a, w)), pain(of(b, w))]; return x >= 10 && y < x * 0.7 })
+    const better = [...before.env.workloads].sort((x, y) => weightOf(y) - weightOf(x)).find((w) => { const [x, y] = [pain(of(a, w)), pain(of(b, w))]; return x >= 10 && y < x * 0.7 })
     if (!better) return []
     const then = say(of(b, better), better), now = say(of(a, better), better)
     if (then === now) return [] // better, but not in a way these words can show
     return [`${name === 'ransomware' ? 'After a ransomware attack' : `If ${name} is lost`}, ${then}. Today ${now.replace(better.name, 'it')}.`]
   }).slice(0, 2)
+}
+
+/** What the drills do not show, when a client could expect them to: a locked copy adds little to the attack drill if an offline one survives already. */
+function unmoved(before: Ctx, after: Ctx, closes: string[]): string[] {
+  if (!closes.some((id) => id.startsWith('no-locked-copy'))) return []
+  const fault: Fault = { kind: 'ransomware', dwellDays: DWELL_DAYS }, had = before.drill(fault).workloads, sum = (l: Outcome[]) => l.reduce((n, w) => n + pain(w), 0)
+  const via = [...new Set(had.flatMap((w) => (w.recovery?.protectionId ? [w.recovery.via, ...w.recovery.also.filter((x) => x.protectionId).map((x) => x.via)] : [])))]
+  return via.length && sum(after.drill(fault).workloads) >= sum(had) ? [`${list(via)} would already survive an attack. This adds a second way back on that day, not a faster one or a newer copy.`] : []
 }
 
 const recent: { key: string; catalog: Catalog; made: Option[] }[] = []
@@ -111,14 +120,14 @@ function work(env: Environment, catalog: Catalog, today: string): Option[] {
     const after = contextFor(next, catalog, today), left = raise(after), closes = open.filter((f) => !survivor(f, left, known)).map((f) => f.id)
     if (!closes.length) return []
     const gained = capabilities(next, catalog)
-    return [{ p, closes, gains: [...measured(c, after), ...p.gains], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
+    return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
   })
   // What settles the most serious point comes first, then what can be done soonest, then what settles most.
   const worst = (x: { closes: string[] }) => Math.min(...x.closes.map((id) => SEVERITIES.indexOf(open.find((f) => f.id === id)!.severity)))
   made.sort((a, b) => worst(a) - worst(b) || EFFORT.indexOf(a.p.effort) - EFFORT.indexOf(b.p.effort) || b.closes.length - a.closes.length)
   const offered = new Set(made.map((x) => x.p.id))
-  return made.map(({ p: { build: _, alternatives, ...p }, closes, gains, adds }): Option => ({
-    ...p, closes, gains, adds,
+  return made.map(({ p: { build: _, alternatives, ...p }, closes, gains, tradeoffs, adds }): Option => ({
+    ...p, closes, gains, tradeoffs, adds,
     alternatives: [...new Set(alternatives.flatMap((a) => (typeof a === 'string' ? [a] : offered.has(a.id) ? [a.id] : a.otherwise ? [a.otherwise] : [])))].filter((x) => x !== p.id),
     apply: (e) => run({ ...p, alternatives, build: _ }, e, catalog, today),
   }))

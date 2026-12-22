@@ -5,7 +5,7 @@ import type { Raised } from '../findings/types'
 import type { Build } from './build'
 import { current, limitOf } from './landing'
 import type { Alternative, Prerequisite, Proposal } from './types'
-import { names, what } from './words'
+import { few, names, what } from './words'
 
 /** Networks, consoles, lines and power: the things around the servers and storage. */
 
@@ -30,7 +30,7 @@ function secondNetwork(c: Ctx, found: Raised[]): Proposal[] {
   if (!ds.length) return []
   const to = (d: Device) => current(c.catalog, d.productId) ?? d.productId
   return [{
-    id: 'second-network', area: 'network', effort: 'weeks', vendorNeutral: true, products: [...new Set(ds.map(to).filter((x): x is string => !!x))], title: `Pair ${names(ds)} with ${ds.length > 1 ? 'a second of each' : 'a second one'}`,
+    id: 'second-network', area: 'network', effort: 'weeks', vendorNeutral: true, products: [...new Set(ds.map(to).filter((x): x is string => !!x))], title: `Pair ${few(ds)} with ${ds.length > 1 ? 'a second of each' : 'a second one'}`,
     pitch: `${names(ds)} each become one of two. Servers are cabled to both, and when one fails or restarts, the other carries on within seconds.`.replace(/^(\S+) each become/, '$1 becomes'),
     gains: ['Updates that close security holes can be done during the week, because users no longer notice.', 'A failed box is an entry in a log, not a closed business.'],
     tradeoffs: ['The two have to behave as one, which takes a skilled person to set up. A pair with a fault in its shared settings can fail together.', 'Support and security subscriptions are paid for both, though some makers charge less for the standby.', ...(ds.some((d) => c.is(d, 'firewall', 'router')) ? ['Two boxes on one outside line still depend on that line.'] : [])],
@@ -43,7 +43,7 @@ function secondConsole(c: Ctx, found: Raised[]): Proposal[] {
   const ds = evidence(c, found, 'single-console'), to = current(c.catalog, ds[0]?.productId) ?? 'ibm-hmc-7063-cr2'
   if (!ds.length) return []
   return [{
-    id: 'second-hmc', area: 'operations', effort: 'days', vendorNeutral: false, products: [to], title: `Add a second management console beside ${names(ds)}`, pitch: 'Two consoles can manage the same Power servers at the same time. If one fails or is being updated, the other is ready.',
+    id: 'second-hmc', area: 'operations', effort: 'days', vendorNeutral: false, products: [to], title: `Add a second management console beside ${few(ds)}`, pitch: 'Two consoles can manage the same Power servers at the same time. If one fails or is being updated, the other is ready.',
     gains: ['The console can be updated in working hours, so it will not fall behind the servers.', 'Restart software and a move to another server both need a working console at the worst moment.'], tradeoffs: ['It is one more machine to patch and to protect: whoever controls a console controls the servers.', ...limitOf(c.catalog, to, /same version/i), 'It is a small gain on its own. Do it together with other work on the servers.'],
     prerequisites: [{ text: 'The second management port on each server is free.', met: 'unknown' }], disruption: 'None.', alternatives: ['A virtual console on an existing x86 host, which costs less but must not run on the servers it manages', 'A console at the other site, if the network between them is dependable'],
     build(b) { for (const d of ds) if (b.env.devices.filter((x) => x.siteId === d.siteId && b.c.is(x, 'management-console')).length === 1) twin(b, d.id, to) },
@@ -73,7 +73,7 @@ function matchSpeeds(c: Ctx, found: Raised[]): Proposal[] {
   if (!ds.length) return []
   const of = (links: Link[], id: string, f: 'A' | 'B') => links.filter((l) => (l.a === id || l.b === id) && l.kind === 'fc' && l.purpose === 'san' && l.fabric === f && l.speedGb), total = (ls: Link[]) => ls.reduce((n, l) => n + l.speedGb! * l.count, 0)
   return [{
-    id: 'match-speeds', area: 'network', effort: 'days', vendorNeutral: true, products: [], title: `Bring both storage paths of ${names(ds)} to the same speed`, pitch: 'New transceivers, or a newer switch on the slow side, make both paths equal. Traffic then spreads evenly.', gains: ['The slow path no longer holds back the fast one.', 'Losing the fast fabric no longer means a slow day.'],
+    id: 'match-speeds', area: 'network', effort: 'days', vendorNeutral: true, products: [], title: `Bring both storage paths of ${few(ds)} to the same speed`, pitch: 'New transceivers, or a newer switch on the slow side, make both paths equal. Traffic then spreads evenly.', gains: ['The slow path no longer holds back the fast one.', 'Losing the fast fabric no longer means a slow day.'],
     tradeoffs: ['If the switch itself is the slow part, it has to be replaced, which is a larger step.', 'You may not notice a difference if the paths are never busy. Look at the measurements first.'], prerequisites: [{ text: 'The switch and the adapters on the slow side can run at the higher speed.', met: 'unknown' }], disruption: 'None. One side is changed while the other carries the traffic.', alternatives: [{ id: 'refresh:san' }],
     build(b) {
       for (const d of ds) for (const [slow, fast] of [['A', 'B'], ['B', 'A']] as const) {
@@ -106,10 +106,10 @@ function power(c: Ctx, found: Raised[]): Proposal[] {
       const sites = found.filter((f) => f.ruleId === r.rule).map((f) => c.sites.get(f.id.slice(r.rule.length + 1))!).filter(Boolean)
       if (!sites.length) return []
       const { rule: _r, change, title, ...rest } = r
-      return [{ ...rest, area: 'facility', vendorNeutral: true, products: [], title: title(names(sites)), build(b) { for (const s of sites) b.change('sites', s.id, change) } }]
+      return [{ ...rest, area: 'facility', vendorNeutral: true, products: [], title: title(few(sites, 'sites')), build(b) { for (const s of sites) b.change('sites', s.id, change) } }]
     }),
     ...(cords.length ? [{
-      id: 'dual-cord', area: 'facility', effort: 'days', vendorNeutral: true, products: known(cords), title: `Connect ${names(cords)} to both power feeds`, pitch: `The site already has two feeds. A second power supply, or a small transfer switch for machines that have only one, puts ${cords.length > 1 ? 'these' : 'this one'} on both.`, gains: ['It is the cheapest fix on this list, and it closes a hole that a single breaker can find.'],
+      id: 'dual-cord', area: 'facility', effort: 'days', vendorNeutral: true, products: known(cords), title: `Connect ${few(cords)} to both power feeds`, pitch: `The site already has two feeds. A second power supply, or a small transfer switch for machines that have only one, puts ${cords.length > 1 ? 'these' : 'this one'} on both.`, gains: ['It is a small job, and it closes a hole that a single breaker can find.'],
       tradeoffs: ['A transfer switch is itself a single part that can fail.', 'Check that each feed can carry everything alone.'], prerequisites: [{ text: `${names(cords)} ${verb(cords.map((d) => d.id), 'has', 'have')} a second power supply, or a free slot for one.`, met: 'unknown' }], disruption: 'None for machines with two supplies. A short stop for the others.', alternatives: ['Leave it when the machine is one of a pair and its twin is on the other feed'],
       build(b) { for (const d of cords) { const now = b.device(d.id); if (now) b.change('devices', d.id, { config: { ...now.config, powerFeeds: 2 } }) } },
     } satisfies Proposal] : []),
@@ -122,7 +122,7 @@ function spread(c: Ctx, found: Raised[]): Proposal[] {
   if (!racks.length) return []
   const parts = c.env.partitions.filter((p) => racks.some((r) => r.id === c.hostOf(p)?.rackId))
   return [{
-    id: 'spread-racks', area: 'facility', effort: 'weeks', vendorNeutral: true, products: [], title: `Spread ${names(racks)} over more racks`, pitch: `Half of the machines move to a rack beside ${racks.length > 1 ? 'each one' : 'it'}, so that neither needs more cooling or a stronger floor than an ordinary room gives.`, gains: ['No building work, and room for later growth in both racks.', 'The machines that hold the two halves of a pair can end up in different racks, which is safer.'],
+    id: 'spread-racks', area: 'facility', effort: 'weeks', vendorNeutral: true, products: [], title: `Spread ${few(racks, 'racks')} over more racks`, pitch: `Half of the machines move to a rack beside ${racks.length > 1 ? 'each one' : 'it'}, so that neither needs more cooling or a stronger floor than an ordinary room gives.`, gains: ['No building work, and room for later growth in both racks.', 'The machines that hold the two halves of a pair can end up in different racks, which is safer.'],
     tradeoffs: ['It takes floor space, power outlets and longer cables.', 'Moving a rack is no better than its cooling: cold air has to reach the new place too.'], prerequisites: [{ text: 'There is floor space with power and cold air beside it.', met: 'unknown' }], disruption: `Each machine is switched off while it moves.${parts.length ? ` ${what(c, parts)} can stay up where another server or path covers for it.` : ''}`, alternatives: ['Cooling at the rack itself, such as a chilled rear door, when there is no floor space'],
     build(b) { for (const r of racks) splitRack(b, r.id) },
   }]

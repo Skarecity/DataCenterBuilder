@@ -2,7 +2,7 @@ import type { Catalog } from '@/catalog/load'
 import { CAPABILITIES, type CapabilityId } from '@/catalog/registry'
 import type { Environment, Partition, Protection } from '@/model/environment'
 import { isBackup, isComputeHa, isSnapshot } from './drills-protection'
-import { Ctx } from './findings/context'
+import { Ctx, isCollected } from './findings/context'
 import { hasCleanRoom, hasMfa } from './findings/cyber'
 import { SAN } from './graph'
 
@@ -44,7 +44,7 @@ export function capabilities(env: Environment, catalog: Catalog): Map<Capability
   add('immutable-copy', ...covering((x) => x.immutable || x.kind === 'immutable-snapshot' || x.kind === 'vault'))
   add('offline-copy', ...covering((x) => x.offline))
   add('air-gap', ...covering((x) => x.offline || x.kind === 'vault'))
-  add('offsite-backup', ...covering((x, p) => isBackup(x) && away(x, p)))
+  add('offsite-backup', ...covering((x, p) => isBackup(x) && (away(x, p) || isCollected(x))))
   if (hasCleanRoom(c)) add('clean-room-recovery', ...env.software.filter((s) => /clean.?room|cyber.?vault|isolated recovery/i.test(s.label ?? '')).map((s) => s.label!))
   if (hasMfa(c)) add('mfa', env.software.find((s) => /factor|mfa/i.test(s.label ?? ''))?.label ?? 'Sign-in service')
 
