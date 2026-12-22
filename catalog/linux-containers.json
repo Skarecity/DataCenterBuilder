@@ -2205,8 +2205,8 @@
      "confidence": "reported"
     },
     {
-     "text": "Fewer general software vendors certify SLES than RHEL, outside SAP. Check each application before standardising.",
-     "detail": "Judgement from the general market, not from a published count.",
+     "text": "Fewer general software vendors certify SLES than RHEL, outside SAP. Check each application before standardizing.",
+     "detail": "Judgment from the general market, not from a published count.",
      "src": [],
      "confidence": "estimated"
     }
@@ -2754,7 +2754,7 @@
    "ports": [],
    "strengths": [
     {
-     "text": "No licence is needed to run it or to receive five years of standard security updates.",
+     "text": "No license is needed to run it or to receive five years of standard security updates.",
      "src": [
       "ubuntu-cycle"
      ],
@@ -3177,8 +3177,8 @@
     ],
     "confidence": "reported"
    },
-   "oneLiner": "A supported Kubernetes platform that runs containerised applications across a group of servers and restarts them elsewhere when a server fails.",
-   "explain": "OpenShift is Red Hat's packaged Kubernetes. Several servers or partitions form one cluster. Three control plane nodes hold the cluster database, called etcd, and decide where work runs. The other nodes, called compute nodes, run the applications as containers grouped in pods. A team describes what it wants, for example four copies of a web service with a given amount of memory, and controllers keep comparing that description with reality and correct any difference. If a node dies, its pods are started on others. Around that core, Red Hat adds an operating system for the nodes (Red Hat Enterprise Linux CoreOS, managed as one image), a software network, an ingress router, an image registry, monitoring, logging and a catalogue of operators, which are programs that install and update a product the way an administrator would. The whole cluster, node operating system included, is updated as a unit, in place, one node at a time. It runs on x86-64, Arm, IBM Power and IBM Z, and as a managed service in several clouds. Each minor release has a fixed end date, so a cluster is something you keep moving, not something you install and leave.",
+   "oneLiner": "A supported Kubernetes platform that runs containerized applications across a group of servers and restarts them elsewhere when a server fails.",
+   "explain": "OpenShift is Red Hat's packaged Kubernetes. Several servers or partitions form one cluster. Three control plane nodes hold the cluster database, called etcd, and decide where work runs. The other nodes, called compute nodes, run the applications as containers grouped in pods. A team describes what it wants, for example four copies of a web service with a given amount of memory, and controllers keep comparing that description with reality and correct any difference. If a node dies, its pods are started on others. Around that core, Red Hat adds an operating system for the nodes (Red Hat Enterprise Linux CoreOS, managed as one image), a software network, an ingress router, an image registry, monitoring, logging and a catalog of operators, which are programs that install and update a product the way an administrator would. The whole cluster, node operating system included, is updated as a unit, in place, one node at a time. It runs on x86-64, Arm, IBM Power and IBM Z, and as a managed service in several clouds. Each minor release has a fixed end date, so a cluster is something you keep moving, not something you install and leave.",
    "specs": [
     {
      "group": "Platform",
@@ -3470,7 +3470,7 @@
     },
     {
      "text": "It is a platform with its own daily work. A client without container skills needs training or a partner before production.",
-     "detail": "Judgement. The number of moving parts is visible in the operator list.",
+     "detail": "Judgment. The number of moving parts is visible in the operator list.",
      "src": [],
      "confidence": "estimated"
     },
@@ -3997,7 +3997,7 @@
     {
      "with": "vmware-vsphere",
      "support": "supported",
-     "note": "Common place to run x86 clusters. VMware licences then apply to those hosts as well.",
+     "note": "Common place to run x86 clusters. VMware licenses then apply to those hosts as well.",
      "src": [
       "ocp50-rn"
      ],
@@ -4325,7 +4325,7 @@
     },
     {
      "text": "Administrators coming from vCenter have to learn Kubernetes ideas such as storage classes, namespaces and operators.",
-     "detail": "Judgement. Plan training in the migration budget.",
+     "detail": "Judgment. Plan training in the migration budget.",
      "src": [],
      "confidence": "estimated"
     },
@@ -4610,7 +4610,7 @@
    ],
    "ask": [
     "How many virtual machines, how many cores of hosts, and when does the VMware contract renew? The renewal date sets the project end.",
-    "How many are Windows? Windows guests need x86-64 nodes and their licences move with the hosts.",
+    "How many are Windows? Windows guests need x86-64 nodes and their licenses move with the hosts.",
     "Which appliances come from vendors that support only VMware?",
     "Is the storage array able to give read-write-many block volumes through a CSI driver?",
     "How much downtime per machine is acceptable? It decides between cold and warm migration.",
@@ -4646,7 +4646,7 @@
     ],
     "confidence": "reported"
    },
-   "oneLiner": "IBM software that gives applications on Red Hat OpenShift their storage, backup, data catalogue and site failover in one package.",
+   "oneLiner": "IBM software that gives applications on Red Hat OpenShift their storage, backup, data catalog and site failover in one package.",
    "explain": "Containers are easy to restart, but their data has to live somewhere, be backed up and survive a site loss. IBM Fusion adds those services to an OpenShift cluster the client already has. It installs as an operator, which is a program that sets up and updates other software inside the cluster. The administrator switches on the services needed. Data Foundation, based on Ceph, turns disks in the nodes into shared block, file and object storage. Global Data Platform, based on IBM Storage Scale, gives many nodes a parallel file system and can reach data held elsewhere. Fusion Access for SAN lets virtual machines use existing SAN volumes. Backup and Restore copies applications, their definitions and their volumes to object storage and brings them back in the same or another cluster. Data Cataloging indexes files and objects so they can be found by their metadata. Disaster recovery comes in two forms: a synchronous copy between nearby clusters, or an asynchronous copy over distance. Content-Aware Storage prepares documents for AI search. The software comes preinstalled on the IBM Fusion HCI rack. The client still needs OpenShift subscriptions and servers for the software edition.",
    "specs": [
     {
@@ -4800,7 +4800,7 @@
    "strengths": [
     {
      "text": "Storage, backup and disaster recovery for OpenShift can be bought and supported as one IBM product.",
-     "detail": "IBM describes it this way. Ask which services each licence level includes.",
+     "detail": "IBM describes it this way. Ask which services each license level includes.",
      "src": [
       "fus-page"
      ],
@@ -5106,7 +5106,7 @@
     {
      "with": "ibm-storage-defender",
      "support": "supported",
-     "note": "Both are IBM data resilience products. Confirm the integration and licence terms.",
+     "note": "Both are IBM data resilience products. Confirm the integration and license terms.",
      "src": [],
      "confidence": "estimated"
     }
@@ -5803,7 +5803,7 @@
      ],
      "requires": [
       "Rack space, power and cooling",
-      "GPU operator and licences where the GPU vendor requires them"
+      "GPU operator and licenses where the GPU vendor requires them"
      ],
      "tradeoffs": "Adds 1.6 to 8.4 kW per server. Card types cannot be mixed in one server, and cards cannot be moved to another server.",
      "src": [
@@ -6271,8 +6271,8 @@
      "confidence": "verified"
     },
     {
-     "text": "No licence cost for the software itself.",
-     "detail": "Apache 2.0 licence. Labour, support and the surrounding tools are the real cost.",
+     "text": "No license cost for the software itself.",
+     "detail": "Apache 2.0 license. Labor, support and the surrounding tools are the real cost.",
      "src": [],
      "confidence": "estimated"
     },
@@ -6324,7 +6324,7 @@
     },
     {
      "text": "Running it well needs dedicated skills. For fewer than a handful of applications the platform can cost more effort than it saves.",
-     "detail": "Judgement for a sizing conversation.",
+     "detail": "Judgment for a sizing conversation.",
      "src": [],
      "confidence": "estimated"
     }
@@ -6577,7 +6577,7 @@
     "confidence": "reported"
    },
    "oneLiner": "The most widely installed software for running many virtual servers on x86 hardware, now sold by Broadcom only as a per-core subscription.",
-   "explain": "vSphere has two main parts. ESX (called ESXi until version 9) is the hypervisor. It is installed on each x86 server and divides it into virtual machines. vCenter Server is the management system that joins the servers into clusters and provides the functions clients rely on. vMotion moves a running virtual machine to another server. High Availability restarts virtual machines elsewhere when a server fails. The Distributed Resource Scheduler (DRS) spreads load across the cluster. Virtual machines live as files on shared storage, which can be a SAN volume, an NFS share, or vSAN, which pools the disks inside the servers. Broadcom bought VMware on 2023-11-22 and then changed how it is sold. New perpetual licences and support renewals on them ended. Everything is now a subscription counted per physical processor core, with at least 16 cores counted for each processor, and the products were reduced to a few bundles. The main ones are VMware Cloud Foundation and, where still offered, vSphere Foundation. In November 2026 a small edition called vSphere Express was added. The clients to look for are those still on version 7, which no longer receives general support.",
+   "explain": "vSphere has two main parts. ESX (called ESXi until version 9) is the hypervisor. It is installed on each x86 server and divides it into virtual machines. vCenter Server is the management system that joins the servers into clusters and provides the functions clients rely on. vMotion moves a running virtual machine to another server. High Availability restarts virtual machines elsewhere when a server fails. The Distributed Resource Scheduler (DRS) spreads load across the cluster. Virtual machines live as files on shared storage, which can be a SAN volume, an NFS share, or vSAN, which pools the disks inside the servers. Broadcom bought VMware on 2023-11-22 and then changed how it is sold. New perpetual licenses and support renewals on them ended. Everything is now a subscription counted per physical processor core, with at least 16 cores counted for each processor, and the products were reduced to a few bundles. The main ones are VMware Cloud Foundation and, where still offered, vSphere Foundation. In November 2026 a small edition called vSphere Express was added. The clients to look for are those still on version 7, which no longer receives general support.",
    "specs": [
     {
      "group": "Licensing",
@@ -6591,9 +6591,9 @@
     },
     {
      "group": "Licensing",
-     "label": "Perpetual licences",
+     "label": "Perpetual licenses",
      "value": "No longer sold, and support renewals for them ended",
-     "note": "Announced December 2023. Existing perpetual licences may still be used, but a new support contract for them is not available.",
+     "note": "Announced December 2023. Existing perpetual licenses may still be used, but a new support contract for them is not available.",
      "src": [
       "bc-eoa",
       "bc-transform"
@@ -6825,7 +6825,7 @@
      "confidence": "reported"
     },
     {
-     "text": "Costs changed for many clients when support renewals on perpetual licences ended and the core-based subscription replaced them.",
+     "text": "Costs changed for many clients when support renewals on perpetual licenses ended and the core-based subscription replaced them.",
      "detail": "The size of the change depends on the previous edition and core count. Work it out from the client's own contract.",
      "src": [
       "bc-transform",
@@ -6913,7 +6913,7 @@
       "An edition that includes it. vSphere Express and Standard do not",
       "vMotion network and shared storage"
      ],
-     "tradeoffs": "Can break licence rules for software tied to named hosts. Set host groups for Oracle and similar products.",
+     "tradeoffs": "Can break license rules for software tied to named hosts. Set host groups for Oracle and similar products.",
      "src": [
       "vmw-drs7",
       "bc-drs-api"
@@ -7003,7 +7003,7 @@
      "status": "supported",
      "highlights": [
       "960 vCPUs per virtual machine",
-      "Licence files replace the old 25-character keys"
+      "License files replace the old 25-character keys"
      ],
      "losses": [
       "Integrated Windows Authentication, smart card and RSA SecurID login removed",
@@ -7108,7 +7108,7 @@
     {
      "with": "dell-vxrail",
      "support": "supported",
-     "note": "Built on vSphere and vSAN. Its licences follow the Broadcom rules.",
+     "note": "Built on vSphere and vSAN. Its licenses follow the Broadcom rules.",
      "src": [],
      "confidence": "estimated"
     },
@@ -7131,7 +7131,7 @@
     {
      "with": "windows-server",
      "support": "supported",
-     "note": "Common guest. Windows licences are counted on the physical hosts.",
+     "note": "Common guest. Windows licenses are counted on the physical hosts.",
      "src": [],
      "confidence": "estimated"
     },
@@ -7185,7 +7185,7 @@
     "confidence": "verified"
    },
    "oneLiner": "The hypervisor included with Windows Server, which lets a client run virtual machines without buying a separate virtualization product.",
-   "explain": "Hyper-V is a role that is switched on in Windows Server. Once active, the hypervisor starts first and Windows itself runs as a privileged partition that manages the others. Virtual machines get virtual processors, memory, disks stored as VHDX files and network adapters connected to a virtual switch. One host works alone. For protection, two to 64 hosts are joined in a failover cluster. They share storage through a Cluster Shared Volume, which lets every host read and write the same SAN volume, or through Storage Spaces Direct, which pools the drives inside the servers. When a host fails, its machines restart on another. Live migration moves a running machine to another host without a noticeable outage. Hyper-V Replica sends changes to a second site every 30 seconds, 5 minutes or 15 minutes. Management tools range from Hyper-V Manager and Failover Cluster Manager, which are included, to System Center and Windows Admin Center. There is no separate licence for the hypervisor. The number of Windows guests allowed depends on the edition: two per full licence of Standard, unlimited with Datacenter.",
+   "explain": "Hyper-V is a role that is switched on in Windows Server. Once active, the hypervisor starts first and Windows itself runs as a privileged partition that manages the others. Virtual machines get virtual processors, memory, disks stored as VHDX files and network adapters connected to a virtual switch. One host works alone. For protection, two to 64 hosts are joined in a failover cluster. They share storage through a Cluster Shared Volume, which lets every host read and write the same SAN volume, or through Storage Spaces Direct, which pools the drives inside the servers. When a host fails, its machines restart on another. Live migration moves a running machine to another host without a noticeable outage. Hyper-V Replica sends changes to a second site every 30 seconds, 5 minutes or 15 minutes. Management tools range from Hyper-V Manager and Failover Cluster Manager, which are included, to System Center and Windows Admin Center. There is no separate license for the hypervisor. The number of Windows guests allowed depends on the edition: two per full license of Standard, unlimited with Datacenter.",
    "specs": [
     {
      "group": "Scale, Windows Server 2025",
@@ -7349,7 +7349,7 @@
    "ports": [],
    "strengths": [
     {
-     "text": "No extra licence for the hypervisor when Windows Server is already licensed.",
+     "text": "No extra license for the hypervisor when Windows Server is already licensed.",
      "src": [
       "ms-hv-over",
       "ms-lic"
@@ -7390,7 +7390,7 @@
    "limits": [
     {
      "text": "Managing many clusters needs System Center or other tools. The included consoles work per host or per cluster.",
-     "detail": "Judgement from the tool set.",
+     "detail": "Judgment from the tool set.",
      "src": [],
      "confidence": "estimated"
     },
@@ -7434,7 +7434,7 @@
     },
     {
      "text": "Fewer third-party products integrate with it than with VMware, for example in backup appliances and network virtualization.",
-     "detail": "Judgement. Check the client's own tool list.",
+     "detail": "Judgment. Check the client's own tool list.",
      "src": [],
      "confidence": "estimated"
     },
@@ -7492,7 +7492,7 @@
       "automation"
      ],
      "requires": [
-      "System Center licence and a SQL Server database"
+      "System Center license and a SQL Server database"
      ],
      "tradeoffs": "A separate system to size and maintain.",
      "src": [
@@ -7615,7 +7615,7 @@
     {
      "with": "ibm-storage-virtualize",
      "support": "supported",
-     "note": "Over Fibre Channel or iSCSI with Microsoft MPIO. Check IBM's interoperability centre for the level.",
+     "note": "Over Fibre Channel or iSCSI with Microsoft MPIO. Check IBM's interoperability center for the level.",
      "src": [],
      "confidence": "estimated"
     },
@@ -7700,7 +7700,7 @@
     "confidence": "reported"
    },
    "oneLiner": "A hypervisor included with the Nutanix platform, which runs virtual machines and pools the disks inside x86 servers into shared storage.",
-   "explain": "Nutanix sells software that turns a group of x86 servers into one system for virtual machines. AHV is its hypervisor, built on Linux and KVM (Kernel-based Virtual Machine) and included without a separate hypervisor licence. AOS is the storage layer. On every server a special virtual machine, the Controller VM, takes direct control of that server's drives. The controllers of all servers cooperate and present one pool of storage. When a guest writes data, the local controller stores one copy on its own drives and sends a second copy to another server before it confirms the write. If a server fails, the machines restart on others and the missing copies are rebuilt across the remaining servers. A scheduler moves machines off busy servers. Prism is the web console. Growth means adding servers. For clients who already own a storage array, Nutanix has started to support selected external arrays over Ethernet, such as Dell PowerFlex and Pure Storage FlashArray. AHV runs on x86 only. An IBM Power version was sold some years ago and has been withdrawn, so it is an option for the x86 side of a Power client, not for AIX or IBM i.",
+   "explain": "Nutanix sells software that turns a group of x86 servers into one system for virtual machines. AHV is its hypervisor, built on Linux and KVM (Kernel-based Virtual Machine) and included without a separate hypervisor license. AOS is the storage layer. On every server a special virtual machine, the Controller VM, takes direct control of that server's drives. The controllers of all servers cooperate and present one pool of storage. When a guest writes data, the local controller stores one copy on its own drives and sends a second copy to another server before it confirms the write. If a server fails, the machines restart on others and the missing copies are rebuilt across the remaining servers. A scheduler moves machines off busy servers. Prism is the web console. Growth means adding servers. For clients who already own a storage array, Nutanix has started to support selected external arrays over Ethernet, such as Dell PowerFlex and Pure Storage FlashArray. AHV runs on x86 only. An IBM Power version was sold some years ago and has been withdrawn, so it is an option for the x86 side of a Power client, not for AIX or IBM i.",
    "specs": [
     {
      "group": "Sizing",
@@ -7846,7 +7846,7 @@
      "confidence": "reported"
     },
     {
-     "text": "No separate hypervisor licence, which is why it is on many VMware exit lists.",
+     "text": "No separate hypervisor license, which is why it is on many VMware exit lists.",
      "detail": "The platform itself is a subscription per core. Compare total cost, not only the hypervisor.",
      "src": [],
      "confidence": "estimated"
@@ -7913,7 +7913,7 @@
     },
     {
      "text": "Some vendors of virtual appliances support only VMware or Hyper-V. Each one has to be checked before moving.",
-     "detail": "Judgement based on common migration obstacles.",
+     "detail": "Judgment based on common migration obstacles.",
      "src": [],
      "confidence": "estimated"
     }
@@ -8206,7 +8206,7 @@
     "confidence": "verified"
    },
    "oneLiner": "Microsoft's server operating system, supported for ten years per release, with several older releases now at or past their end dates.",
-   "explain": "Windows Server runs directory services, file shares, SQL Server databases and most line-of-business applications written for Windows. Each release has a fixed calendar: five years of mainstream support with fixes and improvements, then five years of extended support with security updates only. After that, Microsoft sells Extended Security Updates for up to three more years. Windows Server is licensed per physical core with at least 16 cores per server. Standard edition allows two Windows virtual machines on a fully licensed server, and Datacenter allows any number. Users or devices also need client access licences. It runs only on x86-64 processors, so it never runs on IBM Power or IBM Z. In a client with Power servers, Windows usually sits beside them on VMware, Hyper-V or a cloud, talking to the database on Power over the network. The calendar is the first thing to check. Windows Server 2012 R2 lost its last paid updates on 2026-10-13. Windows Server 2016 reaches the end of free security updates on 2027-01-12. Windows Server 2022 has just moved to security updates only. Windows Server 2028 is available as a preview.",
+   "explain": "Windows Server runs directory services, file shares, SQL Server databases and most line-of-business applications written for Windows. Each release has a fixed calendar: five years of mainstream support with fixes and improvements, then five years of extended support with security updates only. After that, Microsoft sells Extended Security Updates for up to three more years. Windows Server is licensed per physical core with at least 16 cores per server. Standard edition allows two Windows virtual machines on a fully licensed server, and Datacenter allows any number. Users or devices also need client access licenses. It runs only on x86-64 processors, so it never runs on IBM Power or IBM Z. In a client with Power servers, Windows usually sits beside them on VMware, Hyper-V or a cloud, talking to the database on Power over the network. The calendar is the first thing to check. Windows Server 2012 R2 lost its last paid updates on 2026-10-13. Windows Server 2016 reaches the end of free security updates on 2027-01-12. Windows Server 2022 has just moved to security updates only. Windows Server 2028 is available as a preview.",
    "specs": [
     {
      "group": "Platform",
@@ -8229,8 +8229,8 @@
     },
     {
      "group": "Licensing",
-     "label": "Licence minimum",
-     "value": "8 core licences per processor, 16 per server",
+     "label": "License minimum",
+     "value": "8 core licenses per processor, 16 per server",
      "note": "Every physical core has to be licensed.",
      "src": [
       "ms-lic"
@@ -8409,7 +8409,7 @@
      "confidence": "verified"
     },
     {
-     "text": "Core licences follow the hardware. Moving a few Windows machines onto a large host can require licences for every core in it.",
+     "text": "Core licenses follow the hardware. Moving a few Windows machines onto a large host can require licenses for every core in it.",
      "detail": "A small dedicated cluster for Windows is often cheaper.",
      "src": [
       "ms-lic"
@@ -8553,7 +8553,7 @@
      "requires": [
       "Processor with SSE4.2"
      ],
-     "note": "Mainstream support to 2029-11-13. Support end shown is the end of security updates included in the licence.",
+     "note": "Mainstream support to 2029-11-13. Support end shown is the end of security updates included in the license.",
      "src": [
       "ms-life-2025",
       "eol-windows-server",
@@ -8912,7 +8912,7 @@
     },
     {
      "text": "Guest memory can be taken as it is used, so idle guests may cost less memory than idle partitions.",
-     "detail": "General KVM behaviour on Linux. The IBM guide does not state it for Power, and overcommitting memory has its own risk. Measure before counting on it.",
+     "detail": "General KVM behavior on Linux. The IBM guide does not state it for Power, and overcommitting memory has its own risk. Measure before counting on it.",
      "src": [],
      "confidence": "estimated"
     },
@@ -8927,7 +8927,7 @@
    "limits": [
     {
      "text": "Red Hat Enterprise Linux is not supported as the host on Power.",
-     "detail": "IBM lists only SUSE and Ubuntu as hosts. A client standardised on RHEL has to accept one of them for this role.",
+     "detail": "IBM lists only SUSE and Ubuntu as hosts. A client standardized on RHEL has to accept one of them for this role.",
      "src": [
       "centos-kvm-power",
       "ibm-lop-distros"
@@ -9325,7 +9325,7 @@
      "truth": "They solve different problems and usually run together. Most containers in companies run on nodes that are virtual machines or partitions."
     },
     {
-     "myth": "Putting an old application in a container modernises it.",
+     "myth": "Putting an old application in a container modernizes it.",
      "truth": "It changes the packaging. If the application needs one server, a fixed address and a local disk, it still does."
     },
     {
@@ -9737,7 +9737,7 @@
    "title": "OpenShift on IBM Power",
    "domain": "workload",
    "oneLiner": "Containers run in PowerVM partitions on the same server as AIX or IBM i, so calls to the database there do not have to leave the machine.",
-   "analogy": "A company opens a modern test kitchen inside its old factory, next to the warehouse, instead of across town. Fresh ingredients arrive by hand cart, not by lorry. The kitchen has its own rules and equipment, and recipes written for another make of oven have to be adapted before they work.",
+   "analogy": "A company opens a modern test kitchen inside its old factory, next to the warehouse, instead of across town. Fresh ingredients arrive by hand cart, not by truck. The kitchen has its own rules and equipment, and recipes written for another make of oven have to be adapted before they work.",
    "why": "New web and API services usually need data from the system of record on Power. When they run on separate x86 servers, every database call crosses the network, and chatty applications become slow. The decision has to be made with full knowledge of what does not run on Power.",
    "steps": [
     {
@@ -9767,7 +9767,7 @@
     },
     {
      "title": "The application calls the database",
-     "detail": "A pod sends a query to Db2, Oracle or IBM i in the neighbouring partition. If both are on the same virtual switch, the traffic stays inside the server.",
+     "detail": "A pod sends a query to Db2, Oracle or IBM i in the neighboring partition. If both are on the same virtual switch, the traffic stays inside the server.",
      "where": "PowerVM virtual Ethernet switch",
      "latencyUs": {
       "min": 20,
@@ -9976,7 +9976,7 @@
     },
     {
      "title": "It applies the difference",
-     "detail": "With automatic synchronisation it makes the change itself. Otherwise a person presses a button.",
+     "detail": "With automatic synchronization it makes the change itself. Otherwise a person presses a button.",
      "where": "OpenShift GitOps (Argo CD)"
     },
     {
@@ -10027,7 +10027,7 @@
      "confidence": "estimated"
     },
     {
-     "text": "Emergency fixes in the cluster are overwritten at the next synchronisation. Agree in advance how to handle them.",
+     "text": "Emergency fixes in the cluster are overwritten at the next synchronization. Agree in advance how to handle them.",
      "src": [],
      "confidence": "estimated"
     },

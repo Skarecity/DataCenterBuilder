@@ -1524,7 +1524,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A four-socket Power11 server that puts up to 120 cores and 16 TB of memory in a single 4U box, for large AIX and Linux databases.",
-      "explain": "The Power E1150 is the middle of the Power11 range. It starts with two processor modules and grows to four in the same 4U chassis. Each module is a dual-chip module (DCM), two Power11 chips in one socket, and every chip links straight to every other, so any core reaches any memory in one hop. That keeps response times even as a large database grows across sockets. Sixty-four memory slots sit in the middle of the chassis, ten NVMe flash bays at the front and eleven adapter slots at the rear, all serviced without opening the server. Slots and drive bays are wired to particular sockets, so a two-socket machine can use only seven slots and six drives. One enterprise baseboard management controller (eBMC), a small independent computer, powers on, monitors and diagnoses the server. PowerVM divides it into partitions running AIX or Linux. IBM i is not supported on this model, which surprises many clients who run it on neighbouring machines.",
+      "explain": "The Power E1150 is the middle of the Power11 range. It starts with two processor modules and grows to four in the same 4U chassis. Each module is a dual-chip module (DCM), two Power11 chips in one socket, and every chip links straight to every other, so any core reaches any memory in one hop. That keeps response times even as a large database grows across sockets. Sixty-four memory slots sit in the middle of the chassis, ten NVMe flash bays at the front and eleven adapter slots at the rear, all serviced without opening the server. Slots and drive bays are wired to particular sockets, so a two-socket machine can use only seven slots and six drives. One enterprise baseboard management controller (eBMC), a small independent computer, powers on, monitors and diagnoses the server. PowerVM divides it into partitions running AIX or Linux. IBM i is not supported on this model, which surprises many clients who run it on neighboring machines.",
       "physical": {
         "rackUnits": 4,
         "floorStanding": false,
@@ -2198,7 +2198,7 @@
             "rb-e1150"
           ],
           "confidence": "verified",
-          "tradeoffs": "Changes the database licence count if the new cores are activated for those partitions."
+          "tradeoffs": "Changes the database license count if the new cores are activated for those partitions."
         },
         {
           "id": "pep2",
@@ -2946,7 +2946,7 @@
             "fw-so"
           ],
           "confidence": "verified",
-          "note": "Tier drives IBM i licence cost. Choosing 48 cores over 32 moves the whole server to P30. Firmware before FW1110.02 wrongly reported P30 for the 16-core module, so check the level if a licence key is refused."
+          "note": "Tier drives IBM i license cost. Choosing 48 cores over 32 moves the whole server to P30. Firmware before FW1110.02 wrongly reported P30 for the 16-core module, so check the level if a license key is refused."
         },
         {
           "group": "IBM i",
@@ -3220,7 +3220,7 @@
           "confidence": "verified"
         },
         {
-          "text": "PowerVM Enterprise Edition is included, so moving running partitions to another server needs no extra hypervisor licence.",
+          "text": "PowerVM Enterprise Edition is included, so moving running partitions to another server needs no extra hypervisor license.",
           "src": [
             "rb-scaleout"
           ],
@@ -3300,12 +3300,12 @@
           "detail": "IBM supports updates on a running server only when an HMC manages it."
         },
         {
-          "text": "New IBM i licences on Power11 are subscription only, and a subscription licence stops working when its term ends.",
+          "text": "New IBM i licenses on Power11 are subscription only, and a subscription license stops working when its term ends.",
           "src": [
             "rb-scaleout"
           ],
           "confidence": "verified",
-          "detail": "The one exception is an upgrade from an E1080 to an E1180. P20 and P30 licences are priced by cores alone. Budget the renewals."
+          "detail": "The one exception is an upgrade from an E1080 to an E1180. P20 and P30 licenses are priced by cores alone. Budget the renewals."
         },
         {
           "text": "One IBM i partition can use at most 48 cores as standard.",
@@ -3753,7 +3753,7 @@
         "Will you run two Virtual I/O Servers? If yes, plan on two sockets so each gets its own network and storage cards.",
         "Is all partition storage on a storage area network, or does something still boot or run from internal disks?",
         "Do you use SAS disks or SAS drawers that would have to be migrated?",
-        "Which matters more: lowest software licence count, or most work per rack unit? That decides 16 fast cores against 30 slower ones.",
+        "Which matters more: lowest software license count, or most work per rack unit? That decides 16 fast cores against 30 slower ones.",
         "Is there a second Power server that could take these partitions during firmware updates?"
       ]
     },
@@ -4462,12 +4462,12 @@
           "detail": "IBM supports updates on a running server only when an HMC manages it."
         },
         {
-          "text": "New IBM i licences on Power11 are subscription only, and a subscription licence stops working when its term ends.",
+          "text": "New IBM i licenses on Power11 are subscription only, and a subscription license stops working when its term ends.",
           "src": [
             "rb-scaleout"
           ],
           "confidence": "verified",
-          "detail": "The one exception is an upgrade from an E1080 to an E1180. P05 and P10 licences are priced by cores and by users."
+          "detail": "The one exception is an upgrade from an E1080 to an E1180. P05 and P10 licenses are priced by cores and by users."
         }
       ],
       "addOns": [
@@ -4932,7 +4932,7 @@
         "confidence": "reported"
       },
       "oneLiner": "The S1124 server sold on Linux terms: the same 4U machine, for clients whose Power workload is mostly Linux, OpenShift or SAP HANA.",
-      "explain": "The Power L1124 is physically the same server as the S1124: 4U, one or two Power11 dual-chip modules (two chips in one socket), 32 memory slots up to 8 TB, ten full-height adapter slots and up to 16 NVMe drives. What differs is the licence rule. At least 75% of the activated cores must run Linux, and up to 25% may run AIX or IBM i. That suits companies putting SAP HANA, Red Hat OpenShift or open source databases on Power, perhaps next to a small AIX system that feeds them. PowerVM, the built-in hypervisor, divides it into partitions exactly as on the S model, with Virtual I/O Servers sharing the network and storage adapters. Because everything under the lid is identical, reliability, slots, power and support are the same too. The choice between S1124 and L1124 is about what you will run over the next five years, not about hardware.",
+      "explain": "The Power L1124 is physically the same server as the S1124: 4U, one or two Power11 dual-chip modules (two chips in one socket), 32 memory slots up to 8 TB, ten full-height adapter slots and up to 16 NVMe drives. What differs is the license rule. At least 75% of the activated cores must run Linux, and up to 25% may run AIX or IBM i. That suits companies putting SAP HANA, Red Hat OpenShift or open source databases on Power, perhaps next to a small AIX system that feeds them. PowerVM, the built-in hypervisor, divides it into partitions exactly as on the S model, with Virtual I/O Servers sharing the network and storage adapters. Because everything under the lid is identical, reliability, slots, power and support are the same too. The choice between S1124 and L1124 is about what you will run over the next five years, not about hardware.",
       "physical": {
         "rackUnits": 4,
         "floorStanding": false,
@@ -6013,7 +6013,7 @@
         "confidence": "reported"
       },
       "oneLiner": "The S1122 server sold on Linux terms: the same 2U machine with 32 to 60 cores, for clients whose Power workload is mostly Linux.",
-      "explain": "The Power L1122 is the 2U S1122 with a Linux licence rule. At least 75% of the activated cores must run Linux, and up to 25% may run AIX or IBM i. It is sold only with the dual-chip modules (DCMs), two Power11 chips per socket with 16, 24 or 30 cores, so it always has all 32 memory slots, spare cores and 32 to 60 cores. The small 4- and 10-core modules of the S1122 are not offered. Inside, ten low-profile adapter slots and up to eight NVMe flash drives share a chassis only 2U high, and PowerVM divides the machine into partitions with Virtual I/O Servers sharing the adapters. The usual use is as a dense building block: several of these in a rack hosting OpenShift worker nodes, SAP application servers or open source databases, with a storage array behind them. Hardware, power and support match the S1122.",
+      "explain": "The Power L1122 is the 2U S1122 with a Linux license rule. At least 75% of the activated cores must run Linux, and up to 25% may run AIX or IBM i. It is sold only with the dual-chip modules (DCMs), two Power11 chips per socket with 16, 24 or 30 cores, so it always has all 32 memory slots, spare cores and 32 to 60 cores. The small 4- and 10-core modules of the S1122 are not offered. Inside, ten low-profile adapter slots and up to eight NVMe flash drives share a chassis only 2U high, and PowerVM divides the machine into partitions with Virtual I/O Servers sharing the adapters. The usual use is as a dense building block: several of these in a rack hosting OpenShift worker nodes, SAP application servers or open source databases, with a storage array behind them. Hardware, power and support match the S1122.",
       "physical": {
         "rackUnits": 2,
         "floorStanding": false,
@@ -7666,13 +7666,13 @@
           "detail": "IBM bulletins of 15 August 2026. CVE-2026-17414 (severity 8.1 of 10): an attacker on the same network can replace the image of a partition that boots over the network when operating system Secure Boot is off, which is the default. CVE-2026-19234 and CVE-2026-17100 (8.2 each): someone with service access to the service processor can run their own code on the server. The first of those two is only closed after a restart, even when the update itself was loaded while running. A smaller fault (CVE-2026-16678, 4.5) needs FW1120.02."
         },
         {
-          "text": "New IBM i licences on Power11 are subscription only, and a subscription licence stops working when its term ends.",
+          "text": "New IBM i licenses on Power11 are subscription only, and a subscription license stops working when its term ends.",
           "src": [
             "rb-scaleout",
             "rb-s1112"
           ],
           "confidence": "verified",
-          "detail": "P05 licences are priced by cores and by users, in bundles of ten users. A client who owns perpetual licences today should count the yearly cost in the comparison."
+          "detail": "P05 licenses are priced by cores and by users, in bundles of ten users. A client who owns perpetual licenses today should count the yearly cost in the comparison."
         },
         {
           "text": "When IBM i runs from the internal drives it needs a mirrored pair from the first order, so half of that capacity is gone at once.",
@@ -8026,7 +8026,7 @@
       "domain": "compute",
       "oneLiner": "How a Power11 chip is laid out, what each part does for a workload, and why the same chip is sold in three different packages.",
       "analogy": "Think of a restaurant kitchen. Each cook (core) has a small counter (L1 cache), a personal shelf (L2) and a section of a shared pantry (L3) that any cook may reach into. The stockroom down the hall is main memory: large, and slow to walk to. Adding cooks only helps while the pantry and the hallway can keep up, which is why Power puts so much width into memory links. A second kitchen in the next building is another socket: you can fetch from it, but the walk is longer.",
-      "why": "Core counts alone say little. Two servers with the same number of cores can differ in clock, memory width, spare parts and adapter slots because of how the chip was packaged. The package decides whether there is a spare core, how many memory slots work and how far the machine can grow. Software licences follow the cores, so this choice often costs more than the server.",
+      "why": "Core counts alone say little. Two servers with the same number of cores can differ in clock, memory width, spare parts and adapter slots because of how the chip was packaged. The package decides whether there is a spare core, how many memory slots work and how far the machine can grow. Software licenses follow the cores, so this choice often costs more than the server.",
       "steps": [
         {
           "title": "A thread asks for data",
@@ -8243,7 +8243,7 @@
       "domain": "compute",
       "oneLiner": "How one processor core can work on up to eight tasks at once, and why that raises total work but not the speed of a single task.",
       "analogy": "A post office with one very capable clerk and several windows. While one customer fills in a form, the clerk serves the next. Eight customers finish much sooner in total than if each had the clerk's full attention in turn. But any one customer, on a busy day, waits longer than if they had come alone. And there is still one clerk on the payroll, which is how software vendors charge.",
-      "why": "Simultaneous multithreading (SMT) decides how much work each licensed core produces. Power runs up to eight threads per core where common x86 servers run two, so the same database may need fewer licences. It also explains two frequent surprises: a server that reports 80% busy can be nearly full, and a slow nightly job does not speed up when cores are added.",
+      "why": "Simultaneous multithreading (SMT) decides how much work each licensed core produces. Power runs up to eight threads per core where common x86 servers run two, so the same database may need fewer licenses. It also explains two frequent surprises: a server that reports 80% busy can be nearly full, and a slow nightly job does not speed up when cores are added.",
       "steps": [
         {
           "title": "The partition is given virtual processors",
@@ -8335,7 +8335,7 @@
       ],
       "pitfalls": [
         {
-          "text": "Judging spare capacity from thread utilisation. Because the first threads do most of the work, the last 20% of apparent headroom is worth far less than the first 20%.",
+          "text": "Judging spare capacity from thread utilization. Because the first threads do most of the work, the last 20% of apparent headroom is worth far less than the first 20%.",
           "src": [
             "perf"
           ],
@@ -8363,7 +8363,7 @@
           "truth": "IBM's own ratings show about 3.7 times. Threads fill gaps in one core. They are not extra cores."
         },
         {
-          "myth": "You pay software licences for each thread.",
+          "myth": "You pay software licenses for each thread.",
           "truth": "Most databases and middleware on Power are licensed by the core. Check each contract, because a few products count virtual processors or users."
         },
         {
@@ -8396,12 +8396,12 @@
       "title": "Spare processor cores",
       "domain": "compute",
       "oneLiner": "Most Power11 modules hide an extra core that steps in when an active core starts to fail, so users notice nothing and nobody has to visit.",
-      "analogy": "A theatre keeps an understudy backstage who knows the role. When the lead starts to lose their voice, the understudy walks on between two lines and the audience never knows. The understudy is not on the poster, is not paid as a lead, and cannot be used to put on a bigger show. And if the second lead also falls ill, there is no second understudy.",
+      "analogy": "A theater keeps an understudy backstage who knows the role. When the lead starts to lose their voice, the understudy walks on between two lines and the audience never knows. The understudy is not on the poster, is not paid as a lead, and cannot be used to put on a bigger show. And if the second lead also falls ill, there is no second understudy.",
       "why": "On earlier Power servers a failing core was replaced by borrowing an unlicensed one, if there was one, and then a technician still had to replace the module, which needs downtime. On Power11 the spare covers the first failure on a chip with no visit. For a client this removes one of the reasons for an emergency maintenance window. It is not on every model, and the exceptions matter.",
       "steps": [
         {
           "title": "The server ships with a hidden core",
-          "detail": "Each qualifying chip carries one extra core. The management console and the partitions do not see it (the service processor does), it cannot be activated and it needs no licence.",
+          "detail": "Each qualifying chip carries one extra core. The management console and the partitions do not see it (the service processor does), it cannot be activated and it needs no license.",
           "where": "Processor chip"
         },
         {
@@ -8426,7 +8426,7 @@
         },
         {
           "title": "A second failure on the same chip",
-          "detail": "There is no second spare. The server falls back to the Power10 behaviour: use an unlicensed core if there is one, and replace the module.",
+          "detail": "There is no second spare. The server falls back to the Power10 behavior: use an unlicensed core if there is one, and replace the module.",
           "where": "PowerVM hypervisor"
         }
       ],
@@ -8482,7 +8482,7 @@
         },
         {
           "group": "Cost",
-          "label": "Licence needed for the spare",
+          "label": "License needed for the spare",
           "value": "None",
           "src": [
             "ras",
@@ -8500,7 +8500,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Counting on a spare from a neighbouring chip. A spare only covers its own chip.",
+          "text": "Counting on a spare from a neighboring chip. A spare only covers its own chip.",
           "src": [
             "ras"
           ],
@@ -8646,7 +8646,7 @@
             "rb-scaleout"
           ],
           "confidence": "verified",
-          "detail": "Application-specific customisation is offered. Ask for it for each critical database and test it."
+          "detail": "Application-specific customization is offered. Ask for it for each critical database and test it."
         },
         {
           "text": "Partitions running from internal drives are not covered, because the copies are made by the storage array.",
@@ -8975,8 +8975,8 @@
     "S1112: IBM's maximum system power and input voltage were not found. The 800 W figure is a planning ceiling of ours. Needed for an accurate load calculation.",
     "S1112: one Redbook passage describes some slots as Gen5. The data sheet and slot table say all four are Gen4, which is what is recorded.",
     "S1124 and L1124: the Redbook order table shows two power supplies, its installation text says up to four. IBM also gives two maximum figures, 2,750 W and an estimated 2,907 W, both above one 1,600 W supply. Confirm the count and the draw in the configurator.",
-    "S1122 and L1122: the maximum draw of 2,240 W is above one 2,000 W supply. Confirm the behaviour of a full server when one feed is lost.",
-    "S1122: the IBM i chapter says tier P10 for the whole model, while a passage on shared pools mentions P20 and P30 for larger configurations. Confirm before quoting IBM i licences.",
+    "S1122 and L1122: the maximum draw of 2,240 W is above one 2,000 W supply. Confirm the behavior of a full server when one feed is lost.",
+    "S1122: the IBM i chapter says tier P10 for the whole model, while a passage on shared pools mentions P20 and P30 for larger configurations. Confirm before quoting IBM i licenses.",
     "E1150: width and height come from the E1050 paper, since the chassis is the same. The maximum of 5,200 W is confirmed by IBM's E1150 data sheet. Its temperature and altitude limits were not found.",
     "E1150: the upgrade from an E1050 that keeps the serial number was planned for late 2025. The announcement index points to a statement of direction and an April 2026 conversion offer, but the letters could not be read.",
     "E1150 and E1180: 2U memory modules of 32 and 64 GB were announced in late 2026 (letter AD26-0446 is in IBM's index). The details here come from a trade press summary. Confirm which self-repair functions are lost and whether they mix with 4U modules.",

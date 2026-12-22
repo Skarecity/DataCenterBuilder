@@ -657,7 +657,7 @@
           "group": "Licensing",
           "label": "How it is sold",
           "value": "By capacity (TiB or PiB) for software, by raw TB for the appliances",
-          "note": "A capacity licence covers any number of clients.",
+          "note": "A capacity license covers any number of clients.",
           "src": [
             "rb-intro",
             "rb-6000"
@@ -768,7 +768,7 @@
         },
         {
           "text": "Two sites can both be live.",
-          "detail": "Synchronous copies across two data centres keep the file system available when one site is lost.",
+          "detail": "Synchronous copies across two data centers keep the file system available when one site is lost.",
           "src": [
             "rb-6000"
           ],
@@ -2527,7 +2527,7 @@
           "kind": "expansion",
           "qty": "0 to 8",
           "what": "A 4U drawer with 52 or 102 hard disks of 10 to 24 TB. A full drawer weighs about 119 to 126 kg. The data sheet calls the disks self-encrypting; a newer guide says so only for the 10, 20 and 22 TB sizes.",
-          "why": "Gives petabytes behind a small flash front. The drawer is over a metre deep, so check rack depth.",
+          "why": "Gives petabytes behind a small flash front. The drawer is over a meter deep, so check rack depth.",
           "specs": [
             {
               "group": "Drawer",
@@ -3007,7 +3007,7 @@
         },
         {
           "group": "Size",
-          "label": "Smallest licence",
+          "label": "Smallest license",
           "value": "100 TB for block, 140 TB for file or object",
           "src": [
             "faq-ceph"
@@ -3159,7 +3159,7 @@
           "group": "Licensing",
           "label": "How it is sold",
           "value": "Per TiB of raw drive capacity. Perpetual, yearly or monthly",
-          "note": "With three copies, 100 TiB of data needs 300 TiB of licence.",
+          "note": "With three copies, 100 TiB of data needs 300 TiB of license.",
           "src": [
             "faq-ceph"
           ],
@@ -3290,7 +3290,7 @@
         },
         {
           "text": "Freedom of hardware.",
-          "detail": "Standard x86 servers, IBM’s tested nodes, or a service that IBM runs in the client’s data centre.",
+          "detail": "Standard x86 servers, IBM’s tested nodes, or a service that IBM runs in the client’s data center.",
           "src": [
             "ds-ceph"
           ],
@@ -3323,7 +3323,7 @@
         },
         {
           "text": "Small clusters are poor value.",
-          "detail": "You need four servers and at least 140 TB of licence for object or file, and efficient erasure codes need 7 to 12 servers.",
+          "detail": "You need four servers and at least 140 TB of license for object or file, and efficient erasure codes need 7 to 12 servers.",
           "src": [
             "faq-ceph",
             "dk-ceph90"
@@ -3331,7 +3331,7 @@
           "confidence": "verified"
         },
         {
-          "text": "The licence counts raw space.",
+          "text": "The license counts raw space.",
           "detail": "Every copy and every recovery piece is licensed.",
           "src": [
             "faq-ceph"
@@ -3482,7 +3482,7 @@
           "id": "aas",
           "name": "Storage Ceph as a Service",
           "type": "service",
-          "adds": "IBM installs, owns and runs the cluster in the client’s data centre for a monthly charge.",
+          "adds": "IBM installs, owns and runs the cluster in the client’s data center for a monthly charge.",
           "unlocks": [],
           "requires": [
             "100 TB to 800 TB performance tier, or 800 TB to 3,200 TB capacity tier",
@@ -3727,7 +3727,7 @@
       ],
       "ask": [
         "What is the first job: backup target, data lake, VMware disks or container volumes? Each leads to a different design.",
-        "How much data is there before copies, and how fast does it grow? The licence is for the raw space.",
+        "How much data is there before copies, and how fast does it grow? The license is for the raw space.",
         "Do you have four or more rack positions, ideally in separate racks?",
         "Who will run it? With no Linux storage team, look at the service or at an appliance.",
         "Is IBM Cloud Object Storage on site today, and when does its hardware leave service?",
@@ -4178,7 +4178,7 @@
           "unlocks": [],
           "requires": [
             "Rack space and switch ports",
-            "More Ceph licence"
+            "More Ceph license"
           ],
           "tradeoffs": "Data moves in the background while the cluster rebalances.",
           "src": [
@@ -4607,7 +4607,7 @@
           ],
           "requires": [
             "Free slots",
-            "More Ceph licence, which counts raw space"
+            "More Ceph license, which counts raw space"
           ],
           "productId": "ibm-flashcore-module",
           "src": [
@@ -5222,7 +5222,7 @@
           "confidence": "verified"
         },
         {
-          "text": "The hardware is ageing.",
+          "text": "The hardware is aging.",
           "detail": "The IBM-built servers date from 2019 and use Intel processors of 2017 to 2020. The Dell-built servers date from August 2023. Plan a refresh even if the software stays.",
           "src": [
             "rb-cos",
@@ -5447,7 +5447,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A set of tools for building, running and controlling AI assistants and models, either in IBM’s cloud or on your own servers.",
-      "explain": "watsonx is a family name, not one program. watsonx.ai is the workshop: a developer picks a language model, tries questions on it, tunes it with company examples and publishes it as a service. An application then sends a question to that service and gets an answer. watsonx.data holds and searches the company data that the model needs. watsonx.governance records which models are in use, tests them for errors and unfair results, and keeps the evidence for auditors. watsonx Orchestrate runs assistants that carry out tasks in other systems. All of these can be rented as a service from IBM’s cloud. watsonx.ai, .data and .governance can also be installed in the client’s own data centre on Red Hat OpenShift, which keeps the data at home but needs servers, usually with GPUs, and people to run them.",
+      "explain": "watsonx is a family name, not one program. watsonx.ai is the workshop: a developer picks a language model, tries questions on it, tunes it with company examples and publishes it as a service. An application then sends a question to that service and gets an answer. watsonx.data holds and searches the company data that the model needs. watsonx.governance records which models are in use, tests them for errors and unfair results, and keeps the evidence for auditors. watsonx Orchestrate runs assistants that carry out tasks in other systems. All of these can be rented as a service from IBM’s cloud. watsonx.ai, .data and .governance can also be installed in the client’s own data center on Red Hat OpenShift, which keeps the data at home but needs servers, usually with GPUs, and people to run them.",
       "specs": [
         {
           "group": "Version",
@@ -5597,7 +5597,7 @@
           "id": "ocp",
           "name": "Red Hat OpenShift",
           "kind": "other",
-          "qty": "1 cluster for your own data centre",
+          "qty": "1 cluster for your own data center",
           "what": "The container platform under the software edition.",
           "why": "It is a prerequisite and a skill to have. Count it in the project.",
           "specs": []
@@ -5606,7 +5606,7 @@
       "ports": [],
       "strengths": [
         {
-          "text": "Available in the cloud and for your own data centre.",
+          "text": "Available in the cloud and for your own data center.",
           "detail": "A client can start with the cloud service and bring regulated work home later. Compare functions first, because the two forms are not identical.",
           "src": [
             "pg-wx",
@@ -5867,7 +5867,7 @@
         {
           "with": "ibm-spyre-accelerator",
           "support": "limited",
-          "note": "Planned, not delivered: IBM’s guide of March 2026 has watsonx.ai on Spyre in its roadmap. The documented software on Power is Red Hat AI Inference Server with IBM’s open source catalogue of AI services.",
+          "note": "Planned, not delivered: IBM’s guide of March 2026 has watsonx.ai on Spyre in its roadmap. The documented software on Power is Red Hat AI Inference Server with IBM’s open source catalog of AI services.",
           "src": [
             "rb-spyre"
           ],
@@ -5939,7 +5939,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A data store that keeps large tables and documents on low-cost object storage and lets several tools search the same copy.",
-      "explain": "Data arrives as files in object storage, an inexpensive store reached through the S3 interface. watsonx.data keeps the tables in an open format called Apache Iceberg, so no single product owns them. A catalogue records which files make up each table and who may read it. When someone asks a question, the user picks an engine suited to the job: Presto for quick questions in SQL, Spark for heavy preparation, OpenSearch to find text by meaning for AI. The engine asks the catalogue where the data is, reads only the needed parts from storage, and returns the answer. Because engines and storage are separate, each can grow or be switched off without touching the other. It can be used as a cloud service or installed on Red Hat OpenShift in the client’s data centre.",
+      "explain": "Data arrives as files in object storage, an inexpensive store reached through the S3 interface. watsonx.data keeps the tables in an open format called Apache Iceberg, so no single product owns them. A catalog records which files make up each table and who may read it. When someone asks a question, the user picks an engine suited to the job: Presto for quick questions in SQL, Spark for heavy preparation, OpenSearch to find text by meaning for AI. The engine asks the catalog where the data is, reads only the needed parts from storage, and returns the answer. Because engines and storage are separate, each can grow or be switched off without touching the other. It can be used as a cloud service or installed on Red Hat OpenShift in the client’s data center.",
       "specs": [
         {
           "group": "Version",
@@ -6060,7 +6060,7 @@
         },
         {
           "id": "catalog",
-          "name": "Catalogue (metastore)",
+          "name": "Catalog (metastore)",
           "kind": "management",
           "qty": "1 per installation",
           "what": "Remembers which files belong to which table, their columns and the access rules.",
@@ -6128,7 +6128,7 @@
           "confidence": "estimated"
         },
         {
-          "text": "Needs OpenShift in your own data centre.",
+          "text": "Needs OpenShift in your own data center.",
           "detail": "That means a cluster, storage and staff.",
           "src": [
             "rb-wxd-fus"
@@ -6173,7 +6173,7 @@
           "id": "ceph",
           "name": "IBM Storage Ceph as the lake",
           "type": "software",
-          "adds": "S3 storage in the client’s own data centre.",
+          "adds": "S3 storage in the client’s own data center.",
           "unlocks": [],
           "requires": [
             "At least four servers",
@@ -6371,8 +6371,8 @@
         ],
         "confidence": "verified"
       },
-      "oneLiner": "A platform for your own data centre that runs IBM’s data and AI programs on one OpenShift cluster with one sign-on.",
-      "explain": "Before this product, each data tool needed its own servers, installation and user list. Cloud Pak for Data puts them on one Red Hat OpenShift cluster. First the base layer, now called IBM Software Hub, is installed. It provides the web page, user accounts, access rights and monitoring. The client then adds the services it owns, such as Db2, data virtualisation, data quality, DataStage, Cognos Analytics or Planning Analytics. Each runs in containers and shares the storage and processors of the cluster. A user signs in once, finds data in a catalogue and works on it with whichever service fits. watsonx.ai, watsonx.data and watsonx.governance install on the same base layer when they run on premises. The platform is flexible, but it is a cluster to feed: it needs regular upgrades and people who know OpenShift.",
+      "oneLiner": "A platform for your own data center that runs IBM’s data and AI programs on one OpenShift cluster with one sign-on.",
+      "explain": "Before this product, each data tool needed its own servers, installation and user list. Cloud Pak for Data puts them on one Red Hat OpenShift cluster. First the base layer, now called IBM Software Hub, is installed. It provides the web page, user accounts, access rights and monitoring. The client then adds the services it owns, such as Db2, data virtualization, data quality, DataStage, Cognos Analytics or Planning Analytics. Each runs in containers and shares the storage and processors of the cluster. A user signs in once, finds data in a catalog and works on it with whichever service fits. watsonx.ai, watsonx.data and watsonx.governance install on the same base layer when they run on premises. The platform is flexible, but it is a cluster to feed: it needs regular upgrades and people who know OpenShift.",
       "specs": [
         {
           "group": "Version",
@@ -6477,7 +6477,7 @@
           "name": "Services",
           "kind": "other",
           "qty": "As licensed",
-          "what": "Programs added on top, such as Db2, data virtualisation, DataStage, Cognos and Planning Analytics.",
+          "what": "Programs added on top, such as Db2, data virtualization, DataStage, Cognos and Planning Analytics.",
           "why": "Each has its own size, price and list of supported platforms. Check them one by one.",
           "specs": []
         },
@@ -6512,7 +6512,7 @@
         },
         {
           "text": "Keeps data at home.",
-          "detail": "It runs in the client’s data centre, or in a cloud of the client’s choice.",
+          "detail": "It runs in the client’s data center, or in a cloud of the client’s choice.",
           "src": [
             "pg-cpd"
           ],
@@ -6577,7 +6577,7 @@
             "ai-inference"
           ],
           "requires": [
-            "Separate licences",
+            "Separate licenses",
             "GPUs for most watsonx.ai models"
           ],
           "productId": "ibm-watsonx",
@@ -6589,7 +6589,7 @@
         },
         {
           "id": "dv",
-          "name": "Data virtualisation",
+          "name": "Data virtualization",
           "type": "software",
           "adds": "Lets users query several databases as if they were one, with no copying.",
           "unlocks": [],
@@ -7232,7 +7232,7 @@
       "title": "Running AI next to the core system",
       "domain": "compute",
       "oneLiner": "Puts the AI model in or beside the server that holds the business data, so answers come quickly and the data stays in the building.",
-      "analogy": "A bank can post each doubtful cheque to an expert in another city, or seat a trained clerk at the next desk. The expert may know more. The clerk answers while the customer is still at the counter, and the cheque never leaves the bank. Running AI near the data is hiring the clerk.",
+      "analogy": "A bank can post each doubtful check to an expert in another city, or seat a trained clerk at the next desk. The expert may know more. The clerk answers while the customer is still at the counter, and the check never leaves the bank. Running AI near the data is hiring the clerk.",
       "why": "Many clients keep their most valuable data on IBM i, AIX or IBM Z. Sending it to a cloud service adds delay, cost and a security review. IBM Power offers two ways to do the work on the spot: the matrix units in every Power10 and Power11 processor core, and Spyre cards in Power11 servers. Neither is meant for training large models.",
       "steps": [
         {
@@ -7352,7 +7352,7 @@
         },
         {
           "text": "Forgetting cores and memory for the Linux partition.",
-          "detail": "The service needs its own processors, memory and Linux licences on the Power server.",
+          "detail": "The service needs its own processors, memory and Linux licenses on the Power server.",
           "src": [
             "rb-spyre"
           ],

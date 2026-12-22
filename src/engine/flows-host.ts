@@ -148,7 +148,7 @@ export function hostSide(ctx: Ctx, part: Partition, attach: StorageAttach, op: O
       local, path, ...answer(),
       out: [
         stack({ title: 'SAS adapter takes it', what: `${part.name} hands ${cargo} to a SAS adapter in ${me}.`, why: 'The adapter handles RAID and has its own protected write cache.' }),
-        ...go({ component: 'adapter', title: 'Direct cable to drives', what: `A SAS cable carries ${cargo} straight to ${array}.`, why: 'There is no switch, so there is little to go wrong. The drives must stand within a few metres of the server.', us: { min: 1, max: 5 }, basis: 'typical' }),
+        ...go({ component: 'adapter', title: 'Direct cable to drives', what: `A SAS cable carries ${cargo} straight to ${array}.`, why: 'There is no switch, so there is little to go wrong. The drives must stand within a few meters of the server.', us: { min: 1, max: 5 }, basis: 'typical' }),
       ],
     }
   }

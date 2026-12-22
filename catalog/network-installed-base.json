@@ -1631,7 +1631,7 @@
         {
           "group": "Ports",
           "label": "Access ports by model",
-          "value": "24 or 48 x 1 Gb/s copper (T, P, U), 24 or 48 x 1 Gb/s fibre (S), 48 x 5 Gb/s copper (48UN), 24 x 10 Gb/s copper (24UX), 36 x 2.5 Gb/s plus 12 x 10 Gb/s copper (48UXM), 12 or 24 x 25 Gb/s fibre (9300X-12Y, 24Y), 24 or 48 x 10 Gb/s copper (9300X-24HX, 48HX)",
+          "value": "24 or 48 x 1 Gb/s copper (T, P, U), 24 or 48 x 1 Gb/s fiber (S), 48 x 5 Gb/s copper (48UN), 24 x 10 Gb/s copper (24UX), 36 x 2.5 Gb/s plus 12 x 10 Gb/s copper (48UXM), 12 or 24 x 25 Gb/s fiber (9300X-12Y, 24Y), 24 or 48 x 10 Gb/s copper (9300X-24HX, 48HX)",
           "src": [
             "nb-c9300-48p",
             "nb-c9300-24s",
@@ -1733,7 +1733,7 @@
           "name": "Uplink module",
           "kind": "expansion",
           "qty": "0 or 1",
-          "what": "Slide-in card with the fibre ports towards the core.",
+          "what": "Slide-in card with the fiber ports towards the core.",
           "why": "Sets the speed to the rest of the network. Check which one is fitted before promising a 10 Gb/s link.",
           "hotSwap": true,
           "specs": []
@@ -1911,7 +1911,7 @@
         },
         {
           "text": "Most models have 1 Gb/s access ports, which is a poor fit for servers and storage. Look at the exact model before judging",
-          "detail": "The 9300X is different: 24 x 25 Gb/s fibre on the 24Y, 48 x 10 Gb/s copper on the 48HX.",
+          "detail": "The 9300X is different: 24 x 25 Gb/s fiber on the 24Y, 48 x 10 Gb/s copper on the 48HX.",
           "src": [
             "nb-c9300-48p",
             "nb-c9300x-24y",
@@ -1957,10 +1957,10 @@
           "id": "uplink-10g",
           "name": "10 Gb/s uplink module",
           "type": "hardware",
-          "adds": "Eight 10 Gb/s fibre ports towards the core or a server.",
+          "adds": "Eight 10 Gb/s fiber ports towards the core or a server.",
           "unlocks": [],
           "requires": [
-            "Optics and fibre for each port"
+            "Optics and fiber for each port"
           ],
           "src": [
             "c93-ds"
@@ -2109,7 +2109,7 @@
       "lifecycle": {
         "withdrawn": "2020-10-30",
         "endOfSupport": "2025-10-31",
-        "note": "Dates are for the copper models, the 12X48U included. The fibre models (12S, 24S, 12XS, 24XS, 48XS) were sold until 30 April 2022 and are supported until 30 April 2027, by Cisco's notice and its support page. An older copy of that page says 31 October 2027. Match the exact part number to the notice.",
+        "note": "Dates are for the copper models, the 12X48U included. The fiber models (12S, 24S, 12XS, 24XS, 48XS) were sold until 30 April 2022 and are supported until 30 April 2027, by Cisco's notice and its support page. An older copy of that page says 31 October 2027. Match the exact part number to the notice.",
         "src": [
           "c38-eol",
           "c38-l23",
@@ -2121,8 +2121,8 @@
         ],
         "confidence": "reported"
       },
-      "oneLiner": "The previous generation of stackable office and server room switch. Copper models are out of support since October 2025, fibre models follow in April 2027.",
-      "explain": "It does the same job as the Catalyst 9300 that replaced it. A frame enters one of the 24 or 48 front ports, the switching chip finds the destination in its address table, and the frame leaves by the matching port or by an uplink towards the core. Some models also power phones and access points down the cable, called Power over Ethernet (PoE). Several units cabled at the back in a ring form one stack with one address and one configuration. One member controls the stack and another stands by. If a member dies, the rest keep forwarding. Each unit has two power supply bays, and many were bought with only one filled. The hardware may run for years more. What stopped is support from Cisco: no replacement part under contract, and no fix when the next security hole is published. A switch at the centre of a server room in that state is a risk that is easy to describe and fairly easy to remove.",
+      "oneLiner": "The previous generation of stackable office and server room switch. Copper models are out of support since October 2025, fiber models follow in April 2027.",
+      "explain": "It does the same job as the Catalyst 9300 that replaced it. A frame enters one of the 24 or 48 front ports, the switching chip finds the destination in its address table, and the frame leaves by the matching port or by an uplink towards the core. Some models also power phones and access points down the cable, called Power over Ethernet (PoE). Several units cabled at the back in a ring form one stack with one address and one configuration. One member controls the stack and another stands by. If a member dies, the rest keep forwarding. Each unit has two power supply bays, and many were bought with only one filled. The hardware may run for years more. What stopped is support from Cisco: no replacement part under contract, and no fix when the next security hole is published. A switch at the center of a server room in that state is a risk that is easy to describe and fairly easy to remove.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 1,
@@ -2146,7 +2146,7 @@
         {
           "group": "Ports",
           "label": "Access ports by model",
-          "value": "24 or 48 x 1 Gb/s copper, 36 x 1 Gb/s plus 12 x 10 Gb/s copper (12X48U), 12 or 24 x 1 Gb/s fibre (12S, 24S), 12, 24 or 48 x 10 Gb/s fibre (12XS, 24XS, 48XS)",
+          "value": "24 or 48 x 1 Gb/s copper, 36 x 1 Gb/s plus 12 x 10 Gb/s copper (12X48U), 12 or 24 x 1 Gb/s fiber (12S, 24S), 12, 24 or 48 x 10 Gb/s fiber (12XS, 24XS, 48XS)",
           "src": [
             "nb-c3850-48t",
             "nb-c3850-12x48u",
@@ -2179,7 +2179,7 @@
         },
         {
           "group": "Lifecycle",
-          "label": "Fibre models, last order",
+          "label": "Fiber models, last order",
           "value": "2022-04-30",
           "src": [
             "c38-eol-fibre"
@@ -2188,7 +2188,7 @@
         },
         {
           "group": "Lifecycle",
-          "label": "Fibre models, end of support",
+          "label": "Fiber models, end of support",
           "value": "2027-04-30",
           "note": "Cisco names the Catalyst 9500-48Y4C and 9300-24S among the replacements.",
           "src": [
@@ -2244,7 +2244,7 @@
           "name": "Uplink module",
           "kind": "expansion",
           "qty": "0 or 1",
-          "what": "Slide-in card with 1 or 10 Gb/s fibre ports.",
+          "what": "Slide-in card with 1 or 10 Gb/s fiber ports.",
           "why": "Sets the speed towards the core. Check which one is fitted, since many units have none.",
           "hotSwap": true,
           "specs": []
@@ -2363,7 +2363,7 @@
         },
         {
           "text": "The Catalyst 9300 takes over the same role with the same port layout, which makes replacement a planned swap and not a redesign",
-          "detail": "The replacement is named by an end-of-life tracker. The same-role judgement is ours.",
+          "detail": "The replacement is named by an end-of-life tracker. The same-role judgment is ours.",
           "src": [
             "c38-l23"
           ],
@@ -2381,7 +2381,7 @@
           "confidence": "reported"
         },
         {
-          "text": "Fibre models lose support on 30 April 2027",
+          "text": "Fiber models lose support on 30 April 2027",
           "detail": "About four months away at the time of writing.",
           "src": [
             "c38-docs",
@@ -2390,7 +2390,7 @@
           "confidence": "reported"
         },
         {
-          "text": "Cisco's large security release of August 2026 has no version for this switch, fibre models included",
+          "text": "Cisco's large security release of August 2026 has no version for this switch, fiber models included",
           "detail": "Seven flaws with scores up to 9.8, found by Cisco's own testing and not known to be used by attackers. Cisco says high-risk ones confirmed on the 3850 will be fixed later, and that no workaround exists.",
           "src": [
             "xe-hard"
@@ -2455,7 +2455,7 @@
             "No further security fixes for copper models after hardware support ended"
           ],
           "requires": [],
-          "note": "Last train for this switch as far as we know. Status follows the hardware support date for copper models. Fibre models are supported until April 2027, but the security release of August 2026 skipped this train.",
+          "note": "Last train for this switch as far as we know. Status follows the hardware support date for copper models. Fiber models are supported until April 2027, but the security release of August 2026 skipped this train.",
           "src": [
             "c38-forum",
             "c38-xe",
@@ -2468,7 +2468,7 @@
       "capabilities": [],
       "successor": "cisco-catalyst-9300",
       "ask": [
-        "Which exact part numbers do you have? Copper and fibre models have different support dates.",
+        "Which exact part numbers do you have? Copper and fiber models have different support dates.",
         "What is plugged into them: desks, or servers and storage?",
         "Does your insurer or auditor ask for supported network equipment?",
         "Do you hold a spare unit on the shelf?"
@@ -2548,7 +2548,7 @@
         "confidence": "reported"
       },
       "oneLiner": "A basic 24 or 48-port office switch, still very common. It left sale in October 2022 and support ends in October 2027.",
-      "explain": "This switch connects desks, printers, phones and small devices. A frame arrives on a copper port at 1 Gb/s, the switch finds the destination in its address table, and sends it out of another port or up a fibre link to the core. Models with a P in the name also power phones and cameras down the cable, called Power over Ethernet (PoE). It keeps departments apart with virtual networks (VLANs), but traffic between those networks is normally routed by a larger switch or a firewall above it. An optional rear module lets up to eight units run as one stack. The important difference is inside: the 2960-X has one power supply built in that cannot be exchanged. If it fails, the whole switch is replaced. The 2960-XR is the sister model with two supply bays. Neither was designed for servers, and both have at most two 10 Gb/s ports, yet they often end up in small server rooms because they were at hand.",
+      "explain": "This switch connects desks, printers, phones and small devices. A frame arrives on a copper port at 1 Gb/s, the switch finds the destination in its address table, and sends it out of another port or up a fiber link to the core. Models with a P in the name also power phones and cameras down the cable, called Power over Ethernet (PoE). It keeps departments apart with virtual networks (VLANs), but traffic between those networks is normally routed by a larger switch or a firewall above it. An optional rear module lets up to eight units run as one stack. The important difference is inside: the 2960-X has one power supply built in that cannot be exchanged. If it fails, the whole switch is replaced. The 2960-XR is the sister model with two supply bays. Neither was designed for servers, and both have at most two 10 Gb/s ports, yet they often end up in small server rooms because they were at hand.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 1,
@@ -2584,7 +2584,7 @@
         {
           "group": "Ports",
           "label": "Uplinks",
-          "value": "4 x 1 Gb/s fibre (S models) or 2 x 10 Gb/s fibre (D models)",
+          "value": "4 x 1 Gb/s fiber (S models) or 2 x 10 Gb/s fiber (D models)",
           "src": [
             "nb-c2960x-48ts",
             "nb-c2960x-48fpd",
@@ -2975,7 +2975,7 @@
         "confidence": "reported"
       },
       "oneLiner": "A large chassis switch that was the heart of many company networks for fifteen years or more. Cisco support ended in October 2025.",
-      "explain": "This is a cabinet with slots, not a fixed box. One or two slots hold a supervisor, the card that runs the software, builds the routing tables and connects the other cards. The remaining slots hold line cards with copper or fibre ports. A frame enters on a line card, the forwarding hardware decides where it goes, and it crosses the backplane to the outgoing card. Because it can also route between networks, it often sits at the very centre: every server, office floor and firewall passes through it. With two supervisors, the second one takes over in one to three seconds if the first fails. With one, the whole chassis stops. The same goes for power: there are two supply bays, and the pair must be sized so that one can carry everything. Many were later paired as two chassis acting as one, called a Virtual Switching System (VSS). Cisco stopped support on 31 October 2025, so a failed card now depends on second-hand parts.",
+      "explain": "This is a cabinet with slots, not a fixed box. One or two slots hold a supervisor, the card that runs the software, builds the routing tables and connects the other cards. The remaining slots hold line cards with copper or fiber ports. A frame enters on a line card, the forwarding hardware decides where it goes, and it crosses the backplane to the outgoing card. Because it can also route between networks, it often sits at the very center: every server, office floor and firewall passes through it. With two supervisors, the second one takes over in one to three seconds if the first fails. With one, the whole chassis stops. The same goes for power: there are two supply bays, and the pair must be sized so that one can carry everything. Many were later paired as two chassis acting as one, called a Virtual Switching System (VSS). Cisco stopped support on 31 October 2025, so a failed card now depends on second-hand parts.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 14,
@@ -3099,7 +3099,7 @@
           "name": "Line cards",
           "kind": "expansion",
           "qty": "up to 8 in a 6509-E",
-          "what": "Cards with 1 or 10 Gb/s copper or fibre ports.",
+          "what": "Cards with 1 or 10 Gb/s copper or fiber ports.",
           "why": "Each card is a failure unit. Two cables from a server should go to two different cards.",
           "hotSwap": true,
           "specs": []
@@ -3252,7 +3252,7 @@
         },
         {
           "text": "Replacing it touches every connection in the room, so it needs a proper plan and more than one window",
-          "detail": "Follows from its place at the centre of the network.",
+          "detail": "Follows from its place at the center of the network.",
           "src": [],
           "confidence": "estimated"
         }
@@ -3671,7 +3671,7 @@
           "adds": "Turns the unified ports into storage network ports.",
           "unlocks": [],
           "requires": [
-            "Storage protocol licence, recalled"
+            "Storage protocol license, recalled"
           ],
           "tradeoffs": "Ties the storage network to a switch that is out of support.",
           "src": [
@@ -4096,7 +4096,7 @@
           "adds": "Splits one chassis into several separate switches with their own administrators.",
           "unlocks": [],
           "requires": [
-            "Licence and enough supervisor memory"
+            "License and enough supervisor memory"
           ],
           "tradeoffs": "They still share power, fans and the chassis itself. Recalled, not looked up.",
           "src": [],
@@ -4198,7 +4198,7 @@
         "confidence": "reported"
       },
       "oneLiner": "The router that joins an office or server room to its internet and wide area network lines. Out of sale since November 2023.",
-      "explain": "The lines from the telecom carrier end here. When a packet leaves the site, the router looks up the destination in its routing table and picks the line to send it on. If it has two lines, it can move traffic to the other when one fails, using a routing protocol such as Border Gateway Protocol (BGP). It can also encrypt traffic between sites, called a virtual private network (VPN), and give voice or key applications priority when the line is full. Speed is set by licence. A 4431 forwards 500 Mb/s as delivered, 1 Gb/s with the performance licence and over 4 Gb/s with the Boost licence, whatever the port speed says. Slots take cards for other line types. The small models have one power supply, and the 4400 models can hold two. One router with one line is a common single point of failure between two sites that otherwise have everything twice.",
+      "explain": "The lines from the telecom carrier end here. When a packet leaves the site, the router looks up the destination in its routing table and picks the line to send it on. If it has two lines, it can move traffic to the other when one fails, using a routing protocol such as Border Gateway Protocol (BGP). It can also encrypt traffic between sites, called a virtual private network (VPN), and give voice or key applications priority when the line is full. Speed is set by license. A 4431 forwards 500 Mb/s as delivered, 1 Gb/s with the performance license and over 4 Gb/s with the Boost license, whatever the port speed says. Slots take cards for other line types. The small models have one power supply, and the 4400 models can hold two. One router with one line is a common single point of failure between two sites that otherwise have everything twice.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 1,
@@ -4223,9 +4223,9 @@
       "specs": [
         {
           "group": "Performance",
-          "label": "Forwarding speed as delivered, with performance licence, with Boost licence",
+          "label": "Forwarding speed as delivered, with performance license, with Boost license",
           "value": "4331: 100 Mb/s, 300 Mb/s, over 2 Gb/s. 4351: 200 Mb/s, 400 Mb/s, over 2 Gb/s. 4431: 500 Mb/s, 1 Gb/s, over 4 Gb/s",
-          "note": "The Boost figures are for plain forwarding with no services on. Encryption and inspection lower every figure. The 4451-X starts at 1 Gb/s, or 2 Gb/s with the performance licence.",
+          "note": "The Boost figures are for plain forwarding with no services on. Encryption and inspection lower every figure. The 4451-X starts at 1 Gb/s, or 2 Gb/s with the performance license.",
           "src": [
             "isr-ds",
             "isr-boost",
@@ -4345,7 +4345,7 @@
           "count": 4,
           "optional": false,
           "side": "rear",
-          "note": "ISR 4431. Each port is usable as copper or fibre.",
+          "note": "ISR 4431. Each port is usable as copper or fiber.",
           "src": [
             "nb-isr4431"
           ],
@@ -4454,8 +4454,8 @@
           "confidence": "reported"
         },
         {
-          "text": "Speed is capped by the licence, not by the port. A 4331 forwards 100 Mb/s as delivered and 300 Mb/s with the performance licence",
-          "detail": "A unit that was never upgraded wastes most of a 1 Gb/s line. The Boost licence removes the cap. Read the licence with \"show platform hardware throughput level\" before blaming the router.",
+          "text": "Speed is capped by the license, not by the port. A 4331 forwards 100 Mb/s as delivered and 300 Mb/s with the performance license",
+          "detail": "A unit that was never upgraded wastes most of a 1 Gb/s line. The Boost license removes the cap. Read the license with \"show platform hardware throughput level\" before blaming the router.",
           "src": [
             "isr-ds",
             "isr-perf",
@@ -4483,12 +4483,12 @@
       "addOns": [
         {
           "id": "perf-lic",
-          "name": "Performance licence",
+          "name": "Performance license",
           "type": "software",
           "adds": "Raises the forwarding limit to the higher figure for the model.",
           "unlocks": [],
           "requires": [],
-          "tradeoffs": "No hardware change. It doubles or triples the figure, while the Boost licence lifts the cap altogether.",
+          "tradeoffs": "No hardware change. It doubles or triples the figure, while the Boost license lifts the cap altogether.",
           "src": [
             "isr-ds"
           ],
@@ -4496,14 +4496,14 @@
         },
         {
           "id": "boost-licence",
-          "name": "Boost licence",
+          "name": "Boost license",
           "type": "software",
           "adds": "Removes the forwarding cap, so the router runs as fast as its processor allows.",
           "unlocks": [],
           "requires": [
             "IOS XE 16.7.1 or later"
           ],
-          "tradeoffs": "Test with encryption and inspection on, since those set the real limit. The routers are out of sale, so check that the licence can still be ordered.",
+          "tradeoffs": "Test with encryption and inspection on, since those set the real limit. The routers are out of sale, so check that the license can still be ordered.",
           "src": [
             "isr-perf",
             "isr-boost"
@@ -4512,14 +4512,14 @@
         },
         {
           "id": "sec-lic",
-          "name": "Security licence",
+          "name": "Security license",
           "type": "software",
           "adds": "Adds encrypted tunnels between sites and firewall functions.",
           "unlocks": [
             "encryption-in-flight"
           ],
           "requires": [],
-          "tradeoffs": "Lowers throughput. The licence split is recalled in detail.",
+          "tradeoffs": "Lowers throughput. The license split is recalled in detail.",
           "src": [
             "isr-ds"
           ],
@@ -4581,7 +4581,7 @@
       ],
       "capabilities": [],
       "ask": [
-        "How fast is each line, and which throughput licence does the router have?",
+        "How fast is each line, and which throughput license does the router have?",
         "Is there a second router and a second carrier?",
         "Does replication or backup between sites pass through it?",
         "Who owns it: you or your carrier?",
@@ -4661,7 +4661,7 @@
         "confidence": "reported"
       },
       "oneLiner": "For years the most common company firewall. All models are now out of support, and attackers are known to have used holes in its software.",
-      "explain": "The firewall sits between the company network and the internet. For each new connection it checks a list of rules, and if one allows it, notes the connection in a table so the replies are let back in. That is called stateful inspection. It looks at addresses and port numbers, and not at what is inside. A second software part, FirePOWER, was added to recognise applications and block attacks, but it needs its own management and subscription, and many units run without it. The box is also the end point for encrypted tunnels, called virtual private networks (VPN), from home workers and other sites. That puts one of its services in full view of the internet at all times. In September 2025 the United States cyber agency, CISA, ordered federal bodies to check these devices, because attackers were using two holes in exactly that service. In December 2026 Cisco reported one more, already in use, and lists no fix for the old ASA software these models are limited to. Two units can run as an active and a standby pair, but age is the same on both.",
+      "explain": "The firewall sits between the company network and the internet. For each new connection it checks a list of rules, and if one allows it, notes the connection in a table so the replies are let back in. That is called stateful inspection. It looks at addresses and port numbers, and not at what is inside. A second software part, FirePOWER, was added to recognize applications and block attacks, but it needs its own management and subscription, and many units run without it. The box is also the end point for encrypted tunnels, called virtual private networks (VPN), from home workers and other sites. That puts one of its services in full view of the internet at all times. In September 2025 the United States cyber agency, CISA, ordered federal bodies to check these devices, because attackers were using two holes in exactly that service. In December 2026 Cisco reported one more, already in use, and lists no fix for the old ASA software these models are limited to. Two units can run as an active and a standby pair, but age is the same on both.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 1,
@@ -4944,7 +4944,7 @@
             "The same model and software",
             "A free port for the link between them"
           ],
-          "tradeoffs": "Does not solve missing support. Some small models need an extra licence, recalled.",
+          "tradeoffs": "Does not solve missing support. Some small models need an extra license, recalled.",
           "src": [
             "asa-ds"
           ],
@@ -4952,7 +4952,7 @@
         },
         {
           "id": "secureclient",
-          "name": "Remote access VPN licences",
+          "name": "Remote access VPN licenses",
           "type": "software",
           "adds": "Encrypted access for home workers with Cisco's client.",
           "unlocks": [],
@@ -5083,7 +5083,7 @@
         "confidence": "reported"
       },
       "oneLiner": "A one-unit company firewall that also inspects content for attacks. Out of sale since May 2025, supported until May 2030.",
-      "explain": "This box replaced the larger ASA 5500-X models. It can run one of two systems, so ask which. With the ASA software it is a classic firewall: it checks addresses and ports against rules and keeps a table of open connections. With Firepower Threat Defense (FTD) it does more: it recognises the application, compares content with known attack patterns, and can block known bad addresses and files. Traffic comes in on a front port, a processor for network work handles the simple part, and a second processor does the deep inspection. That is why inspection costs less speed here than on the ASA. Rules for FTD are normally set in a separate management system, the Firewall Management Center (FMC), often a virtual server that also needs care and backup. The hardware is not at its end, but the software is close to it. Neither system will get new major versions on this model, only fixes for the last one. The two smaller models have a single power supply that is built in.",
+      "explain": "This box replaced the larger ASA 5500-X models. It can run one of two systems, so ask which. With the ASA software it is a classic firewall: it checks addresses and ports against rules and keeps a table of open connections. With Firepower Threat Defense (FTD) it does more: it recognizes the application, compares content with known attack patterns, and can block known bad addresses and files. Traffic comes in on a front port, a processor for network work handles the simple part, and a second processor does the deep inspection. That is why inspection costs less speed here than on the ASA. Rules for FTD are normally set in a separate management system, the Firewall Management Center (FMC), often a virtual server that also needs care and backup. The hardware is not at its end, but the software is close to it. Neither system will get new major versions on this model, only fixes for the last one. The two smaller models have a single power supply that is built in.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 1,
@@ -5119,7 +5119,7 @@
         {
           "group": "Ports",
           "label": "2110 and 2120",
-          "value": "12 x 1 Gb/s copper and 4 x 1 Gb/s fibre",
+          "value": "12 x 1 Gb/s copper and 4 x 1 Gb/s fiber",
           "src": [
             "nb-fpr2110",
             "nb-fpr2120"
@@ -5129,7 +5129,7 @@
         {
           "group": "Ports",
           "label": "2130 and 2140",
-          "value": "12 x 1 Gb/s copper, 4 x 10 Gb/s fibre and one module slot",
+          "value": "12 x 1 Gb/s copper, 4 x 10 Gb/s fiber and one module slot",
           "src": [
             "nb-fpr2130",
             "nb-fpr2140"
@@ -5223,7 +5223,7 @@
           "confidence": "reported"
         },
         {
-          "name": "Fibre ports",
+          "name": "Fiber ports",
           "kind": "eth",
           "speedsGb": [
             1
@@ -5354,7 +5354,7 @@
         },
         {
           "text": "Content inspection needs subscriptions and a separate management server",
-          "detail": "General behaviour of this family, not checked clause by clause.",
+          "detail": "General behavior of this family, not checked clause by clause.",
           "src": [],
           "confidence": "estimated"
         }
@@ -5538,8 +5538,8 @@
         ],
         "confidence": "reported"
       },
-      "oneLiner": "A firewall and site router that is set up and watched from a Cisco web page. It works only with a paid licence.",
-      "explain": "The box sits between a site and its internet lines. On first start it contacts Cisco's cloud, called the Meraki dashboard, identifies itself and downloads its settings. From then on, every change is made in the dashboard and sent down to the box. The traffic itself does not go through the cloud: rules, filtering and forwarding all happen on the box, which keeps working if the dashboard cannot be reached. With two internet lines it can choose the better one for each application, called software-defined wide area networking (SD-WAN). It also builds encrypted tunnels, called virtual private networks (VPN), between all sites with little effort, which is why companies with many branches like it. Two units can share one site as active and standby. The licence is the part to understand. With the older, common licence type, if it runs out and the 30-day grace period passes, the devices stop passing traffic. With the newer subscription type they carry on but cannot be managed.",
+      "oneLiner": "A firewall and site router that is set up and watched from a Cisco web page. It works only with a paid license.",
+      "explain": "The box sits between a site and its internet lines. On first start it contacts Cisco's cloud, called the Meraki dashboard, identifies itself and downloads its settings. From then on, every change is made in the dashboard and sent down to the box. The traffic itself does not go through the cloud: rules, filtering and forwarding all happen on the box, which keeps working if the dashboard cannot be reached. With two internet lines it can choose the better one for each application, called software-defined wide area networking (SD-WAN). It also builds encrypted tunnels, called virtual private networks (VPN), between all sites with little effort, which is why companies with many branches like it. Two units can share one site as active and standby. The license is the part to understand. With the older, common license type, if it runs out and the 30-day grace period passes, the devices stop passing traffic. With the newer subscription type they carry on but cannot be managed.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 1,
@@ -5598,7 +5598,7 @@
         {
           "group": "Ports",
           "label": "MX95 and MX105",
-          "value": "Internet: 2 x 10 Gb/s fibre and 2 x 2.5 Gb/s copper. Local: 4 x 1 Gb/s copper and 2 x 10 Gb/s fibre",
+          "value": "Internet: 2 x 10 Gb/s fiber and 2 x 2.5 Gb/s copper. Local: 4 x 1 Gb/s copper and 2 x 10 Gb/s fiber",
           "note": "One of the 2.5 Gb/s ports can power a small device. An older data sheet lists only one 2.5 Gb/s port.",
           "src": [
             "mx95-ds",
@@ -5610,7 +5610,7 @@
         {
           "group": "Ports",
           "label": "MX85",
-          "value": "8 x 1 Gb/s copper and 2 x 1 Gb/s fibre for the local network",
+          "value": "8 x 1 Gb/s copper and 2 x 1 Gb/s fiber for the local network",
           "src": [
             "mx85-ds"
           ],
@@ -5619,7 +5619,7 @@
         {
           "group": "Ports",
           "label": "MX250",
-          "value": "Internet: 2 x 10 Gb/s fibre. Local: 8 x 10 Gb/s fibre, 8 x 1 Gb/s fibre, 8 x 1 Gb/s copper",
+          "value": "Internet: 2 x 10 Gb/s fiber. Local: 8 x 10 Gb/s fiber, 8 x 1 Gb/s fiber, 8 x 1 Gb/s copper",
           "src": [
             "mx250-ds"
           ],
@@ -5700,7 +5700,7 @@
           "kind": "management",
           "qty": "1 per company",
           "what": "Cisco's cloud service where all settings and logs live.",
-          "why": "No dashboard account and licence, no way to change a rule. Protect these logins with a second factor.",
+          "why": "No dashboard account and license, no way to change a rule. Protect these logins with a second factor.",
           "specs": []
         },
         {
@@ -5724,7 +5724,7 @@
         },
         {
           "id": "sfp",
-          "name": "Fibre ports",
+          "name": "Fiber ports",
           "kind": "adapter",
           "qty": "2 or more on rack models",
           "what": "Slots for optics at 1 or 10 Gb/s.",
@@ -5752,7 +5752,7 @@
           "confidence": "reported"
         },
         {
-          "name": "Local fibre ports",
+          "name": "Local fiber ports",
           "kind": "eth",
           "speedsGb": [
             1,
@@ -5780,7 +5780,7 @@
           "count": 4,
           "optional": false,
           "side": "front",
-          "note": "MX95: two at 10 Gb/s fibre and two at 2.5 Gb/s copper.",
+          "note": "MX95: two at 10 Gb/s fiber and two at 2.5 Gb/s copper.",
           "src": [
             "mx95-ig",
             "nb-mx95"
@@ -5843,15 +5843,15 @@
       ],
       "limits": [
         {
-          "text": "With co-termination licensing, traffic stops when the licence has been expired for 30 days",
-          "detail": "All devices in the organisation are affected together. Put the date in the calendar.",
+          "text": "With co-termination licensing, traffic stops when the license has been expired for 30 days",
+          "detail": "All devices in the organization are affected together. Put the date in the calendar.",
           "src": [
             "mx-coterm"
           ],
           "confidence": "reported"
         },
         {
-          "text": "With subscription licensing, an expired licence leaves the box running but not manageable",
+          "text": "With subscription licensing, an expired license leaves the box running but not manageable",
           "src": [
             "mx-subs"
           ],
@@ -5874,7 +5874,7 @@
         },
         {
           "text": "Fewer fine controls than a classic firewall, and rules cannot be kept without the cloud account",
-          "detail": "General judgement. Check special needs such as unusual VPN partners first.",
+          "detail": "General judgment. Check special needs such as unusual VPN partners first.",
           "src": [],
           "confidence": "estimated"
         },
@@ -5898,13 +5898,13 @@
             "The same model",
             "A shared address or two internet addresses"
           ],
-          "tradeoffs": "As far as we recall the spare needs no licence of its own. Not looked up.",
+          "tradeoffs": "As far as we recall the spare needs no license of its own. Not looked up.",
           "src": [],
           "confidence": "estimated"
         },
         {
           "id": "adv-sec",
-          "name": "Advanced Security licence",
+          "name": "Advanced Security license",
           "type": "software",
           "adds": "Adds intrusion prevention, malware checks and web filtering.",
           "unlocks": [],
@@ -5954,7 +5954,7 @@
         "encryption-in-flight"
       ],
       "ask": [
-        "Which licence type do you have, and on what date does it end?",
+        "Which license type do you have, and on what date does it end?",
         "Which exact models are at each site? Support dates differ by years.",
         "Is there a second internet line and a second unit?",
         "Who has administrator access to the dashboard, and with a second factor?"
@@ -6071,7 +6071,7 @@
         {
           "group": "Ports",
           "label": "Totals",
-          "value": "22 copper ports at 1 Gb/s including 4 shared with fibre, 4 fibre at 1 Gb/s, 2 fibre at 10 Gb/s",
+          "value": "22 copper ports at 1 Gb/s including 4 shared with fiber, 4 fiber at 1 Gb/s, 2 fiber at 10 Gb/s",
           "note": "Counting internet, management, cluster and DMZ ports.",
           "src": [
             "fg100-ds",
@@ -6141,7 +6141,7 @@
           "confidence": "reported"
         },
         {
-          "name": "Shared copper or fibre ports",
+          "name": "Shared copper or fiber ports",
           "kind": "eth",
           "speedsGb": [
             1
@@ -6157,7 +6157,7 @@
           "confidence": "reported"
         },
         {
-          "name": "Fibre ports",
+          "name": "Fiber ports",
           "kind": "eth",
           "speedsGb": [
             1
@@ -6343,7 +6343,7 @@
         },
         {
           "text": "Without the subscription the attack patterns stop being updated",
-          "detail": "General subscription behaviour, not checked clause by clause.",
+          "detail": "General subscription behavior, not checked clause by clause.",
           "src": [],
           "confidence": "estimated"
         }
@@ -6592,7 +6592,7 @@
           "confidence": "reported"
         },
         {
-          "name": "Fibre ports",
+          "name": "Fiber ports",
           "kind": "eth",
           "speedsGb": [
             1
@@ -6881,7 +6881,7 @@
         "confidence": "reported"
       },
       "oneLiner": "A two-unit company firewall that sets rules by application and user. Out of sale since August 2023, supported until August 2028.",
-      "explain": "Traffic between networks passes through this box, and nothing is let through unless a rule allows it. It recognises the application from the way it behaves, not only from its port number, and it can tie traffic to a user name instead of an address. So a rule can say that finance staff may use the payment system, and nothing else. Accepted traffic can then be checked for attacks and malware, which costs speed: the largest model drops from 8.8 to 4.7 Gb/s by data sheet. Management runs on its own processor, so a busy inspection side does not lock the administrator out. Two units form a pair, with one cable set for control and a separate 10 Gb/s link that copies the open connections. If the active one fails, users keep their sessions. The software has reached its last major version here, PAN-OS 11.1. It still gets fixes until August 2028 under the extended support that was granted for this hardware, but no new functions.",
+      "explain": "Traffic between networks passes through this box, and nothing is let through unless a rule allows it. It recognizes the application from the way it behaves, not only from its port number, and it can tie traffic to a user name instead of an address. So a rule can say that finance staff may use the payment system, and nothing else. Accepted traffic can then be checked for attacks and malware, which costs speed: the largest model drops from 8.8 to 4.7 Gb/s by data sheet. Management runs on its own processor, so a busy inspection side does not lock the administrator out. Two units form a pair, with one cable set for control and a separate 10 Gb/s link that copies the open connections. If the active one fails, users keep their sessions. The software has reached its last major version here, PAN-OS 11.1. It still gets fixes until August 2028 under the extended support that was granted for this hardware, but no new functions.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 2,
@@ -6925,7 +6925,7 @@
         {
           "group": "Ports",
           "label": "PA-3220",
-          "value": "12 x 1 Gb/s copper, 4 x 1 Gb/s fibre, 4 x 10 Gb/s fibre",
+          "value": "12 x 1 Gb/s copper, 4 x 1 Gb/s fiber, 4 x 10 Gb/s fiber",
           "src": [
             "nb-pa3220"
           ],
@@ -6934,7 +6934,7 @@
         {
           "group": "Ports",
           "label": "PA-3250",
-          "value": "12 x 1 Gb/s copper, 8 x 10 Gb/s fibre",
+          "value": "12 x 1 Gb/s copper, 8 x 10 Gb/s fiber",
           "src": [
             "nb-pa3250"
           ],
@@ -6943,7 +6943,7 @@
         {
           "group": "Ports",
           "label": "PA-3260",
-          "value": "12 x 1 Gb/s copper, 8 x 10 Gb/s fibre, 4 x 40 Gb/s fibre",
+          "value": "12 x 1 Gb/s copper, 8 x 10 Gb/s fiber, 4 x 40 Gb/s fiber",
           "src": [
             "nb-pa3260"
           ],
@@ -6956,7 +6956,7 @@
           "name": "Data plane processors",
           "kind": "processor",
           "qty": "1 set",
-          "what": "Recognise applications and inspect content.",
+          "what": "Recognize applications and inspect content.",
           "why": "Decryption loads this hardest. Test with the client's own traffic.",
           "hotSwap": false,
           "specs": []
@@ -7019,7 +7019,7 @@
           "confidence": "reported"
         },
         {
-          "name": "1 Gigabit fibre",
+          "name": "1 Gigabit fiber",
           "kind": "eth",
           "speedsGb": [
             1
@@ -7035,7 +7035,7 @@
           "confidence": "reported"
         },
         {
-          "name": "10 Gigabit fibre",
+          "name": "10 Gigabit fiber",
           "kind": "eth",
           "speedsGb": [
             1,
@@ -7052,7 +7052,7 @@
           "confidence": "reported"
         },
         {
-          "name": "40 Gigabit fibre",
+          "name": "40 Gigabit fiber",
           "kind": "eth",
           "speedsGb": [
             40
@@ -7198,7 +7198,7 @@
         },
         {
           "text": "Protection functions need subscriptions that expire",
-          "detail": "General subscription behaviour, not checked clause by clause.",
+          "detail": "General subscription behavior, not checked clause by clause.",
           "src": [],
           "confidence": "estimated"
         }
@@ -7405,7 +7405,7 @@
         },
         {
           "group": "Software",
-          "label": "Licence levels",
+          "label": "License levels",
           "value": "CX Foundational and CX Advanced",
           "src": [
             "cx-series"
@@ -7420,7 +7420,7 @@
           "kind": "asic",
           "qty": "1",
           "what": "Forwards all traffic in hardware at full port speed.",
-          "why": "Speed is not the usual concern here. Which features the licence includes is.",
+          "why": "Speed is not the usual concern here. Which features the license includes is.",
           "hotSwap": false,
           "specs": []
         },
@@ -7571,14 +7571,14 @@
         },
         {
           "text": "A pair is not a stack: two units to configure and keep in step",
-          "detail": "Some settings can be synchronised. The operational judgement is ours.",
+          "detail": "Some settings can be synchronized. The operational judgment is ours.",
           "src": [
             "cx-series"
           ],
           "confidence": "estimated"
         },
         {
-          "text": "Some functions need the Advanced licence",
+          "text": "Some functions need the Advanced license",
           "detail": "HPE says every CX switch includes OS-CX at no cost, with a permanent set of native functions. Ask which functions fall outside that set before quoting.",
           "src": [
             "cx-series"
@@ -7622,7 +7622,7 @@
         },
         {
           "id": "adv-lic",
-          "name": "CX Advanced licence",
+          "name": "CX Advanced license",
           "type": "software",
           "adds": "Unlocks the higher software functions and central management options.",
           "unlocks": [],
@@ -7639,7 +7639,7 @@
       ],
       "ask": [
         "Are the two switches a VSX pair, and is every server cabled to both?",
-        "Which licence level is active?",
+        "Which license level is active?",
         "Which way does the air flow in this rack?",
         "Which software version runs, and when was the last upgrade tested on one side of the pair?"
       ]
@@ -7703,7 +7703,7 @@
         "confidence": "reported"
       },
       "oneLiner": "A one-unit 10 Gb/s switch for server rooms, often sold together with Dell servers and storage and used in pairs.",
-      "explain": "Servers and storage connect at 10 Gb/s, over fibre on the F models and ordinary copper network cable on the T models. A few faster ports, 40 or 100 Gb/s, lead to the core or to the partner switch. The switch looks up the destination of each frame and forwards it in hardware. Two units normally work as a pair through a function called Virtual Link Trunking (VLT): each keeps its own software, and a server connected to both sees one link, so one switch can fail or be upgraded without an outage. The ON in the name stands for open networking. The switch starts with a small loader that can install either Dell OS10 or another supplier's system, so check which one is really running. One model is different: the S4148U can turn some of its ports into Fibre Channel (FC), the protocol of storage networks, and pass that traffic to the storage network. All other models carry Ethernet only.",
+      "explain": "Servers and storage connect at 10 Gb/s, over fiber on the F models and ordinary copper network cable on the T models. A few faster ports, 40 or 100 Gb/s, lead to the core or to the partner switch. The switch looks up the destination of each frame and forwards it in hardware. Two units normally work as a pair through a function called Virtual Link Trunking (VLT): each keeps its own software, and a server connected to both sees one link, so one switch can fail or be upgraded without an outage. The ON in the name stands for open networking. The switch starts with a small loader that can install either Dell OS10 or another supplier's system, so check which one is really running. One model is different: the S4148U can turn some of its ports into Fibre Channel (FC), the protocol of storage networks, and pass that traffic to the storage network. All other models carry Ethernet only.",
       "physical": {
         "floorStanding": false,
         "rackUnits": 1,
@@ -7729,7 +7729,7 @@
         {
           "group": "Ports",
           "label": "S4148F-ON and S4148T-ON",
-          "value": "48 x 10 Gb/s (fibre or copper), 2 x 40 Gb/s and 4 x 100 Gb/s",
+          "value": "48 x 10 Gb/s (fiber or copper), 2 x 40 Gb/s and 4 x 100 Gb/s",
           "src": [
             "s41-spec",
             "s43-ent"
@@ -7739,7 +7739,7 @@
         {
           "group": "Ports",
           "label": "S4128F-ON",
-          "value": "28 x 10 Gb/s fibre and 2 x 100 Gb/s",
+          "value": "28 x 10 Gb/s fiber and 2 x 100 Gb/s",
           "src": [
             "nb-s4128f"
           ],
@@ -7748,7 +7748,7 @@
         {
           "group": "Ports",
           "label": "S4112F-ON",
-          "value": "12 x 10 Gb/s fibre and 3 x 100 Gb/s",
+          "value": "12 x 10 Gb/s fiber and 3 x 100 Gb/s",
           "note": "Half a rack wide. Two fit side by side in one rack unit.",
           "src": [
             "s41-spec",
@@ -8024,8 +8024,8 @@
   "openQuestions": [
     "Only the two HPE store pages for the CX 8325 were read directly. Cisco, Dell, Fortinet, Palo Alto and Meraki pages could not be opened, so their facts come from search summaries of those pages, reseller copies and trackers. Confirm every date with the vendor by serial number or service tag before it goes into a proposal.",
     "Cisco notices carry two dates close together: the last day to renew a service contract and the last day of support. The Catalyst 2960-X (29 January 2027 or 31 October 2027), Catalyst 3850, Nexus 5672UP and Firepower 2100 notices all showed both. We used the later one, which matched Cisco's support pages where we could see them.",
-    "Catalyst 3850 fibre models: the notice and the current support page give 30 April 2027. An older cached copy of the page says 31 October 2027. We used the first.",
-    "ISR 4000: the end of support date of 30 November 2028 was seen in a copy of Cisco's notice and on a tracker, not on Cisco's own page. Whether the Boost licence can still be ordered was not found.",
+    "Catalyst 3850 fiber models: the notice and the current support page give 30 April 2027. An older cached copy of the page says 31 October 2027. We used the first.",
+    "ISR 4000: the end of support date of 30 November 2028 was seen in a copy of Cisco's notice and on a tracker, not on Cisco's own page. Whether the Boost license can still be ordered was not found.",
     "Nexus 7000: the last order date of the 7004 was not seen, and no dates were looked up for supervisors and line cards.",
     "Dell S4100-ON: Dell does not publish end-of-sale or end-of-support dates. The status \"current\" rests only on Dell's shop page still listing several models. The S4300-ON series is newer, but no Dell statement that it replaces the S4100 was found.",
     "HPE CX 8325: no end-of-sale notice was found, and the switch was on sale on 22 December 2026. Maximum power differs between documents (500, 550, 586 and 618 W).",

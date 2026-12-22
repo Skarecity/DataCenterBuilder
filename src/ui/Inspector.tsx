@@ -40,7 +40,7 @@ function DeviceView({ env, d }: { env: Environment; d: Device }) {
   return <div className="stack">
     <section>
       <h2>{d.name}</h2>
-      <p className="soft">{p ? p.name : d.label ?? 'Not recognised'} {p && <Status p={p} />}</p>
+      <p className="soft">{p ? p.name : d.label ?? 'Not recognized'} {p && <Status p={p} />}</p>
       {p ? <p>{p.oneLiner}</p> : <p>This was in the inventory, but it does not match anything in the library, so it is drawn as a plain box. Pick the right product in Build to fill it in.</p>}
       <div className="tags" style={{ marginTop: 4 }}>
         <button className="btn main" onClick={() => open(opened === d.id ? null : d.id)}>{opened === d.id ? 'Close the machine' : 'Open the machine'}</button>
@@ -116,7 +116,7 @@ function LinkView({ env, id }: { env: Environment; id: string }) {
   const name = (d: string) => <button className="linkish" onClick={() => select({ kind: 'device', id: d })}>{env.devices.find((x) => x.id === d)?.name}</button>
   const about = l.kind === 'fc' ? 'dual-fabric' : l.kind === 'ficon' ? 'ficon-channel-subsystem' : l.purpose === 'replication' ? 'sync-vs-async' : l.kind === 'dark-fibre' ? 'dwdm' : 'link-aggregation-mlag'
   return <div className="stack"><section><h2>{l.fabric ? `Fabric ${l.fabric} connection` : l.purpose === 'replication' ? 'Replication link' : 'Connection'}</h2><p>{name(l.a)} to {name(l.b)}</p></section>
-    <dl className="facts"><dt>Cables</dt><dd>{l.count}</dd><dt>Type</dt><dd>{{ fc: 'Fibre Channel', eth: 'Ethernet', ficon: 'FICON', sas: 'SAS', wan: 'Wide area network', 'dark-fibre': 'Dark fibre', internet: 'Internet', coupling: 'Coupling link' }[l.kind]}</dd>{l.speedGb && <><dt>Speed</dt><dd>{l.speedGb} Gb each</dd></>}{l.distanceKm != null && <><dt>Distance</dt><dd>{distance(l.distanceKm, us)}</dd></>}{l.rttMs != null && <><dt>Round trip</dt><dd>{l.rttMs} ms</dd></>}<dt>Encrypted</dt><dd>{l.encrypted == null ? 'Not stated' : l.encrypted ? 'Yes' : 'No'}</dd></dl>
+    <dl className="facts"><dt>Cables</dt><dd>{l.count}</dd><dt>Type</dt><dd>{{ fc: 'Fibre Channel', eth: 'Ethernet', ficon: 'FICON', sas: 'SAS', wan: 'Wide area network', 'dark-fibre': 'Dark fiber', internet: 'Internet', coupling: 'Coupling link' }[l.kind]}</dd>{l.speedGb && <><dt>Speed</dt><dd>{l.speedGb} Gb each</dd></>}{l.distanceKm != null && <><dt>Distance</dt><dd>{distance(l.distanceKm, us)}</dd></>}{l.rttMs != null && <><dt>Round trip</dt><dd>{l.rttMs} ms</dd></>}<dt>Encrypted</dt><dd>{l.encrypted == null ? 'Not stated' : l.encrypted ? 'Yes' : 'No'}</dd></dl>
     {catalog.concepts.has(about) && <section><h3>Why it is built this way</h3><p>{catalog.concepts.get(about)!.why}</p><p><Ref id={about}>How it works</Ref></p></section>}
     <Assumed items={l.assumed} /></div>
 }
@@ -130,7 +130,7 @@ function RackView({ env, id }: { env: Environment; id: string }) {
   return <div className="stack"><section><h2>{r.name}</h2>{f && <p className="soft num">{f.units} of {r.units}U used, {some(site?.unknownPower)}{(f.watts / 1000).toFixed(1)} kW, {some(site?.unknownWeight)}{kilos(f.kg, us)} of equipment</p>}</section>
     {f?.warnings.map((w) => <p key={w}><span className="tag high">Check</span> {w}</p>)}
     <Findings env={env} ids={[id]} />
-    <div style={{ display: 'grid', gap: 6 }}>{list.map((d) => <button key={d.id} className="rowbtn" onClick={() => select({ kind: 'device', id: d.id })}><b>{d.name}</b><span className="soft small">{d.u && `U${d.u}. `}{catalog.product(d.productId)?.name ?? d.label ?? 'Not recognised'}</span></button>)}</div><Assumed items={r.assumed} /></div>
+    <div style={{ display: 'grid', gap: 6 }}>{list.map((d) => <button key={d.id} className="rowbtn" onClick={() => select({ kind: 'device', id: d.id })}><b>{d.name}</b><span className="soft small">{d.u && `U${d.u}. `}{catalog.product(d.productId)?.name ?? d.label ?? 'Not recognized'}</span></button>)}</div><Assumed items={r.assumed} /></div>
 }
 
 function WorkloadView({ env, id }: { env: Environment; id: string }) {

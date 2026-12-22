@@ -744,7 +744,7 @@
     },
     {
      "group": "Upgrade",
-     "label": "Licence key grace period after a release upgrade",
+     "label": "License key grace period after a release upgrade",
      "value": 70,
      "unit": "days",
      "src": [
@@ -1177,8 +1177,8 @@
      "confidence": "verified"
     },
     {
-     "text": "Perpetual licences are disappearing.",
-     "detail": "Power11 licences are subscription. The client compares a recurring term with maintenance on licences already owned.",
+     "text": "Perpetual licenses are disappearing.",
+     "detail": "Power11 licenses are subscription. The client compares a recurring term with maintenance on licenses already owned.",
      "src": [
       "transform-faq",
       "ann-jul25"
@@ -1230,7 +1230,7 @@
       "IBM i 7.4 or later",
       "POWER8 or later",
       "RoCE adapters in both servers",
-      "Full licences on both nodes"
+      "Full licenses on both nodes"
      ],
      "tradeoffs": "Every replicated write waits for the partner. It is not disaster recovery.",
      "productId": "ibm-db2-mirror",
@@ -1337,7 +1337,7 @@
      "id": "mwa",
      "name": "Migrate While Active",
      "type": "software",
-     "adds": "Copies a running partition to another server, data centre or cloud and keeps it current until cutover.",
+     "adds": "Copies a running partition to another server, data center or cloud and keeps it current until cutover.",
      "unlocks": [],
      "requires": [
       "IBM i 7.4 or later on the source"
@@ -1361,7 +1361,7 @@
      "requires": [
       "External storage with FlashCopy",
       "A backup partition",
-      "A tool licence and current software maintenance"
+      "A tool license and current software maintenance"
      ],
      "tradeoffs": "Production pauses for seconds, not hours, but the copy needs capacity and the restore still has to be tested.",
      "src": [
@@ -2164,7 +2164,7 @@
      "group": "Topology",
      "label": "Licensing pattern",
      "value": "N+1 with a capacity backup (CBU) server; Enterprise Pools 2.0 supported",
-     "note": "The CBU needs at least one permanent IBM i licence and one PowerHA licence. The rest move over temporarily during a switch. Users cannot be transferred at tier P20 and above.",
+     "note": "The CBU needs at least one permanent IBM i license and one PowerHA license. The rest move over temporarily during a switch. Users cannot be transferred at tier P20 and above.",
      "src": [
       "pha-ds",
       "sg248590"
@@ -2392,8 +2392,8 @@
      "confidence": "verified"
     },
     {
-     "text": "It is a separate licence with separate maintenance.",
-     "detail": "If maintenance on a 7.4 or older licence has lapsed, IBM adds an after-licence fee when the client moves it to 7.5 or 7.6.",
+     "text": "It is a separate license with separate maintenance.",
+     "detail": "If maintenance on a 7.4 or older license has lapsed, IBM adds an after-license fee when the client moves it to 7.5 or 7.6.",
      "src": [
       "pha-lic",
       "svc-ext"
@@ -2736,7 +2736,7 @@
     {
      "group": "Distance",
      "label": "Delay added by glass",
-     "value": "About 5 microseconds per kilometre each way",
+     "value": "About 5 microseconds per kilometer each way",
      "note": "100 microseconds for one round trip at 10 km. One row change can need two or more round trips.",
      "src": [
       "mirror-perf"
@@ -2804,7 +2804,7 @@
      "group": "Requirements",
      "label": "Management node",
      "value": "A third partition for setup and reconfiguration",
-     "note": "It runs the web console and needs no licence for it.",
+     "note": "It runs the web console and needs no license for it.",
      "src": [
       "sg248588"
      ],
@@ -2865,7 +2865,7 @@
      "kind": "other",
      "qty": "1",
      "what": "The record of rows and objects that changed while the partner was away.",
-     "why": "It decides how long resynchronisation takes. A pair that was split for a busy weekend needs time before it is protected again.",
+     "why": "It decides how long resynchronization takes. A pair that was split for a busy weekend needs time before it is protected again.",
      "specs": []
     },
     {
@@ -2899,7 +2899,7 @@
    "strengths": [
     {
      "text": "Continuous database service through planned maintenance.",
-     "detail": "Suspend, upgrade one node, resynchronise, repeat on the other. Mixed releases are allowed in the pair.",
+     "detail": "Suspend, upgrade one node, resynchronize, repeat on the other. Mixed releases are allowed in the pair.",
      "src": [
       "sg248588"
      ],
@@ -2931,7 +2931,7 @@
      "confidence": "verified"
     },
     {
-     "text": "Resynchronisation sends only what changed.",
+     "text": "Resynchronization sends only what changed.",
      "detail": "The surviving node tracks changes row by row.",
      "src": [
       "sg248588"
@@ -2968,7 +2968,7 @@
      "confidence": "verified"
     },
     {
-     "text": "Two full sets of licences and hardware.",
+     "text": "Two full sets of licenses and hardware.",
      "detail": "IBM lists it as N+N licensing, against N+1 for PowerHA and N+0 for full-system copies.",
      "src": [
       "redp5575"
@@ -2977,7 +2977,7 @@
     },
     {
      "text": "Applications can assume they are alone.",
-     "detail": "Reasoned, not from an IBM list: batch schedulers, number generators, data areas used as locks, data queues read by a job on each node and licence keys tied to a serial number need review before active-active use.",
+     "detail": "Reasoned, not from an IBM list: batch schedulers, number generators, data areas used as locks, data queues read by a job on each node and license keys tied to a serial number need review before active-active use.",
      "src": [],
      "confidence": "estimated"
     },
@@ -3429,7 +3429,7 @@
     },
     {
      "text": "Support for 5770-BR1 is already reduced on every release.",
-     "detail": "Usage help and known defects only since 1 October 2025, also on 7.5. The licence does not expire, so clients may keep using it, but a new defect will not be fixed.",
+     "detail": "Usage help and known defects only since 1 October 2025, also on 7.5. The license does not expire, so clients may keep using it, but a new defect will not be fixed.",
      "src": [
       "brms-faq",
       "svc-ext"
@@ -3478,7 +3478,7 @@
       "offsite-backup"
      ],
      "requires": [
-      "5733-ICC licence",
+      "5733-ICC license",
       "Bandwidth sized for the restore, not only the save"
      ],
      "tradeoffs": "All volumes must be downloaded before a restore starts. The automatic path fetches them one at a time.",
@@ -3571,7 +3571,7 @@
      "version": "5770-BR1 on 7.5",
      "status": "extended",
      "highlights": [
-      "Existing non-expiring licences keep working"
+      "Existing non-expiring licenses keep working"
      ],
      "losses": [
       "Usage and known-defect help only since 1 October 2025",
@@ -3709,7 +3709,7 @@
     "confidence": "verified"
    },
    "oneLiner": "A discontinued IBM product that brought browser-based editing, Git and automated builds to RPG and COBOL developers. It must not be proposed.",
-   "explain": "Merlin packaged modern development tools for IBM i programmers: a code editor in the browser, source control with Git, automated build and deployment through Jenkins, and impact analysis supplied by ARCAD. It ran as containers on Red Hat OpenShift, so an IBM i shop needed an OpenShift cluster to use it. That was a large step for clients with a handful of RPG developers. IBM withdrew the product from marketing and from service on 7 October 2025. It is in this catalogue so that nobody proposes it from an old slide, and so that a client who has it can be told plainly where they stand. The goals behind it are still valid and can be reached without it: Git for source, Visual Studio Code with the community extension Code for IBM i or Rational Developer for i as the editor, and any common pipeline tool that can reach IBM i over SSH.",
+   "explain": "Merlin packaged modern development tools for IBM i programmers: a code editor in the browser, source control with Git, automated build and deployment through Jenkins, and impact analysis supplied by ARCAD. It ran as containers on Red Hat OpenShift, so an IBM i shop needed an OpenShift cluster to use it. That was a large step for clients with a handful of RPG developers. IBM withdrew the product from marketing and from service on 7 October 2025. It is in this catalog so that nobody proposes it from an old slide, and so that a client who has it can be told plainly where they stand. The goals behind it are still valid and can be reached without it: Git for source, Visual Studio Code with the community extension Code for IBM i or Rational Developer for i as the editor, and any common pipeline tool that can reach IBM i over SSH.",
    "specs": [
     {
      "group": "Lifecycle",
@@ -3875,8 +3875,8 @@
     ],
     "confidence": "verified"
    },
-   "oneLiner": "Moves an IBM i partition to a new server, data centre or cloud while people keep working, with one short stop at the end.",
-   "explain": "A traditional IBM i move is a weekend: stop everything, save, carry or send the data, restore and hope it is finished by Monday. Migrate While Active turns that round. It creates a copy of the partition at the destination, then follows the changes made on the source and sends them over an ordinary network. The business keeps running for days or weeks while the copy catches up. At cutover the application is stopped, the last changes are sent, and users are pointed at the new system. The technology comes from Db2 Mirror, but it is asynchronous and works over normal TCP/IP, so distance is not a limit. It is not high availability: changes arrive in no particular order, which means the copy is consistent only at the end, after the final synchronisation. It covers the system pool and directories, not independent storage pools. The first copy can be built by partition mirroring without an outage, by an assisted save and restore over the network, by storage replication, or by hand from tape or a FlashCopy.",
+   "oneLiner": "Moves an IBM i partition to a new server, data center or cloud while people keep working, with one short stop at the end.",
+   "explain": "A traditional IBM i move is a weekend: stop everything, save, carry or send the data, restore and hope it is finished by Monday. Migrate While Active turns that round. It creates a copy of the partition at the destination, then follows the changes made on the source and sends them over an ordinary network. The business keeps running for days or weeks while the copy catches up. At cutover the application is stopped, the last changes are sent, and users are pointed at the new system. The technology comes from Db2 Mirror, but it is asynchronous and works over normal TCP/IP, so distance is not a limit. It is not high availability: changes arrive in no particular order, which means the copy is consistent only at the end, after the final synchronization. It covers the system pool and directories, not independent storage pools. The first copy can be built by partition mirroring without an outage, by an assisted save and restore over the network, by storage replication, or by hand from tape or a FlashCopy.",
    "specs": [
     {
      "group": "Requirements",
@@ -3907,7 +3907,7 @@
       "sg248597"
      ],
      "confidence": "verified",
-     "note": "Port 936 carries partition mirroring. Neither it nor the synchronisation traffic is encrypted."
+     "note": "Port 936 carries partition mirroring. Neither it nor the synchronization traffic is encrypted."
     },
     {
      "group": "Recovery",
@@ -3955,7 +3955,7 @@
     {
      "group": "Targets",
      "label": "Destinations",
-     "value": "Another Power server, another data centre, Power Virtual Server, Power for Google Cloud",
+     "value": "Another Power server, another data center, Power Virtual Server, Power for Google Cloud",
      "src": [
       "sg248597",
       "sg248588"
@@ -4003,7 +4003,7 @@
    ],
    "strengths": [
     {
-     "text": "Production runs while the copy is built and synchronised.",
+     "text": "Production runs while the copy is built and synchronized.",
      "detail": "The long part of the move no longer needs a weekend.",
      "src": [
       "sg248597",
@@ -4030,7 +4030,7 @@
      "confidence": "verified"
     },
     {
-     "text": "No third-party replication product or licence on the target.",
+     "text": "No third-party replication product or license on the target.",
      "src": [
       "sg248588",
       "sg248597"
@@ -4041,7 +4041,7 @@
    "limits": [
     {
      "text": "It is not high availability or disaster recovery.",
-     "detail": "The copy is not usable until the final synchronisation completes. If the source is lost half way, there is no consistent copy.",
+     "detail": "The copy is not usable until the final synchronization completes. If the source is lost half way, there is no consistent copy.",
      "src": [
       "sg248597"
      ],
@@ -4049,7 +4049,7 @@
     },
     {
      "text": "The data travels unencrypted.",
-     "detail": "Partition mirroring and the synchronisation stage cannot be secured with TLS. IBM requires a VPN or a dedicated, isolated network. Plan this before any migration to a cloud or another site.",
+     "detail": "Partition mirroring and the synchronization stage cannot be secured with TLS. IBM requires a VPN or a dedicated, isolated network. Plan this before any migration to a cloud or another site.",
      "src": [
       "sg248597"
      ],
@@ -4204,7 +4204,7 @@
    "status": "current",
    "lifecycle": {
     "announced": "2026-11-17",
-    "note": "Date is the press release for release 11. Release 10 shipped in November 2021. Licence keys for 10 are said to work with 11.",
+    "note": "Date is the press release for release 11. Release 10 shipped in November 2021. License keys for 10 are said to work with 11.",
     "src": [
      "mimix11",
      "mimix11-hpc",
@@ -4355,7 +4355,7 @@
      "kind": "other",
      "qty": "1",
      "what": "Procedures for a planned or unplanned role swap, and a virtual test that leaves production running.",
-     "why": "The virtual test lowers the excuse not to practise, but it is not the same as running a business day on the target.",
+     "why": "The virtual test lowers the excuse not to practice, but it is not the same as running a business day on the target.",
      "specs": []
     }
    ],
@@ -4449,7 +4449,7 @@
      "confidence": "reported"
     },
     {
-     "text": "Third-party licence and maintenance on top of IBM i.",
+     "text": "Third-party license and maintenance on top of IBM i.",
      "detail": "The target applies changes all day, and IBM requires permanent entitlement for that work even on a CBU machine. Replication that peaks at four cores needs four permanently licensed cores there.",
      "src": [
       "sg248590"
@@ -4589,7 +4589,7 @@
     "confidence": "reported"
    },
    "oneLiner": "Replication software for IBM i based on remote journaling, sold in two editions and often chosen by small and mid-sized companies.",
-   "explain": "Maxava HA keeps a second IBM i system current by logical replication, in the same family as MIMIX and iCluster. It relies on remote journaling, an IBM i function that sends journal entries straight from one system to another, so the load on production is small and the entries are safe on the target even if the product itself is stopped. Its apply processes then update the copy. It also replicates directories, IBM MQ, document folders and spooled files, and it can feed several targets. Two features are worth asking about. The Simulated Role Swap turns the backup into a pretend production system for testing while real production keeps running. The Command Scripting Function runs a prepared list of commands at failover, which removes improvised typing under pressure. The SMB edition covers the basic needs, and Enterprise+ adds IBM MQ and unlimited apply processes. As with every product of this type, the copy is as good as its rules and audits, and the client must practise the switch.",
+   "explain": "Maxava HA keeps a second IBM i system current by logical replication, in the same family as MIMIX and iCluster. It relies on remote journaling, an IBM i function that sends journal entries straight from one system to another, so the load on production is small and the entries are safe on the target even if the product itself is stopped. Its apply processes then update the copy. It also replicates directories, IBM MQ, document folders and spooled files, and it can feed several targets. Two features are worth asking about. The Simulated Role Swap turns the backup into a pretend production system for testing while real production keeps running. The Command Scripting Function runs a prepared list of commands at failover, which removes improvised typing under pressure. The SMB edition covers the basic needs, and Enterprise+ adds IBM MQ and unlimited apply processes. As with every product of this type, the copy is as good as its rules and audits, and the client must practice the switch.",
    "specs": [
     {
      "group": "Function",
@@ -4934,7 +4934,7 @@
     },
     {
      "id": "ic-sync",
-     "name": "Synchronisation checks",
+     "name": "Synchronization checks",
      "kind": "other",
      "qty": "1",
      "what": "Comparison of source and target, including a priority audit in the web interface.",
@@ -5037,7 +5037,7 @@
      "status": "current",
      "ga": "2026-05-29",
      "highlights": [
-      "Priority audit synchronisation check in the web interface"
+      "Priority audit synchronization check in the web interface"
      ],
      "losses": [],
      "requires": [],
@@ -5097,7 +5097,7 @@
    "ask": [
     "Which release of iCluster is installed, and is it at least 9.4.0 if you plan IBM i 7.6?",
     "Do you switch by group or by whole system?",
-    "What do the synchronisation checks report?"
+    "What do the synchronization checks report?"
    ],
    "machineTypes": [],
    "ports": [],
@@ -5127,7 +5127,7 @@
     ],
     "confidence": "verified"
    },
-   "oneLiner": "Sends IBM i backups to cloud object storage, and brings them back, without extra hardware in the data centre.",
+   "oneLiner": "Sends IBM i backups to cloud object storage, and brings them back, without extra hardware in the data center.",
    "explain": "Cloud Storage Solutions for i is a small product that copies files between IBM i and object storage that speaks the S3 protocol. On its own it moves single files. Its real use is with BRMS: the save goes to virtual tape or optical images on the system's own disk, and ICC then moves those images to the cloud and records where they are. The attraction is an off-site copy with no tape drive, no courier and no second site. The honest part is the return journey. Every volume a restore needs must first be downloaded to local disk. BRMS fetches them one at a time by itself; an operator can start several downloads together beforehand. The time depends on the network and on having enough free disk. For a few libraries this is fine. For a complete rebuild of a system with several terabytes, the arithmetic must be done before the client depends on it. Rebuilding from nothing also needs a way to start the operating system, because cloud volumes cannot be reached until IBM i and the network are running.",
    "specs": [
     {
@@ -5195,7 +5195,7 @@
     {
      "group": "Licensing",
      "label": "Terms",
-     "value": "Licence key required. Subscription including a 90-day term",
+     "value": "License key required. Subscription including a 90-day term",
      "note": "A FlashCopy partition that runs the transfer needs its own key.",
      "src": [
       "icc-page",
@@ -5881,7 +5881,7 @@
      "where": "Object tracking list on the surviving node"
     },
     {
-     "title": "Resynchronise",
+     "title": "Resynchronize",
      "detail": "When the partner is back, only the tracked rows and objects are sent. Then the pair returns to ACTIVE.",
      "where": "Both nodes"
     }
@@ -5900,7 +5900,7 @@
      "confidence": "verified"
     },
     {
-     "label": "Delay per kilometre, one way",
+     "label": "Delay per kilometer, one way",
      "value": 5,
      "unit": "microseconds",
      "src": [
@@ -5952,7 +5952,7 @@
     },
     {
      "text": "If both nodes go down, or lose contact while both keep running, something must decide who continues.",
-     "detail": "After both nodes were down, a third cluster node (the quorum node, optional but strongly advised, no Db2 Mirror licence) tells each one its last state. Without it both start BLOCKED and an administrator must force one to continue. A cluster monitor that asks the HMC helps to tell a dead partner from a broken cable.",
+     "detail": "After both nodes were down, a third cluster node (the quorum node, optional but strongly advised, no Db2 Mirror license) tells each one its last state. Without it both start BLOCKED and an administrator must force one to continue. A cluster monitor that asks the HMC helps to tell a dead partner from a broken cable.",
      "src": [
       "redp5575"
      ],
@@ -5968,7 +5968,7 @@
      "confidence": "verified"
     },
     {
-     "text": "Resynchronising takes time and the pair is unprotected until it ends.",
+     "text": "Resynchronizing takes time and the pair is unprotected until it ends.",
      "src": [
       "redp5575",
       "sg248588"
@@ -6068,7 +6068,7 @@
     },
     {
      "label": "Recovery time, logical replication",
-     "value": "Backlog, synchronisation check and switchover",
+     "value": "Backlog, synchronization check and switchover",
      "src": [
       "sg247994"
      ],
@@ -6172,7 +6172,7 @@
     },
     {
      "text": "The switch has never been tested for a full day.",
-     "detail": "Consulting experience in general, not a cited fact: interfaces, printers, licence keys and scheduled jobs fail in ways that a one-hour test does not show.",
+     "detail": "Consulting experience in general, not a cited fact: interfaces, printers, license keys and scheduled jobs fail in ways that a one-hour test does not show.",
      "src": [],
      "confidence": "estimated"
     },
@@ -6343,7 +6343,7 @@
     },
     {
      "text": "Losing track means a full copy.",
-     "detail": "By arithmetic, a full synchronisation of 5 TB over 100 Mb/s takes more than four days, without protection.",
+     "detail": "By arithmetic, a full synchronization of 5 TB over 100 Mb/s takes more than four days, without protection.",
      "src": [
       "sg248401",
       "sg247994"
@@ -6352,7 +6352,7 @@
     },
     {
      "text": "It uses the partition’s own processor and memory.",
-     "detail": "Asynchronous mode keeps a second copy of changed pages in the *BASE memory pool of production, which can cause paging. During a synchronisation the machine pool on the partition that owns the copy also needs extra memory: 300 MB plus 0.3 MB for each disk unit in the pool.",
+     "detail": "Asynchronous mode keeps a second copy of changed pages in the *BASE memory pool of production, which can cause paging. During a synchronization the machine pool on the partition that owns the copy also needs extra memory: 300 MB plus 0.3 MB for each disk unit in the pool.",
      "src": [
       "sg248401"
      ],
@@ -6758,7 +6758,7 @@
     {
      "title": "Count processors",
      "detail": "IBM i is licensed for the smaller of the activated cores and the sum of what the partitions can use.",
-     "where": "Licence entitlement"
+     "where": "License entitlement"
     },
     {
      "title": "Add users for P05 and P10",
@@ -6766,13 +6766,13 @@
      "where": "User entitlement"
     },
     {
-     "title": "Choose the licence type",
+     "title": "Choose the license type",
      "detail": "Power11 and new small Power10 systems are subscription only. Existing machines keep what they own.",
-     "where": "Subscription or existing non-expiring licence"
+     "where": "Subscription or existing non-expiring license"
     },
     {
      "title": "Plan the backup system",
-     "detail": "A CBU server may borrow licences from production during a switch, but needs at least one permanent licence, and one for every core that replication uses permanently.",
+     "detail": "A CBU server may borrow licenses from production during a switch, but needs at least one permanent license, and one for every core that replication uses permanently.",
      "where": "Capacity backup agreement (CBU)"
     }
    ],
@@ -6819,7 +6819,7 @@
      "confidence": "verified"
     },
     {
-     "label": "Non-expiring licences for new Power10 P05 and P10",
+     "label": "Non-expiring licenses for new Power10 P05 and P10",
      "value": "Ended 7 May 2024",
      "src": [
       "transform-faq"
@@ -6827,7 +6827,7 @@
      "confidence": "verified"
     },
     {
-     "label": "Non-expiring licences for new Power10 P20 and P30",
+     "label": "Non-expiring licenses for new Power10 P20 and P30",
      "value": "Ended 1 January 2026",
      "src": [
       "transform-faq",
@@ -6845,7 +6845,7 @@
      "confidence": "verified"
     },
     {
-     "label": "Conversion of an existing licence",
+     "label": "Conversion of an existing license",
      "value": "Needs active maintenance and a term of 3 to 5 years",
      "src": [
       "transform-faq"
@@ -6853,7 +6853,7 @@
      "confidence": "verified"
     },
     {
-     "label": "Permanent IBM i licences on a CBU server",
+     "label": "Permanent IBM i licenses on a CBU server",
      "value": "At least 1, plus all permanent workload",
      "src": [
       "sg248590"
@@ -6889,7 +6889,7 @@
      "confidence": "estimated"
     },
     {
-     "text": "Subscription and non-expiring licences of one product cannot be mixed on one serial number.",
+     "text": "Subscription and non-expiring licenses of one product cannot be mixed on one serial number.",
      "src": [
       "transform-faq"
      ],
@@ -6897,7 +6897,7 @@
     },
     {
      "text": "Subscriptions end.",
-     "detail": "When the term ends the right to use the software ends. Licence keys run 14 days longer, and warnings start 14 days before they expire. After the base key has expired, the next IPL stops until a valid key is installed, so a forgotten renewal can turn a planned restart into an outage. Put the renewal date in the client’s plan.",
+     "detail": "When the term ends the right to use the software ends. License keys run 14 days longer, and warnings start 14 days before they expire. After the base key has expired, the next IPL stops until a valid key is installed, so a forgotten renewal can turn a planned restart into an outage. Put the renewal date in the client’s plan.",
      "src": [
       "transform-faq"
      ],
@@ -6935,8 +6935,8 @@
      "truth": "The tier follows the model and processor feature, not the number of cores activated or used."
     },
     {
-     "myth": "Our perpetual licence moves to Power11.",
-     "truth": "New Power11 systems use subscription licences. The exception is a serial-number-preserving upgrade from E1080 to E1180."
+     "myth": "Our perpetual license moves to Power11.",
+     "truth": "New Power11 systems use subscription licenses. The exception is a serial-number-preserving upgrade from E1080 to E1180."
     }
    ],
    "products": [
@@ -7352,7 +7352,7 @@
      "confidence": "verified"
     },
     {
-     "label": "Extra licence",
+     "label": "Extra license",
      "value": "None",
      "src": [
       "cmp75-76"

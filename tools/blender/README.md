@@ -4,7 +4,7 @@ Python that builds every 3D machine in the app. The output is `public/models/<ke
 `public/models/manifest.json` (sizes, parts, ports) and `public/textures/<key>-front.webp` and `-rear.webp`.
 
 Shapes come from published dimensions and service documents. They carry no manufacturer logos, artwork or brand text.
-IBM machines, other vendors' machines and network equipment are told apart by proportion, finish and the colour of the
+IBM machines, other vendors' machines and network equipment are told apart by proportion, finish and the color of the
 parts a technician touches.
 
 ## Install
@@ -49,7 +49,7 @@ front or rear, or two faces in the same plane, which flicker on screen.
 
 ## Conventions
 
-- Metres. The origin is the middle of the bottom front edge. X is to the right when facing the front, Y is up, the front
+- Meters. The origin is the middle of the bottom front edge. X is to the right when facing the front, Y is up, the front
   faces +Z and the body runs towards -Z.
 - The model fills the size in `model-specs.json` exactly. Handles and connectors are inside that size.
 - Mounting ears sit 18 to 20 mm behind the front, so machines line up on the rack's rails.

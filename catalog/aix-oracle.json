@@ -1061,7 +1061,7 @@
           "group": "Editions",
           "label": "Standard Edition",
           "value": "5765-G98 and related, or subscription 5765-2B1",
-          "note": "Subscription terms are one or three years and can move between servers. A perpetual licence is tied to a serial number.",
+          "note": "Subscription terms are one or three years and can move between servers. A perpetual license is tied to a serial number.",
           "src": [
             "life-csv"
           ],
@@ -1123,7 +1123,7 @@
           "kind": "other",
           "qty": "built in",
           "what": "Groups disks into volume groups, cuts them into logical volumes, and keeps one, two or three copies.",
-          "why": "Mirroring across two arrays gives storage redundancy with no replication licence. It is also the base for GLVM.",
+          "why": "Mirroring across two arrays gives storage redundancy with no replication license. It is also the base for GLVM.",
           "specs": []
         },
         {
@@ -1177,7 +1177,7 @@
         },
         {
           "text": "One release covers four processor generations.",
-          "detail": "AIX 7.3 TL5 is listed for Power8 through Power11, so a client can standardise on one level before a hardware refresh and move partitions afterwards.",
+          "detail": "AIX 7.3 TL5 is listed for Power8 through Power11, so a client can standardize on one level before a hardware refresh and move partitions afterwards.",
           "src": [
             "aix-maps",
             "aix-ds22"
@@ -2328,7 +2328,7 @@
           "group": "Editions and replication",
           "label": "Licensing",
           "value": "Per active core, whole cores, standby node needs one core",
-          "note": "9.4 cores counts as 10. If both nodes run production, both are licensed in full. The one-core standby applies on premises, not in a public cloud. Perpetual licences cannot be moved to a cloud.",
+          "note": "9.4 cores counts as 10. If both nodes run production, both are licensed in full. The one-core standby applies on premises, not in a public cloud. Perpetual licenses cannot be moved to a cloud.",
           "src": [
             "rb-pha",
             "rb-p11so",
@@ -2519,8 +2519,8 @@
           "confidence": "verified"
         },
         {
-          "text": "In Power Virtual Server a licence bought outright cannot be used, and the one-core standby rule does not apply.",
-          "detail": "A cloud node needs a fixed-term licence. IBM requires AIX and PowerHA there to be licensed for the capacity that is wanted after a failover, because extra cores are not certain to be free at that moment. A smaller recovery size is allowed.",
+          "text": "In Power Virtual Server a license bought outright cannot be used, and the one-core standby rule does not apply.",
+          "detail": "A cloud node needs a fixed-term license. IBM requires AIX and PowerHA there to be licensed for the capacity that is wanted after a failover, because extra cores are not certain to be free at that moment. A smaller recovery size is allowed.",
           "src": [
             "rb-pha",
             "rb-hadr"
@@ -2818,7 +2818,7 @@
         {
           "with": "ibm-power-virtual-server",
           "support": "supported",
-          "note": "Only host-based replication (GLVM) into or inside the cloud, when REDP-5663 was written in 2022. Needs a fixed-term licence, and the cloud node is licensed for the full recovery capacity.",
+          "note": "Only host-based replication (GLVM) into or inside the cloud, when REDP-5663 was written in 2022. Needs a fixed-term license, and the cloud node is licensed for the full recovery capacity.",
           "src": [
             "pha-ds",
             "rb-hadr"
@@ -3213,7 +3213,7 @@
         },
         {
           "text": "Partitions with physical adapters are not covered.",
-          "detail": "Older LPARs that own a tape or network adapter have to be virtualised first.",
+          "detail": "Older LPARs that own a tape or network adapter have to be virtualized first.",
           "src": [
             "rb-vmrm"
           ],
@@ -3255,7 +3255,7 @@
         },
         {
           "text": "Oracle licensing has to be settled before Oracle partitions are included.",
-          "detail": "Planned moves use Live Partition Mobility, and Oracle's policy then asks for licences on all cores of source and destination servers. Restarts after a failure use a different PowerVM function, Simplified Remote Restart, which the policy does not name. Mobility can be switched off from version 1.6. Get Oracle's position in writing.",
+          "detail": "Planned moves use Live Partition Mobility, and Oracle's policy then asks for licenses on all cores of source and destination servers. Restarts after a failure use a different PowerVM function, Simplified Remote Restart, which the policy does not name. Mobility can be switched off from version 1.6. Get Oracle's position in writing.",
           "src": [
             "ora-part",
             "rb-vmrm",
@@ -3674,7 +3674,7 @@
           "group": "Licensing",
           "label": "What is counted",
           "value": "Processor cores of the protected partitions only",
-          "note": "No operating system or product licences for idle capacity at the recovery site. Database licences follow the database vendor, see Oracle.",
+          "note": "No operating system or product licenses for idle capacity at the recovery site. Database licenses follow the database vendor, see Oracle.",
           "src": [
             "rb-p11so",
             "rb-hadr"
@@ -3830,8 +3830,8 @@
           "confidence": "verified"
         },
         {
-          "text": "Oracle software at the recovery site needs its own licences once it is installed or running there.",
-          "detail": "Oracle's policy for standby and mirrored copies requires licences for all installed or running programs, with the same metric as production. Only limited backup testing is exempt.",
+          "text": "Oracle software at the recovery site needs its own licenses once it is installed or running there.",
+          "detail": "Oracle's policy for standby and mirrored copies requires licenses for all installed or running programs, with the same metric as production. Only limited backup testing is exempt.",
           "src": [
             "ora-dr"
           ],
@@ -3920,7 +3920,7 @@
           "highlights": [],
           "losses": [],
           "requires": [],
-          "note": "IBM lists 1.10 of the DR version only as a subscription (5765-RD2). The DR licence bought outright (5765-DRG) ends with 1.9, which was withdrawn from sale on 17 July 2026 and is supported to 30 September 2028.",
+          "note": "IBM lists 1.10 of the DR version only as a subscription (5765-RD2). The DR license bought outright (5765-DRG) ends with 1.9, which was withdrawn from sale on 17 July 2026 and is supported to 30 September 2028.",
           "src": [
             "life-csv"
           ],
@@ -4079,7 +4079,7 @@
         {
           "with": "oracle-database",
           "support": "limited",
-          "note": "Works technically. Licences are needed at the recovery site, and Data Guard gives a checked copy instead of a crash image.",
+          "note": "Works technically. Licenses are needed at the recovery site, and Data Guard gives a checked copy instead of a crash image.",
           "src": [
             "ora-dr",
             "ora-part"
@@ -4661,8 +4661,8 @@
         ],
         "confidence": "verified"
       },
-      "oneLiner": "The commercial database most often found on AIX. Its licences are counted by processor core, so server design and licence position are one decision.",
-      "explain": "An Oracle database is a set of files plus an instance, the memory and processes that work on them. When a user changes a row, the change is made in memory and described in the redo log. At commit, Oracle waits only until the redo record is on disk; the data files are written later. That one small write decides how fast transactions finish, which is why log latency matters more than bandwidth. The same redo stream drives recovery after a crash, copies to a standby database (Data Guard) and backups. On Power the database runs in an AIX or Linux partition. Oracle counts licences by processor core, multiplied by a factor per processor type: 1.0 for Power, 0.5 for common x86 chips. It accepts a hard-limited AIX partition as the boundary to count, but not one that can move between servers with Live Partition Mobility. So the number of cores, the processor mode of the partition and the mobility settings all have licence consequences.",
+      "oneLiner": "The commercial database most often found on AIX. Its licenses are counted by processor core, so server design and license position are one decision.",
+      "explain": "An Oracle database is a set of files plus an instance, the memory and processes that work on them. When a user changes a row, the change is made in memory and described in the redo log. At commit, Oracle waits only until the redo record is on disk; the data files are written later. That one small write decides how fast transactions finish, which is why log latency matters more than bandwidth. The same redo stream drives recovery after a crash, copies to a standby database (Data Guard) and backups. On Power the database runs in an AIX or Linux partition. Oracle counts licenses by processor core, multiplied by a factor per processor type: 1.0 for Power, 0.5 for common x86 chips. It accepts a hard-limited AIX partition as the boundary to count, but not one that can move between servers with Live Partition Mobility. So the number of cores, the processor mode of the partition and the mobility settings all have license consequences.",
       "specs": [
         {
           "group": "Support dates",
@@ -4710,7 +4710,7 @@
           "group": "Licensing by core (no prices)",
           "label": "Core factor, Power6 to Power10",
           "value": 1.0,
-          "note": "Each physical core counts as one processor licence.",
+          "note": "Each physical core counts as one processor license.",
           "src": [
             "ora-cf"
           ],
@@ -4720,7 +4720,7 @@
           "group": "Licensing by core (no prices)",
           "label": "Core factor, Intel Xeon and AMD EPYC",
           "value": 0.5,
-          "note": "A Power core therefore has to do the work of two x86 cores to break even on licences.",
+          "note": "A Power core therefore has to do the work of two x86 cores to break even on licenses.",
           "src": [
             "ora-cf"
           ],
@@ -4738,7 +4738,7 @@
         },
         {
           "group": "Licensing by core (no prices)",
-          "label": "Partition as a licence boundary",
+          "label": "Partition as a license boundary",
           "value": "LPAR accepted; shared-processor partitions only if capped",
           "note": "An uncapped partition, or AIX Workload Manager, does not limit the count. An IBM Redbook treats a capped shared processor pool the same way; Oracle's document does not name pools.",
           "src": [
@@ -4759,7 +4759,7 @@
         },
         {
           "group": "Licensing by core (no prices)",
-          "label": "Failover without extra licences",
+          "label": "Failover without extra licenses",
           "value": "10 separate 24-hour periods a year on one spare node",
           "note": "Only within a cluster that shares one disk array in a single data center. Planned maintenance counts.",
           "src": [
@@ -4792,7 +4792,7 @@
         {
           "group": "Licensing by core (no prices)",
           "label": "Worked example: 8 capped cores in a 24-core server",
-          "value": "8 licences without mobility, 48 with mobility to a twin server",
+          "value": "8 licenses without mobility, 48 with mobility to a twin server",
           "note": "Our arithmetic from the published policy: 8 x 1.0, against 2 x 24 x 1.0. Confirm with Oracle in writing.",
           "src": [
             "ora-part",
@@ -4890,7 +4890,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Oracle recognises capped AIX partitions as a licence boundary.",
+          "text": "Oracle recognizes capped AIX partitions as a license boundary.",
           "detail": "A client licenses the cores in the partition and not the server. The same document lists VMware as soft partitioning, which does not limit the count.",
           "src": [
             "ora-part"
@@ -4907,8 +4907,8 @@
           "confidence": "verified"
         },
         {
-          "text": "A core reduction at hardware refresh can reduce the licences needed.",
-          "detail": "Because each Power core counts as one licence, moving from 24 to 16 cores frees 8 licences. Whether that lowers the bill depends on the contract.",
+          "text": "A core reduction at hardware refresh can reduce the licenses needed.",
+          "detail": "Because each Power core counts as one license, moving from 24 to 16 cores frees 8 licenses. Whether that lowers the bill depends on the contract.",
           "src": [
             "ibm-ora-p11",
             "ora-cf"
@@ -4934,7 +4934,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Live Partition Mobility widens the licence count to whole servers.",
+          "text": "Live Partition Mobility widens the license count to whole servers.",
           "detail": "It applies to planned moves by tools that use it, such as VM Recovery Manager. One move to a new server is enough. Dedicated servers for Oracle, or mobility disabled for those partitions, are the usual answers.",
           "src": [
             "ora-part",
@@ -4960,7 +4960,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Uncapped partitions and pay-per-use processor pools do not reduce the licence count.",
+          "text": "Uncapped partitions and pay-per-use processor pools do not reduce the license count.",
           "detail": "A capped partition is needed. Oracle gives no special terms for pay-per-use hardware.",
           "src": [
             "ora-part",
@@ -4969,7 +4969,7 @@
           "confidence": "verified"
         },
         {
-          "text": "A disaster recovery copy needs licences as soon as the software is installed or running.",
+          "text": "A disaster recovery copy needs licenses as soon as the software is installed or running.",
           "detail": "Clients often budget the hardware for the second site and miss this.",
           "src": [
             "ora-dr"
@@ -4998,7 +4998,7 @@
           ],
           "requires": [
             "Enterprise Edition",
-            "Licences for the standby",
+            "Licenses for the standby",
             "A network with enough bandwidth for peak redo"
           ],
           "tradeoffs": "Synchronous mode adds the round trip to each commit.",
@@ -5017,7 +5017,7 @@
             "logical-replication"
           ],
           "requires": [
-            "Separate licence on the primary and on each standby that uses it"
+            "Separate license on the primary and on each standby that uses it"
           ],
           "tradeoffs": "Opening a pluggable database on the standby for reads needs this option, even by mistake, and an audit can find it. Opening only the container root does not.",
           "src": [
@@ -5036,7 +5036,7 @@
             "local-ha"
           ],
           "requires": [
-            "Separate licence on every node",
+            "Separate license on every node",
             "Shared storage and a private network",
             "Two or more servers"
           ],
@@ -5056,7 +5056,7 @@
             "local-ha"
           ],
           "requires": [
-            "Enterprise Edition and a separate licence",
+            "Enterprise Edition and a separate license",
             "Shared storage and Oracle Grid Infrastructure"
           ],
           "tradeoffs": "After a failure the database starts cold on the other server. Ask Oracle how the second node is counted.",
@@ -5234,7 +5234,7 @@
         {
           "with": "ibm-powervm",
           "support": "supported",
-          "note": "Capped partitions limit the licence count. Mobility removes that limit.",
+          "note": "Capped partitions limit the license count. Mobility removes that limit.",
           "src": [
             "ora-part",
             "rb-ora"
@@ -5265,7 +5265,7 @@
         {
           "with": "ibm-vmrm-ha",
           "support": "limited",
-          "note": "Works technically. Planned moves use mobility, which Oracle counts; its policy does not name the restart function. Settle the licence question first.",
+          "note": "Works technically. Planned moves use mobility, which Oracle counts; its policy does not name the restart function. Settle the license question first.",
           "src": [
             "ora-part",
             "rb-vmrm"
@@ -5302,7 +5302,7 @@
       ],
       "capabilities": [],
       "ask": [
-        "How many Oracle processor licences do you own, for which edition and options, and on how many cores is Oracle installed today?",
+        "How many Oracle processor licenses do you own, for which edition and options, and on how many cores is Oracle installed today?",
         "Can any Oracle partition move to another server? Has anyone checked that against your contract?",
         "Which releases are in use? Anything older than 19c gets no new fixes.",
         "Is the standby database open for reporting? That needs the Active Data Guard option.",
@@ -5385,7 +5385,7 @@
           "group": "Support dates",
           "label": "Versions 9.7, 10.1 and 10.5",
           "value": "No support of any kind since 30 April 2025",
-          "note": "The continuing support programme has ended as well.",
+          "note": "The continuing support program has ended as well.",
           "src": [
             "db2-eos"
           ],
@@ -5626,8 +5626,8 @@
           "confidence": "verified"
         },
         {
-          "text": "pureScale is a specialised cluster.",
-          "detail": "Advanced edition, shared disks, a dedicated low latency network, two coordinating servers and its own list of supported virtualisation.",
+          "text": "pureScale is a specialized cluster.",
+          "detail": "Advanced edition, shared disks, a dedicated low latency network, two coordinating servers and its own list of supported virtualization.",
           "src": [
             "rb-pscale",
             "db2-sys"
@@ -5848,7 +5848,7 @@
         {
           "with": "ibm-powervm",
           "support": "supported",
-          "note": "Any virtualisation for ordinary Db2. pureScale has its own list.",
+          "note": "Any virtualization for ordinary Db2. pureScale has its own list.",
           "src": [
             "db2-sys"
           ],
@@ -6037,7 +6037,7 @@
           "name": "Network shared disks",
           "kind": "drive",
           "qty": "all volumes",
-          "what": "SAN volumes given a cluster-wide name so every server recognises them.",
+          "what": "SAN volumes given a cluster-wide name so every server recognizes them.",
           "why": "AIX shows them without a volume group. Label them, or someone may reuse one.",
           "specs": []
         },
@@ -6175,7 +6175,7 @@
         },
         {
           "text": "It needs its own skills.",
-          "detail": "Commands, quorum and disk handling differ from normal AIX administration. Judgement, not a sourced statement.",
+          "detail": "Commands, quorum and disk handling differ from normal AIX administration. Judgment, not a sourced statement.",
           "src": [],
           "confidence": "estimated"
         }
@@ -6208,7 +6208,7 @@
             "async-replication"
           ],
           "requires": [
-            "Linux servers and licences"
+            "Linux servers and licenses"
           ],
           "tradeoffs": "Mixed clusters have more levels to keep in step.",
           "productId": "ibm-storage-scale",
@@ -6891,7 +6891,7 @@
           "confidence": "verified"
         },
         {
-          "label": "Standby licence",
+          "label": "Standby license",
           "value": "One core",
           "note": "On premises, when the standby runs nothing else. IBM example: a four-core cluster needs five. In a public cloud the standby is licensed for its full recovery capacity.",
           "src": [
@@ -6937,7 +6937,7 @@
         },
         {
           "text": "Asking for a cluster where nobody will maintain it.",
-          "detail": "If the business accepts 15 to 30 minutes and the staff is small, a tested restart-based product is safer than an untested cluster. Judgement.",
+          "detail": "If the business accepts 15 to 30 minutes and the staff is small, a tested restart-based product is safer than an untested cluster. Judgment.",
           "src": [],
           "confidence": "estimated"
         }
@@ -6980,7 +6980,7 @@
       "domain": "storage",
       "oneLiner": "AIX treats a disk at the other site as if it were local and mirrors to it, so two sites stay in step with any storage and an ordinary IP link.",
       "analogy": "You keep a diary and an assistant in another city keeps the second copy. In synchronous mode you read each line down the phone and wait for \"got it\" before you write the next: the copies never differ, and you write as slowly as the phone answers. In asynchronous mode you drop carbon copies into a box and the assistant collects them: you write at full speed, and if your house burns down, whatever was still in the box is lost.",
-      "why": "Storage replication usually needs two arrays from the same family and a licence. Clients with mixed arrays, or with a second site in a cloud, need a copy made by the server. GLVM uses the mirroring AIX already has.",
+      "why": "Storage replication usually needs two arrays from the same family and a license. Clients with mixed arrays, or with a second site in a cloud, need a copy made by the server. GLVM uses the mirroring AIX already has.",
       "steps": [
         {
           "title": "Publish the remote disk",
@@ -7255,7 +7255,7 @@
           "confidence": "verified"
         },
         {
-          "label": "Licences for the target server",
+          "label": "Licenses for the target server",
           "value": "None for IBM system software",
           "note": "PowerHA needs one core per standby. Oracle and other vendors apply their own rules.",
           "src": [
@@ -7365,7 +7365,7 @@
           "truth": "The steps are automated, but the IBM datasheet describes them as started by an administrator. Plan for a person who may decide at any hour."
         },
         {
-          "myth": "\"The target server needs no software licences.\"",
+          "myth": "\"The target server needs no software licenses.\"",
           "truth": "True for AIX and for VM Recovery Manager itself, which count the protected partitions. Oracle and other vendors that license by core apply their own rules to servers a partition can move to."
         }
       ],
@@ -7497,7 +7497,7 @@
           "confidence": "verified"
         },
         {
-          "label": "Licences for the standby",
+          "label": "Licenses for the standby",
           "value": "All cores where Oracle is installed or running",
           "src": [
             "ora-dr"
@@ -7517,7 +7517,7 @@
         },
         {
           "text": "Opening the standby to run a report.",
-          "detail": "Opening a pluggable database for reads while redo is applied needs the Active Data Guard option, on the primary as well. The database does not stop anyone who has no licence.",
+          "detail": "Opening a pluggable database for reads while redo is applied needs the Active Data Guard option, on the primary as well. The database does not stop anyone who has no license.",
           "src": [
             "ora-adg",
             "ora-lic"
@@ -7541,8 +7541,8 @@
           "confidence": "estimated"
         },
         {
-          "text": "Never practising the switchover.",
-          "detail": "It is a planned operation without data loss, so it can be done twice a year. Judgement.",
+          "text": "Never practicing the switchover.",
+          "detail": "It is a planned operation without data loss, so it can be done twice a year. Judgment.",
           "src": [],
           "confidence": "estimated"
         }
@@ -7554,7 +7554,7 @@
         },
         {
           "myth": "\"The standby is free because it is idle.\"",
-          "truth": "Oracle asks for licences wherever its software is installed or running, except for narrow test and failover rules."
+          "truth": "Oracle asks for licenses wherever its software is installed or running, except for narrow test and failover rules."
         },
         {
           "myth": "\"Data Guard protects against a deleted table.\"",
@@ -7715,7 +7715,7 @@
         },
         {
           "text": "Live Partition Mobility for RAC nodes.",
-          "detail": "Possible technically; the licence count goes to all cores of both servers.",
+          "detail": "Possible technically; the license count goes to all cores of both servers.",
           "src": [
             "ora-part"
           ],
@@ -7886,7 +7886,7 @@
         },
         {
           "text": "An image that has never been restored.",
-          "detail": "Test into a spare partition twice a year. Judgement.",
+          "detail": "Test into a spare partition twice a year. Judgment.",
           "src": [],
           "confidence": "estimated"
         },
@@ -7942,7 +7942,7 @@
     "For VM Recovery Manager, the limit of 12 servers and the detection times come from a 2019 Redbook on version 1.3. The 24 Virtual I/O Servers and 4 host groups were still the same in May 2022. Version 1.10 may allow more.",
     "The list of arrays VM Recovery Manager DR can drive is from May 2022. Newer models and FlashSystem policy-based replication need confirmation. A 2026 IBM blog mentions policy-based replication without versions.",
     "The AIX level for a Db2 server is published only in an interactive IBM report that could not be read. A search summary shows AIX 7.3 TL2 for client parts of 12.1.5. Whether AIX 7.2 is still accepted by 12.1 was not confirmed.",
-    "Db2 HADR and pureScale details are taken from Redbooks written for version 10.1 in 2012. The mechanism is unchanged as far as known, but limits, adapters and licence rules for the standby should be checked for the version in use.",
+    "Db2 HADR and pureScale details are taken from Redbooks written for version 10.1 in 2012. The mechanism is unchanged as far as known, but limits, adapters and license rules for the standby should be checked for the version in use.",
     "That Db2 12.1 keeps Tivoli System Automation for HADR takeover on AIX follows from an IBM page that limits the change to Linux and from search summaries. No page read says it for AIX in so many words.",
     "Oracle's core factor table of 28 January 2026 does not name Power11. The factor 1.0 used here follows from its general line for other multicore chips.",
     "The date for Oracle AI Database 26ai on AIX, calendar year 2027, is from an Oracle employee's blog seen through a search result. Oracle's schedule had shown 2026 a year earlier, so it can move again. The schedule itself (My Oracle Support note 742060.1) needs a login.",

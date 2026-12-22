@@ -345,7 +345,7 @@ describe('item 23: backing up a virtual machine', () => {
 })
 
 describe('item 24: a switch is described as what it is', () => {
-  it('uses network words for a network switch on dark fibre, and SAN words for a SAN switch on a carrier link', () => {
+  it('uses network words for a network switch on dark fiber, and SAN words for a SAN switch on a carrier link', () => {
     const e = plant({
       parts: [{ id: 'prod', on: 'one', osId: 'ibm-i', storage: disk }, { id: 'drprod', on: 'far', osId: 'ibm-i', purpose: 'dr' }],
       protections: [{ id: 'mx', name: 'MIMIX', kind: 'logical-replication', scope: { partitionIds: ['prod'] }, fromDeviceId: 'one', toDeviceId: 'far', rpoMin: 1 }],

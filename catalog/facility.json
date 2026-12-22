@@ -1076,7 +1076,7 @@
         "AR3100B2"
       ],
       "oneLiner": "The steel cabinet that holds servers, storage and switches, keeps their air moving in one direction and carries their weight to the floor.",
-      "explain": "A rack is a frame with two pairs of vertical rails. The rails are drilled in a repeating pattern set by the EIA-310 standard, so equipment from any vendor bolts into the same holes. The 19 inches in \"19-inch rack\" is the width of the equipment front panel; the opening between the rails is about 450 mm (17.7 in). Height is counted in rack units (U): 1U is 44.45 mm, so a 42U rack has 42 of those slots. Cold air enters through the perforated front door, passes through the equipment and leaves through the perforated rear door. Servers need enough depth for the chassis, the cable arms and the power strips down the rear. Two load numbers matter. The static rating is what the rack holds standing on its levelling feet. The dynamic rating is what it holds while rolling on casters, and it is much lower, which is why a fully populated rack is not simply wheeled across a room. Empty slots need blanking panels, or hot exhaust loops back round to the front. Dimensions here are for the APC NetShelter SX AR3100, a widely sold example. IBM ships its own rack, the 7965-S42.",
+      "explain": "A rack is a frame with two pairs of vertical rails. The rails are drilled in a repeating pattern set by the EIA-310 standard, so equipment from any vendor bolts into the same holes. The 19 inches in \"19-inch rack\" is the width of the equipment front panel; the opening between the rails is about 450 mm (17.7 in). Height is counted in rack units (U): 1U is 44.45 mm, so a 42U rack has 42 of those slots. Cold air enters through the perforated front door, passes through the equipment and leaves through the perforated rear door. Servers need enough depth for the chassis, the cable arms and the power strips down the rear. Two load numbers matter. The static rating is what the rack holds standing on its leveling feet. The dynamic rating is what it holds while rolling on casters, and it is much lower, which is why a fully populated rack is not simply wheeled across a room. Empty slots need blanking panels, or hot exhaust loops back round to the front. Dimensions here are for the APC NetShelter SX AR3100, a widely sold example. IBM ships its own rack, the 7965-S42.",
       "physical": {
         "rackUnits": 42,
         "floorStanding": true,
@@ -1104,7 +1104,7 @@
         },
         {
           "group": "Capacity",
-          "label": "Static load, standing on levelling feet",
+          "label": "Static load, standing on leveling feet",
           "value": "about 1,700 kg (3,750 lb)",
           "src": [
             "s-ar3100"
@@ -1147,7 +1147,7 @@
         },
         {
           "group": "Geometry",
-          "label": "Mounting hole centres, left to right",
+          "label": "Mounting hole centers, left to right",
           "value": 465.1,
           "src": [
             "s-eia310",
@@ -1259,7 +1259,7 @@
         },
         {
           "id": "feet",
-          "name": "Levelling feet and casters",
+          "name": "Leveling feet and casters",
           "kind": "chassis",
           "qty": "4 of each",
           "what": "Casters move the rack. Feet are wound down to take the weight once it is in place.",
@@ -1762,7 +1762,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Three-phase strips are only at full rating when load is spread evenly across the phases. Plugging everything into neighbouring outlets can trip one phase early.",
+          "text": "Three-phase strips are only at full rating when load is spread evenly across the phases. Plugging everything into neighboring outlets can trip one phase early.",
           "src": [],
           "confidence": "estimated",
           "detail": "Follows from how three-phase circuits work: each phase has its own breaker limit."
@@ -1934,7 +1934,7 @@
             "s-se-battery"
           ],
           "confidence": "reported",
-          "note": "Schneider bases its figure on accelerated ageing tests, not field history. Design life of 10 to 15 years is sometimes quoted and is not the same thing."
+          "note": "Schneider bases its figure on accelerated aging tests, not field history. Design life of 10 to 15 years is sometimes quoted and is not the same thing."
         },
         {
           "group": "Battery",
@@ -2297,7 +2297,7 @@
           "kind": "other",
           "qty": "Optional",
           "what": "Add moisture or heat to hold humidity in range.",
-          "why": "Neighbouring units set to different targets fight each other, one drying while the next humidifies.",
+          "why": "Neighboring units set to different targets fight each other, one drying while the next humidifies.",
           "specs": []
         },
         {
@@ -2442,7 +2442,7 @@
         "row cooling"
       ],
       "oneLiner": "A cooler half the width of a rack that stands between server racks, takes in their hot exhaust and returns cold air to the front.",
-      "explain": "Instead of cooling the whole room from its edges, an in-row unit stands in the line of racks. It draws hot air directly from the hot aisle behind it, passes the air through a cooling coil and blows it out of the front into the cold aisle. The air travels a metre or two rather than across the room, so little is lost to mixing and less fan energy is needed. Fans speed up and slow down with the temperature at the rack inlet, so the cooling follows the load. The chilled-water version needs pipes to each unit. The refrigerant version needs lines to a condenser outside. Units are spread along the row so that if one stops, its neighbours cover for it. It works best with the hot aisle closed off by doors and a ceiling. The figures are for the Schneider InRow RC ACRC301S, which matches the height of a 42U rack.",
+      "explain": "Instead of cooling the whole room from its edges, an in-row unit stands in the line of racks. It draws hot air directly from the hot aisle behind it, passes the air through a cooling coil and blows it out of the front into the cold aisle. The air travels a meter or two rather than across the room, so little is lost to mixing and less fan energy is needed. Fans speed up and slow down with the temperature at the rack inlet, so the cooling follows the load. The chilled-water version needs pipes to each unit. The refrigerant version needs lines to a condenser outside. Units are spread along the row so that if one stops, its neighbors cover for it. It works best with the hot aisle closed off by doors and a ceiling. The figures are for the Schneider InRow RC ACRC301S, which matches the height of a 42U rack.",
       "physical": {
         "floorStanding": true,
         "widthMm": 300,
@@ -2478,7 +2478,7 @@
             "s-inrow-dx"
           ],
           "confidence": "reported",
-          "note": "160 kg. An older Schneider catalogue lists 10 kW for 300 mm refrigerant units, so check the exact part number."
+          "note": "160 kg. An older Schneider catalog lists 10 kW for 300 mm refrigerant units, so check the exact part number."
         },
         {
           "group": "Airflow",
@@ -2598,7 +2598,7 @@
           "detail": "Reasoned from the design."
         },
         {
-          "text": "The headline capacity assumes favourable water and air temperatures. At warmer water it delivers less.",
+          "text": "The headline capacity assumes favorable water and air temperatures. At warmer water it delivers less.",
           "src": [
             "s-inrow-guide"
           ],
@@ -2749,7 +2749,7 @@
           "name": "Finned water coil",
           "kind": "cooling",
           "qty": "1",
-          "what": "Copper or aluminium coil filling the door.",
+          "what": "Copper or aluminum coil filling the door.",
           "why": "More rows of coil remove more heat and also resist airflow more.",
           "specs": []
         },
@@ -2907,7 +2907,7 @@
         "depthMm": 4930,
         "weightKg": 5071,
         "airflow": "Radiator air drawn through the enclosure and out of one end",
-        "note": "Cat C15 enclosed package; depth is the long side. Fuel is extra: about 0.85 kg per litre. For scale, a 1,750 kW Cat 3516 without enclosure is up to 5,953 x 2,286 x 2,410 mm and 13,080 kg dry.",
+        "note": "Cat C15 enclosed package; depth is the long side. Fuel is extra: about 0.85 kg per liter. For scale, a 1,750 kW Cat 3516 without enclosure is up to 5,953 x 2,286 x 2,410 mm and 13,080 kg dry.",
         "src": [
           "s-cat-enc"
         ],
@@ -3077,7 +3077,7 @@
           "kind": "chassis",
           "qty": "1",
           "what": "Weatherproof, insulated housing.",
-          "why": "Decides whether the neighbours and the planning office will accept it.",
+          "why": "Decides whether the neighbors and the planning office will accept it.",
           "specs": []
         }
       ],
@@ -3401,7 +3401,7 @@
         {
           "group": "Load",
           "label": "Maximum load, supported every 1.5 m",
-          "value": "132 lb per foot (196 kg per metre)",
+          "value": "132 lb per foot (196 kg per meter)",
           "src": [
             "s-cpi-rwy"
           ],
@@ -3415,7 +3415,7 @@
             "s-cpi-712"
           ],
           "confidence": "estimated",
-          "note": "The product page lists a shipping weight of 8.9 lb (4.04 kg) and the catalogue lists 22 with no unit, which would be 10 kg if pounds. The higher figure is more likely for a steel ladder this long."
+          "note": "The product page lists a shipping weight of 8.9 lb (4.04 kg) and the catalog lists 22 with no unit, which would be 10 kg if pounds. The higher figure is more likely for a steel ladder this long."
         },
         {
           "group": "Load",
@@ -3486,7 +3486,7 @@
       ],
       "strengths": [
         {
-          "text": "Holds about 196 kg per metre when supported every 1.5 m, far more than normal cable bundles weigh.",
+          "text": "Holds about 196 kg per meter when supported every 1.5 m, far more than normal cable bundles weigh.",
           "src": [
             "s-cpi-rwy"
           ],
@@ -3655,7 +3655,7 @@
           "kind": "chassis",
           "qty": "1",
           "what": "Sliding tray that holds the cassettes.",
-          "why": "A tray that slides out lets one cord be changed without disturbing its neighbours.",
+          "why": "A tray that slides out lets one cord be changed without disturbing its neighbors.",
           "specs": []
         },
         {
@@ -3960,7 +3960,7 @@
         "pre-action sprinkler"
       ],
       "oneLiner": "Sensors that smell smoke early and cylinders of gas that put out a fire without soaking the equipment.",
-      "explain": "Protection comes in layers. First, detection. An aspirating system, often called by the brand name VESDA, draws air through small pipes and tests it with a laser, and so finds smoke long before a ceiling detector would. Second, gas. When two detectors agree, an alarm sounds and a countdown gives people time to leave. Dampers close and cylinders release a clean agent that leaves no residue. Chemical agents such as FK-5-1-12 and FM-200 mainly remove heat and discharge in about 10 seconds. Inert gases such as Inergen lower the oxygen level and take one to two minutes. The room must be sealed well enough to hold the gas for around 10 minutes, or the fire can restart. Third, water. Pre-action sprinklers keep their pipes dry until detection has also triggered, so a knocked sprinkler head does not flood the room. Building codes and insurers often require sprinklers even where gas is fitted. The cylinder shown is a Honeywell 140 litre size for FK-5-1-12.",
+      "explain": "Protection comes in layers. First, detection. An aspirating system, often called by the brand name VESDA, draws air through small pipes and tests it with a laser, and so finds smoke long before a ceiling detector would. Second, gas. When two detectors agree, an alarm sounds and a countdown gives people time to leave. Dampers close and cylinders release a clean agent that leaves no residue. Chemical agents such as FK-5-1-12 and FM-200 mainly remove heat and discharge in about 10 seconds. Inert gases such as Inergen lower the oxygen level and take one to two minutes. The room must be sealed well enough to hold the gas for around 10 minutes, or the fire can restart. Third, water. Pre-action sprinklers keep their pipes dry until detection has also triggered, so a knocked sprinkler head does not flood the room. Building codes and insurers often require sprinklers even where gas is fitted. The cylinder shown is a Honeywell 140 liter size for FK-5-1-12.",
       "physical": {
         "floorStanding": true,
         "widthMm": 356,
@@ -3975,7 +3975,7 @@
       "specs": [
         {
           "group": "Agent",
-          "label": "FK-5-1-12 design concentration for energised equipment (Class C)",
+          "label": "FK-5-1-12 design concentration for energized equipment (Class C)",
           "value": "4.5 percent by volume",
           "src": [
             "s-hw-clean"
@@ -3990,7 +3990,7 @@
             "s-nfpa2001-sum"
           ],
           "confidence": "estimated",
-          "note": "The 10 and 60 second figures come from a vendor summary of NFPA 2001. The 120 seconds is recalled: newer editions allow it for ordinary combustibles and energised equipment (Class A and C), which is the data center case, and keep 60 seconds for flammable liquids. Confirm in the standard."
+          "note": "The 10 and 60 second figures come from a vendor summary of NFPA 2001. The 120 seconds is recalled: newer editions allow it for ordinary combustibles and energized equipment (Class A and C), which is the data center case, and keep 60 seconds for flammable liquids. Confirm in the standard."
         },
         {
           "group": "Agent",
@@ -4048,7 +4048,7 @@
           "name": "Agent cylinders",
           "kind": "other",
           "qty": "1 or more",
-          "what": "Pressurised steel cylinders holding the agent.",
+          "what": "Pressurized steel cylinders holding the agent.",
           "why": "They have to be weighed or gauged regularly. A slow leak is invisible.",
           "specs": []
         },
@@ -4087,7 +4087,7 @@
             "s-hw-clean"
           ],
           "confidence": "estimated",
-          "detail": "The definition of a clean agent. The Honeywell sheet lists FK-5-1-12 for energised equipment (Class C)."
+          "detail": "The definition of a clean agent. The Honeywell sheet lists FK-5-1-12 for energized equipment (Class C)."
         },
         {
           "text": "Aspirating detection gives early warning, before a normal ceiling detector would react.",
@@ -4545,7 +4545,7 @@
       ],
       "strengths": [
         {
-          "text": "Moves 1,350 kW in under 1.2 square metres of floor.",
+          "text": "Moves 1,350 kW in under 1.2 square meters of floor.",
           "src": [
             "s-cdu",
             "s-cdu-page"
@@ -4620,7 +4620,7 @@
         "CH4065"
       ],
       "oneLiner": "The large machine on the roof or in the yard that makes cold water for the building's cooling units and throws the heat outside.",
-      "explain": "Warm water returns from the computer room. Inside the chiller, refrigerant absorbs its heat and boils. A compressor squeezes the vapour, which makes it hot, and outdoor fans blow the heat away. The refrigerant condenses and goes round again, and cold water goes back to the room. The compressor is usually the largest single power user in the building after the IT load itself. A free-cooling chiller has extra coils so that in cold weather outdoor air cools the water directly and the compressors rest. Raising the water temperature helps twice: the compressor works less, and free cooling is available for more hours. That is the real reason to run a warmer room. After a power break, a chiller needs time to restart and reach temperature, often longer than the servers can wait, so critical sites keep a tank of chilled water to cover the gap. The dimensions are for the Vertiv Liebert AFC CH4065.",
+      "explain": "Warm water returns from the computer room. Inside the chiller, refrigerant absorbs its heat and boils. A compressor squeezes the vapor, which makes it hot, and outdoor fans blow the heat away. The refrigerant condenses and goes round again, and cold water goes back to the room. The compressor is usually the largest single power user in the building after the IT load itself. A free-cooling chiller has extra coils so that in cold weather outdoor air cools the water directly and the compressors rest. Raising the water temperature helps twice: the compressor works less, and free cooling is available for more hours. That is the real reason to run a warmer room. After a power break, a chiller needs time to restart and reach temperature, often longer than the servers can wait, so critical sites keep a tank of chilled water to cover the gap. The dimensions are for the Vertiv Liebert AFC CH4065.",
       "physical": {
         "floorStanding": true,
         "widthMm": 2350,
@@ -5023,7 +5023,7 @@
         "heightMm": 1994,
         "depthMm": 1003,
         "inputVoltage": "480 V three phase in, 208Y/120 V out is typical in North America",
-        "note": "From a guide specification. Weight not found. The larger PPC cabinet specification allows up to 2,184 x 1,956 x 813 mm and under 1,225 kg per square metre of floor.",
+        "note": "From a guide specification. Weight not found. The larger PPC cabinet specification allows up to 2,184 x 1,956 x 813 mm and under 1,225 kg per square meter of floor.",
         "src": [
           "s-fpc"
         ],
@@ -5118,7 +5118,7 @@
           "detail": "Reasoned from panel design; count the free positions on site."
         },
         {
-          "text": "It is heavy for its size. One specification allows up to 1,225 kg per square metre, more than three times the 342 kg per square metre IBM uses as a minimum floor rating.",
+          "text": "It is heavy for its size. One specification allows up to 1,225 kg per square meter, more than three times the 342 kg per square meter IBM uses as a minimum floor rating.",
           "src": [
             "s-ppc",
             "s-ibm-ds8k-plan"
@@ -5269,7 +5269,7 @@
           "id": "panel",
           "name": "Floor panel",
           "kind": "chassis",
-          "qty": "1 per 0.37 square metres",
+          "qty": "1 per 0.37 square meters",
           "what": "Steel shell filled with cement.",
           "why": "Mixed panel ratings in one room are common. The weakest one on the delivery path is the limit.",
           "specs": []
@@ -5319,7 +5319,7 @@
           "confidence": "reported"
         },
         {
-          "text": "Hides power whips, pipes and copper while leaving every metre reachable.",
+          "text": "Hides power whips, pipes and copper while leaving every meter reachable.",
           "src": [],
           "confidence": "estimated",
           "detail": "Reasoned from the design."
@@ -5683,7 +5683,7 @@
       "steps": [
         {
           "title": "Two feeds reach the rack",
-          "detail": "Each comes from its own UPS and its own breaker panel. Colour coding, for example blue for A and red for B, lets anyone see a mistake.",
+          "detail": "Each comes from its own UPS and its own breaker panel. Color coding, for example blue for A and red for B, lets anyone see a mistake.",
           "where": "generic-floor-pdu"
         },
         {
@@ -5698,7 +5698,7 @@
         },
         {
           "title": "Both sides share the load",
-          "detail": "In normal running each strip carries roughly half. IBM says its Power supplies draw about equal current. Some other systems favour one side to save energy, so uneven readings are not always a fault.",
+          "detail": "In normal running each strip carries roughly half. IBM says its Power supplies draw about equal current. Some other systems favor one side to save energy, so uneven readings are not always a fault.",
           "where": "server power supplies"
         },
         {
@@ -5892,7 +5892,7 @@
             "s-estar-cont"
           ],
           "confidence": "reported",
-          "note": "An upper figure. ENERGY STAR repeats it, but comparisons like this usually start as cooling-vendor modelling and depend on climate and water temperature. Ask for a calculation for the client's own site."
+          "note": "An upper figure. ENERGY STAR repeats it, but comparisons like this usually start as cooling-vendor modeling and depend on climate and water temperature. Ask for a calculation for the client's own site."
         },
         {
           "group": "Savings",
@@ -6350,7 +6350,7 @@
         },
         {
           "title": "Run permanent trunks",
-          "detail": "Trunks of 12, 24 or more fibers, or bundles of copper, run between panels in overhead trays. They are tested once, labelled and left alone.",
+          "detail": "Trunks of 12, 24 or more fibers, or bundles of copper, run between panels in overhead trays. They are tested once, labeled and left alone.",
           "where": "generic-cable-tray"
         },
         {
@@ -6365,7 +6365,7 @@
         },
         {
           "title": "Add up the loss",
-          "detail": "Every mated connector and every metre of fiber costs light. The total must stay under the budget for the speed and distance, or errors appear.",
+          "detail": "Every mated connector and every meter of fiber costs light. The total must stay under the budget for the speed and distance, or errors appear.",
           "where": "optical link"
         },
         {
@@ -6523,12 +6523,12 @@
         },
         {
           "title": "Check the area",
-          "detail": "Spread the weight over the footprint plus the clear space around it. IBM's guide sets 240 kg per square metre for equipment plus 100 for partitions, 340 in all.",
+          "detail": "Spread the weight over the footprint plus the clear space around it. IBM's guide sets 240 kg per square meter for equipment plus 100 for partitions, 340 in all.",
           "where": "building floor slab"
         },
         {
           "title": "Give heavy frames room",
-          "detail": "If the area figure is too high, leave more empty floor around the frame. The space cannot be shared with the neighbour's allowance.",
+          "detail": "If the area figure is too high, leave more empty floor around the frame. The space cannot be shared with the neighbor's allowance.",
           "where": "room layout"
         },
         {
@@ -6541,7 +6541,7 @@
         {
           "group": "IBM rule",
           "label": "Total floor rating",
-          "value": "340 kg per square metre (70 lb per square foot)",
+          "value": "340 kg per square meter (70 lb per square foot)",
           "src": [
             "s-ibm-floor",
             "s-ibm-siteprep"
@@ -6558,7 +6558,7 @@
           ],
           "confidence": "verified",
           "unit": "kg/m2",
-          "note": "The minimum in the text. In the table beside it, IBM marks a fully loaded A01 or E05 frame \"Not supported\" at 342; those need a floor rated for 439 kg per square metre or more."
+          "note": "The minimum in the text. In the table beside it, IBM marks a fully loaded A01 or E05 frame \"Not supported\" at 342; those need a floor rated for 439 kg per square meter or more."
         },
         {
           "group": "IBM rule",
@@ -6573,7 +6573,7 @@
         {
           "group": "IBM rule",
           "label": "TS7700 frames side by side",
-          "value": "floor rating of 398 kg per square metre for the base frame, 478 for the expansion frame",
+          "value": "floor rating of 398 kg per square meter for the base frame, 478 for the expansion frame",
           "src": [
             "s-ibm-ts7700"
           ],
@@ -6608,7 +6608,7 @@
             "s-ibm-dtl-floor"
           ],
           "confidence": "verified",
-          "note": "On a 342 kg per square metre floor it needs 1,300 to 1,530 mm kept clear in front and behind."
+          "note": "On a 342 kg per square meter floor it needs 1,300 to 1,530 mm kept clear in front and behind."
         },
         {
           "group": "Example",
@@ -6624,14 +6624,14 @@
         },
         {
           "group": "Example",
-          "label": "Floor area for a 1,000 kg rack at 342 kg per square metre",
-          "value": "about 4.3 square metres",
+          "label": "Floor area for a 1,000 kg rack at 342 kg per square meter",
+          "value": "about 4.3 square meters",
           "src": [
             "s-ibm-floor",
             "s-ibm-siteprep"
           ],
           "confidence": "estimated",
-          "note": "Calculated with IBM's formula, where the area counted is the rack footprint plus half of the service clearance: weight, plus 73 kg per square metre on that half clearance, plus 49 kg per square metre on the whole area. The rack's own footprint is about 0.66 square metres."
+          "note": "Calculated with IBM's formula, where the area counted is the rack footprint plus half of the service clearance: weight, plus 73 kg per square meter on that half clearance, plus 49 kg per square meter on the whole area. The rack's own footprint is about 0.66 square meters."
         }
       ],
       "pitfalls": [
@@ -6670,7 +6670,7 @@
           "truth": "That is what the rack can hold. The floor has its own number, and so does each panel."
         },
         {
-          "myth": "Weight per square metre is all that counts.",
+          "myth": "Weight per square meter is all that counts.",
           "truth": "A floor can pass on area and still have a panel crack under one foot. Check both."
         },
         {

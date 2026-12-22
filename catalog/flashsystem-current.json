@@ -1207,17 +1207,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The licence terms are documented for the previous models; confirm them for this one.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The license terms are documented for the previous models; confirm them for this one.",
           "src": [
             "s-hg-7300",
             "s-atg-nextgen"
@@ -2241,17 +2241,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The licence terms are documented for the previous models; confirm them for this one.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The license terms are documented for the previous models; confirm them for this one.",
           "src": [
             "s-hg-7300",
             "s-atg-nextgen"
@@ -2351,7 +2351,7 @@
       "ask": [
         "Which volumes must be replicated, and do they add up to more than 5 PiB?",
         "What do you keep on slow disk today, and could it move to a C300 or stay where it is?",
-        "How old are your storage switches? Thirty-two gigabit ports need optics and licences to match.",
+        "How old are your storage switches? Thirty-two gigabit ports need optics and licenses to match.",
         "What data reduction are you getting now, measured, and on which workloads?"
       ]
     },
@@ -3295,17 +3295,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The licence terms are documented for the previous models; confirm them for this one.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The license terms are documented for the previous models; confirm them for this one.",
           "src": [
             "s-hg-7300",
             "s-atg-nextgen"
@@ -3407,7 +3407,7 @@
         "How many servers need to connect, and do they already have Fibre Channel or only Ethernet?",
         "Will you outgrow 403 TB usable before the end of the lease?",
         "Do you have backup or archive data that belongs on slower disk in the same system?",
-        "Is the rack at least a metre deep? This machine is longer than the 5300."
+        "Is the rack at least a meter deep? This machine is longer than the 5300."
       ]
     },
     {
@@ -4131,17 +4131,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The licence terms are documented for the previous models; confirm them for this one.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. The license terms are documented for the previous models; confirm them for this one.",
           "src": [
             "s-hg-7300",
             "s-atg-nextgen"
@@ -5073,17 +5073,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. FlashCopy and remote mirroring on the external array need a further licence per tebibyte.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. FlashCopy and remote mirroring on the external array need a further license per tebibyte.",
           "src": [
             "s-hg-7300",
             "s-best",
@@ -5149,14 +5149,14 @@
         },
         {
           "id": "encryption-licence",
-          "name": "Encryption licence",
+          "name": "Encryption license",
           "type": "feature",
           "adds": "Turns on encryption at rest for the whole system, with keys held on USB sticks or an external key server.",
           "unlocks": [
             "encryption-at-rest"
           ],
           "requires": [
-            "A licence per control enclosure",
+            "A license per control enclosure",
             "A plan for keeping the keys safe and separate"
           ],
           "tradeoffs": "If every copy of the key is lost, the data is lost as well. Arrays that already hold data need planning, because encryption is set when pools and arrays are created.",
@@ -6007,17 +6007,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. FlashCopy and remote mirroring on the external array need a further licence per tebibyte.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both. FlashCopy and remote mirroring on the external array need a further license per tebibyte.",
           "src": [
             "s-hg-7300",
             "s-best"
@@ -6081,14 +6081,14 @@
         },
         {
           "id": "encryption-licence",
-          "name": "Encryption licence",
+          "name": "Encryption license",
           "type": "feature",
           "adds": "Turns on encryption at rest for the whole system, with keys held on USB sticks or an external key server.",
           "unlocks": [
             "encryption-at-rest"
           ],
           "requires": [
-            "A licence per control enclosure",
+            "A license per control enclosure",
             "A plan for keeping the keys safe and separate"
           ],
           "tradeoffs": "If every copy of the key is lost, the data is lost as well. Arrays that already hold data need planning, because encryption is set when pools and arrays are created.",
@@ -6230,7 +6230,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A one-unit IBM array with 12 flash modules, sold from 2024 to 2026 and replaced by the 5600, which uses the same controllers.",
-      "explain": "The FlashSystem 5300 packs two controllers and 12 flash modules into one rack unit. Each controller, or node canister, has a 12-core Intel processor, one battery, two adapter slots and two built-in 25 Gb Ethernet ports. Both canisters work at once and copy each write to one another across an internal link before confirming it. The most common trap is memory. The base configuration has only 32 GB per canister, and at that size deduplication, policy-based replication, high availability, ransomware detection and the cloud link to Storage Insights are all unavailable. Those need at least 128 GB per canister. IBM withdrew the 5300 in 2026 in favour of the 5600, which keeps the same canisters and changes the enclosure and flash modules. An installed 5300 can run the current 9.2.0 software, so it does not need early replacement for software reasons.",
+      "explain": "The FlashSystem 5300 packs two controllers and 12 flash modules into one rack unit. Each controller, or node canister, has a 12-core Intel processor, one battery, two adapter slots and two built-in 25 Gb Ethernet ports. Both canisters work at once and copy each write to one another across an internal link before confirming it. The most common trap is memory. The base configuration has only 32 GB per canister, and at that size deduplication, policy-based replication, high availability, ransomware detection and the cloud link to Storage Insights are all unavailable. Those need at least 128 GB per canister. IBM withdrew the 5300 in 2026 in favor of the 5600, which keeps the same canisters and changes the enclosure and flash modules. An installed 5300 can run the current 9.2.0 software, so it does not need early replacement for software reasons.",
       "physical": {
         "rackUnits": 1,
         "floorStanding": false,
@@ -6886,17 +6886,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both.",
           "src": [
             "s-hg-7300",
             "s-hg-c200"
@@ -6960,14 +6960,14 @@
         },
         {
           "id": "encryption-licence",
-          "name": "Encryption licence",
+          "name": "Encryption license",
           "type": "feature",
           "adds": "Turns on encryption at rest for the whole system, with keys held on USB sticks or an external key server.",
           "unlocks": [
             "encryption-at-rest"
           ],
           "requires": [
-            "A licence per control enclosure",
+            "A license per control enclosure",
             "A plan for keeping the keys safe and separate"
           ],
           "tradeoffs": "If every copy of the key is lost, the data is lost as well. Arrays that already hold data need planning, because encryption is set when pools and arrays are created.",
@@ -7499,7 +7499,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Averages about 270 to 350 W in IBM measurements and runs from ordinary mains power or -48 V DC.",
+          "text": "Averages about 270 to 350 W in IBM measurements and runs from ordinary AC power or -48 V DC.",
           "src": [
             "s-hg-5000"
           ],
@@ -7633,14 +7633,14 @@
         },
         {
           "id": "encryption-licence",
-          "name": "Encryption licence",
+          "name": "Encryption license",
           "type": "feature",
-          "adds": "Turns on encryption at rest for the whole system through a licence key, with the encryption keys held on USB sticks or an external key server.",
+          "adds": "Turns on encryption at rest for the whole system through a license key, with the encryption keys held on USB sticks or an external key server.",
           "unlocks": [
             "encryption-at-rest"
           ],
           "requires": [
-            "A licence, which IBM offers only in countries that allow it",
+            "A license, which IBM offers only in countries that allow it",
             "A plan for keeping the keys safe and separate"
           ],
           "tradeoffs": "If every copy of the key is lost, the data is lost as well. A pool cannot be changed to encrypted after it is created, so decide before loading data.",
@@ -8138,7 +8138,7 @@
         },
         {
           "text": "No policy-based replication and no high availability between arrays, so disaster recovery must come from backup or the application.",
-          "detail": "Metro Mirror and Global Mirror exist on this model only with a licence and only up to release 8.7.0. Moving past that release removes them with nothing to replace them.",
+          "detail": "Metro Mirror and Global Mirror exist on this model only with a license and only up to release 8.7.0. Moving past that release removes them with nothing to replace them.",
           "src": [
             "s-hg-5000",
             "s-best",
@@ -8189,7 +8189,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Easy Tier, remote mirroring and more than 64 FlashCopy targets each need a licence key.",
+          "text": "Easy Tier, remote mirroring and more than 64 FlashCopy targets each need a license key.",
           "detail": "On the larger models these functions are included. Easy Tier and remote mirroring can be tried for 90 days.",
           "src": [
             "s-best"
@@ -8215,17 +8215,17 @@
         },
         {
           "id": "easy-tier-licence",
-          "name": "Easy Tier licence",
+          "name": "Easy Tier license",
           "type": "software",
           "adds": "Lets the array move busy data to solid-state drives and quiet data to disk by itself.",
           "unlocks": [
             "automated-tiering"
           ],
           "requires": [
-            "A licence key for the control enclosure",
+            "A license key for the control enclosure",
             "At least two kinds of drive in the pool"
           ],
-          "tradeoffs": "It uses the time of a two-core controller. It is not included in the base licence, unlike on the larger models.",
+          "tradeoffs": "It uses the time of a two-core controller. It is not included in the base license, unlike on the larger models.",
           "src": [
             "s-best"
           ],
@@ -8921,17 +8921,17 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External storage virtualization licence",
+          "name": "External storage virtualization license",
           "type": "software",
           "adds": "Lets this array take over volumes from other storage systems and present them as its own, for migration or to keep using older capacity behind newer functions.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "A licence sized to the capacity being virtualised",
+            "A license sized to the capacity being virtualized",
             "Fibre Channel or iSCSI connection to the other array"
           ],
-          "tradeoffs": "The virtualised array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both.",
+          "tradeoffs": "The virtualized array still has to be maintained, and its failure takes its volumes down. Behind a data-reducing array, watch physical capacity on both.",
           "src": [
             "s-hg-7300",
             "s-hg-c200"
@@ -8995,14 +8995,14 @@
         },
         {
           "id": "encryption-licence",
-          "name": "Encryption licence",
+          "name": "Encryption license",
           "type": "feature",
           "adds": "Turns on encryption at rest for the whole system, with keys held on USB sticks or an external key server.",
           "unlocks": [
             "encryption-at-rest"
           ],
           "requires": [
-            "A licence per control enclosure",
+            "A license per control enclosure",
             "A plan for keeping the keys safe and separate"
           ],
           "tradeoffs": "If every copy of the key is lost, the data is lost as well. Arrays that already hold data need planning, because encryption is set when pools and arrays are created.",
@@ -9339,7 +9339,7 @@
           "name": "Cache memory",
           "kind": "memory",
           "qty": "512 GB to 1.5 TB per node",
-          "what": "Read and write cache in front of all virtualised arrays.",
+          "what": "Read and write cache in front of all virtualized arrays.",
           "why": "A large cache can hide a slow array, until the cache fills.",
           "hotSwap": false,
           "specs": []
@@ -9690,7 +9690,7 @@
           "id": "drp",
           "name": "Data reduction pools",
           "type": "feature",
-          "adds": "Software compression, deduplication and thin provisioning across virtualised arrays.",
+          "adds": "Software compression, deduplication and thin provisioning across virtualized arrays.",
           "unlocks": [],
           "requires": [
             "Pool kept below 85% full",
@@ -10180,7 +10180,7 @@
           "name": "Threat statistics engines",
           "kind": "accelerator",
           "qty": "2",
-          "what": "Processing units that summarise every read and write by volume and pass the summary to the array every two seconds.",
+          "what": "Processing units that summarize every read and write by volume and pass the summary to the array every two seconds.",
           "why": "Detection works from these numbers, so it adds no load to the server or the controllers.",
           "hotSwap": false,
           "specs": []
@@ -10599,7 +10599,7 @@
         },
         {
           "title": "The request is measured as it arrives",
-          "detail": "Two engines in the module summarise what each volume is doing, including how random the written data looks. This has to happen before the module encrypts the block, because encrypted data always looks random. The array collects the summary every two seconds.",
+          "detail": "Two engines in the module summarize what each volume is doing, including how random the written data looks. This has to happen before the module encrypts the block, because encrypted data always looks random. The array collects the summary every two seconds.",
           "where": "FlashCore Module statistics engines"
         },
         {

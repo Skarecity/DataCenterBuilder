@@ -87,7 +87,7 @@ export function Follow() {
           {h.rateMBs && <p className="num"><b>Carries up to {Math.round(h.rateMBs).toLocaleString('en-US')} MB/s</b>{h.bottleneck && '. This is the stage that sets the pace.'}</p>}
           {h.branch && <p className="soft small">{h.branch === 'near' ? 'The copy on this side. The other one is written at the same moment, and only the slower of the two counts.' : 'The copy on the other side, written at the same moment. Only the slower of the two counts.'}</p>}
           {!h.waiting && <p><span className="tag aqua">The application is not waiting for this</span></p>}
-          {(h.us || h.rateMBs) && <p className="conf">{h.stated ? 'Measured in your environment' : { catalog: 'Published figure', physics: h.rateMBs ? 'Line rate of the link' : 'Speed of light in fibre', typical: 'Typical range, varies by configuration' }[h.basis]}</p>}
+          {(h.us || h.rateMBs) && <p className="conf">{h.stated ? 'Measured in your environment' : { catalog: 'Published figure', physics: h.rateMBs ? 'Line rate of the link' : 'Speed of light in fiber', typical: 'Typical range, varies by configuration' }[h.basis]}</p>}
         </section>
         <hr className="rule" />
         <section><h3>{f.title}</h3><p>{f.summary}</p>{f.durationMin !== undefined ? <p><b className="num">{f.durationMin ? `The whole copy takes ${span(f.durationMin)}` : f.atLeastMin ? `The parts we know the speed of take ${span(f.atLeastMin)}` : 'How long the whole copy takes cannot be worked out yet'}</b>{f.bottleneck && <><br />Held back by: {f.bottleneck}</>}</p> : <p className="num"><b>The application waits {microsSpan(f.totalUs, j.human ? human : micros)}</b></p>}{EXPLAINS[f.kind] && <p><Ref id={EXPLAINS[f.kind]!} /></p>}</section>

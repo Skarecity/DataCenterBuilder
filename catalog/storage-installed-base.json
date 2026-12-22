@@ -409,7 +409,7 @@
     "confidence": "verified"
    },
    "oneLiner": "IBM's main high-end storage system for mainframes and large Power servers, built to keep running through any single failure.",
-   "explain": "The DS8A50 is the middle model of the DS8A00 family, the tenth DS8000 generation. Inside a tall rack are two Power9 servers, a set of I/O (input/output) drawers and shelves of flash. Each server owns half the volumes. When a mainframe or server writes data, the owning server stores it in memory and the other server keeps a protected second copy. The host is told the write is complete, and the data moves to flash afterwards. If one server fails, the other finishes its work and takes over its volumes. Hosts connect by Fibre Channel, or by FICON (Fibre Connection), the IBM Z equivalent. A zHyperLink cable can also run straight from an IBM Z processor for the fastest database reads. Clients choose between IBM FlashCore Modules, which compress and encrypt inside the drive, and standard flash without compression. A second frame adds ports and capacity. It always has 40 processor cores, and its memory can grow in place from 1 TB to 3.5 TB.",
+   "explain": "The DS8A50 is the middle model of the DS8A00 family, the tenth DS8000 generation. Inside a tall rack are two Power9 servers, a set of I/O (input/output) drawers and shelves of flash. Each server owns half the volumes. When a mainframe or server writes data, the owning server stores it in memory and the other server keeps a protected second copy. The host is told the write is complete, and the data moves to flash afterwards. If one server fails, the other finishes its work and takes over its volumes. Hosts connect by Fibre Channel, or by FICON (Fiber Connection), the IBM Z equivalent. A zHyperLink cable can also run straight from an IBM Z processor for the fastest database reads. Clients choose between IBM FlashCore Modules, which compress and encrypt inside the drive, and standard flash without compression. A second frame adds ports and capacity. It always has 40 processor cores, and its memory can grow in place from 1 TB to 3.5 TB.",
    "physical": {
     "floorStanding": true,
     "widthMm": 620,
@@ -739,7 +739,7 @@
       {
        "group": "Connectivity",
        "label": "Reach, longwave",
-       "value": "10 km on single-mode fibre",
+       "value": "10 km on single-mode fiber",
        "src": [
         "rb-ds8a00"
        ],
@@ -841,7 +841,7 @@
      "name": "Intelligent power distribution unit",
      "kind": "psu",
      "qty": "2 to 6",
-     "what": "Metered power strips split into two colour-coded domains, green and yellow. Every component draws from both.",
+     "what": "Metered power strips split into two color-coded domains, green and yellow. Every component draws from both.",
      "why": "The system keeps running with one domain dark, but only if the two domains really come from separate building circuits.",
      "hotSwap": true,
      "specs": []
@@ -898,7 +898,7 @@
      "name": "zHyperLink",
      "kind": "pcie",
      "speedsGb": [],
-     "connector": "MTP, 24-fibre",
+     "connector": "MTP, 24-fiber",
      "count": 10,
      "optional": true,
      "side": "rear",
@@ -1115,7 +1115,7 @@
     },
     {
      "id": "cyber-resilience",
-     "name": "Cyber Resilience licence (Safeguarded Copy)",
+     "name": "Cyber Resilience license (Safeguarded Copy)",
      "type": "software",
      "adds": "Scheduled, hidden, undeletable copies of volumes, driven by Copy Services Manager on the management console.",
      "unlocks": [
@@ -1124,7 +1124,7 @@
       "clean-room-recovery"
      ],
      "requires": [
-      "Cyber Resilience subscription for systems ordered since October 2026; earlier orders keep it in their existing licence",
+      "Cyber Resilience subscription for systems ordered since October 2026; earlier orders keep it in their existing license",
       "Spare capacity for the changed data",
       "Recovery volumes to test on"
      ],
@@ -1145,10 +1145,10 @@
      ],
      "requires": [
       "FlashCore Module 4 or 5",
-      "Security licence (subscription)",
+      "Security license (subscription)",
       "Release 10.1 or later"
      ],
-     "tradeoffs": "Systems that ran Release 10.0 before September 2025 keep the function without this licence. Alerts need someone to investigate them, and they can be false. Write statistics can be sent to IBM to improve the models. Call home is off by default, so nothing leaves until the client turns it on.",
+     "tradeoffs": "Systems that ran Release 10.0 before September 2025 keep the function without this license. Alerts need someone to investigate them, and they can be false. Write statistics can be sent to IBM to improve the models. Call home is off by default, so nothing leaves until the client turns it on.",
      "src": [
       "rb-ds8a00"
      ],
@@ -1182,7 +1182,7 @@
      "id": "z-synergy",
      "name": "z-synergy Services",
      "type": "software",
-     "adds": "The mainframe bundle: FICON attachment, High Performance FICON, parallel access volumes, zHyperLink, zHyperWrite and fibre endpoint security.",
+     "adds": "The mainframe bundle: FICON attachment, High Performance FICON, parallel access volumes, zHyperLink, zHyperWrite and fiber endpoint security.",
      "unlocks": [
       "encryption-in-flight"
      ],
@@ -1190,7 +1190,7 @@
       "An IBM Z or LinuxONE server",
       "z/OS levels that support each feature"
      ],
-     "tradeoffs": "Encryption on the fibre also needs an external key manager and supporting FICON cards.",
+     "tradeoffs": "Encryption on the fiber also needs an external key manager and supporting FICON cards.",
      "src": [
       "rb-ds8a00",
       "rb-zsyn"
@@ -1407,7 +1407,7 @@
    ],
    "predecessor": "ibm-ds8950f",
    "ask": [
-    "How far is the array from the mainframe in cable metres? zHyperLink stops at 150 m, so a longer run removes that benefit.",
+    "How far is the array from the mainframe in cable meters? zHyperLink stops at 150 m, so a longer run removes that benefit.",
     "Do you run z/OS Global Mirror (XRC) anywhere? If so the replication design must change with this refresh.",
     "When did you last restore from a protected copy, and how long did it take? If never, the recovery rehearsal comes before the hardware.",
     "How compressible is the data today? Already compressed or encrypted data changes the drive choice and the capacity.",
@@ -1781,7 +1781,7 @@
       {
        "group": "Connectivity",
        "label": "Reach, longwave",
-       "value": "10 km on single-mode fibre",
+       "value": "10 km on single-mode fiber",
        "src": [
         "rb-ds8a00"
        ],
@@ -1883,7 +1883,7 @@
      "name": "Intelligent power distribution unit",
      "kind": "psu",
      "qty": "2 to 4",
-     "what": "Metered power strips split into two colour-coded domains, green and yellow. Every component draws from both.",
+     "what": "Metered power strips split into two color-coded domains, green and yellow. Every component draws from both.",
      "why": "The system keeps running with one domain dark, but only if the two domains really come from separate building circuits.",
      "hotSwap": true,
      "specs": []
@@ -1940,7 +1940,7 @@
      "name": "zHyperLink",
      "kind": "pcie",
      "speedsGb": [],
-     "connector": "MTP, 24-fibre",
+     "connector": "MTP, 24-fiber",
      "count": 4,
      "optional": true,
      "side": "rear",
@@ -2164,7 +2164,7 @@
     },
     {
      "id": "cyber-resilience",
-     "name": "Cyber Resilience licence (Safeguarded Copy)",
+     "name": "Cyber Resilience license (Safeguarded Copy)",
      "type": "software",
      "adds": "Scheduled, hidden, undeletable copies of volumes, driven by Copy Services Manager on the management console.",
      "unlocks": [
@@ -2173,7 +2173,7 @@
       "clean-room-recovery"
      ],
      "requires": [
-      "Cyber Resilience subscription for systems ordered since October 2026; earlier orders keep it in their existing licence",
+      "Cyber Resilience subscription for systems ordered since October 2026; earlier orders keep it in their existing license",
       "Spare capacity for the changed data",
       "Recovery volumes to test on"
      ],
@@ -2194,10 +2194,10 @@
      ],
      "requires": [
       "FlashCore Module 4 or 5",
-      "Security licence (subscription)",
+      "Security license (subscription)",
       "Release 10.1 or later"
      ],
-     "tradeoffs": "Systems that ran Release 10.0 before September 2025 keep the function without this licence. Alerts need someone to investigate them, and they can be false. Write statistics can be sent to IBM to improve the models. Call home is off by default, so nothing leaves until the client turns it on.",
+     "tradeoffs": "Systems that ran Release 10.0 before September 2025 keep the function without this license. Alerts need someone to investigate them, and they can be false. Write statistics can be sent to IBM to improve the models. Call home is off by default, so nothing leaves until the client turns it on.",
      "src": [
       "rb-ds8a00"
      ],
@@ -2231,7 +2231,7 @@
      "id": "z-synergy",
      "name": "z-synergy Services",
      "type": "software",
-     "adds": "The mainframe bundle: FICON attachment, High Performance FICON, parallel access volumes, zHyperLink, zHyperWrite and fibre endpoint security.",
+     "adds": "The mainframe bundle: FICON attachment, High Performance FICON, parallel access volumes, zHyperLink, zHyperWrite and fiber endpoint security.",
      "unlocks": [
       "encryption-in-flight"
      ],
@@ -2239,7 +2239,7 @@
       "An IBM Z or LinuxONE server",
       "z/OS levels that support each feature"
      ],
-     "tradeoffs": "Encryption on the fibre also needs an external key manager and supporting FICON cards.",
+     "tradeoffs": "Encryption on the fiber also needs an external key manager and supporting FICON cards.",
      "src": [
       "rb-ds8a00",
       "rb-zsyn"
@@ -2816,7 +2816,7 @@
       {
        "group": "Connectivity",
        "label": "Reach, longwave",
-       "value": "10 km on single-mode fibre",
+       "value": "10 km on single-mode fiber",
        "src": [
         "rb-ds8a00"
        ],
@@ -2918,7 +2918,7 @@
      "name": "Intelligent power distribution unit",
      "kind": "psu",
      "qty": "2 to 6",
-     "what": "Metered power strips split into two colour-coded domains, green and yellow. Every component draws from both.",
+     "what": "Metered power strips split into two color-coded domains, green and yellow. Every component draws from both.",
      "why": "The system keeps running with one domain dark, but only if the two domains really come from separate building circuits.",
      "hotSwap": true,
      "specs": []
@@ -2975,7 +2975,7 @@
      "name": "zHyperLink",
      "kind": "pcie",
      "speedsGb": [],
-     "connector": "MTP, 24-fibre",
+     "connector": "MTP, 24-fiber",
      "count": 12,
      "optional": true,
      "side": "rear",
@@ -3198,7 +3198,7 @@
     },
     {
      "id": "cyber-resilience",
-     "name": "Cyber Resilience licence (Safeguarded Copy)",
+     "name": "Cyber Resilience license (Safeguarded Copy)",
      "type": "software",
      "adds": "Scheduled, hidden, undeletable copies of volumes, driven by Copy Services Manager on the management console.",
      "unlocks": [
@@ -3207,7 +3207,7 @@
       "clean-room-recovery"
      ],
      "requires": [
-      "Cyber Resilience subscription for systems ordered since October 2026; earlier orders keep it in their existing licence",
+      "Cyber Resilience subscription for systems ordered since October 2026; earlier orders keep it in their existing license",
       "Spare capacity for the changed data",
       "Recovery volumes to test on"
      ],
@@ -3228,10 +3228,10 @@
      ],
      "requires": [
       "FlashCore Module 4 or 5",
-      "Security licence (subscription)",
+      "Security license (subscription)",
       "Release 10.1 or later"
      ],
-     "tradeoffs": "Systems that ran Release 10.0 before September 2025 keep the function without this licence. Alerts need someone to investigate them, and they can be false. Write statistics can be sent to IBM to improve the models. Call home is off by default, so nothing leaves until the client turns it on.",
+     "tradeoffs": "Systems that ran Release 10.0 before September 2025 keep the function without this license. Alerts need someone to investigate them, and they can be false. Write statistics can be sent to IBM to improve the models. Call home is off by default, so nothing leaves until the client turns it on.",
      "src": [
       "rb-ds8a00"
      ],
@@ -3265,7 +3265,7 @@
      "id": "z-synergy",
      "name": "z-synergy Services",
      "type": "software",
-     "adds": "The mainframe bundle: FICON attachment, High Performance FICON, parallel access volumes, zHyperLink, zHyperWrite and fibre endpoint security.",
+     "adds": "The mainframe bundle: FICON attachment, High Performance FICON, parallel access volumes, zHyperLink, zHyperWrite and fiber endpoint security.",
      "unlocks": [
       "encryption-in-flight"
      ],
@@ -3273,7 +3273,7 @@
       "An IBM Z or LinuxONE server",
       "z/OS levels that support each feature"
      ],
-     "tradeoffs": "Encryption on the fibre also needs an external key manager and supporting FICON cards.",
+     "tradeoffs": "Encryption on the fiber also needs an external key manager and supporting FICON cards.",
      "src": [
       "rb-ds8a00",
       "rb-zsyn"
@@ -3492,7 +3492,7 @@
    "ask": [
     "What is the cache hit ratio on the current array at peak? If it is already high, 4.8 TB of memory adds little.",
     "How many zHyperLink ports do you need across all mainframes? Above ten, this is the only model that fits.",
-    "How far is the array from the mainframe in cable metres? zHyperLink stops at 150 m, so a longer run removes that benefit.",
+    "How far is the array from the mainframe in cable meters? zHyperLink stops at 150 m, so a longer run removes that benefit.",
     "Do you run z/OS Global Mirror (XRC) anywhere? If so the replication design must change with this refresh.",
     "When did you last restore from a protected copy, and how long did it take? If never, the recovery rehearsal comes before the hardware.",
     "How compressible is the data today? Already compressed or encrypted data changes the drive choice and the capacity."
@@ -3530,7 +3530,7 @@
     "confidence": "verified"
    },
    "oneLiner": "The previous main IBM high-end array, still supported, common behind mainframes and large Power servers.",
-   "explain": "The DS8950F was IBM's main high-end array from late 2019 until the DS8A50 followed in 2024. It works the same way. Two Power9 servers in one frame each own half the volumes, and each protects the other's unwritten data in special memory. Hosts connect over Fibre Channel, or over FICON (Fibre Connection) from IBM Z. All storage is flash, in shelves of SAS drives. It has two forms: 20 cores with 512 GB of memory, or 40 cores with 1 TB to 3.4 TB. Only the 40-core form takes a second frame, which doubles the ports and adds shelves. The hardware is sound and IBM still ships code for it, with no end date published. The differences from the current model are in the drives. These do not compress data, and they cannot sense ransomware. The protected copy count per volume is lower, at 500. A later move to a DS8A50 is a migration, not an upgrade, because no part of the frame carries over.",
+   "explain": "The DS8950F was IBM's main high-end array from late 2019 until the DS8A50 followed in 2024. It works the same way. Two Power9 servers in one frame each own half the volumes, and each protects the other's unwritten data in special memory. Hosts connect over Fibre Channel, or over FICON (Fiber Connection) from IBM Z. All storage is flash, in shelves of SAS drives. It has two forms: 20 cores with 512 GB of memory, or 40 cores with 1 TB to 3.4 TB. Only the 40-core form takes a second frame, which doubles the ports and adds shelves. The hardware is sound and IBM still ships code for it, with no end date published. The differences from the current model are in the drives. These do not compress data, and they cannot sense ransomware. The protected copy count per volume is lower, at 500. A later move to a DS8A50 is a migration, not an upgrade, because no part of the frame carries over.",
    "physical": {
     "floorStanding": true,
     "heightMm": 1927,
@@ -3765,7 +3765,7 @@
      "kind": "adapter",
      "qty": "2 to 32",
      "what": "Four-port card. Each port runs Fibre Channel or FICON.",
-     "why": "Both card speeds are in the field. Check which one is installed before promising 32 Gb or encryption on the fibre.",
+     "why": "Both card speeds are in the field. Check which one is installed before promising 32 Gb or encryption on the fiber.",
      "hotSwap": true,
      "specs": [
       {
@@ -3890,7 +3890,7 @@
      "name": "zHyperLink",
      "kind": "pcie",
      "speedsGb": [],
-     "connector": "MTP, 24-fibre",
+     "connector": "MTP, 24-fiber",
      "count": 12,
      "optional": true,
      "side": "rear",
@@ -4046,7 +4046,7 @@
       "clean-room-recovery"
      ],
      "requires": [
-      "Copy Services licence",
+      "Copy Services license",
       "Spare capacity for changed data",
       "Copy Services Manager"
      ],
@@ -4059,7 +4059,7 @@
     },
     {
      "id": "copy-services",
-     "name": "Copy Services licence",
+     "name": "Copy Services license",
      "type": "software",
      "adds": "FlashCopy, Metro Mirror, Global Mirror and multi-site combinations, with HyperSwap.",
      "unlocks": [
@@ -4546,7 +4546,7 @@
      "kind": "adapter",
      "qty": "2 to 16 (up to 8 on model 993)",
      "what": "Four-port card. Each port runs Fibre Channel or FICON.",
-     "why": "Both card speeds are in the field. Check which one is installed before promising 32 Gb or encryption on the fibre.",
+     "why": "Both card speeds are in the field. Check which one is installed before promising 32 Gb or encryption on the fiber.",
      "hotSwap": true,
      "specs": [
       {
@@ -4671,7 +4671,7 @@
      "name": "zHyperLink",
      "kind": "pcie",
      "speedsGb": [],
-     "connector": "MTP, 24-fibre",
+     "connector": "MTP, 24-fiber",
      "count": 4,
      "optional": true,
      "side": "rear",
@@ -4834,7 +4834,7 @@
       "clean-room-recovery"
      ],
      "requires": [
-      "Copy Services licence",
+      "Copy Services license",
       "Spare capacity for changed data",
       "Copy Services Manager"
      ],
@@ -4847,7 +4847,7 @@
     },
     {
      "id": "copy-services",
-     "name": "Copy Services licence",
+     "name": "Copy Services license",
      "type": "software",
      "adds": "FlashCopy, Metro Mirror, Global Mirror and multi-site combinations, with HyperSwap.",
      "unlocks": [
@@ -5286,7 +5286,7 @@
      "kind": "adapter",
      "qty": "2 to 32",
      "what": "Four-port card. Each port runs Fibre Channel or FICON.",
-     "why": "Both card speeds are in the field. Check which one is installed before promising 32 Gb or encryption on the fibre.",
+     "why": "Both card speeds are in the field. Check which one is installed before promising 32 Gb or encryption on the fiber.",
      "hotSwap": true,
      "specs": [
       {
@@ -5411,7 +5411,7 @@
      "name": "zHyperLink",
      "kind": "pcie",
      "speedsGb": [],
-     "connector": "MTP, 24-fibre",
+     "connector": "MTP, 24-fiber",
      "count": 12,
      "optional": true,
      "side": "rear",
@@ -5566,7 +5566,7 @@
       "clean-room-recovery"
      ],
      "requires": [
-      "Copy Services licence",
+      "Copy Services license",
       "Spare capacity for changed data",
       "Copy Services Manager"
      ],
@@ -5579,7 +5579,7 @@
     },
     {
      "id": "copy-services",
-     "name": "Copy Services licence",
+     "name": "Copy Services license",
      "type": "software",
      "adds": "FlashCopy, Metro Mirror, Global Mirror and multi-site combinations, with HyperSwap.",
      "unlocks": [
@@ -6023,7 +6023,7 @@
      "kind": "memory",
      "qty": "Part of system memory",
      "what": "Second copy of unwritten data, kept in the partner server and protected by the main batteries.",
-     "why": "Protection depends on battery health, which is now an ageing item.",
+     "why": "Protection depends on battery health, which is now an aging item.",
      "hotSwap": false,
      "specs": []
     },
@@ -6139,7 +6139,7 @@
      "name": "zHyperLink",
      "kind": "pcie",
      "speedsGb": [],
-     "connector": "MTP, 24-fibre",
+     "connector": "MTP, 24-fiber",
      "count": 16,
      "optional": true,
      "side": "rear",
@@ -6221,7 +6221,7 @@
      "confidence": "verified"
     },
     {
-     "text": "Host ports run at 16 Gb at most, so there is no encryption of data on the fibre.",
+     "text": "Host ports run at 16 Gb at most, so there is no encryption of data on the fiber.",
      "src": [
       "rb-ds8880",
       "rb-zsyn"
@@ -6278,7 +6278,7 @@
       "sync-replication"
      ],
      "requires": [
-      "Copy Services licence on both systems",
+      "Copy Services license on both systems",
       "Compatible code levels",
       "Free host ports for the mirror links"
      ],
@@ -6963,7 +6963,7 @@
     },
     {
      "id": "external-virtualisation",
-     "name": "External virtualisation",
+     "name": "External virtualization",
      "type": "software",
      "adds": "Manages other vendors' arrays through this system over Fibre Channel or iSCSI, and moves data off them while hosts keep running.",
      "unlocks": [
@@ -6972,9 +6972,9 @@
      ],
      "requires": [
       "Fibre Channel or iSCSI paths to the other array",
-      "External virtualisation licence"
+      "External virtualization license"
      ],
-     "tradeoffs": "Hosts must stop once, briefly, while existing volumes are switched to this system. Needs a licence for the capacity behind it.",
+     "tradeoffs": "Hosts must stop once, briefly, while existing volumes are switched to this system. Needs a license for the capacity behind it.",
      "src": [
       "pg-9200",
       "rb-best86"
@@ -7243,7 +7243,7 @@
     "How many enclosures are clustered, and is HyperSwap or Metro/Global Mirror on? If yes, the next upgrade is a redesign, so plan it with the refresh.",
     "Which drives are fitted: FlashCore Modules or industry NVMe? The answer changes both the capacity comparison and the compression story.",
     "What code level is it on? 8.5 and 8.6 lose support on 2026-12-31.",
-    "Is any older array behind it through external virtualisation? That one may be out of support already."
+    "Is any older array behind it through external virtualization? That one may be out of support already."
    ]
   },
   {
@@ -7684,7 +7684,7 @@
      "confidence": "verified"
     },
     {
-     "text": "Virtualises other vendors' arrays, which helps to retire older ones.",
+     "text": "Virtualizes other vendors' arrays, which helps to retire older ones.",
      "src": [
       "pg-7200"
      ],
@@ -7820,7 +7820,7 @@
     },
     {
      "id": "external-virtualisation",
-     "name": "External virtualisation",
+     "name": "External virtualization",
      "type": "software",
      "adds": "Manages other vendors' arrays through this system over Fibre Channel or iSCSI, and moves data off them while hosts keep running.",
      "unlocks": [
@@ -7829,9 +7829,9 @@
      ],
      "requires": [
       "Fibre Channel or iSCSI paths to the other array",
-      "External virtualisation licence"
+      "External virtualization license"
      ],
-     "tradeoffs": "Hosts must stop once, briefly, while existing volumes are switched to this system. Needs a licence for the capacity behind it.",
+     "tradeoffs": "Hosts must stop once, briefly, while existing volumes are switched to this system. Needs a license for the capacity behind it.",
      "src": [
       "pg-7200",
       "rb-best86"
@@ -9443,14 +9443,14 @@
     },
     {
      "id": "encryption",
-     "name": "Encryption licence",
+     "name": "Encryption license",
      "type": "feature",
      "adds": "Encrypts data at rest on all drives.",
      "unlocks": [
       "encryption-at-rest"
      ],
      "requires": [
-      "Licence",
+      "License",
       "USB keys or a key server"
      ],
      "tradeoffs": "Lost keys mean lost data. Keep copies off site.",
@@ -10056,7 +10056,7 @@
     },
     {
      "id": "external-virtualisation",
-     "name": "External virtualisation",
+     "name": "External virtualization",
      "type": "software",
      "adds": "Manages other vendors' arrays through this system over Fibre Channel or iSCSI, and moves data off them while hosts keep running.",
      "unlocks": [
@@ -10065,7 +10065,7 @@
      ],
      "requires": [
       "Fibre Channel or iSCSI paths to the other array",
-      "External virtualisation licence"
+      "External virtualization license"
      ],
      "tradeoffs": "Hosts must stop once, briefly, while existing volumes are switched to this system. Often the reason a 9100 is still running: something older sits behind it.",
      "src": [
@@ -10214,7 +10214,7 @@
     "Who repairs it since December 2025, and does the contract cover the controllers as well as the shelves?",
     "Is it an AF7 (9110) or AF8 (9150)? The core count sets the size of the replacement.",
     "Is it one half of a HyperSwap pair or a cluster? Then both halves move together.",
-    "Is another array virtualised behind it? That one must be found and moved too."
+    "Is another array virtualized behind it? That one must be found and moved too."
    ]
   },
   {
@@ -10618,7 +10618,7 @@
    "addOns": [
     {
      "id": "external-virtualisation",
-     "name": "External virtualisation",
+     "name": "External virtualization",
      "type": "software",
      "adds": "Manages other vendors' arrays through this system over Fibre Channel or iSCSI, and moves data off them while hosts keep running.",
      "unlocks": [
@@ -10627,7 +10627,7 @@
      ],
      "requires": [
       "Fibre Channel or iSCSI paths to the other array",
-      "External virtualisation licence"
+      "External virtualization license"
      ],
      "tradeoffs": "Hosts must stop once, briefly, while existing volumes are switched to this system. Moving it behind a newer system in image mode is one way to migrate off it.",
      "src": [
@@ -11317,8 +11317,8 @@
     ],
     "confidence": "verified"
    },
-   "oneLiner": "IBM's midrange array of the 2010s, still running in many data centres and now fully out of IBM support.",
-   "explain": "The Storwize V7000 was IBM's midrange array for a decade, across four hardware generations that look alike from the front. All of them put two controllers, called node canisters, in a 2U box with drives, and add shelves of SAS drives behind. The two controllers mirror each other's writes, so one can fail without data loss. The software grew into today's IBM Storage Virtualize, so snapshots, mirroring and virtualisation of other arrays will look familiar. The machine type tells the generation: 2076-1xx and 3xx are Gen1, 524 is Gen2, 624 is Gen2+ and 724 is Gen3, the first with NVMe flash. That matters because each has its own support end date and highest code level. The last of them left support at the end of 2025. Many V7000s also manage other vendors' arrays, so a single V7000 can hide two or three more boxes. Ask what sits behind it before counting anything.",
+   "oneLiner": "IBM's midrange array of the 2010s, still running in many data centers and now fully out of IBM support.",
+   "explain": "The Storwize V7000 was IBM's midrange array for a decade, across four hardware generations that look alike from the front. All of them put two controllers, called node canisters, in a 2U box with drives, and add shelves of SAS drives behind. The two controllers mirror each other's writes, so one can fail without data loss. The software grew into today's IBM Storage Virtualize, so snapshots, mirroring and virtualization of other arrays will look familiar. The machine type tells the generation: 2076-1xx and 3xx are Gen1, 524 is Gen2, 624 is Gen2+ and 724 is Gen3, the first with NVMe flash. That matters because each has its own support end date and highest code level. The last of them left support at the end of 2025. Many V7000s also manage other vendors' arrays, so a single V7000 can hide two or three more boxes. Ask what sits behind it before counting anything.",
    "physical": {
     "rackUnits": 2,
     "widthMm": 483,
@@ -11616,7 +11616,7 @@
    ],
    "strengths": [
     {
-     "text": "Virtualises other vendors' arrays, so many sites used it to migrate and standardise.",
+     "text": "Virtualizes other vendors' arrays, so many sites used it to migrate and standardize.",
      "src": [
       "rb-v7000"
      ],
@@ -11686,7 +11686,7 @@
    "addOns": [
     {
      "id": "external-virtualisation",
-     "name": "External virtualisation",
+     "name": "External virtualization",
      "type": "software",
      "adds": "Manages other vendors' arrays through this system over Fibre Channel or iSCSI, and moves data off them while hosts keep running.",
      "unlocks": [
@@ -11695,7 +11695,7 @@
      ],
      "requires": [
       "Fibre Channel or iSCSI paths to the other array",
-      "External virtualisation licence"
+      "External virtualization license"
      ],
      "tradeoffs": "Hosts must stop once, briefly, while existing volumes are switched to this system. What sits behind it is often forgotten. List it during discovery.",
      "src": [
@@ -11731,7 +11731,7 @@
      ],
      "requires": [
       "Fibre Channel paths from the new system to the V7000",
-      "External virtualisation licence"
+      "External virtualization license"
      ],
      "tradeoffs": "Hosts must stop once while their paths switch to the new system. Replication avoids that until the final cutover, but needs a partner on 8.7.0 or earlier.",
      "src": [
@@ -11859,7 +11859,7 @@
    "successor": "ibm-flashsystem-7200",
    "ask": [
     "What is the machine type after 2076? It gives the generation, support date and last code in one step.",
-    "Is anything virtualised behind it, such as an older DS or another vendor's array?",
+    "Is anything virtualized behind it, such as an older DS or another vendor's array?",
     "Is compression turned on, and which kind? Real-time Compression adds a conversion step.",
     "Is it mirrored to a second site? That link sets the order in which systems are replaced.",
     "Who fixes it if a canister fails tonight?"
@@ -11933,7 +11933,7 @@
     "confidence": "verified"
    },
    "oneLiner": "IBM's small-business and branch arrays of the 2010s, now all out of IBM support.",
-   "explain": "The Storwize V5000 family covered the small end of IBM's range from 2013 to 2020. Each model is a 2U box with two controllers and 12 large or 24 small drives, plus shelves. As in bigger IBM arrays, the controllers mirror each other's writes, so one can fail without losing data. The names mislead. A V5010 and a V5030 look the same, but the first has a two-core processor with few functions while the second can compress data, use encryption and virtualise other arrays. The V5100 is different again, with NVMe (Non-Volatile Memory Express) flash and nearly the hardware of a FlashSystem 5100. Newer models ending in E also changed machine type, from 2077 or 2078 to 2072. All of them are out of IBM support. The early ones lost their last software fixes years ago. They tend to hold data nobody thinks about until it is gone: branch files, test systems, backup copies.",
+   "explain": "The Storwize V5000 family covered the small end of IBM's range from 2013 to 2020. Each model is a 2U box with two controllers and 12 large or 24 small drives, plus shelves. As in bigger IBM arrays, the controllers mirror each other's writes, so one can fail without losing data. The names mislead. A V5010 and a V5030 look the same, but the first has a two-core processor with few functions while the second can compress data, use encryption and virtualize other arrays. The V5100 is different again, with NVMe (Non-Volatile Memory Express) flash and nearly the hardware of a FlashSystem 5100. Newer models ending in E also changed machine type, from 2077 or 2078 to 2072. All of them are out of IBM support. The early ones lost their last software fixes years ago. They tend to hold data nobody thinks about until it is gone: branch files, test systems, backup copies.",
    "physical": {
     "rackUnits": 2,
     "widthMm": 483,
@@ -12296,7 +12296,7 @@
     },
     {
      "text": "A V5010 is so small that any modern entry array will outperform it. It is a poor yardstick for sizing.",
-     "detail": "Judgement based on its two-core processor and 8 GB per canister.",
+     "detail": "Judgment based on its two-core processor and 8 GB per canister.",
      "src": [
       "rb-v5000"
      ],
@@ -12829,7 +12829,7 @@
    "addOns": [
     {
      "id": "image-mode-migration",
-     "name": "Migration through a virtualising array",
+     "name": "Migration through a virtualizing array",
      "type": "service",
      "adds": "Places the A9000 behind an SVC or FlashSystem, then moves its volumes to new storage while hosts run.",
      "unlocks": [
@@ -13104,7 +13104,7 @@
      "name": "Intel processors",
      "kind": "processor",
      "qty": "2 per node",
-     "what": "Run virtualisation, compression, replication and host protocols.",
+     "what": "Run virtualization, compression, replication and host protocols.",
      "why": "SV2 or SA2 decides how many functions can run at once.",
      "hotSwap": false,
      "specs": []
@@ -13379,7 +13379,7 @@
      ],
      "requires": [
       "8.5.2 or later for the built-in scheduler",
-      "FlashCopy licence on SVC"
+      "FlashCopy license on SVC"
      ],
      "tradeoffs": "The copies share the same hardware, so keep another copy elsewhere. A user with top security authority may still be able to remove them unless two-person approval is on.",
      "src": [
@@ -13603,7 +13603,7 @@
     "What arrays sit behind it, and when does each lose support? The SVC is where a refresh of all of them can be done quietly.",
     "Is it one site, or stretched across two? A HyperSwap setup must be redesigned to pass release 8.7.0.",
     "How busy are the node processors at peak? If high, move to SV3 before adding functions.",
-    "Would the client rather have virtualisation inside a FlashSystem than in separate appliances?"
+    "Would the client rather have virtualization inside a FlashSystem than in separate appliances?"
    ]
   }
  ],

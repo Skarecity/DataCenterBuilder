@@ -480,7 +480,7 @@
       "machineTypes": [],
       "status": "current",
       "oneLiner": "The software built into every current IBM Power server that splits one machine into many separate servers and moves processor capacity between them as demand changes.",
-      "explain": "PowerVM starts with the machine. The POWER Hypervisor (PHYP) is part of the server firmware, so there is no host operating system to install underneath the workloads. When the server powers on, the hypervisor takes a share of memory for itself and hands the rest out to logical partitions (LPARs). Each partition runs its own AIX, IBM i or Linux. A partition either owns whole processor cores or shares a pool of them; in the shared case the hypervisor deals out time on each core in 10 millisecond windows, honouring the amount each partition was promised and then giving away what is left. Disk and network adapters can be owned by one partition, or owned by a special partition called the Virtual I/O Server (VIOS) that shares them with everyone else. A separate console, the Hardware Management Console (HMC), defines the partitions and can move a running one to another server. PowerVM comes with every Power server, and the older cut-down editions are gone.",
+      "explain": "PowerVM starts with the machine. The POWER Hypervisor (PHYP) is part of the server firmware, so there is no host operating system to install underneath the workloads. When the server powers on, the hypervisor takes a share of memory for itself and hands the rest out to logical partitions (LPARs). Each partition runs its own AIX, IBM i or Linux. A partition either owns whole processor cores or shares a pool of them; in the shared case the hypervisor deals out time on each core in 10 millisecond windows, honoring the amount each partition was promised and then giving away what is left. Disk and network adapters can be owned by one partition, or owned by a special partition called the Virtual I/O Server (VIOS) that shares them with everyone else. A separate console, the Hardware Management Console (HMC), defines the partitions and can move a running one to another server. PowerVM comes with every Power server, and the older cut-down editions are gone.",
       "specs": [
         {
           "group": "Licensing",
@@ -687,7 +687,7 @@
           "kind": "processor",
           "qty": "1 default, up to 64 in total",
           "what": "The set of cores that shared partitions draw from, with an upper limit per pool.",
-          "why": "Pools cap how many cores a group of partitions can ever use, which is what many software licences count.",
+          "why": "Pools cap how many cores a group of partitions can ever use, which is what many software licenses count.",
           "specs": []
         },
         {
@@ -740,7 +740,7 @@
         },
         {
           "text": "Limiting cores with shared processor pools is accepted for IBM i licensing, so a client can license part of a server.",
-          "detail": "The licence count for a pool is the lesser of the pool maximum and the sum of what its partitions could use.",
+          "detail": "The license count for a pool is the lesser of the pool maximum and the sum of what its partitions could use.",
           "src": [
             "s-rb-e1180",
             "s-p11-lpar"
@@ -1402,7 +1402,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Included with PowerVM; no separate VIOS licence is ordered.",
+          "text": "Included with PowerVM; no separate VIOS license is ordered.",
           "src": [
             "s-rb-pvm"
           ],
@@ -2987,7 +2987,7 @@
       "machineTypes": [],
       "status": "current",
       "oneLiner": "A way to buy part of the capacity in a group of IBM Power servers outright, switch all of it on, and pay by the minute only when the group as a whole goes above what was bought.",
-      "explain": "Each server joins the pool with a base: the processor cores, memory and software licences the client has bought. IBM adds up the base of every server to get the pool's base. When the pool starts, every installed core and every gigabyte is switched on, including the part that was not bought. The Hardware Management Consoles (HMCs) send usage by partition to IBM's Cloud Management Console (CMC) on the internet. For each minute the CMC averages use across all servers and compares it with the pool's base. If one server is over its own base while another is under, they cancel out and nothing is charged. If the pool in total is over, the excess is metered capacity. It is taken from credits bought in advance, or billed monthly where that is offered. AIX, IBM i, Linux and PowerHA are metered separately from the hardware, so a minute can be inside the hardware base and over the software base. Budgets can be set, and when one is reached the servers are slowed back to their base.",
+      "explain": "Each server joins the pool with a base: the processor cores, memory and software licenses the client has bought. IBM adds up the base of every server to get the pool's base. When the pool starts, every installed core and every gigabyte is switched on, including the part that was not bought. The Hardware Management Consoles (HMCs) send usage by partition to IBM's Cloud Management Console (CMC) on the internet. For each minute the CMC averages use across all servers and compares it with the pool's base. If one server is over its own base while another is under, they cancel out and nothing is charged. If the pool in total is over, the excess is metered capacity. It is taken from credits bought in advance, or billed monthly where that is offered. AIX, IBM i, Linux and PowerHA are metered separately from the hardware, so a minute can be inside the hardware base and over the software base. Budgets can be set, and when one is reached the servers are slowed back to their base.",
       "specs": [
         {
           "group": "Metering",
@@ -3149,7 +3149,7 @@
       "ports": [],
       "strengths": [
         {
-          "text": "Capacity moves between servers without moving licences or activations. A busy server is offset by an idle one in the same minute.",
+          "text": "Capacity moves between servers without moving licenses or activations. A busy server is offset by an idle one in the same minute.",
           "src": [
             "s-rb-pep",
             "s-rb-s11"
@@ -3166,7 +3166,7 @@
         },
         {
           "text": "A recovery server can sit in the pool with one core bought and take the full load in a test or a real event, paying for metered minutes.",
-          "detail": "IBM says a separate Capacity Backup offering is not needed for the IBM i operating system licence inside a pool. It still matters for other licensed programs and for 5250 entitlement.",
+          "detail": "IBM says a separate Capacity Backup offering is not needed for the IBM i operating system license inside a pool. It still matters for other licensed programs and for 5250 entitlement.",
           "src": [
             "s-rb-pep",
             "s-pep-faq"
@@ -3220,7 +3220,7 @@
         },
         {
           "text": "Third-party software is not covered. Turning on all cores can change what another vendor counts.",
-          "detail": "Only the IBM programs named in the licence supplement are metered. Check every per-core contract first.",
+          "detail": "Only the IBM programs named in the license supplement are metered. Check every per-core contract first.",
           "src": [
             "s-pep-faq",
             "s-rb-pep"
@@ -3228,7 +3228,7 @@
           "confidence": "reported"
         },
         {
-          "text": "IBM i has its own exceptions: 5250 entitlement is not metered, the S1022 four-core partition limit stays, and service provider monthly licences are not allowed.",
+          "text": "IBM i has its own exceptions: 5250 entitlement is not metered, the S1022 four-core partition limit stays, and service provider monthly licenses are not allowed.",
           "src": [
             "s-pep-faq"
           ],
@@ -3282,7 +3282,7 @@
           "requires": [
             "Tag each PowerHA partition in the CMC"
           ],
-          "tradeoffs": "An untagged partition is not counted properly, which becomes a licence compliance problem.",
+          "tradeoffs": "An untagged partition is not counted properly, which becomes a license compliance problem.",
           "src": [
             "s-pep-faq"
           ],
@@ -3481,7 +3481,7 @@
       "domain": "virtualization",
       "oneLiner": "A logical partition is a slice of a Power server with its own processors, memory and adapters that behaves as a separate computer.",
       "analogy": "An office building with one owner and many tenants. Each tenant has its own lease, locks and floor area, and one tenant changing its carpets does not affect the others. They do share the foundations and the power feed, so a building-wide failure reaches everyone. Tenants can also agree to lend out desks they are not using, but always get their own desks back when their staff arrive.",
-      "why": "Without partitions, each workload needs its own server sized for its worst hour, and most of that sits idle. With badly sized partitions, a busy test system can slow production, or a licence audit counts cores nobody meant to use.",
+      "why": "Without partitions, each workload needs its own server sized for its worst hour, and most of that sits idle. With badly sized partitions, a busy test system can slow production, or a license audit counts cores nobody meant to use.",
       "steps": [
         {
           "title": "Give the partition a profile",
@@ -3635,7 +3635,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Running critical partitions on borrowed capacity. It works until the neighbours get busy, then response time drops with no change to the partition itself.",
+          "text": "Running critical partitions on borrowed capacity. It works until the neighbors get busy, then response time drops with no change to the partition itself.",
           "src": [
             "s-p11-perf"
           ],
@@ -3689,9 +3689,9 @@
       "id": "shared-processor-pools",
       "title": "Shared processor pools: a ceiling for a group of partitions",
       "domain": "virtualization",
-      "oneLiner": "A shared processor pool sets the most cores a group of partitions can use together, which protects neighbours and limits what software licences count.",
+      "oneLiner": "A shared processor pool sets the most cores a group of partitions can use together, which protects neighbors and limits what software licenses count.",
       "analogy": "A family phone plan. Everyone draws from the same shared data, each person has a guaranteed amount, and the family as a whole can never go over the limit on the plan. If one person uses little, the others can use more, up to that limit. The limit is on the family, not on any one phone.",
-      "why": "Many products are licensed by the cores they could use, not the cores they do use. An uncapped partition on a large server could use many cores, so without a pool the licence count grows with the server. Pools also stop one group of workloads taking all the spare capacity.",
+      "why": "Many products are licensed by the cores they could use, not the cores they do use. An uncapped partition on a large server could use many cores, so without a pool the license count grows with the server. Pools also stop one group of workloads taking all the spare capacity.",
       "steps": [
         {
           "title": "Start with the physical pool",
@@ -3719,9 +3719,9 @@
           "where": "POWER Hypervisor"
         },
         {
-          "title": "Count licences on the smaller number",
+          "title": "Count licenses on the smaller number",
           "detail": "For IBM i, a pool counts as the lesser of its maximum and what its partitions could use: virtual processors of uncapped partitions plus the units of capped ones. Fractions round up after adding everything.",
-          "where": "Licence owner"
+          "where": "License owner"
         }
       ],
       "parameters": [
@@ -3744,7 +3744,7 @@
           "confidence": "verified"
         },
         {
-          "label": "IBM i licence count per pool",
+          "label": "IBM i license count per pool",
           "value": "lesser of the pool maximum and the partitions' potential use",
           "src": [
             "s-rb-e1180"
@@ -3771,7 +3771,7 @@
       ],
       "pitfalls": [
         {
-          "text": "Assuming another vendor accepts pools as a licence boundary. Some do and some do not; it is a contract question.",
+          "text": "Assuming another vendor accepts pools as a license boundary. Some do and some do not; it is a contract question.",
           "detail": "IBM documents it for IBM i. Get the other vendor's position in writing.",
           "src": [
             "s-p11-lpar"
@@ -3811,7 +3811,7 @@
         },
         {
           "myth": "Virtual processors do not matter once there is a pool.",
-          "truth": "They still matter. The licence count is the smaller of the two numbers, and too many virtual processors still hurt performance."
+          "truth": "They still matter. The license count is the smaller of the two numbers, and too many virtual processors still hurt performance."
         }
       ],
       "products": [
@@ -3999,7 +3999,7 @@
       ],
       "misconceptions": [
         {
-          "myth": "Virtualised I/O means data is copied through the VIOS.",
+          "myth": "Virtualized I/O means data is copied through the VIOS.",
           "truth": "For both NPIV and virtual SCSI the adapter moves data directly to and from client memory. The VIOS handles commands, not the payload. Bridged network traffic is different and is copied. IBM i on some arrays also copies data once more, but inside its own partition."
         },
         {
@@ -4348,7 +4348,7 @@
       "title": "SR-IOV and vNIC: slicing a network adapter in hardware",
       "domain": "lan-wan",
       "oneLiner": "SR-IOV lets one network adapter be cut into slices given directly to partitions. vNIC puts a movable virtual adapter in front of a slice so the partition can still migrate.",
-      "analogy": "A motorway with one marked lane per company. Your lorries drive straight on with no toll booth, which is SR-IOV. The catch is that the lane is painted on this road, so you cannot take it with you. vNIC is a hire agreement for a lane: a clerk handles the paperwork, your lorries still use the lane directly, and when you move to another city the clerk arranges an equivalent lane there.",
+      "analogy": "A motorway with one marked lane per company. Your trucks drive straight on with no toll booth, which is SR-IOV. The catch is that the lane is painted on this road, so you cannot take it with you. vNIC is a hire agreement for a lane: a clerk handles the paperwork, your trucks still use the lane directly, and when you move to another city the clerk arranges an equivalent lane there.",
       "why": "Bridging through a Virtual I/O Server copies every frame and costs processor time on both sides. At 25 or 100 Gb that limits speed. Giving the partition the adapter fixes speed but used to mean the partition could not be moved.",
       "steps": [
         {
@@ -4763,7 +4763,7 @@
       "title": "Simplified Remote Restart: starting a dead server's partitions elsewhere",
       "domain": "ha-dr",
       "oneLiner": "When a whole Power server fails, Simplified Remote Restart recreates its partitions on another server from saved definitions and starts them from the same shared disks.",
-      "analogy": "A theatre company whose van breaks down. The scripts are kept at head office and the scenery is in a shared warehouse, so another van can be loaded and the show starts again from the first scene. It does not carry on mid-sentence. It also needs someone to notice the van is not coming, and to be sure it will not turn up and start a second performance with the same scenery.",
+      "analogy": "A theater company whose van breaks down. The scripts are kept at head office and the scenery is in a shared warehouse, so another van can be loaded and the show starts again from the first scene. It does not carry on mid-sentence. It also needs someone to notice the van is not coming, and to be sure it will not turn up and start a second performance with the same scenery.",
       "why": "Without it, a failed server means waiting for repair, or rebuilding partitions by hand from documentation. With it but unprepared, the target server lacks capacity, or partitions start twice and damage their data.",
       "steps": [
         {
@@ -5166,7 +5166,7 @@
       "title": "Capacity on Demand: hardware you have but have not switched on",
       "domain": "compute",
       "oneLiner": "Power servers can ship with more processors than the client has bought. The rest stays dark until activated for good, for some days, or by the minute in a pool.",
-      "analogy": "A house with rooms already built but locked. You can buy the key to a room for good, rent it for a weekend, or join an arrangement with neighbours where every door is open and the group pays only when more rooms are in use than it owns together. The rooms are there from the first day, so opening one needs no builder. You cannot open a room that was never built.",
+      "analogy": "A house with rooms already built but locked. You can buy the key to a room for good, rent it for a weekend, or join an arrangement with neighbors where every door is open and the group pays only when more rooms are in use than it owns together. The rooms are there from the first day, so opening one needs no builder. You cannot open a room that was never built.",
       "why": "Without it, growth or a year-end peak means a hardware project. With it but misunderstood, a client believes the recovery server can run production, when only two of its cores are switched on and nobody holds the codes.",
       "steps": [
         {
@@ -5202,7 +5202,7 @@
         {
           "title": "Give software the right to use it",
           "detail": "Switching on a core does not license the operating system or the database on it. Each product has its own rule, and pools meter IBM's own software separately.",
-          "where": "Licence owner"
+          "where": "License owner"
         }
       ],
       "parameters": [

@@ -12,7 +12,7 @@ export function RackElevation({ env, unit = 15, side = 'front', onPick, highligh
     return <figure key={s.id}><figcaption><b>{s.name}</b></figcaption><div className="rackrow">
       {racks.map((r) => <div key={r.id} className="flat-rack" style={{ height: r.units * unit + 12, width: unit * 11 + 12 }} aria-label={r.name}>
         <span className="flat-name">{r.name}</span>
-        {full.devices.filter((d) => d.rackId === r.id && d.u).map((d) => { const { key, rackUnits } = modelFor(d, catalog), u = rackUnits || 1; return <button key={d.id} title={`${d.name}: ${catalog.product(d.productId)?.name ?? d.label ?? 'not recognised'}`} disabled={!onPick} onClick={() => onPick?.(d.id)} className={highlight?.has(d.id) ? 'new' : undefined}
+        {full.devices.filter((d) => d.rackId === r.id && d.u).map((d) => { const { key, rackUnits } = modelFor(d, catalog), u = rackUnits || 1; return <button key={d.id} title={`${d.name}: ${catalog.product(d.productId)?.name ?? d.label ?? 'not recognized'}`} disabled={!onPick} onClick={() => onPick?.(d.id)} className={highlight?.has(d.id) ? 'new' : undefined}
           style={{ bottom: 6 + (d.u! - 1) * unit, height: u * unit - 1, backgroundImage: `url(${faceUrl(key, side)})` }}><span>{d.name}</span></button> })}
       </div>)}
       {loose.length > 0 && <ul className="loose">{loose.map((d) => <li key={d.id}><button className={highlight?.has(d.id) ? 'btn compact new' : 'btn compact'} disabled={!onPick} onClick={() => onPick?.(d.id)}>{d.name}<span className="soft small">{catalog.product(d.productId)?.name ?? d.label}</span></button></li>)}</ul>}

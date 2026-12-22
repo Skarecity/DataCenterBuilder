@@ -754,7 +754,7 @@
         },
         {
           "name": "curr_shared_proc_pool_id",
-          "meaning": "Shared processor pool number. 0 is the default pool. Other pools often exist to limit software licences."
+          "meaning": "Shared processor pool number. 0 is the default pool. Other pools often exist to limit software licenses."
         },
         {
           "name": "curr_min_proc_units, curr_max_proc_units",
@@ -1976,7 +1976,7 @@
         },
         {
           "name": "# CPU",
-          "meaning": "Sockets. Licences used to be counted from this."
+          "meaning": "Sockets. Licenses used to be counted from this."
         },
         {
           "name": "Cores per CPU",
@@ -2123,7 +2123,7 @@
         },
         {
           "name": "Proto and rest",
-          "meaning": "F-Port and the attached world wide name, a count of N Port and NPIV logins, or E-Port with the neighbouring switch.",
+          "meaning": "F-Port and the attached world wide name, a count of N Port and NPIV logins, or E-Port with the neighboring switch.",
           "mapsTo": "link.b"
         }
       ],

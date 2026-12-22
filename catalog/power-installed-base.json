@@ -1212,7 +1212,7 @@
         },
         {
           "text": "Mobile processor and memory activations can move between E980 and E1080 servers in the same pool, which softens a migration.",
-          "detail": "Pools 1.0 mix only two neighbouring generations, so the E980 is the bridge from Power8 to Power10.",
+          "detail": "Pools 1.0 mix only two neighboring generations, so the E980 is the bridge from Power8 to Power10.",
           "src": [
             "rb-e1080"
           ],
@@ -1351,10 +1351,10 @@
           ],
           "requires": [
             "Mobile activations",
-            "Servers from the same or neighbouring processor generations",
+            "Servers from the same or neighboring processor generations",
             "An HMC"
           ],
-          "tradeoffs": "Only two neighbouring processor generations can share a pool.",
+          "tradeoffs": "Only two neighboring processor generations can share a pool.",
           "productId": "ibm-power-enterprise-pools",
           "src": [
             "rb-e980",
@@ -2189,7 +2189,7 @@
       "successor": "ibm-power-e1050",
       "ask": [
         "How many cores are installed and how many are active?",
-        "Are the big partitions limited by cores, by memory or by software licences?",
+        "Are the big partitions limited by cores, by memory or by software licenses?",
         "Is there a second E950 or E1050? Without one, firmware updates that need a restart stop everything.",
         "Which firmware level is installed, and was the server restarted after it was loaded? Levels below FW950.H3 are open to the service processor holes fixed in August 2026, and H4, H5 and I0 closed more.",
         "Does anyone expect to put IBM i on it? It will not run."
@@ -2384,7 +2384,7 @@
           "group": "Software",
           "label": "IBM i software tier",
           "value": "P20",
-          "note": "The tier sets licence and user charges.",
+          "note": "The tier sets license and user charges.",
           "src": [
             "rb-s9"
           ],
@@ -2428,7 +2428,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "Each socket holds a Power9 module with 8, 10, 11 or 12 cores, made in a 14 nm process with 8 billion transistors on the chip.",
-          "why": "IBM i, AIX and database licences are counted by core, so core count and speed drive the software bill more than the hardware bill.",
+          "why": "IBM i, AIX and database licenses are counted by core, so core count and speed drive the software bill more than the hardware bill.",
           "hotSwap": false,
           "specs": [
             {
@@ -2671,7 +2671,7 @@
           "confidence": "verified"
         },
         {
-          "text": "PowerVM Enterprise Edition was included, so live migration between servers needs no extra licence.",
+          "text": "PowerVM Enterprise Edition was included, so live migration between servers needs no extra license.",
           "src": [
             "rb-s9"
           ],
@@ -2859,7 +2859,7 @@
             "A primary server registered with IBM",
             "A replication product or PowerHA to carry the data"
           ],
-          "tradeoffs": "It transfers licences only. Data protection still has to be built.",
+          "tradeoffs": "It transfers licenses only. Data protection still has to be built.",
           "src": [
             "rb-s9"
           ],
@@ -3161,7 +3161,7 @@
           "group": "Software",
           "label": "IBM i software tier",
           "value": "P20",
-          "note": "The tier sets licence and user charges.",
+          "note": "The tier sets license and user charges.",
           "src": [
             "rb-s9g"
           ],
@@ -3205,7 +3205,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "Each socket holds a Power9 module with 8, 10, 11 or 12 cores, made in a 14 nm process with 8 billion transistors on the chip.",
-          "why": "IBM i, AIX and database licences are counted by core, so core count and speed drive the software bill more than the hardware bill.",
+          "why": "IBM i, AIX and database licenses are counted by core, so core count and speed drive the software bill more than the hardware bill.",
           "hotSwap": false,
           "specs": [
             {
@@ -3447,7 +3447,7 @@
           "confidence": "verified"
         },
         {
-          "text": "PowerVM Enterprise Edition was included, so live migration between servers needs no extra licence.",
+          "text": "PowerVM Enterprise Edition was included, so live migration between servers needs no extra license.",
           "src": [
             "rb-s9"
           ],
@@ -3635,7 +3635,7 @@
             "A primary server registered with IBM",
             "A replication product or PowerHA to carry the data"
           ],
-          "tradeoffs": "It transfers licences only. Data protection still has to be built.",
+          "tradeoffs": "It transfers licenses only. Data protection still has to be built.",
           "src": [
             "rb-s9g"
           ],
@@ -3946,7 +3946,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "Each socket holds a Power9 module. The second socket also switches on three of the PCIe slots and half the memory slots.",
-          "why": "Core count drives software licences, and an empty second socket halves memory and removes slots.",
+          "why": "Core count drives software licenses, and an empty second socket halves memory and removes slots.",
           "hotSwap": false,
           "specs": []
         },
@@ -4366,7 +4366,7 @@
             "A primary server registered with IBM",
             "A replication product or PowerHA to carry the data"
           ],
-          "tradeoffs": "It transfers licences only. Data protection still has to be built.",
+          "tradeoffs": "It transfers licenses only. Data protection still has to be built.",
           "src": [
             "rb-s9"
           ],
@@ -4691,7 +4691,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "Each socket holds a Power9 module. The second socket also switches on three of the PCIe slots and half the memory slots.",
-          "why": "Core count drives software licences, and an empty second socket halves memory and removes slots.",
+          "why": "Core count drives software licenses, and an empty second socket halves memory and removes slots.",
           "hotSwap": false,
           "specs": []
         },
@@ -5109,7 +5109,7 @@
             "A primary server registered with IBM",
             "A replication product or PowerHA to carry the data"
           ],
-          "tradeoffs": "It transfers licences only. Data protection still has to be built.",
+          "tradeoffs": "It transfers licenses only. Data protection still has to be built.",
           "src": [
             "rb-s9g"
           ],
@@ -5807,7 +5807,7 @@
             "A primary server registered with IBM",
             "A replication product or PowerHA to carry the data"
           ],
-          "tradeoffs": "It transfers licences only. Data protection still has to be built.",
+          "tradeoffs": "It transfers licenses only. Data protection still has to be built.",
           "src": [
             "rb-s9"
           ],
@@ -6513,7 +6513,7 @@
             "A primary server registered with IBM",
             "A replication product or PowerHA to carry the data"
           ],
-          "tradeoffs": "It transfers licences only. Data protection still has to be built.",
+          "tradeoffs": "It transfers licenses only. Data protection still has to be built.",
           "src": [
             "rb-s9g"
           ],
@@ -6758,7 +6758,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "Modules with 8, 10 or 12 cores.",
-          "why": "Oracle, Db2 and SAP licences count cores, so fewer fast cores can beat more slow ones.",
+          "why": "Oracle, Db2 and SAP licenses count cores, so fewer fast cores can beat more slow ones.",
           "hotSwap": false,
           "specs": []
         },
@@ -7536,7 +7536,7 @@
       ],
       "strengths": [
         {
-          "text": "AIX 7.3 is still supported on it, including the current technology level, so an AIX client can modernise the software before moving the hardware.",
+          "text": "AIX 7.3 is still supported on it, including the current technology level, so an AIX client can modernize the software before moving the hardware.",
           "src": [
             "s-aix-9119-mhe"
           ],
@@ -8164,7 +8164,7 @@
       ],
       "strengths": [
         {
-          "text": "AIX 7.3 is still supported on it, including the current technology level, so an AIX client can modernise the software before moving the hardware.",
+          "text": "AIX 7.3 is still supported on it, including the current technology level, so an AIX client can modernize the software before moving the hardware.",
           "src": [
             "s-aix-9119-mme"
           ],
@@ -10226,7 +10226,7 @@
         "confidence": "verified"
       },
       "oneLiner": "IBM's small one-processor Power8 server, rack or tower, sold mainly to small IBM i shops. IBM standard support ended in May 2024.",
-      "explain": "The S814 is a one-processor server that runs in a rack or stands on an office floor. Like its Power9 successor, the processor choice sets the rules. The 4-core version keeps IBM i in the lowest software tier, P05, and is limited to 64 GB of memory and ten internal drives. The 6-core and 8-core versions sit in the P10 tier and reach 1 TB. IBM i usually runs directly on the hardware with its own disks and a tape drive, without a storage network. One box runs the company. That is the risk to talk about: support ended on 31 May 2024, the last firmware came out that October, and the newest IBM i release it accepts, 7.4, left standard support in September 2026. A client who waits for a failure will be choosing a new server, a new IBM i release and new software licence keys in the same week.",
+      "explain": "The S814 is a one-processor server that runs in a rack or stands on an office floor. Like its Power9 successor, the processor choice sets the rules. The 4-core version keeps IBM i in the lowest software tier, P05, and is limited to 64 GB of memory and ten internal drives. The 6-core and 8-core versions sit in the P10 tier and reach 1 TB. IBM i usually runs directly on the hardware with its own disks and a tape drive, without a storage network. One box runs the company. That is the risk to talk about: support ended on 31 May 2024, the last firmware came out that October, and the newest IBM i release it accepts, 7.4, left standard support in September 2026. A client who waits for a failure will be choosing a new server, a new IBM i release and new software license keys in the same week.",
       "physical": {
         "rackUnits": 4,
         "floorStanding": false,
@@ -11389,7 +11389,7 @@
       "domain": "compute",
       "oneLiner": "Every server passes through sale, withdrawal, end of standard support and paid extension, and each step removes something specific: new parts, new features, then security fixes.",
       "analogy": "Think of a car model. First the factory stops selling it, and nothing changes for you. Years later the maker stops producing parts and safety recalls. Your mechanic can still fix it from stock and scrapyards, but if a fault is found in the brakes, nobody issues a corrected part. The car drives exactly as well the day after as the day before, which is why people forget the date.",
-      "why": "The machine does not stop on the date, so the date gets missed. Then a disk controller fails and the part takes days to find, or an auditor asks for the patch for a critical firmware hole and there is none. The largest surprise is the chain: old hardware caps the operating system release, the capped release leaves support, and one ageing box ends up holding back the database, the application and the management console.",
+      "why": "The machine does not stop on the date, so the date gets missed. Then a disk controller fails and the part takes days to find, or an auditor asks for the patch for a critical firmware hole and there is none. The largest surprise is the chain: old hardware caps the operating system release, the capped release leaves support, and one aging box ends up holding back the database, the application and the management console.",
       "steps": [
         {
           "title": "General availability",
@@ -11433,7 +11433,7 @@
         },
         {
           "title": "Replacement, or failure",
-          "detail": "A planned move uses live migration, replication or restore over weeks, with the old server still running. An unplanned one starts with a dead machine, a new operating system release and new licence keys on the same day.",
+          "detail": "A planned move uses live migration, replication or restore over weeks, with the old server still running. An unplanned one starts with a dead machine, a new operating system release and new license keys on the same day.",
           "where": "New server, storage and software vendors"
         }
       ],

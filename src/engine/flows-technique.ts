@@ -54,7 +54,7 @@ export function receiver(env: Environment, p: Protection, part: Partition, to: D
 
 const READING: [RegExp, string][] = [
   [/hana/i, 'Reports can use the second copy only if the read-enabled mode of HANA system replication is set up.'],
-  [/oracle|data ?guard/i, 'Reports can use the standby while it follows only with the Active Data Guard option, which has its own licence.'],
+  [/oracle|data ?guard/i, 'Reports can use the standby while it follows only with the Active Data Guard option, which has its own license.'],
   [/db2|hadr/i, 'Reports can use the standby only if reads on standby are switched on.'],
   [/sql.?server|always ?on|availability group/i, 'Reports can use the second copy only if it is set up as a readable secondary, which depends on the edition.'],
 ]
@@ -62,5 +62,5 @@ const READING: [RegExp, string][] = [
 export function readingNeeds(env: Environment, p: Protection, part: Partition, workloadProduct = ''): string {
   const words = [p.name, p.productId ?? '', ...installed(env, part), workloadProduct]
   for (const w of words) { const hit = READING.find(([re]) => re.test(w)); if (hit) return hit[1] }
-  return 'Whether reports can use the second copy while it follows depends on the database and its licence.'
+  return 'Whether reports can use the second copy while it follows depends on the database and its license.'
 }

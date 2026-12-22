@@ -666,7 +666,7 @@
           "kind": "processor",
           "qty": "4 per node",
           "what": "One Power10 chip per module with 10, 12 or 15 working cores. Each core runs eight threads and carries four Matrix Math Accelerator units, 2 MB of level 2 cache and 8 MB of level 3 cache. Six of the eight connectors on the module carry processor links straight to the rear of the drawer.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -855,7 +855,7 @@
           "count": 1,
           "optional": false,
           "side": "front",
-          "note": "Works only when a USB adapter (#EC6J) in a node or drawer slot is cabled to it. 5 Gbps is the USB 3.0 signalling rate.",
+          "note": "Works only when a USB adapter (#EC6J) in a node or drawer slot is cabled to it. 5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "rb-e1080"
           ],
@@ -1054,8 +1054,8 @@
           "confidence": "verified"
         },
         {
-          "text": "IBM is ending perpetual IBM i licences in the P20 and P30 software tiers for specific Power models, as it already did for P05 and P10.",
-          "detail": "IBM's index lists the letter (AD25-1152, third quarter 2025) by title only, so the models and dates could not be read. An IBM Redpaper also says these tiers will move to subscription. Ask before budgeting for a licence transfer.",
+          "text": "IBM is ending perpetual IBM i licenses in the P20 and P30 software tiers for specific Power models, as it already did for P05 and P10.",
+          "detail": "IBM's index lists the letter (AD25-1152, third quarter 2025) by title only, so the models and dates could not be read. An IBM Redpaper also says these tiers will move to subscription. Ask before budgeting for a license transfer.",
           "src": [
             "ann-index",
             "rb-s1012"
@@ -1838,7 +1838,7 @@
           "kind": "processor",
           "qty": "2, 3 or 4",
           "what": "Two Power10 chips in one package. Each core runs eight threads and carries four Matrix Math Accelerator units, 2 MB of level 2 cache and 8 MB of level 3 cache.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine. Adding a module later needs a planned outage.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine. Adding a module later needs a planned outage.",
           "hotSwap": false,
           "specs": [
             {
@@ -1997,7 +1997,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "Two more USB 2.0 ports on the eBMC card are for limited service use. 5 Gbps is the USB 3.0 signalling rate.",
+          "note": "Two more USB 2.0 ports on the eBMC card are for limited service use. 5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "rb-e1050"
           ],
@@ -2979,7 +2979,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "A Dual Chip Module (DCM): two Power10 chips in one package joined by a 256 GBps link. Each core runs eight threads and carries four Matrix Math Accelerator units, 2 MB of level 2 cache and 8 MB of level 3 cache.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -3208,7 +3208,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "5 Gbps is the USB 3.0 signalling rate.",
+          "note": "5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "rb-scaleout",
             "facts"
@@ -3398,8 +3398,8 @@
           "confidence": "verified"
         },
         {
-          "text": "IBM is ending perpetual IBM i licences in the P20 and P30 software tiers for specific Power models, as it already did for P05 and P10.",
-          "detail": "IBM's index lists the letter (AD25-1152, third quarter 2025) by title only, so the models and dates could not be read. An IBM Redpaper also says these tiers will move to subscription. Ask before budgeting for a licence transfer.",
+          "text": "IBM is ending perpetual IBM i licenses in the P20 and P30 software tiers for specific Power models, as it already did for P05 and P10.",
+          "detail": "IBM's index lists the letter (AD25-1152, third quarter 2025) by title only, so the models and dates could not be read. An IBM Redpaper also says these tiers will move to subscription. Ask before budgeting for a license transfer.",
           "src": [
             "ann-index",
             "rb-s1012"
@@ -4249,7 +4249,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "A Dual Chip Module (DCM): two Power10 chips in one package joined by a 256 GBps link. Each core runs eight threads and carries four Matrix Math Accelerator units, 2 MB of level 2 cache and 8 MB of level 3 cache.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -4469,7 +4469,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "5 Gbps is the USB 3.0 signalling rate.",
+          "note": "5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "rb-scaleout",
             "facts"
@@ -4637,7 +4637,7 @@
           "confidence": "verified"
         },
         {
-          "text": "At 20 cores per socket the base frequency drops to 2.45 GHz, so per-core licensed software gets less from each licence.",
+          "text": "At 20 cores per socket the base frequency drops to 2.45 GHz, so per-core licensed software gets less from each license.",
           "src": [
             "rb-scaleout"
           ],
@@ -4675,8 +4675,8 @@
           "confidence": "reported"
         },
         {
-          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licences cannot be transferred onto them.",
-          "detail": "A client moving from an older machine converts the old licence to a term instead of carrying it across. That changes the budget from capital to operating.",
+          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licenses cannot be transferred onto them.",
+          "detail": "A client moving from an older machine converts the old license to a term instead of carrying it across. That changes the budget from capital to operating.",
           "src": [
             "rb-scaleout",
             "rb-s1012",
@@ -5484,7 +5484,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "An entry Single Chip Module (eSCM): one Power10 chip has the cores and all the memory; a second chip in the same package has no cores and acts as a PCIe switch. Each core runs eight threads and carries 2 MB of level 2 and 8 MB of level 3 cache.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -5694,7 +5694,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "5 Gbps is the USB 3.0 signalling rate.",
+          "note": "5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "rb-scaleout",
             "facts"
@@ -5903,8 +5903,8 @@
           "confidence": "reported"
         },
         {
-          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licences cannot be transferred onto them.",
-          "detail": "A client moving from an older machine converts the old licence to a term instead of carrying it across. That changes the budget from capital to operating.",
+          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licenses cannot be transferred onto them.",
+          "detail": "A client moving from an older machine converts the old license to a term instead of carrying it across. That changes the budget from capital to operating.",
           "src": [
             "rb-scaleout",
             "rb-s1012",
@@ -6684,7 +6684,7 @@
           "kind": "processor",
           "qty": "1",
           "what": "An entry Single Chip Module (eSCM): one Power10 chip has the cores and all the memory; a second chip in the same package has no cores and acts as a PCIe switch. Each core runs eight threads and carries 2 MB of level 2 and 8 MB of level 3 cache. The 24-core option instead uses a Dual Chip Module with cores on both chips.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -6914,7 +6914,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "5 Gbps is the USB 3.0 signalling rate.",
+          "note": "5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "rb-scaleout",
             "facts"
@@ -7085,7 +7085,7 @@
         },
         {
           "text": "Going from four to eight cores is a tier change from P05 to P10, not a small step.",
-          "detail": "IBM i licences, and any vendor software priced by tier, have to be re-priced.",
+          "detail": "IBM i licenses, and any vendor software priced by tier, have to be re-priced.",
           "src": [
             "rb-scaleout"
           ],
@@ -7147,8 +7147,8 @@
           "confidence": "reported"
         },
         {
-          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licences cannot be transferred onto them.",
-          "detail": "A client moving from an older machine converts the old licence to a term instead of carrying it across. That changes the budget from capital to operating.",
+          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licenses cannot be transferred onto them.",
+          "detail": "A client moving from an older machine converts the old license to a term instead of carrying it across. That changes the budget from capital to operating.",
           "src": [
             "rb-scaleout",
             "rb-s1012",
@@ -7870,7 +7870,7 @@
           "kind": "processor",
           "qty": "1",
           "what": "An entry Single Chip Module (eSCM): one Power10 chip has the cores and all the memory; a second chip in the same package has no cores and acts as a PCIe switch. Each core runs eight threads and carries 2 MB of level 2 and 8 MB of level 3 cache.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -8028,7 +8028,7 @@
           "count": 1,
           "optional": false,
           "side": "front",
-          "note": "A second USB 3.0 port is internal and used only for RDX. 5 Gbps is the USB 3.0 signalling rate.",
+          "note": "A second USB 3.0 port is internal and used only for RDX. 5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "rb-s1012"
           ],
@@ -8201,8 +8201,8 @@
           "confidence": "reported"
         },
         {
-          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licences cannot be transferred onto them.",
-          "detail": "A client moving from an older machine converts the old licence to a term instead of carrying it across. That changes the budget from capital to operating.",
+          "text": "Since 7 May 2024 new IBM i entitlements for P05 and P10 tier Power10 machines are subscription only, and perpetual licenses cannot be transferred onto them.",
+          "detail": "A client moving from an older machine converts the old license to a term instead of carrying it across. That changes the budget from capital to operating.",
           "src": [
             "rb-scaleout",
             "rb-s1012",
@@ -8835,7 +8835,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "A Dual Chip Module (DCM): two Power10 chips in one package joined by a 256 GBps link. Each core runs eight threads and carries four Matrix Math Accelerator units, 2 MB of level 2 cache and 8 MB of level 3 cache.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -9067,7 +9067,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "5 Gbps is the USB 3.0 signalling rate.",
+          "note": "5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "facts"
           ],
@@ -9257,8 +9257,8 @@
           "confidence": "estimated"
         },
         {
-          "text": "IBM is ending perpetual IBM i licences in the P20 and P30 software tiers for specific Power models, as it already did for P05 and P10.",
-          "detail": "IBM's index lists the letter (AD25-1152, third quarter 2025) by title only, so the models and dates could not be read. An IBM Redpaper also says these tiers will move to subscription. Ask before budgeting for a licence transfer.",
+          "text": "IBM is ending perpetual IBM i licenses in the P20 and P30 software tiers for specific Power models, as it already did for P05 and P10.",
+          "detail": "IBM's index lists the letter (AD25-1152, third quarter 2025) by title only, so the models and dates could not be read. An IBM Redpaper also says these tiers will move to subscription. Ask before budgeting for a license transfer.",
           "src": [
             "ann-index",
             "rb-s1012"
@@ -10098,7 +10098,7 @@
           "kind": "processor",
           "qty": "1 or 2",
           "what": "A Dual Chip Module (DCM): two Power10 chips in one package joined by a 256 GBps link. Each core runs eight threads and carries four Matrix Math Accelerator units, 2 MB of level 2 cache and 8 MB of level 3 cache.",
-          "why": "Cores drive both throughput and most software licence bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
+          "why": "Cores drive both throughput and most software license bills, so the module chosen here sets the cost of IBM i, AIX, Oracle and Db2 for the life of the machine.",
           "hotSwap": false,
           "specs": [
             {
@@ -10321,7 +10321,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "5 Gbps is the USB 3.0 signalling rate.",
+          "note": "5 Gbps is the USB 3.0 signaling rate.",
           "src": [
             "facts"
           ],
@@ -10499,7 +10499,7 @@
           "confidence": "verified"
         },
         {
-          "text": "At 20 cores per socket the base frequency drops to 2.45 GHz, so per-core licensed software gets less from each licence.",
+          "text": "At 20 cores per socket the base frequency drops to 2.45 GHz, so per-core licensed software gets less from each license.",
           "src": [
             "facts",
             "perf-ibmi"
@@ -11505,7 +11505,7 @@
     "S1012 one-core CPW: 29,000 in the July 2026 performance reference and the data sheet, 29,900 in the July 2024 fact sheet. The newer figure is used.",
     "IBM i 7.6 is reported to need Power10 firmware FW1060. The IBM page that states it was seen only in a search summary, so it is left out of the compatibility entries.",
     "How many partitions an E1080 may hold in a Power Enterprise Pool 2.0: 200 (Redpaper, November 2024), 500 per Power10 system (pools Redbook, September 2021) or the 750 that was planned.",
-    "IBM letters AD25-1152 (perpetual IBM i licences in the P20 and P30 tiers) and AD26-0403 (tall DDR4 memory) are known by title only. Which Power10 models they cover, and from when, is open. The index also lists feature withdrawals for the third and fourth quarters of 2026.",
+    "IBM letters AD25-1152 (perpetual IBM i licenses in the P20 and P30 tiers) and AD26-0403 (tall DDR4 memory) are known by title only. Which Power10 models they cover, and from when, is open. The index also lists feature withdrawals for the third and fourth quarters of 2026.",
     "The September 2026 bulletins for CVE-2026-53006 and CVE-2026-31669 do not name the E1080, and its firmware history does not mention them. IBM does not state that the E1080 is unaffected.",
     "Two Power11 models, the S1114 (9824-41B) and S1122s (9824-22B), are named in IBM security bulletins but not in the IBM i support map read. By name they look like the direct successors of the S1014 and S1022s, which this file maps to the S1112 and S1122.",
     "Serial port: the feature lists in the scale-out Redpaper give the S models one RJ45 system port, but section 2.4.2 says they do not include one and the fact sheet lists none. It has been left out of the port lists.",

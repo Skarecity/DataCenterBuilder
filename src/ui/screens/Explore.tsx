@@ -13,7 +13,7 @@ function Outline() {
   return <ul className="tree">{env.sites.map((s) => {
     const racks = env.racks.filter((r) => r.siteId === s.id), loose = env.devices.filter((d) => d.siteId === s.id && !d.rackId)
     return <li key={s.id} className="site">{row('site', s.id, s.name)}<ul>
-      {racks.map((r) => <li key={r.id} className="rack">{row('rack', r.id, r.name)}<ul>{env.devices.filter((d) => d.rackId === r.id).sort((a, b) => (b.u ?? 0) - (a.u ?? 0)).map((d) => <li key={d.id} className="dev">{row('device', d.id, d.name, d.productId ? undefined : 'not recognised')}</li>)}</ul></li>)}
+      {racks.map((r) => <li key={r.id} className="rack">{row('rack', r.id, r.name)}<ul>{env.devices.filter((d) => d.rackId === r.id).sort((a, b) => (b.u ?? 0) - (a.u ?? 0)).map((d) => <li key={d.id} className="dev">{row('device', d.id, d.name, d.productId ? undefined : 'not recognized')}</li>)}</ul></li>)}
       {loose.map((d) => <li key={d.id} className="rack">{row('device', d.id, d.name)}</li>)}
       {!racks.length && !loose.length && <li className="soft small" style={{ padding: '4px 17px' }}>Nothing here yet</li>}
     </ul></li>

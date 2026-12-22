@@ -2131,7 +2131,7 @@
         },
         {
           "group": "Availability",
-          "label": "Host failure behaviour",
+          "label": "Host failure behavior",
           "value": "Automated remote restart on another host",
           "note": "The operating system reboots, on a server with a different physical serial number. Hard-pinned instances are not restarted; they wait for the host to be repaired.",
           "src": [
@@ -2426,7 +2426,7 @@
         },
         {
           "text": "Power9 hosts close on 2027-12-31. Every S922 and E980 instance must move to Power10 or Power11 before then.",
-          "detail": "The move changes the processor and may change the software tier, so check vendor keys and licence counts early.",
+          "detail": "The move changes the processor and may change the software tier, so check vendor keys and license counts early.",
           "src": [
             "gh-relnotes"
           ],
@@ -2441,7 +2441,7 @@
           "confidence": "verified"
         },
         {
-          "text": "The AIX or IBM i licence is part of the price. A licence the client already owns cannot be used, apart from IBM i licences bought as movable.",
+          "text": "The AIX or IBM i license is part of the price. A license the client already owns cannot be used, apart from IBM i licenses bought as movable.",
           "detail": "This is for IBM data centers. The rules differ for a pod at the client site.",
           "src": [
             "gh-os"
@@ -2523,7 +2523,7 @@
           "requires": [
             "Private networks between partitions",
             "For IBM i geographic mirroring, PowerHA Enterprise Edition",
-            "Operating system and PowerHA licences on both nodes"
+            "Operating system and PowerHA licenses on both nodes"
           ],
           "tradeoffs": "Two running partitions, both licensed in full. The IBM Redbook advises synchronous geographic mirroring only below about 10 ms of round trip, and the asynchronous mode between regions, which can lose the newest changes. PowerHA functions that need the Hardware Management Console or Virtual I/O Server are not available.",
           "productId": "ibm-powerha-i",
@@ -2722,7 +2722,7 @@
             "Capacity in the chosen data center",
             "Enough partitions to fill a server"
           ],
-          "tradeoffs": "The client pays for the server whether or not it is full. It can help with licences counted by physical server, which the software vendor has to confirm.",
+          "tradeoffs": "The client pays for the server whether or not it is full. It can help with licenses counted by physical server, which the software vendor has to confirm.",
           "src": [
             "gh-dedicated-host",
             "gh-faq"
@@ -2912,7 +2912,7 @@
         {
           "with": "oracle-database",
           "support": "limited",
-          "note": "Runs on AIX. Oracle accepts a capped partition as a way to limit licences, but says that moving a partition with Live Partition Mobility needs licences for every core in both servers. In this service IBM decides when partitions move, so agree the position with Oracle in writing.",
+          "note": "Runs on AIX. Oracle accepts a capped partition as a way to limit licenses, but says that moving a partition with Live Partition Mobility needs licenses for every core in both servers. In this service IBM decides when partitions move, so agree the position with Oracle in writing.",
           "src": [
             "rb-8485"
           ],
@@ -2955,7 +2955,7 @@
         "What release of IBM i or AIX is each partition on today? Anything below 7.3 or 7.2 TL5 means an upgrade before the move.",
         "How much data changes in a day, and how fast is your link? That decides whether you replicate, ship a save, or do both.",
         "Which applications talk to the database on every screen? They must move with it, or users will feel every round trip.",
-        "Which licences are tied to a serial number or to physical cores? Some vendors need new keys, and pinning a partition gives up automatic restart.",
+        "Which licenses are tied to a serial number or to physical cores? Some vendors need new keys, and pinning a partition gives up automatic restart.",
         "Who will patch, monitor and back up these partitions the week after go-live?",
         "Are you on Power9 instances or the older Cloud Connections today? Power9 hosts close on 2027-12-31. Cloud Connections has no end date at present, but it is charged for since July 2025 and new ones cannot be ordered in most sites."
       ]
@@ -3436,8 +3436,8 @@
           "confidence": "verified"
         },
         {
-          "text": "IBM pages disagree on licences. One says only Red Hat Linux comes with a licence and the client brings all others; the price list has hourly charges for AIX and IBM i.",
-          "detail": "Get the licence position in writing before comparing cost.",
+          "text": "IBM pages disagree on licenses. One says only Red Hat Linux comes with a license and the client brings all others; the price list has hourly charges for AIX and IBM i.",
+          "detail": "Get the license position in writing before comparing cost.",
           "src": [
             "gh-private-arch",
             "gh-pricing-private"
@@ -3519,14 +3519,14 @@
         },
         {
           "id": "byol-ibmi",
-          "name": "Bring your own IBM i licences",
+          "name": "Bring your own IBM i licenses",
           "type": "software",
-          "adds": "Use IBM i licences the client already owns. The price list has a separate item for movable IBM i licences with software maintenance already paid.",
+          "adds": "Use IBM i licenses the client already owns. The price list has a separate item for movable IBM i licenses with software maintenance already paid.",
           "unlocks": [],
           "requires": [
-            "Licence terms that allow transfer"
+            "License terms that allow transfer"
           ],
-          "tradeoffs": "IBM pages differ on which licences have to be brought and which can be rented by the hour. Confirm the position, and track the entitlement.",
+          "tradeoffs": "IBM pages differ on which licenses have to be brought and which can be rented by the hour. Confirm the position, and track the entitlement.",
           "productId": "ibm-i",
           "src": [
             "gh-private-arch",
@@ -3985,7 +3985,7 @@
       "machineTypes": [],
       "status": "current",
       "oneLiner": "IBM public cloud: rented x86 servers, storage, networks, databases and containers, including IBM Power servers for IBM i and AIX run by IBM itself.",
-      "explain": "IBM Cloud is organised as regions, and most regions as three availability zones: separate buildings with their own power, cooling and network, close enough to copy data between them in under two milliseconds. A client works in an account, divided into resource groups, with access controlled by Identity and Access Management. Inside a region the client builds a Virtual Private Cloud, which is a private network of its own, and places servers, OpenShift clusters and load balancers in it across the zones. Power Virtual Server sits beside this in selected data centers with its own workspaces. Transit Gateway joins the two, and Direct Link carries traffic to the client site on a private circuit. Object storage spans zones or regions. An older part of the platform, called classic infrastructure, still runs beside the newer network design. Sign-in, support and the console are shared global services, so a failure there can stop administrators in every region even while running systems carry on.",
+      "explain": "IBM Cloud is organized as regions, and most regions as three availability zones: separate buildings with their own power, cooling and network, close enough to copy data between them in under two milliseconds. A client works in an account, divided into resource groups, with access controlled by Identity and Access Management. Inside a region the client builds a Virtual Private Cloud, which is a private network of its own, and places servers, OpenShift clusters and load balancers in it across the zones. Power Virtual Server sits beside this in selected data centers with its own workspaces. Transit Gateway joins the two, and Direct Link carries traffic to the client site on a private circuit. Object storage spans zones or regions. An older part of the platform, called classic infrastructure, still runs beside the newer network design. Sign-in, support and the console are shared global services, so a failure there can stop administrators in every region even while running systems carry on.",
       "specs": [
         {
           "group": "Footprint",
@@ -4096,7 +4096,7 @@
           "group": "Ending",
           "label": "VMware for new clients",
           "value": "Closed since 2025-10-31",
-          "note": "IBM may no longer sell VMware licences to clients who had no VMware on IBM Cloud before that date, after a change in the Broadcom partner program. Existing clients can stay and grow within the same offering. IBM says this is not an end of support.",
+          "note": "IBM may no longer sell VMware licenses to clients who had no VMware on IBM Cloud before that date, after a change in the Broadcom partner program. Existing clients can stay and grow within the same offering. IBM says this is not an end of support.",
           "src": [
             "gh-vmware-eom"
           ],
@@ -5216,7 +5216,7 @@
       "machineTypes": [],
       "status": "current",
       "oneLiner": "A private circuit between the client data center and IBM Cloud, with steadier delay and more bandwidth than a VPN over the internet.",
-      "explain": "Direct Link gives the client router a private path to IBM Cloud. There are two ways to buy it. With Dedicated, the client or its carrier runs a fibre to an IBM router in a meeting-point building and has the whole port. With Connect, a network provider that already has ports there rents out a slice, which is faster to arrange. Either way, the two routers then exchange address lists with the Border Gateway Protocol (BGP), so each side learns which networks the other can reach. The circuit normally ends on a Transit Gateway, which passes traffic to Power Virtual Server workspaces and Virtual Private Clouds. One circuit is one point of failure, so a production design uses two, on different IBM routers and preferably with different carriers. BGP notices a dead path and moves traffic to the other. Traffic is private but not encrypted unless you add MACsec on Dedicated or a VPN tunnel on top.",
+      "explain": "Direct Link gives the client router a private path to IBM Cloud. There are two ways to buy it. With Dedicated, the client or its carrier runs a fiber to an IBM router in a meeting-point building and has the whole port. With Connect, a network provider that already has ports there rents out a slice, which is faster to arrange. Either way, the two routers then exchange address lists with the Border Gateway Protocol (BGP), so each side learns which networks the other can reach. The circuit normally ends on a Transit Gateway, which passes traffic to Power Virtual Server workspaces and Virtual Private Clouds. One circuit is one point of failure, so a production design uses two, on different IBM routers and preferably with different carriers. BGP notices a dead path and moves traffic to the other. Traffic is private but not encrypted unless you add MACsec on Dedicated or a VPN tunnel on top.",
       "specs": [
         {
           "group": "Speed",
@@ -5263,7 +5263,7 @@
           "group": "Routing",
           "label": "Address prefixes from the client site",
           "value": "120 per link with Transit Gateway",
-          "note": "Summarise routes before connecting a large network.",
+          "note": "Summarize routes before connecting a large network.",
           "src": [
             "gh-dl-order",
             "gh-tgw-limits"
@@ -5366,7 +5366,7 @@
           "name": "Cross-connect",
           "kind": "optics",
           "qty": "1 per circuit",
-          "what": "The fibre patch in the meeting-point building.",
+          "what": "The fiber patch in the meeting-point building.",
           "why": "Two circuits in one duct or one building fail together. Ask for the route maps."
         },
         {
@@ -5397,8 +5397,8 @@
           "count": 1,
           "optional": false,
           "side": "rear",
-          "note": "One port per circuit at 1, 2, 5 or 10 Gbps. The client or carrier orders the cross-connect with a letter of authorisation from IBM.",
-          "connector": "Single-mode fibre, 1G-LX or 10G-LR optics at 1,310 nm",
+          "note": "One port per circuit at 1, 2, 5 or 10 Gbps. The client or carrier orders the cross-connect with a letter of authorization from IBM.",
+          "connector": "Single-mode fiber, 1G-LX or 10G-LR optics at 1,310 nm",
           "src": [
             "gh-dl-about"
           ],
@@ -5465,15 +5465,15 @@
           "confidence": "verified"
         },
         {
-          "text": "Private circuits do not beat distance. Each 100 km of fibre adds about 1 ms to a round trip.",
-          "detail": "IBM gives 200 metres per microsecond for light in fibre. 100 km there and back is 200 km, or 1,000 microseconds. The equipment on the way adds more.",
+          "text": "Private circuits do not beat distance. Each 100 km of fiber adds about 1 ms to a round trip.",
+          "detail": "IBM gives 200 meters per microsecond for light in fiber. 100 km there and back is 200 km, or 1,000 microseconds. The equipment on the way adds more.",
           "src": [
             "rb-8047"
           ],
           "confidence": "verified"
         },
         {
-          "text": "The client can announce at most 120 address ranges per link with Transit Gateway. A large network has to summarise its routes first.",
+          "text": "The client can announce at most 120 address ranges per link with Transit Gateway. A large network has to summarize its routes first.",
           "src": [
             "gh-dl-order",
             "gh-tgw-limits"
@@ -5544,7 +5544,7 @@
           "id": "macsec",
           "name": "MACsec",
           "type": "feature",
-          "adds": "Encryption on the fibre between the two routers.",
+          "adds": "Encryption on the fiber between the two routers.",
           "unlocks": [
             "encryption-in-flight"
           ],
@@ -5612,7 +5612,7 @@
         "How much data changes per hour at the busiest time? That sizes the circuit, not the total amount of data.",
         "What happens to the business if the circuit is down for a day?",
         "Does your security policy require encryption on private circuits?",
-        "How many address ranges does your network advertise? Above 120 they need summarising."
+        "How many address ranges does your network advertise? Above 120 they need summarizing."
       ]
     },
     {
@@ -5915,7 +5915,7 @@
           "unlocks": [],
           "requires": [
             "GRE tunnels or a routing design that sends traffic there",
-            "Firewall licences"
+            "Firewall licenses"
           ],
           "tradeoffs": "Adds inspection, and adds delay, cost and a new part that can fail.",
           "src": [
@@ -5996,7 +5996,7 @@
       "machineTypes": [],
       "status": "current",
       "oneLiner": "Amazon public cloud: rented x86 and Arm servers, storage and databases, well suited to web systems and analytics, but with no native home for IBM i or AIX.",
-      "explain": "AWS is divided into regions, each with at least three availability zones: groups of data centers with separate power and networks, near enough for synchronous copies. A client builds a Virtual Private Cloud in a region and places servers, called EC2 instances, in it across zones. EC2 runs on x86 and Arm processors, not Power. Disks are network volumes tied to one zone, while the S3 object store spreads each object over several. Managed services run databases, containers and messaging so the client does not patch them. Direct Connect is the private circuit from the client site, and Transit Gateway is the junction inside. For a client with IBM Power, AWS is normally the neighbour: the ERP database stays on Power while web tiers, analytics, backups in S3 and new development sit in AWS. Moving an AIX application here means rebuilding it for Linux and converting the database, because the byte order differs. IBM i applications would need rewriting or a partner that hosts Power near an AWS region.",
+      "explain": "AWS is divided into regions, each with at least three availability zones: groups of data centers with separate power and networks, near enough for synchronous copies. A client builds a Virtual Private Cloud in a region and places servers, called EC2 instances, in it across zones. EC2 runs on x86 and Arm processors, not Power. Disks are network volumes tied to one zone, while the S3 object store spreads each object over several. Managed services run databases, containers and messaging so the client does not patch them. Direct Connect is the private circuit from the client site, and Transit Gateway is the junction inside. For a client with IBM Power, AWS is normally the neighbor: the ERP database stays on Power while web tiers, analytics, backups in S3 and new development sit in AWS. Moving an AIX application here means rebuilding it for Linux and converting the database, because the byte order differs. IBM i applications would need rewriting or a partner that hosts Power near an AWS region.",
       "specs": [
         {
           "group": "Footprint",
@@ -6389,7 +6389,7 @@
       "machineTypes": [],
       "status": "current",
       "oneLiner": "Microsoft cloud, a natural fit for Windows, Microsoft 365 and SAP on x86, with IBM Power available only through a partner service from Kyndryl.",
-      "explain": "Azure is organised in regions grouped into geographies, and many regions have three availability zones, which are separate buildings with their own power, cooling and network. A client creates a virtual network in a region, divides it into subnets and places virtual machines or managed services in it. Placement matters: a machine with fast disks on its own has one service level, two in an availability set a better one, and two in different zones the best. Entra ID, the Microsoft directory, controls sign-in, which is why many companies already have a relationship with Azure through Microsoft 365. ExpressRoute is the private circuit from the client site. Azure servers are x86 and Arm. IBM Power is present in some Azure data centers as Kyndryl Cloud Uplift, formerly Skytap on Azure, which runs real AIX and IBM i partitions connected to the client Azure network. For most Power clients, Azure holds Windows servers, reporting tools, identity and backups while the core system stays on Power elsewhere.",
+      "explain": "Azure is organized in regions grouped into geographies, and many regions have three availability zones, which are separate buildings with their own power, cooling and network. A client creates a virtual network in a region, divides it into subnets and places virtual machines or managed services in it. Placement matters: a machine with fast disks on its own has one service level, two in an availability set a better one, and two in different zones the best. Entra ID, the Microsoft directory, controls sign-in, which is why many companies already have a relationship with Azure through Microsoft 365. ExpressRoute is the private circuit from the client site. Azure servers are x86 and Arm. IBM Power is present in some Azure data centers as Kyndryl Cloud Uplift, formerly Skytap on Azure, which runs real AIX and IBM i partitions connected to the client Azure network. For most Power clients, Azure holds Windows servers, reporting tools, identity and backups while the core system stays on Power elsewhere.",
       "specs": [
         {
           "group": "Footprint",
@@ -6796,7 +6796,7 @@
         {
           "group": "Availability",
           "label": "One server",
-          "value": "99.9%; 99.95% for memory-optimised",
+          "value": "99.9%; 99.95% for memory-optimized",
           "src": [
             "gcp-sla"
           ],
@@ -7215,7 +7215,7 @@
           "requires": [
             "A second IP4G site or a client site"
           ],
-          "tradeoffs": "Licences and running partitions at both ends.",
+          "tradeoffs": "Licenses and running partitions at both ends.",
           "src": [
             "ip4g-psa"
           ],
@@ -7274,8 +7274,8 @@
       ],
       "machineTypes": [],
       "status": "current",
-      "oneLiner": "Oracle cloud, worth a look when Oracle Database is the heart of the business, because it runs the same database on Oracle hardware with favourable licence counting.",
-      "explain": "Oracle Cloud Infrastructure is arranged in regions, availability domains and fault domains. A few regions have three availability domains, which are separate data centers. Many have one, split into three fault domains that separate racks and power inside the same site. Servers are x86, Arm and Exadata, the Oracle database machine, which can also be rented inside the data centers of AWS, Azure and Google under the Oracle AI Database names. FastConnect is the private circuit from the client site and does not charge by the amount of data. The licensing point drives most interest: one Oracle processor licence covers two OCPUs, the Oracle unit of a physical core, while on AWS or Azure one licence covers two virtual processors, which is one core. For clients running Oracle on AIX, the move is a platform migration, because the database has to be converted from Power to x86 byte order. OCI has no Power servers, so AIX and IBM i have no home there.",
+      "oneLiner": "Oracle cloud, worth a look when Oracle Database is the heart of the business, because it runs the same database on Oracle hardware with favorable license counting.",
+      "explain": "Oracle Cloud Infrastructure is arranged in regions, availability domains and fault domains. A few regions have three availability domains, which are separate data centers. Many have one, split into three fault domains that separate racks and power inside the same site. Servers are x86, Arm and Exadata, the Oracle database machine, which can also be rented inside the data centers of AWS, Azure and Google under the Oracle AI Database names. FastConnect is the private circuit from the client site and does not charge by the amount of data. The licensing point drives most interest: one Oracle processor license covers two OCPUs, the Oracle unit of a physical core, while on AWS or Azure one license covers two virtual processors, which is one core. For clients running Oracle on AIX, the move is a platform migration, because the database has to be converted from Power to x86 byte order. OCI has no Power servers, so AIX and IBM i have no home there.",
       "specs": [
         {
           "group": "Footprint",
@@ -7351,7 +7351,7 @@
         },
         {
           "group": "Licensing",
-          "label": "Oracle processor licence",
+          "label": "Oracle processor license",
           "value": "Covers 2 OCPUs",
           "note": "From a licensing adviser. The client contract governs.",
           "src": [
@@ -7396,8 +7396,8 @@
       ],
       "strengths": [
         {
-          "text": "One Oracle processor licence covers two physical cores here, against one core on AWS or Azure.",
-          "detail": "The rule for other clouds counts two vCPU as one licence with hyper-threading.",
+          "text": "One Oracle processor license covers two physical cores here, against one core on AWS or Azure.",
+          "detail": "The rule for other clouds counts two vCPU as one license with hyper-threading.",
           "src": [
             "ora-license",
             "ora-license-hob"
@@ -7445,7 +7445,7 @@
           "confidence": "reported"
         },
         {
-          "text": "The favourable licence count applies to Oracle software only. Other vendors count differently.",
+          "text": "The favorable license count applies to Oracle software only. Other vendors count differently.",
           "src": [
             "ora-license"
           ],
@@ -7533,8 +7533,8 @@
         "encryption-at-rest"
       ],
       "ask": [
-        "Is Oracle Database your largest licence cost? Count cores on Power first, because Power often needs fewer.",
-        "Do you have an unlimited licence agreement, and when does it end?",
+        "Is Oracle Database your largest license cost? Count cores on Power first, because Power often needs fewer.",
+        "Do you have an unlimited license agreement, and when does it end?",
         "Does your region have one availability domain or three?",
         "Could the application move with the database, or would it be left behind on Power?"
       ]
@@ -7768,7 +7768,7 @@
           ],
           "requires": [
             "Network link",
-            "Licences for the second partition"
+            "Licenses for the second partition"
           ],
           "tradeoffs": "Runs all the time and needs watching.",
           "src": [
@@ -8842,12 +8842,12 @@
         },
         {
           "title": "The packet crosses the distance",
-          "detail": "A VPN wraps it in encryption and sends it over the internet. A private circuit carries it on leased fibre. Light in fibre takes about 5 microseconds for each kilometre, one way.",
+          "detail": "A VPN wraps it in encryption and sends it over the internet. A private circuit carries it on leased fiber. Light in fiber takes about 5 microseconds for each kilometer, one way.",
           "where": "VPN tunnel or Direct Link",
           "latencyUs": {
             "min": 500,
             "max": 15000,
-            "note": "One way. 500 us is 100 km of fibre. 15,000 us is half the Dallas to Washington DC round trip of about 30 ms. Internet paths vary more."
+            "note": "One way. 500 us is 100 km of fiber. 15,000 us is half the Dallas to Washington DC round trip of about 30 ms. Internet paths vary more."
           }
         },
         {
@@ -8879,10 +8879,10 @@
       "parameters": [
         {
           "group": "Distance",
-          "label": "Delay in fibre",
+          "label": "Delay in fiber",
           "value": "5",
           "unit": "microseconds per km, one way",
-          "note": "IBM gives 200 metres per microsecond. That is about 1 ms of round trip per 100 km of cable. Cable routes are longer than the map.",
+          "note": "IBM gives 200 meters per microsecond. That is about 1 ms of round trip per 100 km of cable. Cable routes are longer than the map.",
           "src": [
             "rb-8047"
           ],
@@ -9112,7 +9112,7 @@
         },
         {
           "title": "The partition boots",
-          "detail": "PowerVM starts it and the operating system runs as it would at home. IBM i clients then load licence keys and check PTF levels.",
+          "detail": "PowerVM starts it and the operating system runs as it would at home. IBM i clients then load license keys and check PTF levels.",
           "where": "PowerVM"
         },
         {
@@ -9427,7 +9427,7 @@
           "confidence": "estimated"
         },
         {
-          "text": "Never failing over for real. Untested licence keys, hard-coded addresses and missing objects all appear on the day.",
+          "text": "Never failing over for real. Untested license keys, hard-coded addresses and missing objects all appear on the day.",
           "detail": "Common experience, not sourced here.",
           "src": [],
           "confidence": "estimated"
@@ -9474,7 +9474,7 @@
       "title": "Data gravity and the cost of moving data out",
       "domain": "cloud",
       "oneLiner": "Large data pulls applications toward it, because moving it takes days and clouds charge for data that leaves, so put systems that talk a lot in the same place.",
-      "analogy": "Moving a library rather than a book. One book goes in the post. Moving the whole library takes a fleet of lorries and a week, so readers come to the library instead. And some libraries charge at the exit but not at the entrance.",
+      "analogy": "Moving a library rather than a book. One book goes in the post. Moving the whole library takes a fleet of trucks and a week, so readers come to the library instead. And some libraries charge at the exit but not at the entrance.",
       "why": "A split design can look cheap on paper and fail in use. Reports pull the same data home every night, restores take a week, and leaving a provider becomes a project. Decide where the big data lives first, then put the applications beside it.",
       "steps": [
         {
@@ -10006,12 +10006,12 @@
         },
         {
           "title": "The request crosses the network",
-          "detail": "Distance sets the minimum. Fibre adds about 5 microseconds for each kilometre in each direction, before any equipment.",
+          "detail": "Distance sets the minimum. Fiber adds about 5 microseconds for each kilometer in each direction, before any equipment.",
           "where": "Network path",
           "latencyUs": {
             "min": 5,
             "max": 15000,
-            "note": "One way. 5 us is 1 km of fibre with no equipment. 15,000 us is half the Dallas to Washington DC round trip."
+            "note": "One way. 5 us is 1 km of fiber with no equipment. 15,000 us is half the Dallas to Washington DC round trip."
           }
         },
         {
@@ -10189,7 +10189,7 @@
       "title": "How IBM i, AIX and SAP clients really use cloud",
       "domain": "cloud",
       "oneLiner": "Most IBM i shops still run on their own servers. When they use cloud it is usually for backup copies and recovery first, then test systems, and full production last.",
-      "analogy": "Moving in with a new neighbour in stages: first you leave a spare key, then store some boxes, then sleep over when the heating fails, and only then sell your own house. Few people start with the last step.",
+      "analogy": "Moving in with a new neighbor in stages: first you leave a spare key, then store some boxes, then sleep over when the heating fails, and only then sell your own house. Few people start with the last step.",
       "why": "A plan that opens with moving everything often stalls. Knowing the usual order, and what each step proves, gives a client a small first move with a clear result.",
       "steps": [
         {
@@ -10208,7 +10208,7 @@
           "where": "Power Virtual Server snapshots and images"
         },
         {
-          "title": "Production, with its neighbours",
+          "title": "Production, with its neighbors",
           "detail": "The database moves together with every application that calls it all day. Usually triggered by a hardware end date, a data center closing or staff retiring.",
           "where": "Power Virtual Server and a VPC"
         },
@@ -10278,7 +10278,7 @@
       "pitfalls": [
         {
           "text": "Selling cloud as cheaper by default. A steady production load that runs all day often is not.",
-          "detail": "Depends on use, licences and staff. Compare with real figures.",
+          "detail": "Depends on use, licenses and staff. Compare with real figures.",
           "src": [],
           "confidence": "estimated"
         },
@@ -10292,7 +10292,7 @@
           "confidence": "reported"
         },
         {
-          "text": "Forgetting licence keys tied to a serial number.",
+          "text": "Forgetting license keys tied to a serial number.",
           "detail": "Power Virtual Server offers virtual serial numbers for IBM i. Each software vendor decides whether to accept them.",
           "src": [
             "gh-hadr"

@@ -703,7 +703,7 @@
           "group": "Coupling",
           "label": "Short-distance coupling",
           "value": "48 adapters, 96 ports",
-          "note": "ICA SR2.0, 150 m on OM4 fibre.",
+          "note": "ICA SR2.0, 150 m on OM4 fiber.",
           "src": [
             "ds-z17-me1"
           ],
@@ -809,7 +809,7 @@
           "name": "System frame",
           "kind": "chassis",
           "qty": "1 to 4",
-          "what": "A 42U, 19-inch cabinet with covers, bolted to its neighbours. All adapters and power cords are at the rear; fans and radiators breathe from the front.",
+          "what": "A 42U, 19-inch cabinet with covers, bolted to its neighbors. All adapters and power cords are at the rear; fans and radiators breathe from the front.",
           "why": "The frame count fixes floor tiles, floor loading and power feeds, and those are the first site questions.",
           "hotSwap": false,
           "specs": [
@@ -940,7 +940,7 @@
           "name": "FICON Express32-4P adapter",
           "kind": "adapter",
           "qty": "up to 96",
-          "what": "A four-port fibre card for storage and tape. Ports run at 8, 16 or 32 Gb and as either FICON for z/OS or Fibre Channel for Linux and z/VM.",
+          "what": "A four-port fiber card for storage and tape. Ports run at 8, 16 or 32 Gb and as either FICON for z/OS or Fibre Channel for Linux and z/VM.",
           "why": "It has twice the ports of the older cards, so an upgrade can free slots. All four ports must be set to the same type.",
           "hotSwap": true,
           "specs": []
@@ -2192,7 +2192,7 @@
           "name": "FICON Express32-4P adapter",
           "kind": "adapter",
           "qty": "up to 24",
-          "what": "A four-port fibre card at 8, 16 or 32 Gb for FICON or Fibre Channel storage and tape.",
+          "what": "A four-port fiber card at 8, 16 or 32 Gb for FICON or Fibre Channel storage and tape.",
           "why": "Twice the ports per slot of the older cards, which matters more here because slots are limited to 48.",
           "hotSwap": true,
           "specs": []
@@ -2740,7 +2740,7 @@
           "id": "top-exit",
           "name": "Top Exit Enclosure",
           "type": "hardware",
-          "adds": "A 177.5 mm hat on the frame that organises fibre and power leaving through the top.",
+          "adds": "A 177.5 mm hat on the frame that organizes fiber and power leaving through the top.",
           "unlocks": [],
           "requires": [
             "Ceiling height and overhead trays"
@@ -3374,7 +3374,7 @@
           "name": "FICON Express32-4P adapter",
           "kind": "adapter",
           "qty": "up to 24",
-          "what": "A four-port fibre card at 8, 16 or 32 Gb for FICON or Fibre Channel storage and tape.",
+          "what": "A four-port fiber card at 8, 16 or 32 Gb for FICON or Fibre Channel storage and tape.",
           "why": "Twice the ports per slot of the older cards, which matters more here because slots are limited to 48.",
           "hotSwap": true,
           "specs": []
@@ -4406,7 +4406,7 @@
           "name": "System frame",
           "kind": "chassis",
           "qty": "1 to 4",
-          "what": "A 42U cabinet bolted to its neighbours, with adapters and power at the rear.",
+          "what": "A 42U cabinet bolted to its neighbors, with adapters and power at the rear.",
           "why": "It has nearly the same footprint as z15 and z17, which makes replacement easier to plan.",
           "hotSwap": false,
           "specs": [
@@ -4511,7 +4511,7 @@
           "name": "FICON Express32S adapter",
           "kind": "adapter",
           "qty": "up to 192",
-          "what": "A two-port 8/16/32 Gb fibre card for FICON or Fibre Channel storage.",
+          "what": "A two-port 8/16/32 Gb fiber card for FICON or Fibre Channel storage.",
           "why": "It can move to a z17, though a replacement with four-port cards frees half the slots.",
           "hotSwap": true,
           "specs": []
@@ -5464,7 +5464,7 @@
           "name": "FICON Express32S adapter",
           "kind": "adapter",
           "qty": "up to 48",
-          "what": "A two-port 8/16/32 Gb fibre card for FICON or Fibre Channel storage.",
+          "what": "A two-port 8/16/32 Gb fiber card for FICON or Fibre Channel storage.",
           "why": "These cards share the same 48 slots with every other adapter type.",
           "hotSwap": true,
           "specs": []
@@ -6287,7 +6287,7 @@
           "name": "System frame",
           "kind": "chassis",
           "qty": "1 to 4",
-          "what": "A 42U cabinet bolted to its neighbours. Up to three processor drawers sit in frame A and two in frame B.",
+          "what": "A 42U cabinet bolted to its neighbors. Up to three processor drawers sit in frame A and two in frame B.",
           "why": "The footprint per frame is close to the z17, so replacement usually fits the same tiles.",
           "hotSwap": false,
           "specs": [
@@ -6340,7 +6340,7 @@
           "kind": "asic",
           "qty": "1 per drawer",
           "what": "A separate chip that holds the 960 MB level 4 cache and links the drawers.",
-          "why": "z16 and z17 replaced it with virtual caches, so workload behaviour can change after an upgrade. Measure first.",
+          "why": "z16 and z17 replaced it with virtual caches, so workload behavior can change after an upgrade. Measure first.",
           "hotSwap": false,
           "specs": []
         },
@@ -6369,7 +6369,7 @@
           "name": "FICON Express16SA adapter",
           "kind": "adapter",
           "qty": "up to 192",
-          "what": "A two-port 8/16 Gb fibre card for FICON or Fibre Channel storage.",
+          "what": "A two-port 8/16 Gb fiber card for FICON or Fibre Channel storage.",
           "why": "It can be carried into z16 and z17, which spreads the cost of change.",
           "hotSwap": true,
           "specs": []
@@ -6881,7 +6881,7 @@
         "confidence": "verified"
       },
       "oneLiner": "The z17 hardware sold for Linux only: many Linux servers, databases and containers on one machine, from a set of drawers in a rack up to four frames.",
-      "explain": "LinuxONE 5 is z17 hardware with a different purpose and price model. It runs Linux and nothing else at the application level: there is no z/OS. Its cores are Integrated Facility for Linux (IFL) processors, which all run at full speed. Emperor 5 is the one to four frame model with up to 208 cores and 64 TB of memory. Rockhopper 5 is the mid-size model, as an IBM frame or as drawers in the client's rack, with up to 82 cores and 18 TB. LinuxONE 5 Express is a preset rack mount entry model that starts at 6 cores and grows. The usual setup is z/VM or KVM as the hypervisor with Red Hat, SUSE or Ubuntu guests, often with OpenShift on top. The business case is consolidation: many x86 servers and their per-core database licences on fewer, faster cores, with memory encrypted, keys held in tamper-proof modules, and spare parts throughout. The software must be built for the s390x processor type, which is the first thing to check for any workload.",
+      "explain": "LinuxONE 5 is z17 hardware with a different purpose and price model. It runs Linux and nothing else at the application level: there is no z/OS. Its cores are Integrated Facility for Linux (IFL) processors, which all run at full speed. Emperor 5 is the one to four frame model with up to 208 cores and 64 TB of memory. Rockhopper 5 is the mid-size model, as an IBM frame or as drawers in the client's rack, with up to 82 cores and 18 TB. LinuxONE 5 Express is a preset rack mount entry model that starts at 6 cores and grows. The usual setup is z/VM or KVM as the hypervisor with Red Hat, SUSE or Ubuntu guests, often with OpenShift on top. The business case is consolidation: many x86 servers and their per-core database licenses on fewer, faster cores, with memory encrypted, keys held in tamper-proof modules, and spare parts throughout. The software must be built for the s390x processor type, which is the first thing to check for any workload.",
       "physical": {
         "floorStanding": true,
         "widthMm": 606,
@@ -7154,7 +7154,7 @@
           "kind": "processor",
           "qty": "2 to 16",
           "what": "Two eight-core chips with large shared cache, AI, encryption and compression engines.",
-          "why": "Fewer, faster cores can cut per-core database licence counts. Confirm with a sizing on real workload data.",
+          "why": "Fewer, faster cores can cut per-core database license counts. Confirm with a sizing on real workload data.",
           "hotSwap": false,
           "specs": []
         },
@@ -7307,7 +7307,7 @@
           "count": 96,
           "optional": true,
           "side": "rear",
-          "note": "On LinuxONE used for time synchronisation, not for a z/OS sysplex. Emperor lists 64 ports per speed.",
+          "note": "On LinuxONE used for time synchronization, not for a z/OS sysplex. Emperor lists 64 ports per speed.",
           "src": [
             "ds-lone5-ml2"
           ],
@@ -7469,7 +7469,7 @@
             "local-ha"
           ],
           "requires": [
-            "Licence per IFL"
+            "License per IFL"
           ],
           "tradeoffs": "A separate skill set. Teams that know only KVM or VMware need training.",
           "productId": "ibm-zvm",
@@ -8160,7 +8160,7 @@
           "count": 64,
           "optional": true,
           "side": "rear",
-          "note": "Used here for time synchronisation.",
+          "note": "Used here for time synchronization.",
           "src": [
             "ds-lone4-e"
           ],
@@ -8299,7 +8299,7 @@
             "local-ha"
           ],
           "requires": [
-            "Licence per IFL"
+            "License per IFL"
           ],
           "productId": "ibm-zvm",
           "src": [
@@ -9642,7 +9642,7 @@
             "mfa"
           ],
           "requires": [
-            "Separate feature licence"
+            "Separate feature license"
           ],
           "tradeoffs": "Must be configured together with the cluster.",
           "src": [
@@ -10188,7 +10188,7 @@
         },
         {
           "text": "People who know VSE are retiring, and few are being trained.",
-          "detail": "A judgement, not a published figure. Ask who does the work and when they plan to stop.",
+          "detail": "A judgment, not a published figure. Ask who does the work and when they plan to stop.",
           "src": [
             "plc"
           ],
@@ -10205,7 +10205,7 @@
             "resource-optimisation"
           ],
           "requires": [
-            "z/VM licence"
+            "z/VM license"
           ],
           "productId": "ibm-zvm",
           "src": [
@@ -10415,7 +10415,7 @@
         },
         {
           "title": "The request crosses the coupling link",
-          "detail": "On the same machine this is a memory copy over an internal coupling channel. Between machines it goes over a fibre link. Distance is felt directly, because each request makes a round trip.",
+          "detail": "On the same machine this is a memory copy over an internal coupling channel. Between machines it goes over a fiber link. Distance is felt directly, because each request makes a round trip.",
           "where": "Coupling links: IC, ICA SR or Coupling Express LR",
           "latencyUs": {
             "min": 0,
@@ -10590,7 +10590,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Stretching a busy sysplex over tens of kilometres slows every lock request and burns processor time while waiting.",
+          "text": "Stretching a busy sysplex over tens of kilometers slows every lock request and burns processor time while waiting.",
           "src": [
             "rb-gdps-draft",
             "rb-connect"
@@ -10629,7 +10629,7 @@
         },
         {
           "myth": "Any set of connected mainframes is a Parallel Sysplex.",
-          "truth": "Without a coupling facility and data sharing it is a basic sysplex or just neighbours. The application still depends on one system."
+          "truth": "Without a coupling facility and data sharing it is a basic sysplex or just neighbors. The application still depends on one system."
         },
         {
           "myth": "Faster coupling links fix slow data sharing.",
@@ -10667,7 +10667,7 @@
       "id": "ficon-channel-subsystem",
       "title": "FICON and the channel subsystem: how a mainframe reaches storage",
       "domain": "san",
-      "oneLiner": "z/OS hands each read or write to separate hardware that picks a path, sends it over FICON fibre and reports back, so application processors do not manage storage traffic.",
+      "oneLiner": "z/OS hands each read or write to separate hardware that picks a path, sends it over FICON fiber and reports back, so application processors do not manage storage traffic.",
       "analogy": "A busy restaurant has waiters who never enter the kitchen. They put an order slip on the pass. A runner takes it, picks the stove with the shortest queue, and brings back the plate with the table number on it. If one stove breaks, the runner uses another and the waiter never knows. The waiter is the application processor, the runner is the channel subsystem, the stoves are the paths to one storage system, and the slip is a channel program.",
       "why": "On most servers the operating system and its drivers choose storage paths and handle errors. On IBM Z a separate layer does it, with its own processors, its own path selection and its own naming of every device. It explains why a mainframe can run at very high use without storage slowing down, and why its cabling plan looks different. People who treat FICON as ordinary Fibre Channel get the switch settings, the distance or the redundancy wrong.",
       "steps": [
@@ -10703,7 +10703,7 @@
           "latencyUs": {
             "min": 0,
             "max": 10,
-            "note": "Fibre travel only, about 10 microseconds per km for a round trip; 0 to 1 km inside one site. Switch time is extra and small."
+            "note": "Fiber travel only, about 10 microseconds per km for a round trip; 0 to 1 km inside one site. Switch time is extra and small."
           }
         },
         {
@@ -10869,14 +10869,14 @@
           "confidence": "verified"
         },
         {
-          "text": "Mixing long-wave and short-wave optics, or 50 and 62.5 micron fibre, on one link stops it working.",
+          "text": "Mixing long-wave and short-wave optics, or 50 and 62.5 micron fiber, on one link stops it working.",
           "src": [
             "rb-connect"
           ],
           "confidence": "verified"
         },
         {
-          "text": "A faster card over old cabling can fail: OM2 fibre carries 32 Gb for only 20 m.",
+          "text": "A faster card over old cabling can fail: OM2 fiber carries 32 Gb for only 20 m.",
           "src": [
             "rb-connect"
           ],
@@ -10967,7 +10967,7 @@
       "title": "GDPS: automated site recovery for the mainframe",
       "domain": "ha-dr",
       "oneLiner": "IBM services and code that watch storage mirroring and systems, swap to a second copy of the disks in seconds, and restart a whole site by script instead of by hand.",
-      "analogy": "Think of a theatre with an understudy for every actor and a stage manager who never appears on stage. The understudies learn every line as it is spoken. If an actor falls ill, the stage manager stops the play for a moment, sends on the understudy and carries on. If the building catches fire, the same manager opens a second theatre from a written plan. The understudies are mirrored disks, and the stage manager is the GDPS control system, which has to stand somewhere the fire cannot reach.",
+      "analogy": "Think of a theater with an understudy for every actor and a stage manager who never appears on stage. The understudies learn every line as it is spoken. If an actor falls ill, the stage manager stops the play for a moment, sends on the understudy and carries on. If the building catches fire, the same manager opens a second theater from a written plan. The understudies are mirrored disks, and the stage manager is the GDPS control system, which has to stand somewhere the fire cannot reach.",
       "why": "Copying data to a second site is the easy part. Hard parts are knowing the exact moment when the copy stopped being usable, starting dozens of systems in the right order, and doing it at three in the morning with half the staff missing. Mirroring alone also copies mistakes and ransomware perfectly. GDPS turns the recovery plan into tested scripts, and its logical corruption option keeps older protected copies for the cases mirroring makes worse.",
       "steps": [
         {
@@ -11192,7 +11192,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Coupling and time links between sites need direct fibre or qualified optical equipment, not the storage network.",
+          "text": "Coupling and time links between sites need direct fiber or qualified optical equipment, not the storage network.",
           "src": [
             "rb-gdps-draft",
             "rb-connect"
@@ -11485,7 +11485,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Leaving out door swing. The machine needs over a metre in front and almost a metre behind.",
+          "text": "Leaving out door swing. The machine needs over a meter in front and almost a meter behind.",
           "src": [
             "rb-z17"
           ],

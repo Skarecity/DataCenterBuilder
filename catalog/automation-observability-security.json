@@ -1778,7 +1778,7 @@
             "col-sv"
           ],
           "confidence": "verified",
-          "group": "Licence",
+          "group": "License",
           "note": "Without a subscription the same code runs, with community support only."
         }
       ],
@@ -2271,7 +2271,7 @@
           ],
           "confidence": "reported",
           "group": "Ownership",
-          "note": "Seen in a search summary of the IBM newsroom. The licence text names IBM Corp. as licensor and was read directly."
+          "note": "Seen in a search summary of the IBM newsroom. The license text names IBM Corp. as licensor and was read directly."
         },
         {
           "label": "Latest release",
@@ -2294,13 +2294,13 @@
           "note": "1.14 dropped out when 1.16 arrived on 2026-08-26, 1.15 when 1.17 arrived on 2026-10-21."
         },
         {
-          "label": "Licence since 1.6.0",
+          "label": "License since 1.6.0",
           "value": "Business Source License, licensor IBM Corp.",
           "src": [
             "tf-lic"
           ],
           "confidence": "verified",
-          "group": "Licence",
+          "group": "License",
           "note": "Production use is allowed, except for offering a competing hosted or embedded product."
         },
         {
@@ -2407,7 +2407,7 @@
           "kind": "other",
           "qty": "1 per platform",
           "what": "A plug-in for one platform that turns resources into calls to that platform.",
-          "why": "Check who writes and supports it, and whether its licence allows the edition you run."
+          "why": "Check who writes and supports it, and whether its license allows the edition you run."
         },
         {
           "id": "plan",
@@ -2692,7 +2692,7 @@
             "tf-lic"
           ],
           "confidence": "verified",
-          "note": "The Business Source License starts at 1.6.0. Clients who stopped at 1.5 for licence reasons often moved to the OpenTofu fork."
+          "note": "The Business Source License starts at 1.6.0. Clients who stopped at 1.5 for license reasons often moved to the OpenTofu fork."
         },
         {
           "version": "IBM Terraform Self-Managed 2.x",
@@ -2796,7 +2796,7 @@
         "Which edition are you on? The IBM providers for the HMC and PowerVC need a paid one.",
         "Is anything still being changed by hand in the environments Terraform manages?",
         "If your recovery site had to be built from text files this week, which parts are not in the files yet?",
-        "Are you on Terraform 1.5 or OpenTofu because of the licence change?"
+        "Are you on Terraform 1.5 or OpenTofu because of the license change?"
       ],
       "ports": []
     },
@@ -2848,13 +2848,13 @@
           "note": "There is no AIX or IBM i server build in the release archive."
         },
         {
-          "label": "Licence since 1.15.0",
+          "label": "License since 1.15.0",
           "value": "Business Source License, licensor IBM Corp.",
           "src": [
             "va-lic"
           ],
           "confidence": "verified",
-          "group": "Licence"
+          "group": "License"
         },
         {
           "label": "Nodes needed for a majority in a 3-node cluster",
@@ -3287,7 +3287,7 @@
         "confidence": "verified"
       },
       "oneLiner": "Shows every request as it passes through applications, databases, queues and servers, so a slow or failing step is found in minutes instead of a conference call.",
-      "explain": "An Instana agent runs on each server. It looks for what is running there, such as Java, Node.js, Db2, IBM MQ or a web server, and loads a matching sensor without being told. Sensors collect measurements every second and follow requests from one program to the next, which is called distributed tracing. The agent sends everything to the Instana backend, which IBM can host or the client can run. The backend builds a live map of what depends on what, compares behaviour with normal, and groups related alarms into one incident with a probable cause. For IBM Power it reads partitions, servers and VIOS from the Hardware Management Console (HMC), PowerVC, AIX hosts and IBM i. On IBM i it sees the system, Db2 for i, Java, Node.js and Python. RPG programs are different: following a request through them needs a tracing kit that is still in public preview and changes to the source. IBM does not name COBOL for that kit. In IBM Concert the same technology appears as Observe.",
+      "explain": "An Instana agent runs on each server. It looks for what is running there, such as Java, Node.js, Db2, IBM MQ or a web server, and loads a matching sensor without being told. Sensors collect measurements every second and follow requests from one program to the next, which is called distributed tracing. The agent sends everything to the Instana backend, which IBM can host or the client can run. The backend builds a live map of what depends on what, compares behavior with normal, and groups related alarms into one incident with a probable cause. For IBM Power it reads partitions, servers and VIOS from the Hardware Management Console (HMC), PowerVC, AIX hosts and IBM i. On IBM i it sees the system, Db2 for i, Java, Node.js and Python. RPG programs are different: following a request through them needs a tracing kit that is still in public preview and changes to the source. IBM does not name COBOL for that kit. In IBM Concert the same technology appears as Observe.",
       "specs": [
         {
           "label": "Latest hosted release",
@@ -3924,7 +3924,7 @@
             "tu-pvm"
           ],
           "confidence": "verified",
-          "detail": "Both decide real performance and licence cost on Power, so a person must check them before acting."
+          "detail": "Both decide real performance and license cost on Power, so a person must check them before acting."
         },
         {
           "text": "On Power the picture stops at the server.",
@@ -3957,7 +3957,7 @@
           "detail": "A month-end or year-end peak that is not in the data window can be sized away. Keep recommendations manual for batch systems."
         },
         {
-          "text": "Fewer processors save licences only if the contract counts them.",
+          "text": "Fewer processors save licenses only if the contract counts them.",
           "src": [],
           "confidence": "estimated",
           "detail": "Check how Db2, Oracle and IBM i are licensed on each server before promising savings."
@@ -3975,7 +3975,7 @@
           "requires": [
             "HMC 9, 10 or 11",
             "An HMC user with the hmcviewer role and \"Allow remote access via the web\" switched on",
-            "The HMC property ComputeLTMEnabled set to true for each server. Turbonomic can set it itself if the HMC user has the hmcoperator role or the right to manage utilisation data",
+            "The HMC property ComputeLTMEnabled set to true for each server. Turbonomic can set it itself if the HMC user has the hmcoperator role or the right to manage utilization data",
             "The PowerVM probe enabled in the Turbonomic installation"
           ],
           "src": [
@@ -5158,7 +5158,7 @@
         "confidence": "verified"
       },
       "oneLiner": "Collects security logs and network flows from the whole estate, joins related events into one case, and shows the security team what to look at first.",
-      "explain": "QRadar is a security information and event management system (SIEM), a place where logs from everything come together. Event Collectors receive logs from servers, firewalls, storage and applications, and Flow Collectors watch network traffic. A parser called a device support module (DSM) turns each format into common fields such as user, address and action. Event Processors test every event against rules, store it, and pass matches to the Console. The Console joins related matches into one offense: ten failed sign-ons, then a success, then a large download, become one case with a score. An analyst starts there, not with millions of log lines. The licence is counted in events per second (EPS) and flows per minute (FPM). Ownership needs saying clearly. In 2024 IBM sold the hosted QRadar products to Palo Alto Networks, which has since ended them. The on-premises product was not sold. IBM still develops it and released version 7.6.0 on 30 June 2026. It runs on IBM appliances, virtual machines or in a cloud account.",
+      "explain": "QRadar is a security information and event management system (SIEM), a place where logs from everything come together. Event Collectors receive logs from servers, firewalls, storage and applications, and Flow Collectors watch network traffic. A parser called a device support module (DSM) turns each format into common fields such as user, address and action. Event Processors test every event against rules, store it, and pass matches to the Console. The Console joins related matches into one offense: ten failed sign-ons, then a success, then a large download, become one case with a score. An analyst starts there, not with millions of log lines. The license is counted in events per second (EPS) and flows per minute (FPM). Ownership needs saying clearly. In 2024 IBM sold the hosted QRadar products to Palo Alto Networks, which has since ended them. The on-premises product was not sold. IBM still develops it and released version 7.6.0 on 30 June 2026. It runs on IBM appliances, virtual machines or in a cloud account.",
       "physical": {
         "rackUnits": 2,
         "widthMm": 444.5,
@@ -5207,7 +5207,7 @@
           "note": "An independent blog lists later fix packs."
         },
         {
-          "label": "Base licence",
+          "label": "Base license",
           "value": "100 EPS and 15,000 FPM",
           "src": [
             "qr-lic"
@@ -5309,7 +5309,7 @@
           "kind": "other",
           "qty": "1 or more",
           "what": "Runs rules on events and stores them.",
-          "why": "Its EPS rating is the real capacity. Bursts above the licence are buffered, then dropped."
+          "why": "Its EPS rating is the real capacity. Bursts above the license are buffered, then dropped."
         },
         {
           "id": "ec",
@@ -5427,7 +5427,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "IBM lists the ports without naming a use. Heavy event rates and high-availability synchronisation are the usual reasons to use them.",
+          "note": "IBM lists the ports without naming a use. Heavy event rates and high-availability synchronization are the usual reasons to use them.",
           "src": [
             "qr-29"
           ],
@@ -5501,7 +5501,7 @@
             "qr-hac"
           ],
           "confidence": "verified",
-          "detail": "A second appliance copies the data or shares storage, takes over the address, and uses the licence of the first. The second appliance needs its own activation key."
+          "detail": "A second appliance copies the data or shares storage, takes over the address, and uses the license of the first. The second appliance needs its own activation key."
         },
         {
           "text": "Version 7.6 can inspect TLS 1.3 traffic.",
@@ -5514,13 +5514,13 @@
       ],
       "limits": [
         {
-          "text": "Over the licence, events are lost.",
+          "text": "Over the license, events are lost.",
           "src": [
             "qr-comp",
             "qr-lic"
           ],
           "confidence": "verified",
-          "detail": "Bursts are held in a buffer. If the rate stays above the licence the buffer fills and events are dropped."
+          "detail": "Bursts are held in a buffer. If the rate stays above the license the buffer fills and events are dropped."
         },
         {
           "text": "The hosted version is gone.",
@@ -5592,7 +5592,7 @@
           ],
           "requires": [
             "Same type of appliance or machine",
-            "A fast link between the two for data synchronisation",
+            "A fast link between the two for data synchronization",
             "A high-availability activation key"
           ],
           "src": [
@@ -5781,7 +5781,7 @@
       ],
       "ask": [
         "Are you on the hosted QRadar or on premises? The hosted one ended in April 2026.",
-        "What is your measured event rate at the busiest hour, and what does the licence allow?",
+        "What is your measured event rate at the busiest hour, and what does the license allow?",
         "Does the audit journal of your IBM i partitions reach the security team today?",
         "How many days of logs must be searchable, and how many only stored?",
         "Who answers an alarm at two in the morning?"
@@ -6696,7 +6696,7 @@
           "kind": "other",
           "qty": "1 or more",
           "what": "Receives syslog from devices that cannot run an agent, and can filter before sending.",
-          "why": "Storage arrays, switches, HMCs and IBM i arrive here. Filtering here cuts the licence."
+          "why": "Storage arrays, switches, HMCs and IBM i arrive here. Filtering here cuts the license."
         },
         {
           "id": "indexer",
@@ -6822,7 +6822,7 @@
             "col-splunk"
           ],
           "confidence": "verified",
-          "tradeoffs": "A second licence and a team to run it."
+          "tradeoffs": "A second license and a team to run it."
         },
         {
           "id": "o11y",
@@ -6996,7 +6996,7 @@
         "observability"
       ],
       "ask": [
-        "How many gigabytes a day do you take in, and what is the licence?",
+        "How many gigabytes a day do you take in, and what is the license?",
         "Which release are you on? 9.4 went out of support in December 2026.",
         "Which systems do not send logs today: IBM i, HMC, storage, SAN switches?",
         "Do you use Splunk for security, for operations or for both?",
@@ -7026,7 +7026,7 @@
         ],
         "confidence": "verified"
       },
-      "oneLiner": "A small program on every PC and server that watches for the behaviour of an attack, stops it, and lets the security team cut the machine off from the network.",
+      "oneLiner": "A small program on every PC and server that watches for the behavior of an attack, stops it, and lets the security team cut the machine off from the network.",
       "explain": "Falcon is endpoint detection and response (EDR). A sensor on each machine watches programs start, files change, users sign in and network connections open. It blocks what it knows to be an attack and what behaves like one, for example a word processor that starts a command shell. It sends a stream of events to the CrowdStrike cloud, where they are compared with activity elsewhere and joined into a detection that an analyst can open. From the console the analyst can isolate the machine, so that it talks only to CrowdStrike, and look into it remotely. No server is needed on site, but the sensor needs a way out to the internet. The point to check first in an IBM data center is the operating system list. CrowdStrike publishes sensors for Windows, macOS and Linux. Its installer accepts x86, ARM and IBM Z, and stops on anything else. No sensor was found for IBM i, AIX or Linux on Power. Those systems need other protection.",
       "specs": [
         {
@@ -7926,7 +7926,7 @@
           "detail": "Each block describes one object. Example for Power Virtual Server:\nresource \"ibm_pi_instance\" \"app\" {\n  pi_instance_name = \"app01\"\n  pi_memory = \"32\"\n  pi_processors = \"2\"\n  pi_proc_type = \"shared\"\n  pi_sys_type = \"s1022\"\n  pi_image_id = var.image_id\n  pi_cloud_instance_id = var.workspace_id\n  pi_network { network_id = var.network_id }\n}"
         },
         {
-          "title": "Initialise",
+          "title": "Initialize",
           "where": "Workstation or pipeline",
           "detail": "terraform init downloads the providers, the plug-ins for each platform, and connects to the place where the state is kept."
         },
@@ -8160,7 +8160,7 @@
             "col-ibmi"
           ],
           "confidence": "reported",
-          "group": "Licence"
+          "group": "License"
         },
         {
           "label": "Terraform",
@@ -8169,7 +8169,7 @@
             "tf-lic"
           ],
           "confidence": "verified",
-          "group": "Licence"
+          "group": "License"
         }
       ],
       "pitfalls": [
@@ -8357,7 +8357,7 @@
         },
         {
           "myth": "OpenTelemetry replaces the monitoring product.",
-          "truth": "It standardises how data is produced and sent. Something still has to store it, draw it and raise the alarm."
+          "truth": "It standardizes how data is produced and sent. Something still has to store it, draw it and raise the alarm."
         }
       ],
       "products": [
@@ -8419,7 +8419,7 @@
         {
           "title": "Revoke in an emergency",
           "where": "Vault",
-          "detail": "If a server is broken into, everything it was given can be cancelled at once, instead of hunting for shared passwords."
+          "detail": "If a server is broken into, everything it was given can be canceled at once, instead of hunting for shared passwords."
         }
       ],
       "parameters": [
@@ -8743,7 +8743,7 @@
       "id": "post-quantum-cryptography",
       "title": "Post-quantum cryptography",
       "domain": "cyber",
-      "oneLiner": "A large quantum computer would break the methods that protect key exchange and signatures today. The replacements are standardised, and the move takes years.",
+      "oneLiner": "A large quantum computer would break the methods that protect key exchange and signatures today. The replacements are standardized, and the move takes years.",
       "analogy": "A thief photographs thousands of locked safes and takes the pictures home. He cannot open them today, but he expects a tool in a few years that reads the combination from the photograph. Changing your lock tomorrow does not help the safes already photographed. So the question is not when the tool arrives, but how long the contents must stay secret and how long it takes you to change every lock.",
       "why": "Attackers can record encrypted traffic now and decrypt it later. Patient records, designs and state secrets keep their value for longer than that wait. Regulators have set dates, and suppliers to government will be asked first.",
       "steps": [

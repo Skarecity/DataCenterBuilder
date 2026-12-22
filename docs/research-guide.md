@@ -25,6 +25,8 @@ wrong number costs more trust than ten honest gaps. Write for that room.
 
 ## Writing
 
+Use American spelling, the way IBM writes: license, color, fiber (but Fibre Channel), recognize.
+
 The reader is smart and may be new to the subject. Say what the thing does before naming its parts.
 
 - `oneLiner`: one sentence a CFO understands, with no slogans.

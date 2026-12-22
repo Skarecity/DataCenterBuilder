@@ -427,7 +427,7 @@
     "confidence": "verified"
    },
    "oneLiner": "A one-unit server from IBM that sets up, watches and services every IBM Power server in the room, and calls IBM when a part fails.",
-   "explain": "The HMC (Hardware Management Console) is a closed appliance: a small POWER9 server running IBM's own management code, with no applications of yours on it. It talks to the service processor inside each Power server, a separate little computer that is awake whenever the server has mains power. Through that link it powers servers on and off, divides them into logical partitions (LPARs), moves running partitions between servers, updates firmware while work continues, opens consoles, turns on spare processors, and sends hardware faults to IBM. Your data never passes through it. Disk and network traffic run straight from the server, so the console is a control point and not a bottleneck. One console handles up to 48 servers and 2,000 partitions, and most sites run two so that maintenance on one never leaves them blind. A software version, the vHMC (virtual HMC), does the same job inside a virtual machine. What you choose is the number of consoles, where they sit, and whether one of them is virtual.",
+   "explain": "The HMC (Hardware Management Console) is a closed appliance: a small POWER9 server running IBM's own management code, with no applications of yours on it. It talks to the service processor inside each Power server, a separate little computer that is awake whenever the server has AC power. Through that link it powers servers on and off, divides them into logical partitions (LPARs), moves running partitions between servers, updates firmware while work continues, opens consoles, turns on spare processors, and sends hardware faults to IBM. Your data never passes through it. Disk and network traffic run straight from the server, so the console is a control point and not a bottleneck. One console handles up to 48 servers and 2,000 partitions, and most sites run two so that maintenance on one never leaves them blind. A software version, the vHMC (virtual HMC), does the same job inside a virtual machine. What you choose is the number of consoles, where they sit, and whether one of them is virtual.",
    "physical": {
     "rackUnits": 1,
     "floorStanding": false,
@@ -2154,7 +2154,7 @@
      "confidence": "verified"
     },
     {
-     "text": "IBM does not watch the hypervisor and hardware under it, and expects a workstation with access to the console within 8 metres of the managed servers for service work.",
+     "text": "IBM does not watch the hypervisor and hardware under it, and expects a workstation with access to the console within 8 meters of the managed servers for service work.",
      "src": [
       "sup-vhmc"
      ],
@@ -2205,7 +2205,7 @@
      "confidence": "verified"
     },
     {
-     "text": "Licences do not convert. A vHMC is bought separately from the appliance, and an x86 licence cannot be turned into a Power one or the reverse.",
+     "text": "Licenses do not convert. A vHMC is bought separately from the appliance, and an x86 license cannot be turned into a Power one or the reverse.",
      "src": [
       "sup-vhmc"
      ],
@@ -4832,7 +4832,7 @@
     "confidence": "reported"
    },
    "oneLiner": "An AI card for IBM Power11 that runs language models and scoring next to the business data, sold as a set of eight in its own drawer.",
-   "explain": "Spyre is IBM's own chip for inference, which means running a trained AI model and not training one. Each card has 32 accelerator cores and 128 GB of memory and draws only 75 W, a fraction of a data centre graphics card. On Power it is sold in one shape: eight cards in a PCIe Gen4 I/O expansion drawer built for the purpose, cabled to a Power11 server. A dedicated Linux partition owns the cards and runs IBM's software stack and Red Hat AI Inference Server. Applications on AIX, IBM i or Linux call that partition over the server's internal network, so data does not leave the machine to be scored or summarised. Small models that turn text into search vectors run on one card. A larger one such as Granite 3.3 8B spreads across four. Power11 processors also have built-in matrix units called MMA for lighter scoring, so the first question is whether the work needs Spyre at all.",
+   "explain": "Spyre is IBM's own chip for inference, which means running a trained AI model and not training one. Each card has 32 accelerator cores and 128 GB of memory and draws only 75 W, a fraction of a data center graphics card. On Power it is sold in one shape: eight cards in a PCIe Gen4 I/O expansion drawer built for the purpose, cabled to a Power11 server. A dedicated Linux partition owns the cards and runs IBM's software stack and Red Hat AI Inference Server. Applications on AIX, IBM i or Linux call that partition over the server's internal network, so data does not leave the machine to be scored or summarized. Small models that turn text into search vectors run on one card. A larger one such as Granite 3.3 8B spreads across four. Power11 processors also have built-in matrix units called MMA for lighter scoring, so the first question is whether the work needs Spyre at all.",
    "physical": {
     "floorStanding": false,
     "maxW": 75,
@@ -5502,7 +5502,7 @@
      "group": "Ports",
      "label": "Connector and optics",
      "value": "LC, short-wave optics included",
-     "note": "IBM's adapter guide gives no fibre distance for these cards.",
+     "note": "IBM's adapter guide gives no fiber distance for these cards.",
      "src": [
       "doc-p11-adapters"
      ],
@@ -5534,7 +5534,7 @@
      "name": "Short-wave optical transceivers",
      "kind": "optics",
      "qty": "2 or 4",
-     "what": "Small modules that turn electrical signals into light for multimode fibre.",
+     "what": "Small modules that turn electrical signals into light for multimode fiber.",
      "why": "Not every card allows a transceiver to be replaced on its own. On some, a failed one means a new card.",
      "specs": []
     }
@@ -5893,7 +5893,7 @@
     "confidence": "reported"
    },
    "oneLiner": "The fastest storage network cards for IBM Power10 and Power11, with two ports at up to 64 Gb per second.",
-   "explain": "These cards double the link speed of the 32 Gb generation. There are two families, one with an Emulex chip and one with a Marvell chip, each with a tall and a short bracket. Both have two ports and use eight PCIe Gen4 lanes, which is enough for both ports to run flat out. The speed only shows if everything on the path has it: the card, the switch port, the optics, the fibre and the storage port. If one link is at 16 Gb, that part of the path runs at 16 Gb. The gain is real for backups, database scans, large batch and many partitions sharing one port through a Virtual I/O Server. For small random reads the waiting time is mostly in the storage array, so the card changes little. These cards also stop working below 16 Gb, so they will not talk to an 8 Gb switch or an 8 Gb tape drive. Check for those before choosing 64 Gb.",
+   "explain": "These cards double the link speed of the 32 Gb generation. There are two families, one with an Emulex chip and one with a Marvell chip, each with a tall and a short bracket. Both have two ports and use eight PCIe Gen4 lanes, which is enough for both ports to run flat out. The speed only shows if everything on the path has it: the card, the switch port, the optics, the fiber and the storage port. If one link is at 16 Gb, that part of the path runs at 16 Gb. The gain is real for backups, database scans, large batch and many partitions sharing one port through a Virtual I/O Server. For small random reads the waiting time is mostly in the storage array, so the card changes little. These cards also stop working below 16 Gb, so they will not talk to an 8 Gb switch or an 8 Gb tape drive. Check for those before choosing 64 Gb.",
    "specs": [
     {
      "group": "Feature codes",
@@ -5950,7 +5950,7 @@
      "group": "Ports",
      "label": "Connector and optics",
      "value": "LC, short-wave optics included",
-     "note": "IBM's adapter guide gives no fibre distance for these cards.",
+     "note": "IBM's adapter guide gives no fiber distance for these cards.",
      "src": [
       "doc-p11-adapters"
      ],
@@ -5982,8 +5982,8 @@
      "name": "64 Gb short-wave transceivers",
      "kind": "optics",
      "qty": "2",
-     "what": "Optical modules for multimode fibre with LC connectors.",
-     "why": "Old fibre and dirty connectors that were fine at 16 Gb can cause errors at 64 Gb. Have the cabling checked first.",
+     "what": "Optical modules for multimode fiber with LC connectors.",
+     "why": "Old fiber and dirty connectors that were fine at 16 Gb can cause errors at 64 Gb. Have the cabling checked first.",
      "specs": []
     }
    ],
@@ -6274,7 +6274,7 @@
    "capabilities": [],
    "predecessor": "ibm-fc-adapter-32g",
    "ask": [
-    "Which links on the path are already 64 Gb: switch, optics, fibre, storage?",
+    "Which links on the path are already 64 Gb: switch, optics, fiber, storage?",
     "Is there an 8 Gb device anywhere on this network?",
     "What is slow today, large transfers or small random reads?",
     "Are you moving to fewer, larger servers with more partitions per port?"
@@ -6317,7 +6317,7 @@
     "confidence": "reported"
    },
    "oneLiner": "The network cards for IBM Power servers, from four ports of plain copper 10 Gb to two ports of 200 Gb.",
-   "explain": "These cards carry all the ordinary network traffic of a Power server: users, backups, storage over IP, cluster heartbeats and moving partitions between servers. Most are based on NVIDIA ConnectX chips. The choice comes down to four things. First, speed and port count: two or four ports at 25 Gb, two at 100 Gb, or two at 200 Gb on Power11. Second, the slot: IBM puts the 100 Gb cards only in slots wired x16, which are scarce in small servers, and the Power11 placement guides do not list them for an I/O drawer. Third, the cable. The optical transceivers are bought separately, and a copper cable reaches only a couple of metres. Fourth, sharing. SR-IOV (single root I/O virtualization) lets one card serve many partitions directly in hardware and needs an HMC to set up. RoCE (RDMA over Converged Ethernet) lets two servers copy memory to memory with very little processor work, and Db2 Mirror for i depends on it.",
+   "explain": "These cards carry all the ordinary network traffic of a Power server: users, backups, storage over IP, cluster heartbeats and moving partitions between servers. Most are based on NVIDIA ConnectX chips. The choice comes down to four things. First, speed and port count: two or four ports at 25 Gb, two at 100 Gb, or two at 200 Gb on Power11. Second, the slot: IBM puts the 100 Gb cards only in slots wired x16, which are scarce in small servers, and the Power11 placement guides do not list them for an I/O drawer. Third, the cable. The optical transceivers are bought separately, and a copper cable reaches only a couple of meters. Fourth, sharing. SR-IOV (single root I/O virtualization) lets one card serve many partitions directly in hardware and needs an HMC to set up. RoCE (RDMA over Converged Ethernet) lets two servers copy memory to memory with very little processor work, and Db2 Mirror for i depends on it.",
    "specs": [
     {
      "group": "25 Gb",
@@ -6652,7 +6652,7 @@
      "confidence": "verified"
     },
     {
-     "text": "25 Gb over old OM2 fibre reaches only 20 m. Many older rooms still have OM2.",
+     "text": "25 Gb over old OM2 fiber reaches only 20 m. Many older rooms still have OM2.",
      "src": [
       "doc-p11-adapters"
      ],
@@ -6830,8 +6830,8 @@
    ],
    "capabilities": [],
    "ask": [
-    "What speed are the switch ports that these servers plug into, copper or fibre?",
-    "What type of fibre is in the floor or ceiling: OM2, OM3 or OM4?",
+    "What speed are the switch ports that these servers plug into, copper or fiber?",
+    "What type of fiber is in the floor or ceiling: OM2, OM3 or OM4?",
     "Do your partitions share network ports through a Virtual I/O Server or SR-IOV?",
     "How long does it take to move your largest partition to the other server today?",
     "Are the two network cards on separate switches and separate fan-out modules?"
@@ -7043,7 +7043,7 @@
       },
       {
        "label": "Water flow",
-       "value": "23 to 57 litres per minute",
+       "value": "23 to 57 liters per minute",
        "src": [
         "doc-p11-siteplan"
        ],
@@ -7174,7 +7174,7 @@
      "adds": "130 mm more depth for cables.",
      "unlocks": [],
      "requires": [],
-     "tradeoffs": "The rack becomes deeper than its neighbours.",
+     "tradeoffs": "The rack becomes deeper than its neighbors.",
      "src": [
       "doc-p11-siteplan",
       "rb-p10-scaleout"
@@ -7381,7 +7381,7 @@
    "predecessor": "ibm-rack-7014-t42",
    "ask": [
     "What is the narrowest door, lift and corridor between the loading dock and the room?",
-    "What does your floor carry per square metre, and is that figure from a survey?",
+    "What does your floor carry per square meter, and is that figure from a survey?",
     "How deep are the rows and aisles, with doors open?",
     "Do the two power units in each rack really go to two different supplies?",
     "How many kilowatts does the busiest rack draw today?"
@@ -7462,7 +7462,7 @@
      "label": "Floor load example, raised floor",
      "value": 403,
      "unit": "kg/m2",
-     "note": "For a 930 kg rack with normal clearances. With no free space at the sides the same rack loads the floor with 825 kg per square metre.",
+     "note": "For a 930 kg rack with normal clearances. With no free space at the sides the same rack loads the floor with 825 kg per square meter.",
      "src": [
       "doc-p11-siteplan"
      ],
@@ -8065,7 +8065,7 @@
     },
     {
      "title": "The console finds the server",
-     "detail": "The service processor asks for an address on a private service network, and the HMC hands one out and recognises the server. On an open network the address is entered by hand. On servers with a flexible service processor this link uses TCP ports 443, 30000 and 30001. Servers with the newer service controller (eBMC) also use ports 7 and 17443, and need a second address for the hypervisor on the same network port. Only the HMC can set that address.",
+     "detail": "The service processor asks for an address on a private service network, and the HMC hands one out and recognizes the server. On an open network the address is entered by hand. On servers with a flexible service processor this link uses TCP ports 443, 30000 and 30001. Servers with the newer service controller (eBMC) also use ports 7 and 17443, and need a second address for the hypervisor on the same network port. Only the HMC can set that address.",
      "where": "Service network between HMC and server"
     },
     {
@@ -8562,7 +8562,7 @@
   "No typical power figure is published for the HMC, the drawers or the Spyre configuration of the ENZ0. Only maximum figures are given.",
   "The Power11 date for Spyre (12 December 2025) comes from an IBM community post. A search summary of IBM's press release of October 2025 agrees with it (\"early December\"). The announcement letter was not read.",
   "The scale limit of 48 servers and 2,000 partitions per HMC is stated for V10R3. No newer figure was found for V11.",
-  "Fibre distances for the 32 and 64 Gb Fibre Channel cards are not in IBM's adapter guide. The storage network scope should supply them.",
+  "Fiber distances for the 32 and 64 Gb Fibre Channel cards are not in IBM's adapter guide. The storage network scope should supply them.",
   "The cable adapter EJ24 has CCIN 6B92 in one IBM table and 6B98 in another.",
   "7063-CR2: the Redbook lists the 10 GbE ports as if standard and the rear USB ports as 3.0. IBM's install guide and parts list show the adapter as optional and the USB ports as 2.0.",
   "IBM's S1112 book calls 32 GB/s the total of both directions for a Gen4 x16 slot. IBM's own placement guides and two Redbooks say 32 GB/s each way and 64 GB/s in total. The second reading is used here.",

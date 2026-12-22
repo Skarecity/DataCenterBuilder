@@ -2799,7 +2799,7 @@
         "note": "Announced for the second quarter of 2025 and reported as available on 1 July 2025."
       },
       "oneLiner": "SAP runs your S/4HANA system for you as a subscription, on IBM Power servers in IBM Cloud.",
-      "explain": "RISE bundles the S/4HANA licence, the infrastructure and SAP’s operation of the system into one contract with SAP. The client keeps the business configuration, custom code and testing. The systems sit in an IBM Cloud account that belongs to SAP, on IBM Power Virtual Server. The client’s own workloads, such as interfaces, print servers or an IBM i application, sit in the client’s own IBM Cloud account or on premises. A Transit Gateway owned by SAP joins the two accounts. To reach the data center, the client orders Direct Link or VPN in its own account, because it cannot use the link SAP manages. The appeal for a Power client is that the processor family stays the same, so sizing and behavior are familiar. What changes is control: SAP decides the operating model and the patch process, and recovery targets are bought as service options in the contract.",
+      "explain": "RISE bundles the S/4HANA license, the infrastructure and SAP’s operation of the system into one contract with SAP. The client keeps the business configuration, custom code and testing. The systems sit in an IBM Cloud account that belongs to SAP, on IBM Power Virtual Server. The client’s own workloads, such as interfaces, print servers or an IBM i application, sit in the client’s own IBM Cloud account or on premises. A Transit Gateway owned by SAP joins the two accounts. To reach the data center, the client orders Direct Link or VPN in its own account, because it cannot use the link SAP manages. The appeal for a Power client is that the processor family stays the same, so sizing and behavior are familiar. What changes is control: SAP decides the operating model and the patch process, and recovery targets are bought as service options in the contract.",
       "specs": [
         {
           "group": "Capacity",
@@ -2944,7 +2944,7 @@
           "confidence": "reported"
         },
         {
-          "text": "One contract with SAP covers the software licence, the infrastructure and the operation of the system.",
+          "text": "One contract with SAP covers the software license, the infrastructure and the operation of the system.",
           "src": [],
           "confidence": "estimated",
           "detail": "The usual description of RISE. Not looked up for this entry. The client still owns custom code, testing and its own network links."
@@ -4865,7 +4865,7 @@
         "note": "Oracle’s wording is \"through at least 2037\" for release 12.2. Releases 12.1, 12.0 and 11.5.10 are in Sustaining Support. Some products inside 12.2 end earlier."
       },
       "oneLiner": "Oracle’s long-running ERP suite. It is one Oracle database with a web and batch tier in front, and it often runs on AIX.",
-      "explain": "EBS has two server layers. The application tier runs web screens in Oracle WebLogic Server, older screens in Oracle Forms, and batch work in \"concurrent managers\", which pick jobs from a queue and run them. The database tier is one Oracle Database holding data and a great deal of PL/SQL logic, so it does much of the processing itself. That makes database cores the main sizing item and the main licence cost driver. Release 12.2 changed how patches go in. The application tier keeps two copies of its software: a run file system that users are on and a patch file system being updated. The database uses edition-based redefinition to hold old and new code side by side. At cutover the two swap, so users see a short restart instead of a long outage. On Power, EBS is certified on AIX 7.3. Larger sites run two or more application nodes and protect the database with Real Application Clusters or Data Guard.",
+      "explain": "EBS has two server layers. The application tier runs web screens in Oracle WebLogic Server, older screens in Oracle Forms, and batch work in \"concurrent managers\", which pick jobs from a queue and run them. The database tier is one Oracle Database holding data and a great deal of PL/SQL logic, so it does much of the processing itself. That makes database cores the main sizing item and the main license cost driver. Release 12.2 changed how patches go in. The application tier keeps two copies of its software: a run file system that users are on and a patch file system being updated. The database uses edition-based redefinition to hold old and new code side by side. At cutover the two swap, so users see a short restart instead of a long outage. On Power, EBS is certified on AIX 7.3. Larger sites run two or more application nodes and protect the database with Real Application Clusters or Data Guard.",
       "specs": [
         {
           "group": "Lifecycle",
@@ -4994,7 +4994,7 @@
           "kind": "other",
           "qty": "1, or a cluster of 2 or more",
           "what": "Oracle Database with data and PL/SQL logic.",
-          "why": "Its core count drives both performance and the Oracle licence bill.",
+          "why": "Its core count drives both performance and the Oracle license bill.",
           "specs": []
         },
         {
@@ -5111,7 +5111,7 @@
           "requires": [
             "Shared storage",
             "A private, fast interconnect",
-            "Extra Oracle licences"
+            "Extra Oracle licenses"
           ],
           "src": [
             "ebs-maa"
@@ -5482,7 +5482,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Some clients are encouraged to leave AIX. An Intel-sponsored paper says the fee to move the database licence from AIX to Linux is waived.",
+          "text": "Some clients are encouraged to leave AIX. An Intel-sponsored paper says the fee to move the database license from AIX to Linux is waived.",
           "src": [
             "intel-epic-tco"
           ],
@@ -6733,7 +6733,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Native HA and its cross-site options are not in the base licence. They need MQ Advanced or a paid add-on.",
+          "text": "Native HA and its cross-site options are not in the base license. They need MQ Advanced or a paid add-on.",
           "src": [
             "mq100-overview"
           ],
@@ -6776,7 +6776,7 @@
           "requires": [
             "Linux, or containers on Kubernetes or OpenShift",
             "Three servers or zones, two of which must be up",
-            "MQ Advanced or the Native HA add-on licence"
+            "MQ Advanced or the Native HA add-on license"
           ],
           "src": [
             "mq100-configure",
@@ -6795,7 +6795,7 @@
           ],
           "requires": [
             "Native HA at both sites, six servers in total",
-            "MQ Advanced or the Native HA add-on licence"
+            "MQ Advanced or the Native HA add-on license"
           ],
           "src": [
             "mq100-configure",
@@ -6815,7 +6815,7 @@
           "requires": [
             "Linux on servers or virtual machines, not containers",
             "Sites within 160 km (100 miles) and 5 milliseconds of network delay",
-            "MQ Advanced or the Native HA add-on licence"
+            "MQ Advanced or the Native HA add-on license"
           ],
           "tradeoffs": "It has no automatic failover. In its default strict mode, messaging stops if either site is down. The other mode keeps running but can then lose messages.",
           "src": [

@@ -2374,7 +2374,7 @@
     "confidence": "estimated"
    },
    "oneLiner": "The one-rack-unit server of Dell's 2021 generation. It runs current VMware and Windows levels and suits hosts whose data sits on a shared array.",
-   "explain": "The R650 packs the processors and memory of the R750 into one rack unit. Two third-generation Intel Xeon processors each drive their own memory slots. Up to ten small drives or four large ones fit at the front, and three card slots sit at the rear. Two network ports are built in, and a slot in the industry-standard OCP shape (Open Compute Project) takes a faster network card. iDRAC, the integrated Dell Remote Access Controller, gives remote control. The point that counts in a refresh talk is software: Dell lists VMware ESXi 9.0 and 9.1 and Windows Server 2025 for it, while we found its predecessor, the R640, listed only up to ESXi 8. So it can probably stay longer than the R640s next to it. Watch the depth. The version with ten drives is about five centimetres deeper than the one with eight, and in a shallow rack that decides whether the cable arms still fit.",
+   "explain": "The R650 packs the processors and memory of the R750 into one rack unit. Two third-generation Intel Xeon processors each drive their own memory slots. Up to ten small drives or four large ones fit at the front, and three card slots sit at the rear. Two network ports are built in, and a slot in the industry-standard OCP shape (Open Compute Project) takes a faster network card. iDRAC, the integrated Dell Remote Access Controller, gives remote control. The point that counts in a refresh talk is software: Dell lists VMware ESXi 9.0 and 9.1 and Windows Server 2025 for it, while we found its predecessor, the R640, listed only up to ESXi 8. So it can probably stay longer than the R640s next to it. Watch the depth. The version with ten drives is about five centimeters deeper than the one with eight, and in a shallow rack that decides whether the cable arms still fit.",
    "physical": {
     "rackUnits": 1,
     "floorStanding": false,
@@ -2714,7 +2714,7 @@
      "confidence": "reported"
     },
     {
-     "text": "The 809 mm versions are tight in racks less than one metre deep once cables are in.",
+     "text": "The 809 mm versions are tight in racks less than one meter deep once cables are in.",
      "src": [
       "dell-r650-dim"
      ],
@@ -9475,7 +9475,7 @@
      "confidence": "reported"
     },
     {
-     "text": "Cisco's own path to Nutanix needs qualified M6 hardware and a new licence. M5 nodes were not named as qualified.",
+     "text": "Cisco's own path to Nutanix needs qualified M6 hardware and a new license. M5 nodes were not named as qualified.",
      "src": [
       "cs-hx-faq"
      ],
@@ -9521,7 +9521,7 @@
      "unlocks": [],
      "requires": [
       "Qualified M6 or newer nodes",
-      "New software licences"
+      "New software licenses"
      ],
      "tradeoffs": "It is a migration to another maker's storage software, not an upgrade.",
      "src": [
@@ -9607,7 +9607,7 @@
  "openQuestions": [
   "Dell publishes no end-of-sale or end-of-support date per PowerEdge model. The status of the R740, R640, R750, R650 and R730 as withdrawn rests on a Dell support reply and on resellers. Only the service tag gives a real date.",
   "Dell contradicts itself on Windows Server 2025 for the R740 and R640: BIOS 2.22.2 release notes add support, a Dell support reply in December 2025 says it will not come. The reply was found again in a second check. The release notes were not.",
-  "Dell's ESXi 9 matrix was read only through searches, which showed the 15th generation and later. That the R740, R640 and MX740c are left out is read from absence, not from a Dell sentence, and is labelled as an estimate. Broadcom accepts their processors in version 9 as deprecated, if the maker confirms the server.",
+  "Dell's ESXi 9 matrix was read only through searches, which showed the 15th generation and later. That the R740, R640 and MX740c are left out is read from absence, not from a Dell sentence, and is labeled as an estimate. Broadcom accepts their processors in version 9 as deprecated, if the maker confirms the server.",
   "Dell lists the R730 for Windows Server up to 2019, while another Dell guide names it for in-place upgrades to 2022.",
   "HPE's dates for Gen10 (November 2024) and Gen10 Plus (August 2025) are called \"product EOL date\" in its brochure and are read here as end of sale. The end-of-support years worked out from HPE's five-year rule are not HPE statements. A maintenance firm lists 31 March 2028 for the DL380 Gen10.",
   "HPE's table shows the DL380 and DL360 Gen10 with ESXi 9 and refers to Broadcom for the processor. HPE's rule that 9.0 needs second-generation Xeon Scalable was found for Synergy modules only. Whether HPE confirms first-generation processors in DL servers was not found.",

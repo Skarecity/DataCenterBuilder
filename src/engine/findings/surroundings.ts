@@ -97,7 +97,7 @@ export function singleCarrier(c: Ctx): Draft[] {
     const untold = across.filter((l) => isGuess(l) && !l.origin), ws = c.workloadsOf(c.important.filter((p) => c.siteOf(p)?.id === a)), names = `${c.sites.get(a)!.name} and ${c.sites.get(b)!.name}`
     out.push({
       id: `single-carrier:${b}`, area: 'network', explain: 'dwdm', impact: c.ids(ws), severity: 'medium', confidence: 'likely', question: `Is there a second line between ${names}, from another carrier or by another road?`, guessed: untold, title: `${names} ${untold.length ? 'may be' : 'are'} joined by one line`,
-      consequence: `When a digger or a carrier fault cuts it, copying stops and the second copy falls behind. Nothing looks wrong to the people using the systems. A failure at ${c.sites.get(a)!.name} during that time loses everything since the cut.`,
+      consequence: `When a backhoe or a carrier fault cuts it, copying stops and the second copy falls behind. Nothing looks wrong to the people using the systems. A failure at ${c.sites.get(a)!.name} during that time loses everything since the cut.`,
       evidence: [c.ev('link', across[0]!.id, `The only link recorded between ${names}`)],
     })
   }

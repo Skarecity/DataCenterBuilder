@@ -1633,7 +1633,7 @@
      "label": "Reach of 25 GbE long-reach optics",
      "value": 10,
      "unit": "km",
-     "note": "25GBASE-LR on single-mode fibre.",
+     "note": "25GBASE-LR on single-mode fiber.",
      "src": [
       "s-25-100-wp"
      ],
@@ -1696,7 +1696,7 @@
      "name": "Fan module",
      "kind": "fan",
      "qty": "4",
-     "what": "Field-replaceable fan modules that pull air front to back or back to front depending on the colour ordered.",
+     "what": "Field-replaceable fan modules that pull air front to back or back to front depending on the color ordered.",
      "why": "Ordering the wrong airflow direction makes the switch breathe hot aisle air, and it can overheat and shut down. The switch tolerates one fan failure.",
      "hotSwap": true,
      "specs": []
@@ -1822,7 +1822,7 @@
     },
     {
      "text": "Do not plan on it as a Fibre Channel switch: Cisco documents that role for the older 93180YC-FX, and we found no statement for the FX3",
-     "detail": "Absence of a statement is not proof. Ask Cisco, and keep the storage network on its own switches until they confirm in writing. The 93180YC-FX3H is a different product: a 24-port licence of a similar switch whose data sheet lists FCoE uplinks.",
+     "detail": "Absence of a statement is not proof. Ask Cisco, and keep the storage network on its own switches until they confirm in writing. The 93180YC-FX3H is a different product: a 24-port license of a similar switch whose data sheet lists FCoE uplinks.",
      "src": [
       "s-fcnpv",
       "s-fx3h-ds"
@@ -1878,7 +1878,7 @@
      "unlocks": [],
      "requires": [
       "A routed underlay with an MTU of 9216 end to end",
-      "A feature licence tier that includes it: confirm with Cisco"
+      "A feature license tier that includes it: confirm with Cisco"
      ],
      "tradeoffs": "Harder to troubleshoot than plain VLANs. The team needs BGP skills or a fabric controller.",
      "src": [
@@ -1891,7 +1891,7 @@
      "id": "macsec",
      "name": "MACsec link encryption",
      "type": "feature",
-     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fibre.",
+     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fiber.",
      "unlocks": [
       "encryption-in-flight"
      ],
@@ -2080,7 +2080,7 @@
    "status": "current",
    "lifecycle": {
     "ga": "2017-12-18",
-    "note": "Cisco's series page lists it as available with a release date of 18 December 2017. No end-of-sale notice was found by search, but it is a nine-year-old design: ask Cisco for its remaining life before standardising on it.",
+    "note": "Cisco's series page lists it as available with a release date of 18 December 2017. No end-of-sale notice was found by search, but it is a nine-year-old design: ask Cisco for its remaining life before standardizing on it.",
     "src": [
      "s-n9k-series"
     ],
@@ -2212,7 +2212,7 @@
      "label": "Reach of 100 GbE short-reach optics",
      "value": 100,
      "unit": "m",
-     "note": "100GBASE-SR4 on OM4 multimode fibre. Longer runs need single-mode optics.",
+     "note": "100GBASE-SR4 on OM4 multimode fiber. Longer runs need single-mode optics.",
      "src": [
       "s-25-100-wp"
      ],
@@ -2318,7 +2318,7 @@
      "count": 1,
      "optional": false,
      "side": "rear",
-     "note": "Named mgmt1: a fibre alternative to mgmt0. Listed in a community device library, side of the chassis assumed.",
+     "note": "Named mgmt1: a fiber alternative to mgmt0. Listed in a community device library, side of the chassis assumed.",
      "src": [
       "s-nb-fx2"
      ],
@@ -2378,7 +2378,7 @@
    "limits": [
     {
      "text": "100 Gb/s is the ceiling. New builds for AI or large storage clusters now ask for 400 Gb/s spines",
-     "detail": "The port speed comes from the data sheet. The comment on what new builds ask for is our judgement.",
+     "detail": "The port speed comes from the data sheet. The comment on what new builds ask for is our judgment.",
      "src": [
       "s-fx2-ds"
      ],
@@ -2434,7 +2434,7 @@
      "unlocks": [],
      "requires": [
       "A routed underlay with an MTU of 9216 end to end",
-      "A feature licence tier that includes it: confirm with Cisco"
+      "A feature license tier that includes it: confirm with Cisco"
      ],
      "tradeoffs": "Harder to troubleshoot than plain VLANs. The team needs BGP skills or a fabric controller.",
      "src": [
@@ -2447,7 +2447,7 @@
      "id": "macsec",
      "name": "MACsec link encryption",
      "type": "feature",
-     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fibre.",
+     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fiber.",
      "unlocks": [
       "encryption-in-flight"
      ],
@@ -2876,7 +2876,7 @@
      "confidence": "estimated"
     },
     {
-     "text": "StackWise Virtual needs the Network Advantage licence and a reboot to turn on",
+     "text": "StackWise Virtual needs the Network Advantage license and a reboot to turn on",
      "src": [
       "s-svl-cfg"
      ],
@@ -2900,7 +2900,7 @@
      "adds": "Joins two C9500 switches into one logical switch so attached devices can bond links across both.",
      "unlocks": [],
      "requires": [
-      "Network Advantage licence",
+      "Network Advantage license",
       "Two C9500 switches that Cisco lists as a supported pair",
       "A direct dual-active detection link on different ports from the virtual link",
       "A reboot of both"
@@ -2916,7 +2916,7 @@
      "id": "macsec",
      "name": "MACsec link encryption",
      "type": "feature",
-     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fibre.",
+     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fiber.",
      "unlocks": [
       "encryption-in-flight"
      ],
@@ -3825,7 +3825,7 @@
      "unlocks": [],
      "requires": [
       "BGP EVPN configured on the switches",
-      "A feature licence that covers EVPN: confirm the tier"
+      "A feature license that covers EVPN: confirm the tier"
      ],
      "tradeoffs": "The team needs routing skills. In return, no peer link and no two-switch limit.",
      "src": [
@@ -3983,7 +3983,7 @@
     "confidence": "reported"
    },
    "oneLiner": "A wide area network router that connects a data center to branch offices, carriers and a recovery site. No longer sold; support ends in mid-2030.",
-   "explain": "This router sits where the data center meets the carrier. It learns routes to every other site, usually with BGP (Border Gateway Protocol), and chooses which circuit each packet takes. As packets pass it can encrypt them into an IPsec tunnel, translate addresses, and queue them so that voice and replication get their share when the circuit is full. The work is done by a dedicated processor called the QuantumFlow Processor, with a separate module for encryption. Throughput is licensed: the hardware can move 60 Gb/s, but encrypted throughput depends on the licence and on packet size. When a site fails, this is the box that stops announcing the lost site's addresses or starts announcing them from the recovery site. Regular software fixes stopped on 31 July 2026 and only security fixes remain, so a router carrying disaster recovery traffic should have a replacement plan now. Cisco suggests the Catalyst 8500, but that model leaves sale in January 2027, so look directly at the newer 8500 Series Secure Routers.",
+   "explain": "This router sits where the data center meets the carrier. It learns routes to every other site, usually with BGP (Border Gateway Protocol), and chooses which circuit each packet takes. As packets pass it can encrypt them into an IPsec tunnel, translate addresses, and queue them so that voice and replication get their share when the circuit is full. The work is done by a dedicated processor called the QuantumFlow Processor, with a separate module for encryption. Throughput is licensed: the hardware can move 60 Gb/s, but encrypted throughput depends on the license and on packet size. When a site fails, this is the box that stops announcing the lost site's addresses or starts announcing them from the recovery site. Regular software fixes stopped on 31 July 2026 and only security fixes remain, so a router carrying disaster recovery traffic should have a replacement plan now. Cisco suggests the Catalyst 8500, but that model leaves sale in January 2027, so look directly at the newer 8500 Series Secure Routers.",
    "physical": {
     "rackUnits": 1,
     "widthMm": 439.42,
@@ -4017,7 +4017,7 @@
     {
      "group": "Performance",
      "label": "Encrypted throughput",
-     "value": "8 or 16 Gb/s with mixed packet sizes, by licence; up to 29 Gb/s at 1,400 bytes",
+     "value": "8 or 16 Gb/s with mixed packet sizes, by license; up to 29 Gb/s at 1,400 bytes",
      "note": "From a Cisco Community post, not the data sheet. Mixed packet size (IMIX) is the one to plan with.",
      "src": [
       "s-asr-comm"
@@ -4051,7 +4051,7 @@
      "kind": "accelerator",
      "qty": "0 or 1",
      "what": "Field-replaceable module that does IPsec encryption.",
-     "why": "No module or no licence means no meaningful encrypted throughput. Replacing it needs the router powered down.",
+     "why": "No module or no license means no meaningful encrypted throughput. Replacing it needs the router powered down.",
      "hotSwap": false,
      "specs": []
     },
@@ -4209,7 +4209,7 @@
    "addOns": [
     {
      "id": "ipsec",
-     "name": "Encryption licence",
+     "name": "Encryption license",
      "type": "feature",
      "adds": "Raises the licensed encrypted throughput from 8 to 16 Gb/s with mixed packet sizes.",
      "unlocks": [
@@ -4309,7 +4309,7 @@
     "confidence": "reported"
    },
    "oneLiner": "A data center firewall that inspects traffic between zones of the network and blocks attacks, sized for tens of gigabits per second.",
-   "explain": "Traffic between network zones is routed through this box, and nothing passes unless a rule allows it. When the first packet of a connection arrives, the firewall checks the rules, records the connection in a session table, and from then on recognises every later packet in both directions. It identifies the application by how it behaves, not only by port number, and can look inside the content for attacks, viruses and data leaving. Each inspection costs processing, so the vendor publishes several throughput figures and the lower one, threat prevention, is the number that counts. Firewalls run in pairs: one active, one standby, with the session table copied between them over dedicated cables, so users keep their connections if one fails. A pair normally sits in one site. A disaster recovery site needs its own pair with the same rules, and unless session copying between sites has been designed in, users reconnect after a site failover. The physical data here covers the two-rack-unit models, PA-5410 to PA-5445. The PA-5450 is a five-unit chassis.",
+   "explain": "Traffic between network zones is routed through this box, and nothing passes unless a rule allows it. When the first packet of a connection arrives, the firewall checks the rules, records the connection in a session table, and from then on recognizes every later packet in both directions. It identifies the application by how it behaves, not only by port number, and can look inside the content for attacks, viruses and data leaving. Each inspection costs processing, so the vendor publishes several throughput figures and the lower one, threat prevention, is the number that counts. Firewalls run in pairs: one active, one standby, with the session table copied between them over dedicated cables, so users keep their connections if one fails. A pair normally sits in one site. A disaster recovery site needs its own pair with the same rules, and unless session copying between sites has been designed in, users reconnect after a site failover. The physical data here covers the two-rack-unit models, PA-5410 to PA-5445. The PA-5450 is a five-unit chassis.",
    "physical": {
     "rackUnits": 2,
     "widthMm": 440.4,
@@ -4601,7 +4601,7 @@
     },
     {
      "text": "Inspection features need subscriptions that expire. Without renewal the box still filters by rule but stops learning about new attacks",
-     "detail": "General subscription behaviour, not checked clause by clause.",
+     "detail": "General subscription behavior, not checked clause by clause.",
      "src": [],
      "confidence": "estimated"
     },
@@ -4964,7 +4964,7 @@
      "confidence": "reported"
     },
     {
-     "name": "Gigabit fibre",
+     "name": "Gigabit fiber",
      "kind": "eth",
      "speedsGb": [
       1
@@ -5039,7 +5039,7 @@
     },
     {
      "text": "Routing, VPN and SD-WAN are included in the operating system",
-     "detail": "General FortiOS packaging, recalled rather than looked up. Confirm licence terms.",
+     "detail": "General FortiOS packaging, recalled rather than looked up. Confirm license terms.",
      "src": [],
      "confidence": "estimated"
     }
@@ -5314,7 +5314,7 @@
      "group": "Scale",
      "label": "Virtual processors for tenants",
      "value": "12 / 18 / 26 of 32",
-     "note": "Six are reserved for F5OS. The model licence decides how many of the rest are usable.",
+     "note": "Six are reserved for F5OS. The model license decides how many of the rest are usable.",
      "src": [
       "s-r5k-size",
       "s-r5k-app"
@@ -5338,7 +5338,7 @@
      "kind": "processor",
      "qty": "1",
      "what": "Runs F5OS and the BIG-IP tenants. All three models have the same processor.",
-     "why": "Moving from r5600 to r5900 is a licence change, not a new box.",
+     "why": "Moving from r5600 to r5900 is a license change, not a new box.",
      "hotSwap": false,
      "specs": []
     },
@@ -5465,7 +5465,7 @@
    ],
    "strengths": [
     {
-     "text": "Capacity rises by licence from r5600 to r5900 with no hardware change",
+     "text": "Capacity rises by license from r5600 to r5900 with no hardware change",
      "src": [
       "s-r5k-app"
      ],
@@ -5512,7 +5512,7 @@
      "confidence": "reported"
     },
     {
-     "text": "Standby takeover relies on neighbours accepting a gratuitous ARP message, and some devices ignore it",
+     "text": "Standby takeover relies on neighbors accepting a gratuitous ARP message, and some devices ignore it",
      "detail": "Setting a shared (masquerade) MAC address avoids the problem.",
      "src": [
       "s-f5-ha",
@@ -5562,7 +5562,7 @@
      "adds": "Web application firewall that inspects requests for attacks before they reach the server.",
      "unlocks": [],
      "requires": [
-      "Licence",
+      "License",
       "A tuning period in monitoring mode"
      ],
      "tradeoffs": "Blocks real users if switched to blocking before tuning.",
@@ -5710,8 +5710,8 @@
     ],
     "confidence": "reported"
    },
-   "oneLiner": "Optical equipment that puts many separate high-speed links onto one pair of fibres between data centers.",
-   "explain": "A fibre pair is expensive, and one ordinary link wastes it. This box takes many ordinary Ethernet links from switches and routers, turns each group into light of one exact colour (wavelength), and sends it to a matching box at the other site. A separate filter combines many colours onto the same fibre pair and splits them at the far end. This is dense wavelength division multiplexing, or DWDM. The modem in each module adjusts to the fibre: on a short clean path the common modules pack up to 800 Gb/s into one wavelength (newer ones up to 1.6 Tb/s), and on a long path they slow down so the signal stays readable. Some modules encrypt everything on the wire with AES-256. None of this makes the light travel faster. Distance still adds about 4.9 microseconds per kilometre each way, so this solves capacity, not delay. The unit takes Ethernet and OTN (Optical Transport Network) clients. For Fibre Channel or IBM Z links between sites, check IBM's list of qualified optical products first.",
+   "oneLiner": "Optical equipment that puts many separate high-speed links onto one pair of fibers between data centers.",
+   "explain": "A fiber pair is expensive, and one ordinary link wastes it. This box takes many ordinary Ethernet links from switches and routers, turns each group into light of one exact color (wavelength), and sends it to a matching box at the other site. A separate filter combines many colors onto the same fiber pair and splits them at the far end. This is dense wavelength division multiplexing, or DWDM. The modem in each module adjusts to the fiber: on a short clean path the common modules pack up to 800 Gb/s into one wavelength (newer ones up to 1.6 Tb/s), and on a long path they slow down so the signal stays readable. Some modules encrypt everything on the wire with AES-256. None of this makes the light travel faster. Distance still adds about 4.9 microseconds per kilometer each way, so this solves capacity, not delay. The unit takes Ethernet and OTN (Optical Transport Network) clients. For Fibre Channel or IBM Z links between sites, check IBM's list of qualified optical products first.",
    "physical": {
     "rackUnits": 2,
     "widthMm": 444,
@@ -5746,7 +5746,7 @@
      "group": "Capacity",
      "label": "Speed per wavelength",
      "value": "200 to 800 Gb/s in 50 Gb/s steps, up to 1.6 Tb/s on the newest modules",
-     "note": "Falls with distance and fibre quality.",
+     "note": "Falls with distance and fiber quality.",
      "src": [
       "s-ws5-ds",
       "s-ws5-ds-old",
@@ -5807,7 +5807,7 @@
      "name": "WaveLogic 5 Extreme modem module",
      "kind": "optics",
      "qty": "1 to 8",
-     "what": "Turns client Ethernet into one modulated wavelength, corrects errors and adapts its speed to the fibre.",
+     "what": "Turns client Ethernet into one modulated wavelength, corrects errors and adapts its speed to the fiber.",
      "why": "Order by distance as well as speed. A module at 800 Gb/s on a short span may run at 400 on a long one.",
      "hotSwap": true,
      "specs": []
@@ -5875,7 +5875,7 @@
      "count": 8,
      "optional": true,
      "side": "front",
-     "note": "One or more wavelengths per module; 1.6 Tb/s only on the newest modules. They connect to a filter, not straight to the long-distance fibre.",
+     "note": "One or more wavelengths per module; 1.6 Tb/s only on the newest modules. They connect to a filter, not straight to the long-distance fiber.",
      "src": [
       "s-ws5-ds",
       "s-ws5-ds-old"
@@ -5917,7 +5917,7 @@
       "s-ws5-ds-old"
      ],
      "confidence": "reported",
-     "detail": "Vendor figures. The fibre pair and filter must support the chosen wavelengths."
+     "detail": "Vendor figures. The fiber pair and filter must support the chosen wavelengths."
     },
     {
      "text": "Encrypts everything on the wire at full speed when the right module is chosen",
@@ -5928,7 +5928,7 @@
      "confidence": "reported"
     },
     {
-     "text": "Speed per wavelength adapts to the fibre, so the same box serves a metro ring or a long route",
+     "text": "Speed per wavelength adapts to the fiber, so the same box serves a metro ring or a long route",
      "src": [
       "s-800g"
      ],
@@ -5937,7 +5937,7 @@
    ],
    "limits": [
     {
-     "text": "It adds capacity, not speed of response: distance still costs about 4.9 microseconds per kilometre each way",
+     "text": "It adds capacity, not speed of response: distance still costs about 4.9 microseconds per kilometer each way",
      "src": [
       "s-corning-ull"
      ],
@@ -5963,13 +5963,13 @@
      "confidence": "reported"
     },
     {
-     "text": "One shelf and one fibre pair is still one point of failure. Two sites joined by fibres in the same trench lose both at once",
+     "text": "One shelf and one fiber pair is still one point of failure. Two sites joined by fibers in the same trench lose both at once",
      "detail": "General principle. Ask for the route maps.",
      "src": [],
      "confidence": "estimated"
     },
     {
-     "text": "Needs dark fibre or a wavelength service, and optical skills most IT teams buy in",
+     "text": "Needs dark fiber or a wavelength service, and optical skills most IT teams buy in",
      "detail": "General observation.",
      "src": [],
      "confidence": "estimated"
@@ -5988,7 +5988,7 @@
       "Encryption-capable modules at both ends",
       "A key management owner"
      ],
-     "tradeoffs": "Protects the fibre between buildings, not data inside them.",
+     "tradeoffs": "Protects the fiber between buildings, not data inside them.",
      "src": [
       "s-ciena-enc",
       "s-ws5-ds"
@@ -5997,12 +5997,12 @@
     },
     {
      "id": "diverse",
-     "name": "Second diverse fibre route",
+     "name": "Second diverse fiber route",
      "type": "service",
-     "adds": "A second fibre pair that enters each building at a different point and shares no trench with the first.",
+     "adds": "A second fiber pair that enters each building at a different point and shares no trench with the first.",
      "unlocks": [],
      "requires": [
-      "Route maps from the fibre provider"
+      "Route maps from the fiber provider"
      ],
      "tradeoffs": "The two routes have different lengths, so their delays differ. Synchronous replication must be sized for the longer one.",
      "src": [],
@@ -6030,8 +6030,8 @@
     "redundant-power"
    ],
    "ask": [
-    "Do you own dark fibre, rent wavelengths, or buy an Ethernet service?",
-    "What is the fibre route length, not the driving distance?",
+    "Do you own dark fiber, rent wavelengths, or buy an Ethernet service?",
+    "What is the fiber route length, not the driving distance?",
     "Do the two paths share a trench, a bridge or a building entry?",
     "Does Fibre Channel or IBM Z traffic have to cross? If so, which optical product is on IBM's qualified list?"
    ]
@@ -6105,7 +6105,7 @@
      "kind": "adapter",
      "qty": "1 or more",
      "what": "The Ethernet handoff or older circuit card facing the carrier.",
-     "why": "One port means one path. Ask where the fibre physically runs.",
+     "why": "One port means one path. Ask where the fiber physically runs.",
      "hotSwap": false,
      "specs": []
     },
@@ -6177,7 +6177,7 @@
    "strengths": [
     {
      "text": "Keeps the site-to-site path visible in the model until the real device is identified",
-     "detail": "It is a modelling aid, not a product.",
+     "detail": "It is a modeling aid, not a product.",
      "src": [],
      "confidence": "estimated"
     }
@@ -6309,7 +6309,7 @@
      "group": "Storage",
      "label": "Fibre Channel",
      "value": "N-Port Virtualization mode documented",
-     "note": "It passes logins through to a Fibre Channel switch. Needs the right licence and NX-OS level.",
+     "note": "It passes logins through to a Fibre Channel switch. Needs the right license and NX-OS level.",
      "src": [
       "s-fcnpv"
      ],
@@ -6489,7 +6489,7 @@
      "unlocks": [],
      "requires": [
       "A routed underlay with an MTU of 9216 end to end",
-      "A feature licence tier that includes it: confirm with Cisco"
+      "A feature license tier that includes it: confirm with Cisco"
      ],
      "tradeoffs": "Harder to troubleshoot than plain VLANs. The team needs BGP skills or a fabric controller.",
      "src": [
@@ -6502,7 +6502,7 @@
      "id": "macsec",
      "name": "MACsec link encryption",
      "type": "feature",
-     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fibre.",
+     "adds": "Encrypts each Ethernet link in the switch hardware, including links between buildings on dark fiber.",
      "unlocks": [
       "encryption-in-flight"
      ],
@@ -6885,7 +6885,7 @@
      "unlocks": [],
      "requires": [
       "A routed underlay with an MTU of 9216 end to end",
-      "A feature licence tier that includes it: confirm with Cisco"
+      "A feature license tier that includes it: confirm with Cisco"
      ],
      "tradeoffs": "Harder to troubleshoot than plain VLANs. The team needs BGP skills or a fabric controller.",
      "src": [
@@ -7249,7 +7249,7 @@
      ],
      "requires": [
       "SD-WAN controllers",
-      "A subscription licence tier"
+      "A subscription license tier"
      ],
      "tradeoffs": "Replication traffic usually should not hop between circuits. Pin it to one path with a tested failover.",
      "src": [
@@ -7918,7 +7918,7 @@
     "confidence": "reported"
    },
    "oneLiner": "A one-unit Fortinet firewall launched for campus networks and also sized for a mid-size data center. Trackers name it as the successor to the 600F.",
-   "explain": "This works the same way as the 600F: the main processor approves each new connection, and custom chips carry the rest. The change is a newer security processor (SP5) next to the NP7 network processor, which lifts the figure that matters. With full threat protection on, Fortinet rates it at 26 Gb/s against 10.5 Gb/s for the 600F, while the plain firewall figure rises only from 139 to 164 Gb/s. So the gain is in inspection, not in raw forwarding. Port layout is similar, with four 25 Gb/s and four 10 Gb/s ports, more gigabit fibre and faster copper. One detail deserves attention before ordering. The data sheet we found describes the two power supplies as not swappable, unlike the 600F. A failed supply would then mean replacing the whole unit, which makes a two-unit cluster more important, not less.",
+   "explain": "This works the same way as the 600F: the main processor approves each new connection, and custom chips carry the rest. The change is a newer security processor (SP5) next to the NP7 network processor, which lifts the figure that matters. With full threat protection on, Fortinet rates it at 26 Gb/s against 10.5 Gb/s for the 600F, while the plain firewall figure rises only from 139 to 164 Gb/s. So the gain is in inspection, not in raw forwarding. Port layout is similar, with four 25 Gb/s and four 10 Gb/s ports, more gigabit fiber and faster copper. One detail deserves attention before ordering. The data sheet we found describes the two power supplies as not swappable, unlike the 600F. A failed supply would then mean replacing the whole unit, which makes a two-unit cluster more important, not less.",
    "physical": {
     "rackUnits": 1,
     "widthMm": 432,
@@ -8080,7 +8080,7 @@
      "confidence": "reported"
     },
     {
-     "name": "Gigabit fibre",
+     "name": "Gigabit fiber",
      "kind": "eth",
      "speedsGb": [
       1
@@ -8688,7 +8688,7 @@
      "confidence": "reported"
     },
     {
-     "label": "Recommended MAC table ageing on Nexus",
+     "label": "Recommended MAC table aging on Nexus",
      "value": 1800,
      "unit": "seconds",
      "note": "Set longer than the ARP time so the switch does not start flooding traffic to addresses it has forgotten.",
@@ -8728,7 +8728,7 @@
     },
     {
      "text": "Two routes out and only one back through a firewall is a common cause of connections that half work",
-     "detail": "General stateful firewall behaviour: it must see both directions of a connection.",
+     "detail": "General stateful firewall behavior: it must see both directions of a connection.",
      "src": [],
      "confidence": "estimated"
     }
@@ -8766,7 +8766,7 @@
    "title": "VLANs and trunks",
    "domain": "lan-wan",
    "oneLiner": "A VLAN splits one switch into several separate networks. A trunk carries many VLANs over one cable by adding a small tag to each frame that says which network it belongs to.",
-   "analogy": "One conveyor belt carrying parcels for several companies. Each parcel gets a coloured sticker when it goes on, and the sorter at the other end only drops blue parcels in the blue company's chute. If a parcel has no sticker, both ends must agree in advance whose it is.",
+   "analogy": "One conveyor belt carrying parcels for several companies. Each parcel gets a colored sticker when it goes on, and the sorter at the other end only drops blue parcels in the blue company's chute. If a parcel has no sticker, both ends must agree in advance whose it is.",
    "why": "Without VLANs, every device hears every broadcast and a user's laptop sits on the same network as the payroll database. Without trunks, a virtualized server would need a separate cable for every network. With them wrong, traffic either vanishes or appears in the wrong network.",
    "steps": [
     {
@@ -9407,18 +9407,18 @@
     },
     {
      "title": "Crossing the distance",
-     "detail": "Light travels about 204,000 km per second in glass, so each kilometre of fibre takes about 4.9 microseconds. 100 km takes 490 one way. No product changes this. Use the length of the fibre route, which is longer than the map distance.",
-     "where": "Fibre between sites",
+     "detail": "Light travels about 204,000 km per second in glass, so each kilometer of fiber takes about 4.9 microseconds. 100 km takes 490 one way. No product changes this. Use the length of the fiber route, which is longer than the map distance.",
+     "where": "Fiber between sites",
      "latencyUs": {
       "min": 490,
       "max": 490,
-      "note": "For a 100 km fibre route, one way."
+      "note": "For a 100 km fiber route, one way."
      }
     },
     {
      "title": "Being acknowledged",
      "detail": "The far end stores the data and answers, and the answer covers the same distance. A synchronous write waits for this round trip: about 1 millisecond at 100 km, on top of the time the array itself needs. Some operations need more than one round trip.",
-     "where": "Remote storage array and fibre",
+     "where": "Remote storage array and fiber",
      "latencyUs": {
       "min": 980,
       "max": 980,
@@ -9453,10 +9453,10 @@
    ],
    "parameters": [
     {
-     "label": "Light in fibre, one way",
+     "label": "Light in fiber, one way",
      "value": 4.9,
      "unit": "microseconds per km",
-     "note": "From the fibre's group index of 1.462. IBM uses 5 as a planning rule.",
+     "note": "From the fiber's group index of 1.462. IBM uses 5 as a planning rule.",
      "src": [
       "s-corning-ull"
      ],
@@ -9609,11 +9609,11 @@
   },
   {
    "id": "dwdm",
-   "title": "DWDM: many links on one pair of fibres",
+   "title": "DWDM: many links on one pair of fibers",
    "domain": "lan-wan",
-   "oneLiner": "Dense wavelength division multiplexing sends many signals down one fibre, each as a different colour of light. It multiplies capacity between sites without laying more fibre.",
+   "oneLiner": "Dense wavelength division multiplexing sends many signals down one fiber, each as a different color of light. It multiplies capacity between sites without laying more fiber.",
    "analogy": "A choir singing down one speaking tube, each singer on a different note, with a listener at the far end for each note. Adding singers carries more songs at once. It does not make the sound arrive sooner.",
-   "why": "Two data centers need separate paths for storage fabric A, storage fabric B, the network and perhaps mainframe links. Renting a fibre pair for each is costly or impossible. With DWDM they share one pair, which also means one cut fibre can now stop all of them.",
+   "why": "Two data centers need separate paths for storage fabric A, storage fabric B, the network and perhaps mainframe links. Renting a fiber pair for each is costly or impossible. With DWDM they share one pair, which also means one cut fiber can now stop all of them.",
    "steps": [
     {
      "title": "Client signal arrives",
@@ -9621,8 +9621,8 @@
      "where": "Client port on the optical platform"
     },
     {
-     "title": "It is moved to an exact colour",
-     "detail": "A transponder regenerates the signal on one precisely tuned infrared wavelength. Coherent modems encode data in the brightness, phase and polarisation of the light, which is how one colour carries hundreds of gigabits.",
+     "title": "It is moved to an exact color",
+     "detail": "A transponder regenerates the signal on one precisely tuned infrared wavelength. Coherent modems encode data in the brightness, phase and polarization of the light, which is how one color carries hundreds of gigabits.",
      "where": "Transponder or modem module",
      "latencyUs": {
       "min": 4.7,
@@ -9631,14 +9631,14 @@
      }
     },
     {
-     "title": "Colours are combined",
-     "detail": "A passive filter merges all the wavelengths onto one fibre. A second fibre carries the other direction.",
+     "title": "Colors are combined",
+     "detail": "A passive filter merges all the wavelengths onto one fiber. A second fiber carries the other direction.",
      "where": "Multiplexer"
     },
     {
      "title": "Light crosses the distance",
-     "detail": "It loses strength as it goes, roughly 0.17 to 0.2 dB per km. On long routes an optical amplifier boosts all colours together without converting them to electricity. Amplifiers are typically needed every 80 km or so.",
-     "where": "Fibre and amplifiers",
+     "detail": "It loses strength as it goes, roughly 0.17 to 0.2 dB per km. On long routes an optical amplifier boosts all colors together without converting them to electricity. Amplifiers are typically needed every 80 km or so.",
+     "where": "Fiber and amplifiers",
      "latencyUs": {
       "min": 245,
       "max": 245,
@@ -9646,13 +9646,13 @@
      }
     },
     {
-     "title": "Colours are separated and handed back",
+     "title": "Colors are separated and handed back",
      "detail": "A matching filter splits the wavelengths, and the far modem corrects errors and hands an ordinary link to the equipment there.",
      "where": "Demultiplexer and far-end modem"
     },
     {
      "title": "Protection takes over, if you bought it",
-     "detail": "With a second fibre route the platform can switch over, or each storage fabric can use its own route. The second route is a different length, so the delay changes.",
+     "detail": "With a second fiber route the platform can switch over, or each storage fabric can use its own route. The second route is a different length, so the delay changes.",
      "where": "Optical protection switch or the end devices"
     }
    ],
@@ -9676,10 +9676,10 @@
      "confidence": "reported"
     },
     {
-     "label": "Best-case fibre loss",
+     "label": "Best-case fiber loss",
      "value": 0.17,
      "unit": "dB per km",
-     "note": "Ultra-low-loss fibre. Older installed fibre plus splices and connectors is worse.",
+     "note": "Ultra-low-loss fiber. Older installed fiber plus splices and connectors is worse.",
      "src": [
       "s-corning-ull"
      ],
@@ -9718,8 +9718,8 @@
    ],
    "pitfalls": [
     {
-     "text": "Two storage fabrics on the same fibre pair are not redundant. One digger ends both",
-     "detail": "The most common finding. Fabric A and fabric B need separate routes, not separate colours.",
+     "text": "Two storage fabrics on the same fiber pair are not redundant. One backhoe ends both",
+     "detail": "The most common finding. Fabric A and fabric B need separate routes, not separate colors.",
      "src": [],
      "confidence": "estimated"
     },
@@ -9744,15 +9744,15 @@
    "misconceptions": [
     {
      "myth": "DWDM reduces latency.",
-     "truth": "It adds delay at each end, from a few microseconds upward depending on error correction. The advantage is capacity and fewer fibres."
+     "truth": "It adds delay at each end, from a few microseconds upward depending on error correction. The advantage is capacity and fewer fibers."
     },
     {
-     "myth": "A wavelength is the same as dark fibre.",
-     "truth": "With dark fibre you own the light and choose the equipment. With a wavelength service the carrier owns the equipment and decides the route, the maintenance windows and what it will carry."
+     "myth": "A wavelength is the same as dark fiber.",
+     "truth": "With dark fiber you own the light and choose the equipment. With a wavelength service the carrier owns the equipment and decides the route, the maintenance windows and what it will carry."
     },
     {
-     "myth": "More colours means more resilience.",
-     "truth": "All colours share one glass strand. Resilience comes from a second, physically separate route."
+     "myth": "More colors means more resilience.",
+     "truth": "All colors share one glass strand. Resilience comes from a second, physically separate route."
     }
    ],
    "products": [
@@ -10504,11 +10504,11 @@
   },
   {
    "id": "fibre-latency-us-per-km-oneway",
-   "label": "Light in fibre, one way, per kilometre",
+   "label": "Light in fiber, one way, per kilometer",
    "value": 4.9,
    "unit": "microseconds/km",
    "appliesTo": [],
-   "note": "From Corning's group index of 1.4620 at 1550 nm: 4.88 microseconds. IBM's planning rule rounds to 5. Double it for a round trip. Use fibre route length, not map distance.",
+   "note": "From Corning's group index of 1.4620 at 1550 nm: 4.88 microseconds. IBM's planning rule rounds to 5. Double it for a round trip. Use fiber route length, not map distance.",
    "src": [
     "s-corning-ull",
     "s-z-distance"
@@ -10524,7 +10524,7 @@
     "ibm-storage-virtualize",
     "ibm-ds8a50"
    ],
-   "note": "A planning judgement, not a product limit. 100 km adds about 1 ms to every write exchange, and some operations need more than one. IBM supports Metro Mirror to 300 km, notes that many installations are under 10 to 30 km, and uses about 20 km for the most sensitive mainframe clusters. A write-heavy single-threaded job can suffer well below 100 km. Test with the real workload.",
+   "note": "A planning judgment, not a product limit. 100 km adds about 1 ms to every write exchange, and some operations need more than one. IBM supports Metro Mirror to 300 km, notes that many installations are under 10 to 30 km, and uses about 20 km for the most sensitive mainframe clusters. A write-heavy single-threaded job can suffer well below 100 km. Test with the real workload.",
    "src": [
     "s-3site",
     "s-ds8k-copy",
@@ -10556,7 +10556,7 @@
   "Cisco 8500 Series Secure Routers: power draw was not found, and no Cisco page naming them as the replacement for the Catalyst 8500 or ASR 1000 was found.",
   "Session copying between firewalls at different sites (PAN-OS clustering, FortiGate FGSP) is recalled, not looked up. It changes what a client can expect in a site failover.",
   "Whether IBM supports link aggregation on FlashSystem iSCSI and NVMe over TCP ports was not confirmed.",
-  "The value of 100 km for sync-practical-km is a judgement based on IBM guidance. The engine should show it as a warning level, not as a limit.",
+  "The value of 100 km for sync-practical-km is a judgment based on IBM guidance. The engine should show it as a warning level, not as a limit.",
   "Arista EOS and Junos dates for some releases come from third-party trackers. Arista EOS 4.33 to 4.35 are missing because no dates were found.",
   "Weights marked as calculated add published chassis, power supply and fan weights. Catalyst 9500 and 8500 watts are converted from published heat figures."
  ]

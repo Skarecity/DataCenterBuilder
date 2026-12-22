@@ -18,7 +18,7 @@ function cleanArea(c: Ctx): Proposal[] {
   return [{
     id: 'clean-room', area: 'cyber', effort: 'weeks', vendorNeutral: true, products: defender, title: 'Set up a closed area where copies can be opened and checked',
     pitch: `A partition on ${at.name} with its own network, its own passwords and no route to production. Locked copies of ${what(c, parts)} are opened there every week and scanned, so you know which one is clean before you ever need it.`,
-    gains: ['After an attack, the search for a clean copy takes hours instead of days, because most have been checked already.', 'It doubles as the place to practise recovery without touching production.'],
+    gains: ['After an attack, the search for a clean copy takes hours instead of days, because most have been checked already.', 'It doubles as the place to practice recovery without touching production.'],
     tradeoffs: [`It needs ${biggest.memoryGB ? `${num(biggest.memoryGB)} GB of` : 'enough'} memory whenever a full copy is opened. On a shared server, that comes from somewhere else.`, 'Weekly checks are real work. An area that nobody uses is only a drawing.', 'A scan finds known patterns and strange changes. It does not prove that a copy is clean.', ...(parts.some((p) => p.kind !== 'vm') ? limitOf(c.catalog, 'ibm-storage-defender', /clean room automation/i) : [])],
     prerequisites: [{ text: `${at.name} has room to open the largest copy, ${biggest.name}.`, met: room ? (room.config.memoryGB ? true : 'unknown') : false }, { text: 'The network team can build a segment with no route to anything else.', met: 'unknown' }], disruption: 'None.', alternatives: ['A recovery area rented from a provider, opened only for tests and emergencies'],
     build(b) {
@@ -37,7 +37,7 @@ function detection(c: Ctx): Proposal[] {
     pitch: `${names(arrays)} can look for data that suddenly starts to look encrypted, while it is written, and raise the alarm within minutes. It covers ${what(c, c.important)} without anything installed on the servers.`,
     gains: ['An attack that is noticed in an hour costs an hour of data. One that is noticed by users on Monday morning costs a weekend or more.', 'It marks the last copy that looked healthy, which saves time in the search for a clean one.'],
     tradeoffs: ['It will raise false alarms at year end or during a migration, and someone has to look at each one.', 'It sees damage that has started. It does not keep intruders out.', 'It sees blocks of data, not files or users, so finding the source takes other tools.'],
-    prerequisites: [{ text: `The licence and software level on ${names(arrays)} include it.`, met: 'unknown' }, { text: 'Someone is on call to answer the alarm at night.', met: 'unknown' }], disruption: 'None.', alternatives: [{ id: 'immutable-snapshots' }, 'The security software you run on servers may already cover part of this'],
+    prerequisites: [{ text: `The license and software level on ${names(arrays)} include it.`, met: 'unknown' }, { text: 'Someone is on call to answer the alarm at night.', met: 'unknown' }], disruption: 'None.', alternatives: [{ id: 'immutable-snapshots' }, 'The security software you run on servers may already cover part of this'],
     build(b) { for (const d of arrays) if (b.device(d.id)) b.addSoftware({ label: DETECTION, on: { kind: 'device', id: d.id } }) },
   }]
   return [{
@@ -67,7 +67,7 @@ function encryptData(c: Ctx): Proposal[] {
   return [{
     id: 'encrypt-storage', area: 'cyber', effort: 'days', vendorNeutral: true, products: [...new Set(ds.map((d) => d.productId).filter((x): x is string => !!x))], title: `Turn on encryption for ${few(ds)}`, pitch: `Data on ${names(ds)} becomes unreadable without the key, so a drive or tape that leaves the building gives nothing away.`,
     gains: ['Failed drives can go back to the maker without a worry.', 'It is an item you can tick off for most audits.'], tradeoffs: ['Lose the keys and you lose the data. They need a safe home, away from the machine itself.', 'It does nothing against someone who is signed in. To them, the data looks normal.', 'Some machines can only encrypt what is written after it is switched on, so existing data has to be moved once.'],
-    prerequisites: ds.map((d) => ({ text: `${d.name} has the licence and hardware for encryption.`, met: able(c, c.product(d)?.id, 'encryption-at-rest') ? (c.can(c.product(d)?.id, 'encryption-at-rest') === 'built-in' ? true : 'unknown') : 'unknown' })), disruption: 'None while it runs, or a slow night if data has to be rewritten.', alternatives: ['Encrypt in the operating system or database instead, at the cost of processor time and compression'],
+    prerequisites: ds.map((d) => ({ text: `${d.name} has the license and hardware for encryption.`, met: able(c, c.product(d)?.id, 'encryption-at-rest') ? (c.can(c.product(d)?.id, 'encryption-at-rest') === 'built-in' ? true : 'unknown') : 'unknown' })), disruption: 'None while it runs, or a slow night if data has to be rewritten.', alternatives: ['Encrypt in the operating system or database instead, at the cost of processor time and compression'],
     build(b) { for (const d of ds) { const now = b.device(d.id); if (now) b.change('devices', d.id, { config: { ...now.config, encrypted: true } }) } },
   }]
 }

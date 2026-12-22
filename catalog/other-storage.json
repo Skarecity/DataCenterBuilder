@@ -1913,7 +1913,7 @@
           "group": "IBM i",
           "label": "IBM i attachment",
           "value": "VIOS virtual SCSI only; NPIV reported not to work",
-          "note": "Several IBM Community replies from 2023 say NPIV (virtual Fibre Channel) fails because the array does not present a device type IBM i recognises, and that virtual SCSI through a Virtual I/O Server (VIOS) is the only route. That is forum evidence, not a vendor statement. The host types in the maker's own automation module are AIX, HP-UX, OpenVMS, Solaris, VMware ESXi, Oracle VM, Nutanix and Hitachi VSP. IBM i is not among them. IBM refers questions about non-IBM storage to its maker. Get the maker's written statement for the exact Purity, VIOS and IBM i levels.",
+          "note": "Several IBM Community replies from 2023 say NPIV (virtual Fibre Channel) fails because the array does not present a device type IBM i recognizes, and that virtual SCSI through a Virtual I/O Server (VIOS) is the only route. That is forum evidence, not a vendor statement. The host types in the maker's own automation module are AIX, HP-UX, OpenVMS, Solaris, VMware ESXi, Oracle VM, Nutanix and Hitachi VSP. IBM i is not among them. IBM refers questions about non-IBM storage to its maker. Get the maker's written statement for the exact Purity, VIOS and IBM i levels.",
           "src": [
             "ibm-comm-pure",
             "everpure-ans-host",
@@ -1994,7 +1994,7 @@
               "group": "Physical",
               "label": "Power",
               "value": "460-500 W",
-              "note": "The sheet has a 3U row at this power and 87.7 lb. It matches the shelf in other Pure material, but the row was not labelled in the summary.",
+              "note": "The sheet has a 3U row at this power and 87.7 lb. It matches the shelf in other Pure material, but the row was not labeled in the summary.",
               "src": [
                 "pure-x-ds"
               ],
@@ -2085,8 +2085,8 @@
           "confidence": "reported"
         },
         {
-          "text": "ActiveCluster gives two arrays the same live volumes with no extra licence, and Pure hosts the tie-breaker for you.",
-          "detail": "The tie-breaker, called a mediator, is a cloud service by default, with an on-premises version for sites that cannot reach it. The no-licence statement is from the Japanese data sheet, seen in a search summary.",
+          "text": "ActiveCluster gives two arrays the same live volumes with no extra license, and Pure hosts the tie-breaker for you.",
+          "detail": "The tie-breaker, called a mediator, is a cloud service by default, with an on-premises version for sites that cannot reach it. The no-license statement is from the Japanese data sheet, seen in a search summary.",
           "src": [
             "pure-ac-ds-ja",
             "everpure-ans-pod",
@@ -2111,7 +2111,7 @@
           "confidence": "reported"
         },
         {
-          "text": "It cannot virtualise other vendors' arrays. Older storage has to be migrated or left alone, not placed behind it.",
+          "text": "It cannot virtualize other vendors' arrays. Older storage has to be migrated or left alone, not placed behind it.",
           "detail": "Recalled. No page read describes placing other arrays behind it.",
           "src": [],
           "confidence": "estimated"
@@ -2141,7 +2141,7 @@
         },
         {
           "text": "The controller refresh is part of a paid subscription. If Evergreen lapses, later controller generations have to be bought like any other upgrade.",
-          "detail": "Recalled from the Evergreen programme. The current terms were not read.",
+          "detail": "Recalled from the Evergreen program. The current terms were not read.",
           "src": [],
           "confidence": "estimated"
         }
@@ -2160,7 +2160,7 @@
             "At least two named approvers registered with support",
             "Spare capacity to hold the retained changes"
           ],
-          "tradeoffs": "Costs no licence, but it does hold capacity. If the array fills up you cannot delete your way out quickly. Tools that create and delete volumes on the array may need it switched off for their volumes; OpenStack does so by default.",
+          "tradeoffs": "Costs no license, but it does hold capacity. If the array fills up you cannot delete your way out quickly. Tools that create and delete volumes on the array may need it switched off for their volumes; OpenStack does so by default.",
           "src": [
             "everpure-ans-pg",
             "everpure-ans-erad",
@@ -2179,7 +2179,7 @@
           "requires": [
             "The array model and code level in IBM's SSIC tool",
             "A pair of virtualizer nodes",
-            "Licences for the capacity behind it"
+            "Licenses for the capacity behind it"
           ],
           "tradeoffs": "Adds a second layer to buy, patch and size. Array snapshots taken behind it no longer line up with what IBM i sees. Whether IBM lists this array behind its virtualizer was not checked.",
           "productId": "ibm-svc-sv3",
@@ -2259,7 +2259,7 @@
           "requires": [
             "Continuous subscription"
           ],
-          "tradeoffs": "Compare it with the cost of a normal refresh over the same number of years, including the migration labour. The variants and terms here are recalled; read the current contract.",
+          "tradeoffs": "Compare it with the cost of a normal refresh over the same number of years, including the migration labor. The variants and terms here are recalled; read the current contract.",
           "src": [
             "pure-arch-blog"
           ],
@@ -2319,7 +2319,7 @@
         {
           "with": "ibm-i",
           "support": "limited",
-          "note": "Reported to work only through VIOS virtual SCSI. IBM Community replies say NPIV does not work because IBM i does not recognise the device type.",
+          "note": "Reported to work only through VIOS virtual SCSI. IBM Community replies say NPIV does not work because IBM i does not recognize the device type.",
           "src": [
             "ibm-comm-pure"
           ],
@@ -2531,7 +2531,7 @@
           "group": "IBM i",
           "label": "IBM i attachment",
           "value": "VIOS virtual SCSI only; NPIV reported not to work",
-          "note": "Several IBM Community replies from 2023 say NPIV (virtual Fibre Channel) fails because the array does not present a device type IBM i recognises, and that virtual SCSI through a Virtual I/O Server (VIOS) is the only route. That is forum evidence, not a vendor statement. The host types in the maker's own automation module are AIX, HP-UX, OpenVMS, Solaris, VMware ESXi, Oracle VM, Nutanix and Hitachi VSP. IBM i is not among them. IBM refers questions about non-IBM storage to its maker. Get the maker's written statement for the exact Purity, VIOS and IBM i levels.",
+          "note": "Several IBM Community replies from 2023 say NPIV (virtual Fibre Channel) fails because the array does not present a device type IBM i recognizes, and that virtual SCSI through a Virtual I/O Server (VIOS) is the only route. That is forum evidence, not a vendor statement. The host types in the maker's own automation module are AIX, HP-UX, OpenVMS, Solaris, VMware ESXi, Oracle VM, Nutanix and Hitachi VSP. IBM i is not among them. IBM refers questions about non-IBM storage to its maker. Get the maker's written statement for the exact Purity, VIOS and IBM i levels.",
           "src": [
             "ibm-comm-pure",
             "everpure-ans-host",
@@ -2671,8 +2671,8 @@
           "confidence": "estimated"
         },
         {
-          "text": "Snapshots, SafeMode locking and encryption are included, not separate licences.",
-          "detail": "The features are documented by the maker. That none needs a separate licence is recalled.",
+          "text": "Snapshots, SafeMode locking and encryption are included, not separate licenses.",
+          "detail": "The features are documented by the maker. That none needs a separate license is recalled.",
           "src": [
             "everpure-ans-pg"
           ],
@@ -2727,7 +2727,7 @@
             "At least two named approvers registered with support",
             "Spare capacity to hold the retained changes"
           ],
-          "tradeoffs": "Costs no licence, but it does hold capacity. If the array fills up you cannot delete your way out quickly.",
+          "tradeoffs": "Costs no license, but it does hold capacity. If the array fills up you cannot delete your way out quickly.",
           "src": [
             "everpure-ans-pg",
             "everpure-ans-erad",
@@ -3163,7 +3163,7 @@
             "At least two named approvers registered with support",
             "Spare capacity to hold the retained changes"
           ],
-          "tradeoffs": "It holds capacity. If the system fills up you cannot delete your way out quickly. The maker documents SafeMode for buckets; the terms for file system snapshots, and that it needs no licence, are recalled.",
+          "tradeoffs": "It holds capacity. If the system fills up you cannot delete your way out quickly. The maker documents SafeMode for buckets; the terms for file system snapshots, and that it needs no license, are recalled.",
           "src": [
             "everpure-fb-bucket"
           ],
@@ -3693,8 +3693,8 @@
           "confidence": "reported"
         },
         {
-          "text": "It does not virtualise other vendors' arrays. It can import data from some of them once.",
-          "detail": "Dell's automation module lists other arrays only as remote systems for import. That there is no virtualisation is inferred.",
+          "text": "It does not virtualize other vendors' arrays. It can import data from some of them once.",
+          "detail": "Dell's automation module lists other arrays only as remote systems for import. That there is no virtualization is inferred.",
           "src": [
             "dell-ans-ps-remote"
           ],
@@ -4061,7 +4061,7 @@
           "group": "IBM i",
           "label": "IBM i attachment",
           "value": "Possible over Fibre Channel, but not supported by IBM since 1 November 2024",
-          "note": "IBM states that Dell did not renew the licence for attaching its storage to IBM i, and that any IBM i function to attach Dell storage is not supported. The existing driver still ships but gets no fixes. Help has to come from Dell. Dell still has an article on adapters and migration for IBM i, seen here only in a search summary.",
+          "note": "IBM states that Dell did not renew the license for attaching its storage to IBM i, and that any IBM i function to attach Dell storage is not supported. The existing driver still ships but gets no fixes. Help has to come from Dell. Dell still has an article on adapters and migration for IBM i, seen here only in a search summary.",
           "src": [
             "ibm-dell-notice",
             "ibm-vfc",
@@ -4287,7 +4287,7 @@
         },
         {
           "text": "It costs and weighs more than a mid-range array. Without mainframe data, three-site replication or very high load, it is hard to justify.",
-          "detail": "A judgement. Weight is about ten times that of a 2U mid-range array, from the figures in this file.",
+          "detail": "A judgment. Weight is about ten times that of a 2U mid-range array, from the figures in this file.",
           "src": [],
           "confidence": "estimated"
         },
@@ -4299,7 +4299,7 @@
         },
         {
           "text": "It needs trained storage staff. Masking views, service levels and SRDF groups are not things a generalist picks up in a week.",
-          "detail": "A judgement from the number of objects an administrator has to manage.",
+          "detail": "A judgment from the number of objects an administrator has to manage.",
           "src": [],
           "confidence": "estimated"
         },
@@ -4380,7 +4380,7 @@
           "unlocks": [],
           "requires": [
             "IBM Z host",
-            "Mainframe software licences"
+            "Mainframe software licenses"
           ],
           "tradeoffs": "Decide at order time. Ask whether it can be added later and what stops while it is.",
           "src": [
@@ -4399,7 +4399,7 @@
           "requires": [
             "The PowerMax model and code level listed in SSIC",
             "A pair of virtualizer nodes",
-            "Licences for the capacity behind it"
+            "Licenses for the capacity behind it"
           ],
           "tradeoffs": "Adds a second layer to buy, patch and size. SRDF copies taken behind it no longer line up with what IBM i sees.",
           "src": [
@@ -5056,7 +5056,7 @@
         "weightKg": 114,
         "typicalW": 1200,
         "maxW": 1528,
-        "powerSupplies": "Paired between neighbouring nodes",
+        "powerSupplies": "Paired between neighboring nodes",
         "inputVoltage": "200-240 V AC",
         "airflow": "Front to rear",
         "note": "One 4U chassis with four hybrid or archive nodes, the common installed form. Size and maximum power are Dell's for the H700, seen in a search summary: 178 by 448 by 910 mm and 1,528 W at 25 C. The weight is the maximum for an A300 in a community library; Dell says a chassis can reach about 300 lb (136 kg). Typical watts are a planning value. All-flash nodes are separate 1U or 2U servers and a cluster needs at least three. Two back-end switches add rack units on larger clusters.",
@@ -5361,8 +5361,8 @@
           "confidence": "estimated"
         },
         {
-          "text": "SmartLock needs its own licence, and other features have been licensed separately too. Check what the client actually bought.",
-          "detail": "The SmartLock licence is from Dell Support, seen in a search summary. The others are recalled.",
+          "text": "SmartLock needs its own license, and other features have been licensed separately too. Check what the client actually bought.",
+          "detail": "The SmartLock license is from Dell Support, seen in a search summary. The others are recalled.",
           "src": [
             "dell-smartlock-kb"
           ],
@@ -5379,10 +5379,10 @@
             "immutable-copy"
           ],
           "requires": [
-            "A licence",
+            "A license",
             "A decision between enterprise and compliance mode when the cluster is first set up"
           ],
-          "tradeoffs": "Compliance mode cannot be switched back and removes root access for good, even if the licence is removed. An existing cluster cannot simply change to it.",
+          "tradeoffs": "Compliance mode cannot be switched back and removes root access for good, even if the license is removed. An existing cluster cannot simply change to it.",
           "src": [
             "dell-smartlock-kb",
             "dell-smartlock-bp"
@@ -5399,7 +5399,7 @@
           ],
           "requires": [
             "A second cluster",
-            "A licence"
+            "A license"
           ],
           "tradeoffs": "Failover needs client names and permissions to be repointed. Test that part, not only the copy.",
           "src": [
@@ -5435,9 +5435,9 @@
           ],
           "requires": [
             "An object store",
-            "A licence"
+            "A license"
           ],
-          "tradeoffs": "Reading an old file back costs time and, in a public cloud, egress fees. Dell documents CloudPools, and its use with SmartLock from OneFS 8.2.0. The licence and the fees are recalled.",
+          "tradeoffs": "Reading an old file back costs time and, in a public cloud, egress fees. Dell documents CloudPools, and its use with SmartLock from OneFS 8.2.0. The license and the fees are recalled.",
           "src": [
             "dell-cloudpools"
           ],
@@ -5858,7 +5858,7 @@
         },
         {
           "text": "Several layers against ransomware are built in: locked snapshots, detection of odd write patterns and approval by a second administrator.",
-          "detail": "All three come with the ONTAP One licence or the base software. Someone still has to switch them on and set them up.",
+          "detail": "All three come with the ONTAP One license or the base software. Someone still has to switch them on and set them up.",
           "src": [
             "na-snaplock-lock",
             "na-arp",
@@ -5904,7 +5904,7 @@
         },
         {
           "text": "ONTAP has a lot of vocabulary: aggregates, storage virtual machines, LIFs, policies. A team new to it needs training.",
-          "detail": "A judgement drawn from the number of terms the ONTAP documentation uses. It is not a measured fact.",
+          "detail": "A judgment drawn from the number of terms the ONTAP documentation uses. It is not a measured fact.",
           "src": [],
           "confidence": "estimated"
         },
@@ -5946,7 +5946,7 @@
             "immutable-copy"
           ],
           "requires": [
-            "ONTAP One licence",
+            "ONTAP One license",
             "A trusted compliance clock set once",
             "A decision on the mode for each volume"
           ],
@@ -5966,7 +5966,7 @@
           ],
           "requires": [
             "ONTAP 9.12.1 or later",
-            "The SnapLock licence, part of ONTAP One",
+            "The SnapLock license, part of ONTAP One",
             "The compliance clock"
           ],
           "tradeoffs": "Locked snapshots hold space that nobody can free early. Locking does not combine with FabricPool or consistency groups.",
@@ -5984,7 +5984,7 @@
             "ransomware-detection"
           ],
           "requires": [
-            "ONTAP One licence",
+            "ONTAP One license",
             "ONTAP 9.10.1 for file volumes, 9.17.1 for block volumes"
           ],
           "tradeoffs": "It reports and preserves. It does not stop the attacker, and someone must answer the alert.",
@@ -6371,7 +6371,7 @@
         "confidence": "verified"
       },
       "oneLiner": "NetApp arrays that keep most data on large disks with a flash cache in front, for file shares, backup copies and archives.",
-      "explain": "FAS runs the same ONTAP software as the all-flash AFF, on two controllers that each own part of the disks. A write is held in battery-protected memory on both controllers, acknowledged, then laid out on disk with its neighbours in one sweep. This matters more here than on flash, because a disk arm is slow to move and one long write is far cheaper than hundreds of scattered ones. For reads, a flash card called Flash Cache keeps copies of recently used blocks. A file read often comes from there at flash speed. A file nobody has touched for months comes from disk, which takes several milliseconds. Drives sit in shelves cabled to both controllers, so either one can take over if the other fails. Because the software matches, a FAS is a common target for copies from an AFF: production on flash at one site, a cheaper FAS at the other holding a longer history of snapshots.",
+      "explain": "FAS runs the same ONTAP software as the all-flash AFF, on two controllers that each own part of the disks. A write is held in battery-protected memory on both controllers, acknowledged, then laid out on disk with its neighbors in one sweep. This matters more here than on flash, because a disk arm is slow to move and one long write is far cheaper than hundreds of scattered ones. For reads, a flash card called Flash Cache keeps copies of recently used blocks. A file read often comes from there at flash speed. A file nobody has touched for months comes from disk, which takes several milliseconds. Drives sit in shelves cabled to both controllers, so either one can take over if the other fails. Because the software matches, a FAS is a common target for copies from an AFF: production on flash at one site, a cheaper FAS at the other holding a longer history of snapshots.",
       "physical": {
         "rackUnits": 4,
         "widthMm": 449,
@@ -6650,7 +6650,7 @@
         },
         {
           "text": "Disk shelves dominate weight and floor space. A dense flash system may now cost less to house.",
-          "detail": "A full 60-drive shelf weighs up to 118 kg against 27 kg for a FAS70 controller chassis, by NetApp figures. The comparison with flash is a judgement.",
+          "detail": "A full 60-drive shelf weighs up to 118 kg against 27 kg for a FAS70 controller chassis, by NetApp figures. The comparison with flash is a judgment.",
           "src": [
             "na-fas70-install",
             "na-ds460c"
@@ -6699,7 +6699,7 @@
             "immutable-copy"
           ],
           "requires": [
-            "ONTAP One licence",
+            "ONTAP One license",
             "A trusted compliance clock set once",
             "A decision on the mode for each volume"
           ],
@@ -6719,7 +6719,7 @@
           ],
           "requires": [
             "ONTAP 9.12.1 or later",
-            "The SnapLock licence, part of ONTAP One",
+            "The SnapLock license, part of ONTAP One",
             "The compliance clock"
           ],
           "tradeoffs": "Locked snapshots hold space that nobody can free early. Locking does not combine with FabricPool or consistency groups.",
@@ -6737,7 +6737,7 @@
             "ransomware-detection"
           ],
           "requires": [
-            "ONTAP One licence",
+            "ONTAP One license",
             "ONTAP 9.10.1 for file volumes, 9.17.1 for block volumes"
           ],
           "tradeoffs": "It reports and preserves. It does not stop the attacker, and someone must answer the alert. NetApp does not list FAS among the systems where it is on by default.",
@@ -7668,7 +7668,7 @@
           "requires": [
             "Check that it is licensed and used"
           ],
-          "tradeoffs": "Locks space on an ageing array.",
+          "tradeoffs": "Locks space on an aging array.",
           "src": [
             "hpe-3par-ansible"
           ],
@@ -8120,7 +8120,7 @@
         },
         {
           "text": "Setup and management take more study than on a FlashArray.",
-          "detail": "A judgement from the number of Hitachi tools and documents, not a measured comparison. Hitachi now offers built-in management for a single array and VSP 360 for several.",
+          "detail": "A judgment from the number of Hitachi tools and documents, not a measured comparison. Hitachi now offers built-in management for a single array and VSP 360 for several.",
           "src": [],
           "confidence": "estimated"
         },
@@ -8676,7 +8676,7 @@
         },
         {
           "text": "It takes specialist skills, and many changes are still made by the vendor's engineers.",
-          "detail": "A judgement about high-end arrays in general, not a Hitachi statement.",
+          "detail": "A judgment about high-end arrays in general, not a Hitachi statement.",
           "src": [],
           "confidence": "estimated"
         },
@@ -9202,7 +9202,7 @@
         },
         {
           "text": "An unsupported array under a critical system is a finding that auditors and cyber insurers look for.",
-          "detail": "A judgement from common audit questions, not from a cited rule.",
+          "detail": "A judgment from common audit questions, not from a cited rule.",
           "src": [],
           "confidence": "estimated"
         },
@@ -9542,7 +9542,7 @@
         },
         {
           "text": "A migration of this size usually takes longer than four months, so a support bridge may be needed as well as a replacement.",
-          "detail": "A planning judgement for an array of this size: discovery, purchase, copy and cut-over windows. It is not a published figure.",
+          "detail": "A planning judgment for an array of this size: discovery, purchase, copy and cut-over windows. It is not a published figure.",
           "src": [],
           "confidence": "estimated"
         },
@@ -10116,7 +10116,7 @@
         },
         {
           "text": "SRDF designs on it are often mature and tested.",
-          "detail": "A judgement from the age of the line.",
+          "detail": "A judgment from the age of the line.",
           "src": [],
           "confidence": "estimated"
         },
@@ -10160,7 +10160,7 @@
         },
         {
           "text": "Both ends of an SRDF pair age together, so the replacement is usually two arrays, not one.",
-          "detail": "A planning judgement: the two arrays were usually bought together.",
+          "detail": "A planning judgment: the two arrays were usually bought together.",
           "src": [],
           "confidence": "estimated"
         },
@@ -11267,7 +11267,7 @@
         },
         {
           "text": "External arrays hidden behind it are easy to overlook and may be long out of support.",
-          "detail": "Reasoned from how virtualised storage works: servers see only the Hitachi array. The support state of the hidden array must be checked on its own.",
+          "detail": "Reasoned from how virtualized storage works: servers see only the Hitachi array. The support state of the hidden array must be checked on its own.",
           "src": [
             "hv-e-ds"
           ],
@@ -11804,7 +11804,7 @@
   "limits": [],
   "formats": [],
   "openQuestions": [
-    "Under a third of the facts in this file are still marked estimated. Most are planning values (a typical port count, typical watts), judgements, or points recalled from vendor material that no page read in this pass confirmed. Each one says how it was reached.",
+    "Under a third of the facts in this file are still marked estimated. Most are planning values (a typical port count, typical watts), judgments, or points recalled from vendor material that no page read in this pass confirmed. Each one says how it was reached.",
     "Most HPE, Dell and Everpure figures marked reported were seen only in search summaries of the vendor's own sheets, because those sites do not serve this build environment or were not opened. Open the cited sheet before quoting a number in a proposal.",
     "IBM i on Dell storage is settled: IBM ended support on 1 November 2024. For the other makers no support statement was found. NetApp has no IBM i host type, its own support site describes LUNs that stay invisible over NPIV, and IBM i is not on the host list for SnapMirror active sync. HPE, Hitachi and Everpure automation and driver documentation lists no IBM i host type. IBM's external storage matrix refers questions on non-IBM storage to the maker. The authorities are the NetApp Interoperability Matrix Tool, HPE SPOCK, the Hitachi interoperability pages, the Everpure compatibility matrix and, behind SAN Volume Controller, IBM SSIC.",
     "Whether IBM's SSIC lists FlashArray behind SAN Volume Controller was not checked. The add-on that suggests it is marked estimated.",

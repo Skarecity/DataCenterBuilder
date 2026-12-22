@@ -777,7 +777,7 @@
             "rb-implementation-86"
           ],
           "confidence": "verified",
-          "detail": "External storage needs a licence on FlashSystem and is the core purpose of SVC."
+          "detail": "External storage needs a license on FlashSystem and is the core purpose of SVC."
         },
         {
           "text": "Two arrays can serve the same volumes at the same time with zero data loss, using policy-based high availability from 8.6.1.",
@@ -800,7 +800,7 @@
             "rb-safeguarded"
           ],
           "confidence": "verified",
-          "detail": "No separate licence was found for FlashSystem models that include FlashCopy, but that is derived from 8.6-era licence terms. Confirm it for the newest models."
+          "detail": "No separate license was found for FlashSystem models that include FlashCopy, but that is derived from 8.6-era license terms. Confirm it for the newest models."
         },
         {
           "text": "Up to 32 separate arrays can be managed together, and a workload can be moved from one to another without an outage for supported hosts.",
@@ -818,7 +818,7 @@
             "rb-insights-aiops"
           ],
           "confidence": "verified",
-          "detail": "Needs FlashCore Module generation 4 or 5. Arrays without them sample about one write in a hundred instead and take longer to notice. The comparison with normal behaviour runs in the controllers."
+          "detail": "Needs FlashCore Module generation 4 or 5. Arrays without them sample about one write in a hundred instead and take longer to notice. The comparison with normal behavior runs in the controllers."
         }
       ],
       "limits": [
@@ -926,14 +926,14 @@
       "addOns": [
         {
           "id": "encryption",
-          "name": "Encryption licence",
+          "name": "Encryption license",
           "type": "feature",
           "adds": "Encrypts data on drives, and in software on external storage, with keys held on USB devices, an external key server, or internally from 8.7.2.",
           "unlocks": [
             "encryption-at-rest"
           ],
           "requires": [
-            "Encryption licence for the system",
+            "Encryption license for the system",
             "USB keys or an external key manager, or internal key management on 8.7.2 or later",
             "Encryption turned on when the pool or array is created"
           ],
@@ -946,36 +946,36 @@
         },
         {
           "id": "external-virtualization",
-          "name": "External virtualization licence",
+          "name": "External virtualization license",
           "type": "feature",
           "adds": "Lets the system manage arrays from IBM or other vendors behind its own volumes.",
           "unlocks": [
             "storage-virtualisation"
           ],
           "requires": [
-            "Licence by storage capacity unit (SCU) for external capacity",
+            "License by storage capacity unit (SCU) for external capacity",
             "Zoning from the system to the external array",
-            "Per-TiB FlashCopy and remote mirroring licences if those functions are used on external capacity"
+            "Per-TiB FlashCopy and remote mirroring licenses if those functions are used on external capacity"
           ],
           "src": [
             "rb-implementation-86"
           ],
           "confidence": "verified",
-          "tradeoffs": "Performance and availability of the external array now matter to every volume placed on it. Licence terms are from the 8.6 implementation guide; confirm for new models."
+          "tradeoffs": "Performance and availability of the external array now matter to every volume placed on it. License terms are from the 8.6 implementation guide; confirm for new models."
         },
         {
           "id": "svc-copy-licences",
-          "name": "SVC FlashCopy and Remote Mirroring licences",
+          "name": "SVC FlashCopy and Remote Mirroring licenses",
           "type": "feature",
-          "adds": "Per-TiB licences for copy services on SAN Volume Controller, where they are not included in the base.",
+          "adds": "Per-TiB licenses for copy services on SAN Volume Controller, where they are not included in the base.",
           "unlocks": [
             "point-in-time-copy",
             "async-replication",
             "sync-replication"
           ],
           "requires": [
-            "SVC base licence by storage capacity unit",
-            "Remote mirroring licence at both sites"
+            "SVC base license by storage capacity unit",
+            "Remote mirroring license at both sites"
           ],
           "src": [
             "rb-implementation-86"
@@ -987,7 +987,7 @@
           "id": "entry-keys",
           "name": "FlashSystem 5015 and 5035 function keys",
           "type": "feature",
-          "adds": "Licence keys that switch on Easy Tier, remote mirroring and more than 64 FlashCopy targets on the entry models.",
+          "adds": "License keys that switch on Easy Tier, remote mirroring and more than 64 FlashCopy targets on the entry models.",
           "unlocks": [
             "automated-tiering",
             "async-replication"
@@ -1172,7 +1172,7 @@
           "requires": [],
           "ga": "2022-03-04",
           "endOfSupport": "2026-12-31",
-          "note": "Ends service on 31 December 2026 (AD25-1180). Last level for Storwize V7000 Gen3, Storwize V5100 and FlashSystem 5010, 5030 and 5100. One IBM lifecycle page shows extended support to 31 March 2028 for SVC under programme 5725-M19 only; treat that as a paid exception to confirm."
+          "note": "Ends service on 31 December 2026 (AD25-1180). Last level for Storwize V7000 Gen3, Storwize V5100 and FlashSystem 5010, 5030 and 5100. One IBM lifecycle page shows extended support to 31 March 2028 for SVC under program 5725-M19 only; treat that as a paid exception to confirm."
         },
         {
           "version": "8.6",
@@ -1836,7 +1836,7 @@
           "id": "cloud-service",
           "name": "Storage Insights service",
           "kind": "management",
-          "qty": "1 tenant per organisation",
+          "qty": "1 tenant per organization",
           "what": "The cloud application that stores metadata, draws dashboards, evaluates alerts and calculates recommendations.",
           "why": "One view across all sites and arrays, available when the site itself is down."
         },
@@ -2155,7 +2155,7 @@
         },
         {
           "title": "Production changes a shared block",
-          "detail": "On the first overwrite of a grain, the old content is preserved for the snapshot. In standard pools this is copy-on-write: the old grain is copied aside and then the new data is written. Volumes in a data reduction pool with deduplication on can use redirect-on-write, where the new data simply goes to a new place. The server has already had its acknowledgement from the cache.",
+          "detail": "On the first overwrite of a grain, the old content is preserved for the snapshot. In standard pools this is copy-on-write: the old grain is copied aside and then the new data is written. Volumes in a data reduction pool with deduplication on can use redirect-on-write, where the new data simply goes to a new place. The server has already had its acknowledgment from the cache.",
           "where": "Snapshot layer, below the upper cache"
         },
         {
@@ -2315,13 +2315,13 @@
           "note": "Peak response time while snapshots of one volume group were taken on a FlashSystem 7200. One IBM case study, not a commitment."
         },
         {
-          "label": "Licence",
+          "label": "License",
           "value": "Included on FlashSystem 5045, 5200, 7000 and 9000; per TiB on SVC; 64 targets on 5015 and 5035 without a key",
           "src": [
             "rb-implementation-86"
           ],
           "confidence": "verified",
-          "group": "Licence",
+          "group": "License",
           "note": "Terms from the 8.6 implementation guide. Confirm for the 5600, 7600 and 9600."
         }
       ],
@@ -2419,7 +2419,7 @@
       "title": "Safeguarded Copy (now Safeguarded snapshots)",
       "domain": "cyber",
       "oneLiner": "Snapshots that cannot be mapped, changed or deleted early, so an attacker who takes over the servers still finds a clean copy waiting on the array.",
-      "analogy": "A bank vault with a time lock. The staff put a sealed box in every few hours. Nobody at the counter can open the vault, and the manager alone cannot either: it opens on its timer, or when two authorised people act together. The vault is still inside the bank building, so it does not help if the building burns down.",
+      "analogy": "A bank vault with a time lock. The staff put a sealed box in every few hours. Nobody at the counter can open the vault, and the manager alone cannot either: it opens on its timer, or when two authorized people act together. The vault is still inside the bank building, so it does not help if the building burns down.",
       "why": "Attackers look for the backups first. Ordinary snapshots can be removed by anyone holding the storage administrator password. Without copies protected from administrators, a single stolen password can end with nothing to recover from, and the only choice left is to pay or rebuild.",
       "steps": [
         {
@@ -2551,15 +2551,15 @@
           "note": "From 9.1.0, on arrays with ransomware detection active. This moves an earlier expiry date; it does not add 7 days to one that is already later. Adjustable from 0 to 365 days from 9.1.1."
         },
         {
-          "label": "Licence",
-          "value": "No separate licence on FlashSystem models that include FlashCopy",
+          "label": "License",
+          "value": "No separate license on FlashSystem models that include FlashCopy",
           "src": [
             "rb-implementation-86",
             "rb-safeguarded"
           ],
           "confidence": "estimated",
-          "group": "Licence",
-          "note": "Derived from snapshots being part of the base functions on the 5045, 5200, 7000 and 9000, and from an IBM case study that describes them as needing no additional software licence. SVC needs its FlashCopy licence."
+          "group": "License",
+          "note": "Derived from snapshots being part of the base functions on the 5045, 5200, 7000 and 9000, and from an IBM case study that describes them as needing no additional software license. SVC needs its FlashCopy license."
         }
       ],
       "pitfalls": [
@@ -2691,7 +2691,7 @@
         },
         {
           "title": "Test the recovery",
-          "detail": "A recovery test (8.6.2 or later) opens the far copy to test servers while replication continues, so the recovery point does not grow while people practise.",
+          "detail": "A recovery test (8.6.2 or later) opens the far copy to test servers while replication continues, so the recovery point does not grow while people practice.",
           "where": "Recovery system"
         },
         {
@@ -2816,7 +2816,7 @@
           "confidence": "verified",
           "group": "Distance",
           "unit": "ms",
-          "note": "Fibre Channel or RDMA only, never TCP/IP. About 100 km of fibre before equipment is counted."
+          "note": "Fibre Channel or RDMA only, never TCP/IP. About 100 km of fiber before equipment is counted."
         },
         {
           "label": "Alert level range",
@@ -2825,7 +2825,7 @@
             "rb-pbr-pbha"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "note": "A warning and a priority between groups. It is not a guarantee."
         },
         {
@@ -2835,7 +2835,7 @@
             "rb-pbr-pbha"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "unit": "minutes",
           "note": "If the link is down for about 15 seconds, or the recovery system is consistently slow, replication is suspended for 5 minutes and then restarts by itself. Production is unprotected during that time."
         },
@@ -2846,7 +2846,7 @@
             "rb-pbr-pbha"
           ],
           "confidence": "verified",
-          "group": "Behaviour"
+          "group": "Behavior"
         },
         {
           "label": "Space for change volumes",
@@ -2906,7 +2906,7 @@
             "ip-compression-920"
           ],
           "confidence": "verified",
-          "detail": "Size for peak write rate plus resynchronisation after an outage. From 9.2.0 the partnership bandwidth limit applies after compression, so the same setting can put more traffic on a shared link than it did before the upgrade."
+          "detail": "Size for peak write rate plus resynchronization after an outage. From 9.2.0 the partnership bandwidth limit applies after compression, so the same setting can put more traffic on a shared link than it did before the upgrade."
         },
         {
           "text": "Refreshing production first can break the pair: a new array on 9.x cannot replicate to a recovery array still on 8.6.",
@@ -3049,7 +3049,7 @@
           "latencyUs": {
             "min": 10,
             "max": 1000,
-            "note": "Light in fibre costs about 10 microseconds of round trip for each kilometre. 1,000 microseconds is the 1 ms supported ceiling. Switches and long-distance equipment add to it."
+            "note": "Light in fiber costs about 10 microseconds of round trip for each kilometer. 1,000 microseconds is the 1 ms supported ceiling. Switches and long-distance equipment add to it."
           }
         },
         {
@@ -3139,7 +3139,7 @@
             "rb-pbr-pbha"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "unit": "seconds"
         },
         {
@@ -3149,7 +3149,7 @@
             "rb-pbr-pbha"
           ],
           "confidence": "verified",
-          "group": "Behaviour"
+          "group": "Behavior"
         },
         {
           "label": "IP quorum applications per system",
@@ -3360,7 +3360,7 @@
       "steps": [
         {
           "title": "One cluster is spread over two sites",
-          "detail": "At least two I/O groups join one cluster. Both nodes of each pair sit at the same site, and every node, server and external array is labelled with its site.",
+          "detail": "At least two I/O groups join one cluster. Both nodes of each pair sit at the same site, and every node, server and external array is labeled with its site.",
           "where": "Storage Virtualize cluster"
         },
         {
@@ -3375,12 +3375,12 @@
         },
         {
           "title": "Both sites hold the data before the answer",
-          "detail": "The primary copy is mirrored to the second copy in cache and only then does the server get its acknowledgement.",
+          "detail": "The primary copy is mirrored to the second copy in cache and only then does the server get its acknowledgment.",
           "where": "Inter-site link",
           "latencyUs": {
             "min": 10,
             "max": 3000,
-            "note": "About 10 microseconds of round trip per kilometre of fibre. 3,000 microseconds is the 3 ms ceiling published for 8.7.0. Writes arriving at the non-primary site cost more."
+            "note": "About 10 microseconds of round trip per kilometer of fiber. 3,000 microseconds is the 3 ms ceiling published for 8.7.0. Writes arriving at the non-primary site cost more."
           }
         },
         {
@@ -3487,13 +3487,13 @@
           "group": "Requirements"
         },
         {
-          "label": "Licence",
-          "value": "Remote mirroring licence on SVC; key on FlashSystem 5035",
+          "label": "License",
+          "value": "Remote mirroring license on SVC; key on FlashSystem 5035",
           "src": [
             "rb-implementation-86"
           ],
           "confidence": "verified",
-          "group": "Licence"
+          "group": "License"
         }
       ],
       "pitfalls": [
@@ -3603,7 +3603,7 @@
           "latencyUs": {
             "min": 10,
             "max": 3000,
-            "note": "About 10 microseconds of round trip per kilometre. 3,000 microseconds is the supported 3 ms ceiling, about 300 km of fibre."
+            "note": "About 10 microseconds of round trip per kilometer. 3,000 microseconds is the supported 3 ms ceiling, about 300 km of fiber."
           }
         },
         {
@@ -3672,7 +3672,7 @@
           "note": "From the 8.6 guide, for all variants. A faster IP port has a shorter reach, which surprises people. Metro Mirror still has its own 3 ms ceiling."
         },
         {
-          "label": "Added delay per 100 km of fibre",
+          "label": "Added delay per 100 km of fiber",
           "value": 1,
           "src": [
             "rb-bestpractice-86"
@@ -3737,18 +3737,18 @@
             "rb-bestpractice-86"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "unit": "seconds",
           "note": "Default. The array samples every 10 seconds and stops the relationship after 30 bad samples."
         },
         {
-          "label": "Licence",
+          "label": "License",
           "value": "Remote mirroring at both ends: per TiB on SVC, key on 5015 and 5035, included on larger FlashSystem",
           "src": [
             "rb-implementation-86"
           ],
           "confidence": "verified",
-          "group": "Licence"
+          "group": "License"
         }
       ],
       "pitfalls": [
@@ -3877,7 +3877,7 @@
             "rb-perf"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "unit": "hours, rolling"
         },
         {
@@ -3887,7 +3887,7 @@
             "rb-perf"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "unit": "GiB per 5 minutes",
           "note": "About 3.4 TiB a day between tiers or arrays."
         },
@@ -3898,7 +3898,7 @@
             "rb-perf"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "unit": "GiB per 5 minutes",
           "note": "Meant for short periods, such as after adding an array."
         },
@@ -3909,7 +3909,7 @@
             "rb-perf"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "note": "Built from five types of media: storage class memory, two flash tiers, enterprise disk and nearline disk."
         },
         {
@@ -3931,14 +3931,14 @@
           "group": "Settings"
         },
         {
-          "label": "Licence",
+          "label": "License",
           "value": "Included on FlashSystem 5045, 5200, 7000, 9000 and SVC; key on 5015 and 5035",
           "src": [
             "rb-implementation-86",
             "rb-perf"
           ],
           "confidence": "verified",
-          "group": "Licence"
+          "group": "License"
         }
       ],
       "pitfalls": [
@@ -4047,7 +4047,7 @@
         },
         {
           "title": "Copy while running",
-          "detail": "Checks are run, matching volumes are created with the same identities, and data is synchronised. Servers continue on the original.",
+          "detail": "Checks are run, matching volumes are created with the same identities, and data is synchronized. Servers continue on the original.",
           "where": "Fibre Channel or RDMA link between the two systems"
         },
         {
@@ -4450,7 +4450,7 @@
             "deck-911"
           ],
           "confidence": "verified",
-          "group": "Behaviour",
+          "group": "Behavior",
           "note": "From 9.1.0, selectable from 9.1.1. At 9.1.0 this did not cover snapshots held on both arrays of a high availability pair."
         }
       ],
@@ -4590,7 +4590,7 @@
         },
         {
           "title": "Small writes become large ones",
-          "detail": "Neighbouring writes are gathered so that a whole RAID stripe can be written at once, avoiding the need to read old parity first.",
+          "detail": "Neighboring writes are gathered so that a whole RAID stripe can be written at once, avoiding the need to read old parity first.",
           "where": "Lower cache"
         },
         {
@@ -4618,7 +4618,7 @@
           ],
           "confidence": "verified",
           "group": "Mechanism",
-          "note": "Upper cache for fast acknowledgement, lower cache for most write data and all read data. Used since release 7.3."
+          "note": "Upper cache for fast acknowledgment, lower cache for most write data and all read data. Used since release 7.3."
         },
         {
           "label": "Cache track size",
@@ -4926,7 +4926,7 @@
           "detail": "Keep physical use below 85%. The array warns, and at 99% it logs event 1242."
         },
         {
-          "text": "NVMe drives in an array must match in type and size, and an expansion cannot be cancelled or reversed.",
+          "text": "NVMe drives in an array must match in type and size, and an expansion cannot be canceled or reversed.",
           "src": [
             "rb-perf",
             "limits-920"
@@ -5080,14 +5080,14 @@
   "formats": [],
   "openQuestions": [
     "IBM has not announced end of service dates for 8.7.x, 9.1.x or 9.2.x. The IBM support statement of 18 December 2026 leaves them blank. IBM's July 2026 replication Redbook calls 8.7.0 an \"ultra-longterm support release\" but gives no date, and the support pages do not use that term. Ask IBM what it means in years.",
-    "IBM lifecycle pages for 8.5.0 disagree by programme number: the SVC entry 5725-M19 shows extended support to 31 March 2028, while the support statement gives 31 December 2026 for all 8.5.x. Confirm any extension in writing.",
+    "IBM lifecycle pages for 8.5.0 disagree by program number: the SVC entry 5725-M19 shows extended support to 31 March 2028, while the support statement gives 31 December 2026 for all 8.5.x. Confirm any extension in writing.",
     "It is not clear whether a 9.1.0 fix pack contains the fix for the data-loss defect SVAPAR-178857. The 9.1.3 and 9.2.0 release notes list it as fixed in 9.1.3.2 and 9.2.0.0. The 9.1.0 note, read through 9.1.0.8, does not mention it. Ask IBM Support before advising a client on 9.1.0 with several arrays in one pool.",
-    "Licence contents for the FlashSystem 5600, 7600, 9600 and C300 were not confirmed. The licence statements here come from the 8.6 implementation guide and cover the 5015, 5035, 5045, 5200, 7000 and 9000 models of that time.",
+    "License contents for the FlashSystem 5600, 7600, 9600 and C300 were not confirmed. The license statements here come from the 8.6 implementation guide and cover the 5015, 5035, 5045, 5200, 7000 and 9000 models of that time.",
     "The policy-based replication Redbook (July 2026) was written before 9.2.0. Synchronous recovery at a third site, automatic compression and side partitions are described here from release notes and limits pages only. Whether side partitions let one partnership carry both high availability and recovery replication is not known.",
     "Storage Insights edition contents are as described in April 2025. IBM changes the service continuously.",
     "IBM product documentation could not be read directly, so server support details for policy-based high availability come from Redbooks, release notes and IBM community articles. Check the IBM interoperability tool (SSIC) for the exact operating system level.",
     "Default for the Global Mirror maximum host delay setting (gmmaxhostdelay) was not confirmed from a primary source and is left out.",
-    "No response times were published in the sources for the individual steps of the write path, so only fibre distance carries timing figures.",
+    "No response times were published in the sources for the individual steps of the write path, so only fiber distance carries timing figures.",
     "Web search was not available for the review of this file. All checks were made against documents downloaded from IBM.",
     "IBM's upgrade table (read December 2026) marks 9.1.0.7 as not reachable from any 8.7 level and 9.1.0.8 as reachable, although 9.1.0.7 is the recommended level. No reason is given. Run the upgrade test tool and check the table again before planning.",
     "That policy-based high availability has supported Fibre Channel SCSI servers since 8.6.1 rests on an IBM community blog. The 8.6.1 release note announces the function without naming the server connection types.",

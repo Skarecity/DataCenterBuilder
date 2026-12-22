@@ -9,7 +9,7 @@ const servers = (n: number, productId = 'srv') => Array.from({ length: n }, (_, 
 describe('facilities', () => {
   it('adds up what it knows and names what it does not', () => {
     const c = bodyCatalog({ srv: { rackUnits: 2, typicalW: 500, maxW: 900, weightKg: 30 }, only: { rackUnits: 1, maxW: 300 } })
-    const [f] = facilities(envOf({ racks: [rack], devices: [...servers(2), { id: 'm', name: 'MAXONLY', siteId: 's', rackId: 'r', productId: 'only' }, { id: 'x', name: 'MYSTERY', siteId: 's', rackId: 'r', label: 'grey box' }] }), c)
+    const [f] = facilities(envOf({ racks: [rack], devices: [...servers(2), { id: 'm', name: 'MAXONLY', siteId: 's', rackId: 'r', productId: 'only' }, { id: 'x', name: 'MYSTERY', siteId: 's', rackId: 'r', label: 'gray box' }] }), c)
     expect(f).toMatchObject({ siteId: 's', rackUnitsUsed: 7, rackUnitsTotal: 42, watts: 1300, btuPerHour: 4436, kg: 60, unknownPower: ['MYSTERY'], unknownWeight: ['MAXONLY', 'MYSTERY'] })
     expect(f!.racks[0]).toMatchObject({ rackId: 'r', units: 7, watts: 1300, kg: 60, warnings: [] })
   })

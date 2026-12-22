@@ -43,7 +43,7 @@ describe('read', () => {
     expect(f.hops[0]!.partitionId).toBe('prod')
     expect(f.hops.at(-1)!.partitionId).toBe('prod')
   })
-  it('each travelling hop follows a real link between the devices it names', () => {
+  it('each traveling hop follows a real link between the devices it names', () => {
     for (const e of [northgate(), harbor()]) for (const w of e.workloads) for (const k of flowsFor(e, w.id)) for (const h of flow(e, cat, w.id, k).hops) {
       if (!h.linkId) continue
       const l = e.links.find((x) => x.id === h.linkId)!
@@ -119,7 +119,7 @@ describe('time', () => {
       if (h.us && h.basis === 'typical') expect(h.us.max, `${k}: ${h.title}`).toBeGreaterThan(h.us.min)
     }
   })
-  it('distance costs kilometres times two times the catalog figure', () => {
+  it('distance costs kilometers times two times the catalog figure', () => {
     const f = flow(harbor(), catalogWith({ 'fibre-latency-us-per-km-oneway': 4.9 }), 'claims', 'replicated-write')
     const light = f.hops.filter((h) => h.basis === 'physics')
     expect(light.map((h) => [h.deviceId, h.toDeviceId])).toEqual([['fa', 'fb'], ['fb', 'fa']])

@@ -22,7 +22,7 @@ export function untested(c: Ctx): Draft[] {
   return [
     ...make('untested-recovery', paths.filter((x) => x.lastTested === 'never'), (_, ws, sole, short, called) => ({
       title: `Nobody has ever recovered ${called} from ${short}`, severity: 'medium', confidence: 'certain',
-      consequence: `${sole ? `It is the only recorded way back for ${what(ws)}. ` : ''}Until a restore has been done for real, nobody knows whether the copies are complete, how long it takes, or which passwords and licence keys are missing. As things stand, the first real try would be during an outage.`,
+      consequence: `${sole ? `It is the only recorded way back for ${what(ws)}. ` : ''}Until a restore has been done for real, nobody knows whether the copies are complete, how long it takes, or which passwords and license keys are missing. As things stand, the first real try would be during an outage.`,
     })),
     ...make('stale-test', paths.filter((x) => x.lastTested && x.lastTested !== 'never' && x.lastTested < year), (_, ws, __, short) => ({
       title: `The last recovery test of ${short} is more than a year old`, severity: 'medium', confidence: 'certain',

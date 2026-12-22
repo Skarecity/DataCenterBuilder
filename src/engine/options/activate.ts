@@ -37,7 +37,7 @@ export function activate(c: Ctx): Proposal[] {
     pitch: `${list(ds.map((d) => `${d.name} has ${num(d.config.coresInstalled!)} cores, of which ${count(d.config.coresActive!, 'is', 'are')} active`))}. Activating more makes room for ${what(c, parts)} on the day another machine is lost.`,
     gains: ['No new machine, no rack space and no migration.', 'It can be ordered and switched on within days, while everything runs.'],
     tradeoffs: ['An activation belongs to that machine. It rarely moves to the next one.', 'Software that is priced by active cores or by capacity costs more from the same day, even while the cores sit idle.', 'Memory may have to be activated as well.'],
-    prerequisites: [{ text: `The maker confirms that activations are still sold for ${names(ds)}.`, met: 'unknown' }, { text: 'Software vendors have said what the extra cores do to their licences.', met: 'unknown' }], disruption: 'None.',
+    prerequisites: [{ text: `The maker confirms that activations are still sold for ${names(ds)}.`, met: 'unknown' }, { text: 'Software vendors have said what the extra cores do to their licenses.', met: 'unknown' }], disruption: 'None.',
     alternatives: ['Capacity that is switched on only for a test or a disaster, where the maker offers it. It costs less, for a limited number of days, and has to be under contract beforehand', 'Agree which systems run slowly or wait during a takeover, and write it down'],
     build(b) { for (const x of all) wake(b, x.d.id, b.parts(x.parts.map((p) => p.id))) },
   }]

@@ -40,7 +40,7 @@ export const CAPABILITIES = {
   'concurrent-maintenance': 'Firmware and parts serviced without an outage',
   'compliance-automation': 'Continuous checks against a security baseline',
   // platform
-  'containers': 'Runs containerised applications',
+  'containers': 'Runs containerized applications',
   'ai-inference': 'Runs AI inference beside the data',
   'inline-compression': 'Compresses data in hardware with no performance cost',
   'storage-virtualisation': 'Manages other arrays behind one interface',
@@ -55,7 +55,7 @@ export const LIMIT_IDS = {
   'sync-rtt-max-ms-metro-mirror': 'Maximum supported round-trip time for Metro Mirror',
   'async-rtt-max-ms-global-mirror': 'Maximum round-trip time for Global Mirror or asynchronous policy-based replication',
   'sync-practical-km': 'Distance beyond which synchronous replication usually hurts write response time',
-  'fibre-latency-us-per-km-oneway': 'Light in fibre, one way, per kilometre',
+  'fibre-latency-us-per-km-oneway': 'Light in fiber, one way, per kilometer',
   'fc-32g-om4-m': '32G Fibre Channel over OM4 multimode',
   'fc-64g-om4-m': '64G Fibre Channel over OM4 multimode',
   'fc-16g-om4-m': '16G Fibre Channel over OM4 multimode',
@@ -96,7 +96,7 @@ export const SCOPES: Scope[] = [
     products: ['ibm-power-e1180', 'ibm-power-e1150', 'ibm-power-s1124', 'ibm-power-s1122', 'ibm-power-l1124', 'ibm-power-l1122', 'ibm-power-s1112'],
     concepts: ['power-processor-anatomy', 'smt-threads', 'spare-cores', 'power-cyber-vault', 'concurrent-maintenance-power'],
     limits: ['latency-memory-ns', 'latency-l3-ns'],
-    focus: 'Processor modules (sockets, cores, GHz), DDIMM memory maximum and slots, internal NVMe bays, PCIe slot count by generation, OpenCAPI/PowerAXON, power supplies, fans, eBMC or FSP, rack units, millimetres, kilograms, watts. Confirm whether an entry S1112 or any 2026 addition exists; omit if it does not. Which OS levels each supports.',
+    focus: 'Processor modules (sockets, cores, GHz), DDIMM memory maximum and slots, internal NVMe bays, PCIe slot count by generation, OpenCAPI/PowerAXON, power supplies, fans, eBMC or FSP, rack units, millimeters, kilograms, watts. Confirm whether an entry S1112 or any 2026 addition exists; omit if it does not. Which OS levels each supports.',
   },
   {
     id: 'power10',
@@ -148,7 +148,7 @@ export const SCOPES: Scope[] = [
     products: ['ibm-storage-virtualize', 'ibm-storage-insights'],
     concepts: ['flashcopy', 'safeguarded-copy', 'policy-based-replication', 'policy-based-ha', 'hyperswap', 'metro-global-mirror', 'easy-tier', 'flashsystem-grid', 'inline-corruption-detection', 'write-path-cache-mirroring', 'distributed-raid'],
     limits: ['sync-rtt-max-ms-hyperswap', 'sync-rtt-max-ms-metro-mirror', 'async-rtt-max-ms-global-mirror'],
-    focus: 'Mechanisms, step by step, in the right order with real limits (snapshot counts, RTT, required code levels, licence needs, which models). Say which functions are being replaced or were removed in recent code levels.',
+    focus: 'Mechanisms, step by step, in the right order with real limits (snapshot counts, RTT, required code levels, license needs, which models). Say which functions are being replaced or were removed in recent code levels.',
   },
   {
     id: 'tape-backup-resilience',
@@ -238,7 +238,7 @@ export const SCOPES: Scope[] = [
     title: 'Non-IBM servers and converged systems',
     products: ['dell-poweredge-r760', 'dell-poweredge-r660', 'dell-poweredge-r7625', 'hpe-proliant-dl380-gen11', 'hpe-proliant-dl360-gen11', 'hpe-superdome-flex', 'cisco-ucs-c240-m7', 'cisco-ucs-x9508', 'lenovo-sr650-v3', 'lenovo-sr950', 'nutanix-nx', 'dell-vxrail', 'oracle-exadata', 'nvidia-dgx-h200'],
     concepts: ['x86-vs-power', 'hyperconverged', 'gpu-servers'],
-    focus: 'Same schema depth as IBM servers, including current generation successors in 2026. Be fair: strengths and limits the vendors and independent sources would recognise. x86-vs-power must be honest about where x86 is the better answer.',
+    focus: 'Same schema depth as IBM servers, including current generation successors in 2026. Be fair: strengths and limits the vendors and independent sources would recognize. x86-vs-power must be honest about where x86 is the better answer.',
   },
   {
     id: 'x86-installed-base',
@@ -253,6 +253,20 @@ export const SCOPES: Scope[] = [
     products: ['cisco-catalyst-9300', 'cisco-catalyst-3850', 'cisco-catalyst-2960x', 'cisco-catalyst-6500', 'cisco-nexus-5600', 'cisco-nexus-7000', 'cisco-isr-4000', 'cisco-asa-5500-x', 'cisco-firepower-2100', 'cisco-meraki-mx', 'fortinet-fortigate-100f', 'fortinet-fortigate-200f', 'palo-alto-pa-3200', 'hpe-aruba-cx-8325', 'dell-powerswitch-s4100'],
     concepts: [],
     focus: 'The switches, routers and firewalls found in mid-size client rooms. Port counts and speeds, single points of failure (one supervisor, one supply), end of sale and end of support, successor. Dimensions for the 3D models. Short product notes are fine; dates and ports matter most.',
+  },
+  {
+    id: 'databases-mainframe-software',
+    title: 'Databases and mainframe software',
+    products: ['microsoft-sql-server', 'postgresql', 'mysql', 'mongodb', 'ibm-db2-zos', 'ibm-cics', 'ibm-ims', 'ibm-gdps'],
+    concepts: [],
+    focus: 'What clients name when they list what they run. Current and older versions with end of support dates, which operating systems and processors each runs on (Power, Z, x86), how each stays available (Always On, streaming replication, data sharing, GDPS variants with their distances and recovery figures), how each is backed up, and what decides its recovery time.',
+  },
+  {
+    id: 'everyday-software',
+    title: 'Everyday software around the main systems',
+    products: ['vmware-site-recovery-manager', 'zerto', 'commvault', 'veritas-netbackup', 'rocky-linux', 'oracle-linux', 'microsoft-active-directory', 'microsoft-exchange-server', 'windows-file-server', 'jack-henry-symitar', 'infor-infinium', 'epicor-kinetic'],
+    concepts: [],
+    focus: 'Software that appears in almost every inventory beside the IBM systems. Who owns and sells it now, current names after acquisitions, versions with end of support dates, what it protects or runs on (IBM i, AIX, Linux on Power, VMware, Hyper-V), immutable copies, and what else has to be running before it is any use in a recovery (Active Directory above all).',
   },
   {
     id: 'other-storage',

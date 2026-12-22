@@ -13,8 +13,8 @@ import { isServer, SAN } from './graph'
 
 /** Programs that back up a virtual machine from outside, by reading a snapshot of its disks. */
 const IMAGE = ['Veeam', 'Rubrik', 'Cohesity', 'Commvault', 'NetBackup', 'NAKIVO', 'HYCU', 'Avamar', 'NetWorker', 'Unitrends']
-const ITSELF = /rubrik|cohesity/i // the appliance does the reading
-const INSTANT = /veeam|rubrik|cohesity/i // can run a machine straight from the copy
+const ITSELF = /rubrik|cohesity(?! netbackup)/i // the appliance does the reading
+const INSTANT = /veeam|rubrik|cohesity(?! netbackup)/i // can run a machine straight from the copy
 
 interface Reader { name: string; deviceId: string; partitionId?: string }
 

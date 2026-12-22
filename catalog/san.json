@@ -1543,7 +1543,7 @@
         "confidence": "reported"
       },
       "oneLiner": "A one-unit, 56-port storage network switch at 128 gigabits per port, the current midrange choice for a new storage network.",
-      "explain": "The SAN56B-8 connects servers to storage over Fibre Channel, a network built only for storage traffic. IBM sells it on Brocade G820 hardware. One switching chip serves all 56 ports, so a frame that enters one port and leaves another crosses that chip once and never touches a backplane. Each port agrees a speed with whatever is plugged in: 128, 64, 32 or 16 gigabits per second (G), limited by the optic in the port and the optic at the far end. The switch starts with 24 active ports, and licences turn on the rest eight at a time without touching the hardware. It runs Fabric OS 10, the first release for this generation, which adds post-quantum algorithms for management connections and encrypts links between switches on up to 32 ports. Clients normally buy two, one for each independent fabric, so that losing a switch, or making a mistake in its configuration, costs half the paths and none of the data.",
+      "explain": "The SAN56B-8 connects servers to storage over Fibre Channel, a network built only for storage traffic. IBM sells it on Brocade G820 hardware. One switching chip serves all 56 ports, so a frame that enters one port and leaves another crosses that chip once and never touches a backplane. Each port agrees a speed with whatever is plugged in: 128, 64, 32 or 16 gigabits per second (G), limited by the optic in the port and the optic at the far end. The switch starts with 24 active ports, and licenses turn on the rest eight at a time without touching the hardware. It runs Fabric OS 10, the first release for this generation, which adds post-quantum algorithms for management connections and encrypts links between switches on up to 32 ports. Clients normally buy two, one for each independent fabric, so that losing a switch, or making a mistake in its configuration, costs half the paths and none of the data.",
       "physical": {
         "rackUnits": 1,
         "floorStanding": false,
@@ -1569,7 +1569,7 @@
           "group": "Ports",
           "label": "Ports",
           "value": "24 to 56 in steps of 8",
-          "note": "Extra ports are enabled by Ports on Demand licences.",
+          "note": "Extra ports are enabled by Ports on Demand licenses.",
           "src": [
             "ibm-san56b8-page",
             "g820-brief"
@@ -1666,7 +1666,7 @@
         },
         {
           "group": "Software",
-          "label": "Features that need no separate licence",
+          "label": "Features that need no separate license",
           "value": "FICON CUP, Trunking, Extended Fabrics and Integrated Routing",
           "src": [
             "gen8-guide-features",
@@ -1709,7 +1709,7 @@
           "kind": "fan",
           "qty": "Part of the field-replaceable set",
           "what": "Moves air front to back or back to front, set by the part ordered.",
-          "why": "Airflow direction must match the rack row. A switch that exhausts into the cold aisle feeds hot air to its neighbours.",
+          "why": "Airflow direction must match the rack row. A switch that exhausts into the cold aisle feeds hot air to its neighbors.",
           "hotSwap": true
         },
         {
@@ -1736,7 +1736,7 @@
           "optional": false,
           "side": "rear",
           "connector": "LC",
-          "note": "24 active in the base unit; the rest by licence.",
+          "note": "24 active in the base unit; the rest by license.",
           "src": [
             "g820-tech",
             "g820-overview"
@@ -1799,7 +1799,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Trunking, long-distance and routing features come with the switch. On Gen 7 and Gen 6 they were licences or bundles.",
+          "text": "Trunking, long-distance and routing features come with the switch. On Gen 7 and Gen 6 they were licenses or bundles.",
           "src": [
             "gen8-guide-features",
             "ibm-atg-gen8"
@@ -1875,12 +1875,12 @@
           "id": "ports-on-demand",
           "name": "Ports on Demand, 8 ports each",
           "type": "software",
-          "adds": "Licences that activate installed ports eight at a time, from 24 up to 56.",
+          "adds": "Licenses that activate installed ports eight at a time, from 24 up to 56.",
           "unlocks": [],
           "requires": [
             "Optics for the new ports"
           ],
-          "tradeoffs": "Licence and optics are separate purchases. No downtime to activate.",
+          "tradeoffs": "License and optics are separate purchases. No downtime to activate.",
           "src": [
             "ibm-san56b8-page",
             "g820-brief"
@@ -1954,7 +1954,7 @@
           "adds": "Single-mode optics that carry a link up to 10 km, used between buildings or halls.",
           "unlocks": [],
           "requires": [
-            "Single-mode fibre on both ends",
+            "Single-mode fiber on both ends",
             "Enough buffer credits for the distance",
             "The same optic type at each end"
           ],
@@ -2195,7 +2195,7 @@
         },
         {
           "group": "Software",
-          "label": "Features that need no separate licence",
+          "label": "Features that need no separate license",
           "value": "All software features are included with the chassis",
           "src": [
             "ibm-atg-gen8",
@@ -2472,7 +2472,7 @@
           "id": "ficon",
           "name": "FICON management (CUP)",
           "type": "feature",
-          "adds": "Lets z/OS manage the director in-band, as it would a control unit. From Fabric OS 10 it is included and always on, so there is no licence to buy.",
+          "adds": "Lets z/OS manage the director in-band, as it would a control unit. From Fabric OS 10 it is included and always on, so there is no license to buy.",
           "unlocks": [],
           "requires": [
             "IBM Z or LinuxONE host",
@@ -2727,7 +2727,7 @@
         },
         {
           "group": "Software",
-          "label": "Features that need no separate licence",
+          "label": "Features that need no separate license",
           "value": "All software features are included with the chassis",
           "src": [
             "ibm-atg-gen8",
@@ -3003,7 +3003,7 @@
           "id": "ficon",
           "name": "FICON management (CUP)",
           "type": "feature",
-          "adds": "Lets z/OS manage the director in-band, as it would a control unit. From Fabric OS 10 it is included and always on, so there is no licence to buy.",
+          "adds": "Lets z/OS manage the director in-band, as it would a control unit. From Fabric OS 10 it is included and always on, so there is no license to buy.",
           "unlocks": [],
           "requires": [
             "IBM Z or LinuxONE host",
@@ -3124,7 +3124,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A one-unit, 64-port storage network switch at 64 gigabits per port, matched to the 64G ports on current IBM Power and FlashSystem.",
-      "explain": "The SAN64B-7 is IBM's Gen 7 midrange Fibre Channel switch, on Brocade G720 hardware. It has 48 ordinary optic sockets and 8 double-density sockets. Each double-density optic carries two ports, which is how 64 ports fit in one rack unit. A single chip switches frames between any two ports in 460 nanoseconds. That chip starts sending a frame out before the whole frame has arrived, a method called cut-through. Every link is governed by buffer credits: a sender transmits only when the receiver has said it has room, so frames are not dropped in normal running. The switch holds a large shared pool of these credits, which makes it a good choice for links between buildings. It ships with 24 ports active, and licences open the others. Sensors in the chip time real storage commands, so a slow array can be told apart from a slow network.",
+      "explain": "The SAN64B-7 is IBM's Gen 7 midrange Fibre Channel switch, on Brocade G720 hardware. It has 48 ordinary optic sockets and 8 double-density sockets. Each double-density optic carries two ports, which is how 64 ports fit in one rack unit. A single chip switches frames between any two ports in 460 nanoseconds. That chip starts sending a frame out before the whole frame has arrived, a method called cut-through. Every link is governed by buffer credits: a sender transmits only when the receiver has said it has room, so frames are not dropped in normal running. The switch holds a large shared pool of these credits, which makes it a good choice for links between buildings. It ships with 24 ports active, and licenses open the others. Sensors in the chip time real storage commands, so a slow array can be told apart from a slow network.",
       "physical": {
         "rackUnits": 1,
         "floorStanding": false,
@@ -3255,7 +3255,7 @@
           "name": "SFP-DD optic sockets",
           "kind": "optics",
           "qty": "8 (16 ports)",
-          "what": "Double-density sockets. One optic holds two 64G ports and uses the smaller SN fibre connector.",
+          "what": "Double-density sockets. One optic holds two 64G ports and uses the smaller SN fiber connector.",
           "why": "The last 16 ports need SN cables, not the LC cables already in the building. They are best used between switches.",
           "hotSwap": true
         },
@@ -3319,7 +3319,7 @@
           "optional": true,
           "side": "rear",
           "connector": "SN",
-          "note": "Eight sockets of two ports, opened by one 16-port licence.",
+          "note": "Eight sockets of two ports, opened by one 16-port license.",
           "src": [
             "g720-overview"
           ],
@@ -3435,7 +3435,7 @@
           "requires": [
             "Optics for the new ports"
           ],
-          "tradeoffs": "The SFP-DD licence is a single 16-port step.",
+          "tradeoffs": "The SFP-DD license is a single 16-port step.",
           "src": [
             "fos-licence-guide",
             "g720-brief"
@@ -3444,16 +3444,16 @@
         },
         {
           "id": "enterprise-bundle",
-          "name": "Enterprise licence bundle (Trunking, Extended Fabrics, Fabric Vision)",
+          "name": "Enterprise license bundle (Trunking, Extended Fabrics, Fabric Vision)",
           "type": "software",
           "adds": "Turns on inter-switch trunking, long-distance buffer allocation and the Fabric Vision monitoring set (MAPS policy alerts, Flow Vision, IO Insight).",
           "unlocks": [
             "observability"
           ],
           "requires": [
-            "The licence on every switch that takes part in a trunk or long-distance link"
+            "The license on every switch that takes part in a trunk or long-distance link"
           ],
-          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual licence list with the licenseshow command before promising a feature.",
+          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual license list with the licenseshow command before promising a feature.",
           "src": [
             "fos-licences",
             "fos-licence-guide"
@@ -3481,12 +3481,12 @@
         },
         {
           "id": "integrated-routing",
-          "name": "Integrated Routing licence",
+          "name": "Integrated Routing license",
           "type": "software",
           "adds": "Lets ports act as EX_Ports, which route chosen devices between two fabrics without merging them.",
           "unlocks": [],
           "requires": [
-            "Integrated Routing licence",
+            "Integrated Routing license",
             "A Fabric OS level the platform supports"
           ],
           "tradeoffs": "Adds a routing layer to understand and document. Most two-site designs do not need it until fabrics must stay separate.",
@@ -3543,7 +3543,7 @@
           "adds": "Single-mode optics that carry a link up to 10 km, used between buildings or halls.",
           "unlocks": [],
           "requires": [
-            "Single-mode fibre on both ends",
+            "Single-mode fiber on both ends",
             "Enough buffer credits for the distance",
             "The same optic type at each end"
           ],
@@ -3633,7 +3633,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A two-unit, 128-port storage network switch at 64 gigabits, for sites that need director-like port counts without buying a director.",
-      "explain": "The SAN128B-7 packs 128 Fibre Channel ports into two rack units, on Brocade G730 hardware. Ninety-six are ordinary SFP+ sockets. The other 32 come from 16 double-density sockets that hold two ports each. Inside there are several switching chips, not one, so a frame may cross up to three of them on its way through. Two ports on the same chip exchange frames in 460 nanoseconds, and other pairs take a little longer. The switch starts at 48 active ports and grows with licences. It suits a consolidated single hall: many hosts, short cables, few links to other buildings. The trade for density is a small pool of buffer credits per port group, which limits long-distance links, and no encryption between switches. It has two power supplies and replaceable fans, but only one control processor, so it is a dense switch and not a director.",
+      "explain": "The SAN128B-7 packs 128 Fibre Channel ports into two rack units, on Brocade G730 hardware. Ninety-six are ordinary SFP+ sockets. The other 32 come from 16 double-density sockets that hold two ports each. Inside there are several switching chips, not one, so a frame may cross up to three of them on its way through. Two ports on the same chip exchange frames in 460 nanoseconds, and other pairs take a little longer. The switch starts at 48 active ports and grows with licenses. It suits a consolidated single hall: many hosts, short cables, few links to other buildings. The trade for density is a small pool of buffer credits per port group, which limits long-distance links, and no encryption between switches. It has two power supplies and replaceable fans, but only one control processor, so it is a dense switch and not a director.",
       "physical": {
         "rackUnits": 2,
         "floorStanding": false,
@@ -3656,7 +3656,7 @@
           "group": "Ports",
           "label": "Ports",
           "value": "48, 72, 80, 96, 104 or 128",
-          "note": "Two 24-port SFP+ licences, and a 32-port SFP-DD licence.",
+          "note": "Two 24-port SFP+ licenses, and a 32-port SFP-DD license.",
           "src": [
             "fos-licence-guide",
             "g730-brief"
@@ -3749,7 +3749,7 @@
           "name": "SFP-DD optic sockets",
           "kind": "optics",
           "qty": "16 (32 ports)",
-          "what": "Double-density sockets with SN fibre connectors.",
+          "what": "Double-density sockets with SN fiber connectors.",
           "why": "They need SN cables and shortwave optics.",
           "hotSwap": true
         },
@@ -3929,16 +3929,16 @@
         },
         {
           "id": "enterprise-bundle",
-          "name": "Enterprise licence bundle (Trunking, Extended Fabrics, Fabric Vision)",
+          "name": "Enterprise license bundle (Trunking, Extended Fabrics, Fabric Vision)",
           "type": "software",
           "adds": "Turns on inter-switch trunking, long-distance buffer allocation and the Fabric Vision monitoring set (MAPS policy alerts, Flow Vision, IO Insight).",
           "unlocks": [
             "observability"
           ],
           "requires": [
-            "The licence on every switch that takes part in a trunk or long-distance link"
+            "The license on every switch that takes part in a trunk or long-distance link"
           ],
-          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual licence list with the licenseshow command before promising a feature.",
+          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual license list with the licenseshow command before promising a feature.",
           "src": [
             "fos-licences",
             "fos-licence-guide"
@@ -3947,12 +3947,12 @@
         },
         {
           "id": "integrated-routing",
-          "name": "Integrated Routing licence",
+          "name": "Integrated Routing license",
           "type": "software",
           "adds": "Lets ports act as EX_Ports, which route chosen devices between two fabrics without merging them.",
           "unlocks": [],
           "requires": [
-            "Integrated Routing licence",
+            "Integrated Routing license",
             "A Fabric OS level the platform supports"
           ],
           "tradeoffs": "Adds a routing layer to understand and document. Most two-site designs do not need it until fabrics must stay separate.",
@@ -4377,7 +4377,7 @@
         },
         {
           "id": "ficon",
-          "name": "FICON management (CUP) licence",
+          "name": "FICON management (CUP) license",
           "type": "software",
           "adds": "Lets z/OS manage the director in-band.",
           "unlocks": [],
@@ -4393,16 +4393,16 @@
         },
         {
           "id": "enterprise-bundle",
-          "name": "Enterprise licence bundle (Trunking, Extended Fabrics, Fabric Vision)",
+          "name": "Enterprise license bundle (Trunking, Extended Fabrics, Fabric Vision)",
           "type": "software",
           "adds": "Turns on inter-switch trunking, long-distance buffer allocation and the Fabric Vision monitoring set (MAPS policy alerts, Flow Vision, IO Insight).",
           "unlocks": [
             "observability"
           ],
           "requires": [
-            "The licence on every switch that takes part in a trunk or long-distance link"
+            "The license on every switch that takes part in a trunk or long-distance link"
           ],
-          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual licence list with the licenseshow command before promising a feature.",
+          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual license list with the licenseshow command before promising a feature.",
           "src": [
             "fos-licences",
             "fos-licence-guide"
@@ -4511,7 +4511,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A 14-unit storage network director with up to 512 ports at 64 gigabits, found at the center of large banks and insurers.",
-      "explain": "The SAN512B-7 is the large Gen 7 director, on Brocade X7-8 hardware. Eight positions take blades of 48 or 64 ports, and two core routing blades connect them. It behaves like a building full of switches that share one operating system. Two control processors keep that system running through firmware changes and hardware faults. Traffic within a port group is switched on the blade in 460 nanoseconds. Traffic between blades takes about 1.4 microseconds. Up to 32 inter-chassis connectors reach other directors over 100 metres of multimode or 2 kilometres of single-mode fibre. Large sites use that reach to put a director in each hall and run them as one fabric. A second, separate set of directors forms the other fabric. Mainframe and open-systems traffic can share the frame in separate logical switches. Gen 8 directors now lead for new builds, and this one runs the same Fabric OS 10 release.",
+      "explain": "The SAN512B-7 is the large Gen 7 director, on Brocade X7-8 hardware. Eight positions take blades of 48 or 64 ports, and two core routing blades connect them. It behaves like a building full of switches that share one operating system. Two control processors keep that system running through firmware changes and hardware faults. Traffic within a port group is switched on the blade in 460 nanoseconds. Traffic between blades takes about 1.4 microseconds. Up to 32 inter-chassis connectors reach other directors over 100 meters of multimode or 2 kilometers of single-mode fiber. Large sites use that reach to put a director in each hall and run them as one fabric. A second, separate set of directors forms the other fabric. Mainframe and open-systems traffic can share the frame in separate logical switches. Gen 8 directors now lead for new builds, and this one runs the same Fabric OS 10 release.",
       "physical": {
         "rackUnits": 14,
         "floorStanding": false,
@@ -4850,7 +4850,7 @@
         },
         {
           "id": "ficon",
-          "name": "FICON management (CUP) licence",
+          "name": "FICON management (CUP) license",
           "type": "software",
           "adds": "Lets z/OS manage the director in-band.",
           "unlocks": [],
@@ -4866,16 +4866,16 @@
         },
         {
           "id": "enterprise-bundle",
-          "name": "Enterprise licence bundle (Trunking, Extended Fabrics, Fabric Vision)",
+          "name": "Enterprise license bundle (Trunking, Extended Fabrics, Fabric Vision)",
           "type": "software",
           "adds": "Turns on inter-switch trunking, long-distance buffer allocation and the Fabric Vision monitoring set (MAPS policy alerts, Flow Vision, IO Insight).",
           "unlocks": [
             "observability"
           ],
           "requires": [
-            "The licence on every switch that takes part in a trunk or long-distance link"
+            "The license on every switch that takes part in a trunk or long-distance link"
           ],
-          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual licence list with the licenseshow command before promising a feature.",
+          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual license list with the licenseshow command before promising a feature.",
           "src": [
             "fos-licences",
             "fos-licence-guide"
@@ -4986,7 +4986,7 @@
         "confidence": "verified"
       },
       "oneLiner": "An entry-level, one-unit storage switch with 8 to 24 ports at 32 gigabits, common in small IBM i and AIX shops.",
-      "explain": "The SAN24B-6 is the starter switch of the IBM b-type range, on Brocade G610 hardware. It connects a handful of servers to a storage array and a tape library over Fibre Channel. Eight ports are active out of the box, and two licences open the rest in groups of eight. Each port runs at 4, 8, 16 or 32 gigabits, depending on the optic fitted, so it is one of the few current switches that will still talk to a 4G or 8G tape drive. It can also run in Access Gateway mode, where it stops being a full member of the fabric and passes its servers through to a larger switch, which avoids adding another domain to manage. The design is simple to a fault: one power supply, built in, with no spare. Two switches on two different power feeds are the only sensible way to run it in production.",
+      "explain": "The SAN24B-6 is the starter switch of the IBM b-type range, on Brocade G610 hardware. It connects a handful of servers to a storage array and a tape library over Fibre Channel. Eight ports are active out of the box, and two licenses open the rest in groups of eight. Each port runs at 4, 8, 16 or 32 gigabits, depending on the optic fitted, so it is one of the few current switches that will still talk to a 4G or 8G tape drive. It can also run in Access Gateway mode, where it stops being a full member of the fabric and passes its servers through to a larger switch, which avoids adding another domain to manage. The design is simple to a fault: one power supply, built in, with no spare. Two switches on two different power feeds are the only sensible way to run it in production.",
       "physical": {
         "rackUnits": 1,
         "floorStanding": false,
@@ -5245,7 +5245,7 @@
           "id": "ports-on-demand",
           "name": "Ports on Demand, 8 ports each",
           "type": "software",
-          "adds": "Two licences take it from 8 to 16 and then 24 ports.",
+          "adds": "Two licenses take it from 8 to 16 and then 24 ports.",
           "unlocks": [],
           "requires": [
             "Optics for the new ports"
@@ -5258,16 +5258,16 @@
         },
         {
           "id": "enterprise-bundle",
-          "name": "Enterprise licence bundle (Trunking, Extended Fabrics, Fabric Vision)",
+          "name": "Enterprise license bundle (Trunking, Extended Fabrics, Fabric Vision)",
           "type": "software",
           "adds": "Turns on inter-switch trunking, long-distance buffer allocation and the Fabric Vision monitoring set (MAPS policy alerts, Flow Vision, IO Insight).",
           "unlocks": [
             "observability"
           ],
           "requires": [
-            "The licence on every switch that takes part in a trunk or long-distance link"
+            "The license on every switch that takes part in a trunk or long-distance link"
           ],
-          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual licence list with the licenseshow command before promising a feature.",
+          "tradeoffs": "Which of these ships with the switch varies by model and bundle. Check the actual license list with the licenseshow command before promising a feature.",
           "src": [
             "fos-licences",
             "fos-licence-guide"
@@ -5412,7 +5412,7 @@
             "g710-tech"
           ],
           "confidence": "verified",
-          "note": "Ships with 8 active. Ports on Demand licences open the rest."
+          "note": "Ships with 8 active. Ports on Demand licenses open the rest."
         },
         {
           "group": "Ports",
@@ -5593,7 +5593,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Cannot route between fabrics. No Integrated Routing licence is available for it, so it cannot link two fabrics that must stay separate.",
+          "text": "Cannot route between fabrics. No Integrated Routing license is available for it, so it cannot link two fabrics that must stay separate.",
           "src": [
             "fos-licence-guide"
           ],
@@ -5973,7 +5973,7 @@
       "limits": [
         {
           "text": "Does not make distant copies synchronous. Each write still waits for light to travel both ways, about 1 ms per 100 km.",
-          "detail": "Worked from fibre delay of about 5 microseconds per km each way. Array rules are tighter than the switch: Storage Virtualize allows 250 ms for asynchronous copies over Fibre Channel, 80 ms over IP and 1 ms for policy-based high availability.",
+          "detail": "Worked from fiber delay of about 5 microseconds per km each way. Array rules are tighter than the switch: Storage Virtualize allows 250 ms for asynchronous copies over Fibre Channel, 80 ms over IP and 1 ms for policy-based high availability.",
           "src": [],
           "confidence": "estimated"
         },
@@ -6061,7 +6061,7 @@
           "adds": "Keeps the two sites as separate fabrics while letting chosen ports talk.",
           "unlocks": [],
           "requires": [
-            "Integrated Routing in the licence bundle"
+            "Integrated Routing in the license bundle"
           ],
           "tradeoffs": "Adds a layer to document, but it stops a WAN fault from disturbing both fabrics.",
           "src": [
@@ -6177,7 +6177,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A small extension switch that carries storage or tape traffic to another site over a modest IP link, up to 2.5 gigabits per second.",
-      "explain": "The SAN18B-6 is the entry point for replicating Fibre Channel storage over distance, on Brocade 7810 hardware. It takes Fibre Channel on one side and sends it over a normal IP network on the other, inside a tunnel. A small site might connect one array and a tape library to it, with a second unit at the disaster recovery site. The tunnel compresses the data, encrypts it and resends anything the network loses, so a storage array sees a clean link even when the WAN is not. The base model opens 4 Fibre Channel ports and 1 gigabit per second of WAN bandwidth. An upgrade opens all 12 ports and 2.5 gigabits. That is enough for a mid-sized IBM i shop's daily change, but not for a full resynchronisation in a hurry. Larger needs go to the SAN42B-R7.",
+      "explain": "The SAN18B-6 is the entry point for replicating Fibre Channel storage over distance, on Brocade 7810 hardware. It takes Fibre Channel on one side and sends it over a normal IP network on the other, inside a tunnel. A small site might connect one array and a tape library to it, with a second unit at the disaster recovery site. The tunnel compresses the data, encrypts it and resends anything the network loses, so a storage array sees a clean link even when the WAN is not. The base model opens 4 Fibre Channel ports and 1 gigabit per second of WAN bandwidth. An upgrade opens all 12 ports and 2.5 gigabits. That is enough for a mid-sized IBM i shop's daily change, but not for a full resynchronization in a hurry. Larger needs go to the SAN42B-R7.",
       "physical": {
         "rackUnits": 1,
         "floorStanding": false,
@@ -6351,7 +6351,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Starts at 4 ports and 1 Gb/s, and upgrades by licence without a hardware change.",
+          "text": "Starts at 4 ports and 1 Gb/s, and upgrades by license without a hardware change.",
           "src": [
             "fos-licence-guide"
           ],
@@ -6407,7 +6407,7 @@
       "addOns": [
         {
           "id": "upgrade",
-          "name": "Port and bandwidth upgrade licence",
+          "name": "Port and bandwidth upgrade license",
           "type": "software",
           "adds": "Opens all 12 Fibre Channel ports, 2.5 Gb/s of WAN and 4 tunnels.",
           "unlocks": [],
@@ -6484,7 +6484,7 @@
       ],
       "ask": [
         "How many terabytes change per day, and in which hours?",
-        "How long would a full resynchronisation take on this link?",
+        "How long would a full resynchronization take on this link?",
         "Which Fabric OS level is it on?"
       ]
     },
@@ -6776,7 +6776,7 @@
       "lifecycle": {
         "withdrawn": "2023-02-28",
         "endOfSupport": "2030-01-31",
-        "note": "Dates are for the first version (8960-F64). 8960-N64 was withdrawn on 2023-09-12. A second version, 8960-F65 and 8960-N65, came out on 2020-11-20 and has no withdrawal date in IBM's list, but it is missing from IBM's August 2026 portfolio. Support for both ends on 2030-01-31. Broadcom's notice, seen only in search summaries, ends Fabric OS engineering on 2027-01-31 and port licence orders on 2026-12-07.",
+        "note": "Dates are for the first version (8960-F64). 8960-N64 was withdrawn on 2023-09-12. A second version, 8960-F65 and 8960-N65, came out on 2020-11-20 and has no withdrawal date in IBM's list, but it is missing from IBM's August 2026 portfolio. Support for both ends on 2030-01-31. Broadcom's notice, seen only in search summaries, ends Fabric OS engineering on 2027-01-31 and port license orders on 2026-12-07.",
         "src": [
           "san64b6-life",
           "ibm-lifecycle-list",
@@ -6978,14 +6978,14 @@
       ],
       "limits": [
         {
-          "text": "The first version was withdrawn on 2023-02-28. Extra port licences reach their last order date in December 2026.",
+          "text": "The first version was withdrawn on 2023-02-28. Extra port licenses reach their last order date in December 2026.",
           "src": [
             "san64b6-life",
             "ibm-lifecycle-list",
             "g620-eol"
           ],
           "confidence": "verified",
-          "detail": "The licence date comes from a Broadcom notice seen only in search summaries. Confirm it before promising more ports."
+          "detail": "The license date comes from a Broadcom notice seen only in search summaries. Confirm it before promising more ports."
         },
         {
           "text": "Broadcom stops Fabric OS engineering for it on 2027-01-31. After that, a security fault may not get a fix.",
@@ -8213,7 +8213,7 @@
           "optional": false,
           "side": "rear",
           "connector": "LC",
-          "note": "Fewer are active without port licences.",
+          "note": "Fewer are active without port licenses.",
           "src": [
             "b6505-lenovo"
           ],
@@ -8737,17 +8737,17 @@
       "addOns": [
         {
           "id": "fabric-vision",
-          "name": "Fabric Vision licence",
+          "name": "Fabric Vision license",
           "type": "software",
           "adds": "Adds policy-based health alerts (MAPS), Flow Vision traffic analysis and cable diagnostics with other vendors' devices.",
           "unlocks": [
             "observability"
           ],
           "requires": [
-            "Licence on each switch before Gen 8",
+            "License on each switch before Gen 8",
             "Included on the SAN24B-7 and on Gen 8"
           ],
-          "tradeoffs": "Basic alerts work without it. The licence is what lets a team see which host and which volume are slow.",
+          "tradeoffs": "Basic alerts work without it. The license is what lets a team see which host and which volume are slow.",
           "src": [
             "fos-licence-guide",
             "fos-flowvision",
@@ -8757,16 +8757,16 @@
         },
         {
           "id": "extended-fabrics",
-          "name": "Extended Fabrics licence",
+          "name": "Extended Fabrics license",
           "type": "software",
           "adds": "Lets a port reserve enough buffer credits for a long native Fibre Channel link.",
           "unlocks": [],
           "requires": [
-            "Licence before Gen 8, included from Gen 8",
+            "License before Gen 8, included from Gen 8",
             "Free buffers on the chip",
             "Longwave optics or DWDM"
           ],
-          "tradeoffs": "Credits come from a shared pool, so a long link can starve its neighbours.",
+          "tradeoffs": "Credits come from a shared pool, so a long link can starve its neighbors.",
           "src": [
             "fos-licence-guide",
             "gen8-guide-features"
@@ -8775,12 +8775,12 @@
         },
         {
           "id": "trunking",
-          "name": "Trunking licence",
+          "name": "Trunking license",
           "type": "software",
-          "adds": "Joins up to eight neighbouring links into one path that spreads frames evenly.",
+          "adds": "Joins up to eight neighboring links into one path that spreads frames evenly.",
           "unlocks": [],
           "requires": [
-            "Licence at both ends before Gen 8, included from Gen 8",
+            "License at both ends before Gen 8, included from Gen 8",
             "Ports in the same port group"
           ],
           "src": [
@@ -8992,7 +8992,7 @@
         "confidence": "reported"
       },
       "oneLiner": "The management console for IBM b-type storage networks: one place to see health, change zoning and update firmware.",
-      "explain": "Each b-type switch can be managed on its own with a command line or a web page. That is fine for two switches and painful for twenty. SANnav collects inventory, performance data and alerts from all of them and shows them on one screen. Administrators use it to edit zones across a fabric, push firmware, compare configurations and look back at what a port was doing at three in the morning. It installs on a Linux server or a virtual machine. The Base edition manages fixed switches up to 600 ports. The Enterprise edition handles directors, up to 15,000 ports, flow analysis and a standby server. A separate product, Global View, sits above several SANnav servers for organisations with many sites. It watches and changes the network but carries no storage traffic, so losing it never stops an application.",
+      "explain": "Each b-type switch can be managed on its own with a command line or a web page. That is fine for two switches and painful for twenty. SANnav collects inventory, performance data and alerts from all of them and shows them on one screen. Administrators use it to edit zones across a fabric, push firmware, compare configurations and look back at what a port was doing at three in the morning. It installs on a Linux server or a virtual machine. The Base edition manages fixed switches up to 600 ports. The Enterprise edition handles directors, up to 15,000 ports, flow analysis and a standby server. A separate product, Global View, sits above several SANnav servers for organizations with many sites. It watches and changes the network but carries no storage traffic, so losing it never stops an application.",
       "specs": [
         {
           "group": "Scale",
@@ -9123,7 +9123,7 @@
           ],
           "requires": [
             "SANnav Management Portal at each site, on the same version",
-            "Its own server and licence"
+            "Its own server and license"
           ],
           "tradeoffs": "Useful only with several sites.",
           "src": [
@@ -9180,7 +9180,7 @@
       "status": "current",
       "lifecycle": {
         "ga": "2018-12-07",
-        "note": "No withdrawal date is listed. Cisco stopped selling 9132T bundles with old-style licences on 2025-10-04; the switch itself has no end-of-sale notice.",
+        "note": "No withdrawal date is listed. Cisco stopped selling 9132T bundles with old-style licenses on 2025-10-04; the switch itself has no end-of-sale notice.",
         "src": [
           "san32c6-life",
           "ibm-lifecycle-list",
@@ -9190,7 +9190,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A one-unit, 32-gigabit storage switch that starts at 8 ports and grows to 32, on Cisco hardware.",
-      "explain": "The SAN32C-6 is the small switch of IBM's c-type range, which is built by Cisco. It is a Cisco MDS 9132T with an IBM label and IBM support. Sixteen ports are fixed and an expansion slot takes a module with sixteen more. It starts with eight ports active. Cisco switches use the same Fibre Channel standards as the b-type models, so servers and arrays do not care which one they meet. The administrator does. Commands, licences and management tools are Cisco's, and the switch divides itself into virtual storage networks called VSANs, each with its own zoning and directory. Clients usually choose c-type because the rest of the building already runs on Cisco. It has two power supplies, which sets it apart from entry switches with one. One caution: the expansion module cannot be added while the switch is running.",
+      "explain": "The SAN32C-6 is the small switch of IBM's c-type range, which is built by Cisco. It is a Cisco MDS 9132T with an IBM label and IBM support. Sixteen ports are fixed and an expansion slot takes a module with sixteen more. It starts with eight ports active. Cisco switches use the same Fibre Channel standards as the b-type models, so servers and arrays do not care which one they meet. The administrator does. Commands, licenses and management tools are Cisco's, and the switch divides itself into virtual storage networks called VSANs, each with its own zoning and directory. Clients usually choose c-type because the rest of the building already runs on Cisco. It has two power supplies, which sets it apart from entry switches with one. One caution: the expansion module cannot be added while the switch is running.",
       "physical": {
         "rackUnits": 1,
         "floorStanding": false,
@@ -9407,7 +9407,7 @@
           "requires": [
             "Switch powered off",
             "Optics",
-            "Port licences"
+            "Port licenses"
           ],
           "tradeoffs": "Needs an outage on one fabric.",
           "src": [
@@ -9417,7 +9417,7 @@
         },
         {
           "id": "port-licences",
-          "name": "Port activation licences",
+          "name": "Port activation licenses",
           "type": "software",
           "adds": "Opens ports beyond the first eight.",
           "unlocks": [],
@@ -9460,7 +9460,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -9475,7 +9475,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys"
           ],
@@ -9502,7 +9502,7 @@
       ],
       "successor": "ibm-san24c-7",
       "ask": [
-        "Is the network team standardised on Cisco, and do they run storage networking too?",
+        "Is the network team standardized on Cisco, and do they run storage networking too?",
         "Is the expansion module fitted?",
         "Which VSANs exist, and does anyone have the list?"
       ]
@@ -9667,7 +9667,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Congestion control by Dynamic Ingress Rate Limiting needs no extra licence.",
+          "text": "Congestion control by Dynamic Ingress Rate Limiting needs no extra license.",
           "src": [
             "cisco-dirl"
           ],
@@ -9716,7 +9716,7 @@
       "addOns": [
         {
           "id": "port-licences",
-          "name": "Port activation licences",
+          "name": "Port activation licenses",
           "type": "software",
           "adds": "Opens ports beyond the base count.",
           "unlocks": [],
@@ -9759,7 +9759,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -9790,7 +9790,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys"
           ],
@@ -10040,7 +10040,7 @@
       "addOns": [
         {
           "id": "port-licences",
-          "name": "Port activation licences",
+          "name": "Port activation licenses",
           "type": "software",
           "adds": "Opens ports beyond the base count.",
           "unlocks": [],
@@ -10083,7 +10083,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -10336,7 +10336,7 @@
       "addOns": [
         {
           "id": "port-licences",
-          "name": "Port activation licences",
+          "name": "Port activation licenses",
           "type": "software",
           "adds": "Opens ports beyond the first eight.",
           "unlocks": [],
@@ -10377,7 +10377,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys"
           ],
@@ -10398,7 +10398,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -10453,7 +10453,7 @@
         "confidence": "verified"
       },
       "oneLiner": "A one-unit, 48-port storage switch at 64 gigabits, the current midrange model on Cisco hardware.",
-      "explain": "The SAN48C-7 is the Cisco MDS 9148V sold and supported by IBM. It places 48 ports of 64-gigabit Fibre Channel in one rack unit, with 24 or 48 ports active depending on what was ordered. It is the c-type answer to the b-type SAN64B-7 and pairs naturally with Power10 and Power11 servers and current FlashSystem arrays. Each group of 24 ports shares a pool of 24,000 buffer credits, the tokens that let a sender keep transmitting over a long fibre, and one port can take up to 16,000 of them. That is generous for links between buildings. The switch runs NX-OS, with virtual fabrics, smart zoning and rate limiting for servers that ask for data faster than they can receive it. Two power supplies are standard, and all 48 ports use ordinary LC connectors.",
+      "explain": "The SAN48C-7 is the Cisco MDS 9148V sold and supported by IBM. It places 48 ports of 64-gigabit Fibre Channel in one rack unit, with 24 or 48 ports active depending on what was ordered. It is the c-type answer to the b-type SAN64B-7 and pairs naturally with Power10 and Power11 servers and current FlashSystem arrays. Each group of 24 ports shares a pool of 24,000 buffer credits, the tokens that let a sender keep transmitting over a long fiber, and one port can take up to 16,000 of them. That is generous for links between buildings. The switch runs NX-OS, with virtual fabrics, smart zoning and rate limiting for servers that ask for data faster than they can receive it. Two power supplies are standard, and all 48 ports use ordinary LC connectors.",
       "physical": {
         "rackUnits": 1,
         "floorStanding": false,
@@ -10612,7 +10612,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Rate limiting for congested hosts needs no extra licence.",
+          "text": "Rate limiting for congested hosts needs no extra license.",
           "src": [
             "cisco-dirl"
           ],
@@ -10661,7 +10661,7 @@
       "addOns": [
         {
           "id": "port-licences",
-          "name": "Port activation licences",
+          "name": "Port activation licenses",
           "type": "software",
           "adds": "Takes the switch from 24 to 48 active ports.",
           "unlocks": [],
@@ -10702,7 +10702,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys"
           ],
@@ -10719,7 +10719,7 @@
           "adds": "Lets chosen devices in two separate virtual fabrics talk without merging the fabrics.",
           "unlocks": [],
           "requires": [
-            "The Enterprise licence, included in Advantage and Premier"
+            "The Enterprise license, included in Advantage and Premier"
           ],
           "tradeoffs": "Adds a layer that must be documented, or the next administrator will not find it.",
           "src": [
@@ -10738,7 +10738,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -10770,7 +10770,7 @@
       ],
       "predecessor": "ibm-san48c-6",
       "ask": [
-        "How far apart are the furthest two switches, in fibre kilometres?",
+        "How far apart are the furthest two switches, in fiber kilometers?",
         "Will the same team run the LAN and the storage network?",
         "Is a move to 128G in your three-year plan?"
       ]
@@ -11010,7 +11010,7 @@
       "addOns": [
         {
           "id": "port-licences",
-          "name": "Port activation licences",
+          "name": "Port activation licenses",
           "type": "software",
           "adds": "Opens ports sixteen at a time.",
           "unlocks": [],
@@ -11051,7 +11051,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys"
           ],
@@ -11068,7 +11068,7 @@
           "adds": "Lets chosen devices in two separate virtual fabrics talk without merging the fabrics.",
           "unlocks": [],
           "requires": [
-            "The Enterprise licence, included in Advantage and Premier"
+            "The Enterprise license, included in Advantage and Premier"
           ],
           "tradeoffs": "Adds a layer that must be documented, or the next administrator will not find it.",
           "src": [
@@ -11087,7 +11087,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -11505,7 +11505,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys",
             "Supervisor-4 for the stronger 256-bit keys"
@@ -11523,7 +11523,7 @@
           "adds": "Lets chosen devices in two separate virtual fabrics talk without merging the fabrics.",
           "unlocks": [],
           "requires": [
-            "The Enterprise licence, included in Advantage and Premier"
+            "The Enterprise license, included in Advantage and Premier"
           ],
           "tradeoffs": "Adds a layer that must be documented, or the next administrator will not find it.",
           "src": [
@@ -11542,7 +11542,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -11952,7 +11952,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys",
             "Supervisor-4 for the stronger 256-bit keys"
@@ -11970,7 +11970,7 @@
           "adds": "Lets chosen devices in two separate virtual fabrics talk without merging the fabrics.",
           "unlocks": [],
           "requires": [
-            "The Enterprise licence, included in Advantage and Premier"
+            "The Enterprise license, included in Advantage and Premier"
           ],
           "tradeoffs": "Adds a layer that must be documented, or the next administrator will not find it.",
           "src": [
@@ -11989,7 +11989,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -12399,7 +12399,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys",
             "Supervisor-4 for the stronger 256-bit keys"
@@ -12417,7 +12417,7 @@
           "adds": "Lets chosen devices in two separate virtual fabrics talk without merging the fabrics.",
           "unlocks": [],
           "requires": [
-            "The Enterprise licence, included in Advantage and Premier"
+            "The Enterprise license, included in Advantage and Premier"
           ],
           "tradeoffs": "Adds a layer that must be documented, or the next administrator will not find it.",
           "src": [
@@ -12436,7 +12436,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -12852,7 +12852,7 @@
             "encryption-in-flight"
           ],
           "requires": [
-            "Enterprise licence, included in Advantage and Premier",
+            "Enterprise license, included in Advantage and Premier",
             "Supported ports at both ends",
             "Matching keys",
             "Supervisor-4 for the stronger 256-bit keys"
@@ -12870,7 +12870,7 @@
           "adds": "Lets chosen devices in two separate virtual fabrics talk without merging the fabrics.",
           "unlocks": [],
           "requires": [
-            "The Enterprise licence, included in Advantage and Premier"
+            "The Enterprise license, included in Advantage and Premier"
           ],
           "tradeoffs": "Adds a layer that must be documented, or the next administrator will not find it.",
           "src": [
@@ -12889,7 +12889,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -13025,7 +13025,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Rate limiting for congested hosts needs no licence.",
+          "text": "Rate limiting for congested hosts needs no license.",
           "src": [
             "cisco-dirl"
           ],
@@ -13064,7 +13064,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Old-style perpetual licences stopped selling on 2025-10-04, and Cisco supports them until 2028-10-31. New features now come as a subscription.",
+          "text": "Old-style perpetual licenses stopped selling on 2025-10-04, and Cisco supports them until 2028-10-31. New features now come as a subscription.",
           "src": [
             "nxos-tradlic-eol"
           ],
@@ -13083,7 +13083,7 @@
           "requires": [
             "A subscription term per switch"
           ],
-          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the licence.",
+          "tradeoffs": "A subscription with a term. When it expires the features keep working, but the switch is out of compliance with the license.",
           "src": [
             "nxos-licensing"
           ],
@@ -13096,7 +13096,7 @@
           "adds": "Lets chosen devices in two separate virtual fabrics talk without merging the fabrics.",
           "unlocks": [],
           "requires": [
-            "The Enterprise licence, included in Advantage and Premier"
+            "The Enterprise license, included in Advantage and Premier"
           ],
           "tradeoffs": "Adds a layer that must be documented, or the next administrator will not find it.",
           "src": [
@@ -13562,7 +13562,7 @@
           "group": "Design",
           "label": "Switches crossed from server to storage",
           "value": "1 or 2",
-          "note": "The IBM Gen 8 guide favours core-edge with one inter-switch hop.",
+          "note": "The IBM Gen 8 guide favors core-edge with one inter-switch hop.",
           "src": [
             "gen8-guide-design"
           ],
@@ -13855,12 +13855,12 @@
         },
         {
           "title": "Travel",
-          "detail": "The frame crosses the fibre. Light needs about 5 microseconds per kilometre, and the answer needs the same to come back.",
-          "where": "Fibre link",
+          "detail": "The frame crosses the fiber. Light needs about 5 microseconds per kilometer, and the answer needs the same to come back.",
+          "where": "Fiber link",
           "latencyUs": {
             "min": 5,
             "max": 5,
-            "note": "per kilometre, one way"
+            "note": "per kilometer, one way"
           }
         },
         {
@@ -13995,7 +13995,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Long-distance ports on b-type need the right port mode. Before Gen 8 they also need the Extended Fabrics licence.",
+          "text": "Long-distance ports on b-type need the right port mode. Before Gen 8 they also need the Extended Fabrics license.",
           "src": [
             "fos-licence-guide",
             "gen8-guide-features"
@@ -14058,7 +14058,7 @@
           "where": "Host adapter driver"
         },
         {
-          "title": "Recognise",
+          "title": "Recognize",
           "detail": "The multipath driver reads the volume's unique identifier and folds all paths into one disk.",
           "where": "AIXPCM, IBM i, Linux device mapper or VMware"
         },
@@ -14250,7 +14250,7 @@
         },
         {
           "title": "Form a trunk",
-          "detail": "Neighbouring links with the same speed and settings are combined. On b-type up to eight ports in one port group act as one path.",
+          "detail": "Neighboring links with the same speed and settings are combined. On b-type up to eight ports in one port group act as one path.",
           "where": "Switching chip"
         },
         {
@@ -14367,7 +14367,7 @@
           "confidence": "verified"
         },
         {
-          "text": "Before Gen 8, trunking needs a licence at both ends on most b-type switches. Without it, links still work but share load less evenly.",
+          "text": "Before Gen 8, trunking needs a license at both ends on most b-type switches. Without it, links still work but share load less evenly.",
           "src": [
             "fos-licence-guide",
             "gen8-guide-features"
@@ -14551,7 +14551,7 @@
       "misconceptions": [
         {
           "myth": "Fibre Channel is dying.",
-          "truth": "A 128-gigabit generation went on sale in late 2025, and IBM Power, IBM Z and most enterprise arrays still centre on it."
+          "truth": "A 128-gigabit generation went on sale in late 2025, and IBM Power, IBM Z and most enterprise arrays still center on it."
         },
         {
           "myth": "Ethernet storage is always cheaper.",
@@ -14559,7 +14559,7 @@
         },
         {
           "myth": "100G Ethernet beats 64G Fibre Channel because the number is bigger.",
-          "truth": "Few servers fill either. Response time under load and behaviour when congested matter more."
+          "truth": "Few servers fill either. Response time under load and behavior when congested matter more."
         }
       ],
       "products": [
@@ -14583,7 +14583,7 @@
       "domain": "san",
       "oneLiner": "Extension switches wrap Fibre Channel in IP packets so that arrays can replicate over a normal wide-area network, with compression, encryption and recovery from lost packets.",
       "analogy": "Shipping cars by train between two road networks. Ramps at each end load and unload them. On the way nobody needs a road, and if one track is blocked the train takes another. But the journey still takes the time that distance requires.",
-      "why": "Native Fibre Channel stalls over long distances and does not tolerate loss. Without extension, or replication that speaks IP itself, a second site beyond about a hundred kilometres is out of reach, or it falls further behind each busy night until the recovery point is a guess.",
+      "why": "Native Fibre Channel stalls over long distances and does not tolerate loss. Without extension, or replication that speaks IP itself, a second site beyond about a hundred kilometers is out of reach, or it falls further behind each busy night until the recovery point is a guess.",
       "steps": [
         {
           "title": "Array sends a replica write",
@@ -14607,12 +14607,12 @@
         },
         {
           "title": "Cross the distance",
-          "detail": "Light needs about 5 microseconds per kilometre each way. A 1,000 km route costs 10 ms for a round trip before any equipment delay.",
+          "detail": "Light needs about 5 microseconds per kilometer each way. A 1,000 km route costs 10 ms for a round trip before any equipment delay.",
           "where": "WAN",
           "latencyUs": {
             "min": 5,
             "max": 5,
-            "note": "per kilometre, one way"
+            "note": "per kilometer, one way"
           }
         },
         {
@@ -14789,7 +14789,7 @@
       "unit": "m",
       "appliesTo": [
         "16G shortwave optics",
-        "OM4 fibre"
+        "OM4 fiber"
       ],
       "note": "OM3 gives 100 m. Maximum with a clean loss budget; each patch panel takes some of it.",
       "src": [
@@ -14805,7 +14805,7 @@
       "unit": "m",
       "appliesTo": [
         "32G shortwave optics",
-        "OM4 fibre"
+        "OM4 fiber"
       ],
       "note": "OM3 gives 70 m.",
       "src": [
@@ -14821,7 +14821,7 @@
       "unit": "m",
       "appliesTo": [
         "64G shortwave optics",
-        "OM4 fibre"
+        "OM4 fiber"
       ],
       "note": "OM3 gives 70 m. IBM contradicts itself here: its Gen 8 director specifications give 100 m on OM4 and 70 m on OM3, while a separate support page gives 50 m and 35 m. Treat runs over 50 m as a cable test, not an assumption.",
       "src": [
@@ -14838,7 +14838,7 @@
       "unit": "km",
       "appliesTo": [
         "16G, 32G and 64G longwave optics",
-        "OS2 single-mode fibre"
+        "OS2 single-mode fiber"
       ],
       "note": "Optical reach only. Throughput over the distance also needs enough buffer credits: about 326 for 10 km at 64G. Extended-longwave optics reach 25 km at 16G to 64G. Broadcom also lists 128G longwave at 10 km and 20 km, but the two types do not work together and the IBM optic list we read has 128G shortwave only.",
       "src": [
@@ -14876,7 +14876,7 @@
         "Fixed switches",
         "One way, no congestion"
       ],
-      "note": "A conservative planning value: the Gen 6 vendor maximum. Gen 7 is quoted at 0.46 and Gen 8 at 0.58 microseconds. Crossing blades in a director takes 1.4 (Gen 7) to 1.74 (Gen 8), figures seen only in search summaries. Fibre adds 5 microseconds per km on top.",
+      "note": "A conservative planning value: the Gen 6 vendor maximum. Gen 7 is quoted at 0.46 and Gen 8 at 0.58 microseconds. Crossing blades in a director takes 1.4 (Gen 7) to 1.74 (Gen 8), figures seen only in search summaries. Fiber adds 5 microseconds per km on top.",
       "src": [
         "g620-tech",
         "g820-tech",
@@ -14899,7 +14899,7 @@
     "Machine types 8960 and 8969 both appear for the SAN64B-7, SAN128B-7 and SAN24B-6. A community post says 8969 adds secure boot and TruFOS certificates. Confirm the machine type on the client's switch before planning a Fabric OS 10 upgrade.",
     "The SAN64B-6 and SAN128B-6 each have a second version (8960-F65/N65 and 8960-F97/N97) with no withdrawal date in IBM's lifecycle file. They are missing from IBM's August 2026 portfolio, so they are treated as withdrawn here. Ask IBM before telling a client either way.",
     "IBM's product matrix lists the SAN96C-7 as machine type 9396-V96, and its lifecycle file as 9024-V96. Both are recorded.",
-    "IBM's fibre distance support page gives 50 m for 64G on OM4. IBM's Gen 8 director specifications give 100 m. The catalog uses 100 m and flags the conflict.",
+    "IBM's fiber distance support page gives 50 m for 64G on OM4. IBM's Gen 8 director specifications give 100 m. The catalog uses 100 m and flags the conflict.",
     "Cisco's installation guides give two different power maximums for the 32G c-type switches: a component figure and a higher worst-case measurement. The higher one is used.",
     "No loaded weight was found for the MDS 9710 and 9718. The catalog uses a sum of module weights, marked as an estimate.",
     "X7 director power figures differ between the Broadcom brief, the IBM specification table and the quick reference guide. Typical values come from the brief, and maximums from the heaviest IBM configuration.",

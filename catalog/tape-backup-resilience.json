@@ -654,9 +654,9 @@
     },
     {
      "group": "Capacity on demand",
-     "label": "Base frame entry licence",
+     "label": "Base frame entry license",
      "value": "100 slots; intermediate step adds to 200 (feature 1643); base capacity 400 (feature 1644)",
-     "note": "Feature 1644 is a prerequisite for adding expansion frames. Slots beyond the licence exist but cannot be used.",
+     "note": "Feature 1644 is a prerequisite for adding expansion frames. Slots beyond the license exist but cannot be used.",
      "src": [
       "sg248235"
      ],
@@ -764,7 +764,7 @@
     {
      "group": "Floor",
      "label": "Floor loading",
-     "value": "211 kg per square metre overall; 4.8 kg per square centimetre at each of 4 jacks per frame",
+     "value": "211 kg per square meter overall; 4.8 kg per square centimeter at each of 4 jacks per frame",
      "src": [
       "sg248235"
      ],
@@ -1004,7 +1004,7 @@
      "kind": "other",
      "qty": "Optional, one per frame",
      "what": "10 or 5 rack units of space on top of a frame for switches, patch panels or key servers.",
-     "why": "It saves a neighbouring rack, and raises the frame to as much as 2320 mm, so check the ceiling and the doorway.",
+     "why": "It saves a neighboring rack, and raises the frame to as much as 2320 mm, so check the ceiling and the doorway.",
      "hotSwap": false,
      "specs": []
     }
@@ -1546,7 +1546,7 @@
     {
      "group": "Robot",
      "label": "Robots per library",
-     "value": "1, travelling the full height of the stack",
+     "value": "1, traveling the full height of the stack",
      "src": [
       "sg245946"
      ],
@@ -2998,7 +2998,7 @@
      "confidence": "verified"
     },
     {
-     "text": "It is very heavy for one rack position: about 1,070 kg on each square metre of its own footprint when full.",
+     "text": "It is very heavy for one rack position: about 1,070 kg on each square meter of its own footprint when full.",
      "detail": "Our arithmetic: 785 kg on 0.60 by 1.225 m. The climate-controlled model works out at about 1,160. Have the raised floor checked before ordering.",
      "src": [
       "ds-dback",
@@ -3030,7 +3030,7 @@
       "SAS drives",
       "An application that tolerates retrieval in hours"
      ],
-     "tradeoffs": "You get object storage behaviour and give up direct tape access from backup software.",
+     "tradeoffs": "You get object storage behavior and give up direct tape access from backup software.",
      "src": [
       "ds-dback-cc",
       "isv-tape"
@@ -3202,7 +3202,7 @@
     "confidence": "verified"
    },
    "oneLiner": "A disk system that pretends to be hundreds of tape drives so a mainframe can run its tape jobs at disk speed and copy them to another site.",
-   "explain": "Mainframe batch jobs have written to tape for fifty years and many still do. The TS7770 lets them carry on without changing a line. To z/OS it looks like a library full of IBM 3490E tape drives. Behind that, a POWER9 server writes every virtual tape as a file on its own disks, compressed. From there the data can stay on disk, move to real 3592 cartridges in a TS4500, or move to object storage. Several of these systems can be joined over an ordinary IP network into a grid of up to eight, called clusters. Each cluster can see every tape in the grid, and policies on the mainframe say which tapes get a second copy, where, and how quickly. That is why this box is often the quiet centre of a mainframe disaster recovery plan. It serves IBM Z operating systems only. IBM i and AIX need a different machine. It is no longer sold, but it runs the same Release 6.0 code as its replacement, so a client can add new systems to an existing grid and retire this one later.",
+   "explain": "Mainframe batch jobs have written to tape for fifty years and many still do. The TS7770 lets them carry on without changing a line. To z/OS it looks like a library full of IBM 3490E tape drives. Behind that, a POWER9 server writes every virtual tape as a file on its own disks, compressed. From there the data can stay on disk, move to real 3592 cartridges in a TS4500, or move to object storage. Several of these systems can be joined over an ordinary IP network into a grid of up to eight, called clusters. Each cluster can see every tape in the grid, and policies on the mainframe say which tapes get a second copy, where, and how quickly. That is why this box is often the quiet center of a mainframe disaster recovery plan. It serves IBM Z operating systems only. IBM i and AIX need a different machine. It is no longer sold, but it runs the same Release 6.0 code as its replacement, so a client can add new systems to an existing grid and retire this one later.",
    "physical": {
     "floorStanding": true,
     "widthMm": 616,
@@ -3347,7 +3347,7 @@
     {
      "group": "Security",
      "label": "Retention lock",
-     "value": "LWORM retention gives virtual tapes write-once behaviour, with optional dual control",
+     "value": "LWORM retention gives virtual tapes write-once behavior, with optional dual control",
      "src": [
       "sg248464",
       "ds-ts7780"
@@ -3714,7 +3714,7 @@
      "id": "ts7770-cache",
      "name": "Cache increments, 20 TB (feature 5262) or 100 TB (feature 5263)",
      "type": "feature",
-     "adds": "Turns on more of the installed disk by licence.",
+     "adds": "Turns on more of the installed disk by license.",
      "unlocks": [],
      "requires": [
       "Physical drawers present"
@@ -3852,7 +3852,7 @@
     "confidence": "verified"
    },
    "oneLiner": "The current IBM virtual tape system for mainframes: disk that behaves like tape, copied between up to eight sites.",
-   "explain": "The TS7780 does the same job as the TS7770 with bigger disks and faster host links. To z/OS it is a library of 3490E tape drives. Inside, a Power server compresses each virtual tape and writes it to a disk cache that starts at 260 or 314 TB and grows to several petabytes. Four flavours exist, named by what sits behind the cache: disk only, physical tape in a TS4500, cloud object storage, or an object storage target for other clusters. Two or more systems join into a grid over IP, and policies on the mainframe decide which tapes are copied, to where, and whether the job waits for the copy. Encryption is chosen when the machine is built, so decide before ordering. Release 6.0 of the code brings Safeguarded Export, which parks a copy on physical tape where the system itself can no longer reach it. It can join a grid that has TS7770 systems, which is how most clients will move: add the new cluster, let it copy, then remove the old one.",
+   "explain": "The TS7780 does the same job as the TS7770 with bigger disks and faster host links. To z/OS it is a library of 3490E tape drives. Inside, a Power server compresses each virtual tape and writes it to a disk cache that starts at 260 or 314 TB and grows to several petabytes. Four flavors exist, named by what sits behind the cache: disk only, physical tape in a TS4500, cloud object storage, or an object storage target for other clusters. Two or more systems join into a grid over IP, and policies on the mainframe decide which tapes are copied, to where, and whether the job waits for the copy. Encryption is chosen when the machine is built, so decide before ordering. Release 6.0 of the code brings Safeguarded Export, which parks a copy on physical tape where the system itself can no longer reach it. It can join a grid that has TS7770 systems, which is how most clients will move: add the new cluster, let it copy, then remove the old one.",
    "physical": {
     "floorStanding": true,
     "widthMm": 616,
@@ -4096,7 +4096,7 @@
      "name": "Grid network adapters",
      "kind": "adapter",
      "qty": "1 or 2",
-     "what": "Cards for copying between clusters, 1 Gb copper or 10 Gb longwave fibre.",
+     "what": "Cards for copying between clusters, 1 Gb copper or 10 Gb longwave fiber.",
      "why": "Upgrading only one end from four 1 Gb links to two 10 Gb links cuts the total from 4 to 2 Gb/s, because ports pair one to one.",
      "hotSwap": false,
      "specs": []
@@ -5041,7 +5041,7 @@
     "confidence": "verified"
    },
    "oneLiner": "The ninth generation of the open LTO tape format: 18 TB on a cartridge the size of a paperback, written at up to 400 MB/s.",
-   "explain": "LTO is a tape format agreed between several manufacturers, so an LTO-9 cartridge from one maker works in a drive from another. A cartridge holds one reel with about a kilometre of tape. When the drive loads it, it threads the end onto its own reel and runs the tape back and forth under a head that writes 32 tracks at a time, making thousands of tracks across the width. Full-height drives write 400 MB/s and half-height drives 300 MB/s before compression. The drive slows down in steps to match the server, but only down to about 117 MB/s. Feed it more slowly and it has to stop, back up and start again, which wears tape and wrecks throughput. Compression and encryption happen inside the drive. LTO-9 drives read and write LTO-9 and LTO-8 cartridges and nothing older. The first time a new LTO-9 cartridge is loaded the drive measures and calibrates it, which IBM says averages 40 minutes and can take 2 hours, so new tapes should be prepared before the night they are needed.",
+   "explain": "LTO is a tape format agreed between several manufacturers, so an LTO-9 cartridge from one maker works in a drive from another. A cartridge holds one reel with about a kilometer of tape. When the drive loads it, it threads the end onto its own reel and runs the tape back and forth under a head that writes 32 tracks at a time, making thousands of tracks across the width. Full-height drives write 400 MB/s and half-height drives 300 MB/s before compression. The drive slows down in steps to match the server, but only down to about 117 MB/s. Feed it more slowly and it has to stop, back up and start again, which wears tape and wrecks throughput. Compression and encryption happen inside the drive. LTO-9 drives read and write LTO-9 and LTO-8 cartridges and nothing older. The first time a new LTO-9 cartridge is loaded the drive measures and calibrates it, which IBM says averages 40 minutes and can take 2 hours, so new tapes should be prepared before the night they are needed.",
    "physical": {
     "floorStanding": false,
     "widthMm": 146,
@@ -5337,7 +5337,7 @@
      "name": "LTO-9 cartridge",
      "kind": "tape-media",
      "qty": "As needed",
-     "what": "About a kilometre of barium ferrite tape on a single reel.",
+     "what": "About a kilometer of barium ferrite tape on a single reel.",
      "why": "Store it at 16 to 25 C. Finding a drive that still reads it in fifteen years is the harder problem.",
      "hotSwap": false,
      "specs": []
@@ -5410,7 +5410,7 @@
    "limits": [
     {
      "text": "It cannot read LTO-7 or older cartridges.",
-     "detail": "LTO-7 tapes initialised as Type M can be read by LTO-8 drives only. A client with a seven-year archive on LTO-6 must keep an old drive or copy the tapes forward.",
+     "detail": "LTO-7 tapes initialized as Type M can be read by LTO-8 drives only. A client with a seven-year archive on LTO-6 must keep an old drive or copy the tapes forward.",
      "src": [
       "pg-lto",
       "sg248235"
@@ -6587,7 +6587,7 @@
     "confidence": "verified"
    },
    "oneLiner": "A bundle of IBM backup and recovery software bought with one pool of credits, with a cloud console that shows what can be recovered and when it was last proven.",
-   "explain": "Storage Defender is a licence and a console that joins several products, not a single program. A client buys Resource Units and spends them on the parts it needs. Data Protect, built on Cohesity technology, backs up virtual machines, databases and files to its own cluster. Storage Protect is the long-running IBM backup server, still the route to tape. Sentinel scans snapshots on a FlashSystem for signs of ransomware. Copy Data Management automates those snapshots. Above them sits the Data Resiliency Service, a cloud console that talks to each site through a small on-site appliance called the Connection Manager. It groups systems by business service, checks whether each group has recent enough copies, opens a case when any layer reports something odd, and runs restores into an isolated clean room. Only information about the copies goes to the cloud. The data itself stays on site. The coverage is best for VMware. IBM i and AIX clients get value from the storage and backup layers, but not from the sensors that watch inside a virtual machine.",
+   "explain": "Storage Defender is a license and a console that joins several products, not a single program. A client buys Resource Units and spends them on the parts it needs. Data Protect, built on Cohesity technology, backs up virtual machines, databases and files to its own cluster. Storage Protect is the long-running IBM backup server, still the route to tape. Sentinel scans snapshots on a FlashSystem for signs of ransomware. Copy Data Management automates those snapshots. Above them sits the Data Resiliency Service, a cloud console that talks to each site through a small on-site appliance called the Connection Manager. It groups systems by business service, checks whether each group has recent enough copies, opens a case when any layer reports something odd, and runs restores into an isolated clean room. Only information about the copies goes to the cloud. The data itself stays on site. The coverage is best for VMware. IBM i and AIX clients get value from the storage and backup layers, but not from the sensors that watch inside a virtual machine.",
    "specs": [
     {
      "group": "What is inside",
@@ -6662,7 +6662,7 @@
      "group": "Detection",
      "label": "Layer 2: in the array",
      "value": "Fourth-generation FlashCore Modules with Storage Insights Pro raise an alert in under 60 seconds",
-     "note": "IBM figure. Needs a current FlashSystem and a Storage Insights Pro licence.",
+     "note": "IBM figure. Needs a current FlashSystem and a Storage Insights Pro license.",
      "src": [
       "ds-defender",
       "redp5744"
@@ -6993,7 +6993,7 @@
      "confidence": "reported"
     },
     {
-     "text": "It is several products with separate interfaces and separate skills behind one licence.",
+     "text": "It is several products with separate interfaces and separate skills behind one license.",
      "detail": "Ask for a demonstration of the exact combination on the quote.",
      "src": [
       "redp5744",
@@ -9086,7 +9086,7 @@
      "name": "Backup server",
      "kind": "controller",
      "qty": "1",
-     "what": "The console, scheduler and catalogue.",
+     "what": "The console, scheduler and catalog.",
      "why": "If it is joined to the production Windows domain, an attacker with domain rights reaches the backups too.",
      "specs": []
     },
@@ -9170,7 +9170,7 @@
     },
     {
      "text": "Attackers go for backup stores. In a Veeam survey 89 percent of those attacked saw their repositories targeted.",
-     "detail": "The survey covered 1,300 organisations, 900 of them attacked. It was paid for by a backup vendor.",
+     "detail": "The survey covered 1,300 organizations, 900 of them attacked. It was paid for by a backup vendor.",
      "src": [
       "veeam-ransom"
      ],
@@ -9366,13 +9366,11 @@
    "id": "cohesity",
    "vendor": "Cohesity",
    "family": "Third-party backup",
-   "name": "Cohesity DataProtect (and NetBackup)",
+   "name": "Cohesity DataProtect",
    "category": "backup",
    "aliases": [
     "Cohesity",
     "DataProtect",
-    "NetBackup",
-    "Veritas NetBackup",
     "FortKnox",
     "Cohesity Data Cloud",
     "SpanFS"
@@ -9380,7 +9378,7 @@
    "machineTypes": [],
    "status": "current",
    "lifecycle": {
-    "note": "From general knowledge, not checked: Cohesity took over the NetBackup business of Veritas in December 2024. The IBM tape matrix of October 2026 does list NetBackup under Cohesity. Release and support dates were not checked for either product.",
+    "note": "From general knowledge, not checked: Cohesity took over the NetBackup business of Veritas in December 2024. The IBM tape matrix of October 2026 does list NetBackup under Cohesity. Release and support dates were not checked. NetBackup has its own entry.",
     "src": [
      "isv-tape"
     ],
@@ -9547,7 +9545,7 @@
    "limits": [
     {
      "text": "DataProtect does not list IBM i as a workload.",
-     "detail": "This comes from the IBM version of the product. NetBackup was not checked, so ask which one the client runs.",
+     "detail": "This comes from the IBM version of the product. NetBackup, from the same company, is a separate product with its own entry.",
      "src": [
       "ds-ddp",
       "sg248554"
@@ -10198,7 +10196,7 @@
      "kind": "adapter",
      "qty": "Several",
      "what": "Ethernet for file and Boost traffic, Fibre Channel for virtual tape.",
-     "why": "IBM i needs the Fibre Channel option and the virtual tape licence.",
+     "why": "IBM i needs the Fibre Channel option and the virtual tape license.",
      "hotSwap": false,
      "specs": []
     },
@@ -10451,7 +10449,7 @@
    "title": "The 3-2-1 rule and its modern form",
    "domain": "backup",
    "oneLiner": "Keep three copies of the data, on two kinds of storage, with one somewhere else, and today also one that cannot be changed and proof that it restores.",
-   "analogy": "Think of the deeds to a house. The original is in your desk, a photocopy is in the filing cabinet across town, and a sealed copy sits with a solicitor who will not let anyone amend it, not even you. Losing the desk, the cabinet or your own judgement still leaves one good copy.",
+   "analogy": "Think of the deeds to a house. The original is in your desk, a photocopy is in the filing cabinet across town, and a sealed copy sits with a lawyer who will not let anyone amend it, not even you. Losing the desk, the cabinet or your own judgment still leaves one good copy.",
    "why": "Copies fail together when they share something: the same array, the same building, the same administrator password. A client can hold ten copies and lose all ten in one night if one stolen account can delete them. The rule is a way of counting what the copies share, not only how many there are.",
    "steps": [
     {
@@ -10508,7 +10506,7 @@
      "group": "Evidence",
      "label": "Ransomware victims whose backups were attacked too",
      "value": "94 percent, and 57 percent of those attempts worked",
-     "note": "Sophos survey of 2,974 organisations, March 2024. Self-reported and paid for by a security vendor.",
+     "note": "Sophos survey of 2,974 organizations, March 2024. Self-reported and paid for by a security vendor.",
      "src": [
       "sophos-bkp"
      ],
@@ -10551,13 +10549,13 @@
     },
     {
      "text": "Two backups in one backup system.",
-     "detail": "If the catalogue or server database is lost, both are gone.",
+     "detail": "If the catalog or server database is lost, both are gone.",
      "src": [],
      "confidence": "estimated"
     },
     {
      "text": "Encryption keys stored only on the systems they protect.",
-     "detail": "The offsite tape is then a sealed box with the key inside the burnt building.",
+     "detail": "The offsite tape is then a sealed box with the key inside the burned building.",
      "src": [
       "sg248235"
      ],
@@ -10608,7 +10606,7 @@
    "steps": [
     {
      "title": "Backup software asks for a tape",
-     "detail": "The backup server picks a cartridge from its catalogue and asks the library to load it.",
+     "detail": "The backup server picks a cartridge from its catalog and asks the library to load it.",
      "where": "Backup server or BRMS"
     },
     {
@@ -10734,8 +10732,8 @@
      "confidence": "estimated"
     },
     {
-     "text": "The tapes are safe but the backup catalogue is not.",
-     "detail": "Without the catalogue, a vault is a room of unnamed cartridges. Send a copy of it offsite with the tapes: the BRMS recovery report, or the Storage Protect database backup.",
+     "text": "The tapes are safe but the backup catalog is not.",
+     "detail": "Without the catalog, a vault is a room of unnamed cartridges. Send a copy of it offsite with the tapes: the BRMS recovery report, or the Storage Protect database backup.",
      "src": [],
      "confidence": "estimated"
     }
@@ -11036,7 +11034,7 @@
     {
      "title": "Choose a copy",
      "detail": "Start from the most recent copy that no scan has flagged. This is where Sentinel results or backup anomaly reports save days.",
-     "where": "Snapshot or backup catalogue"
+     "where": "Snapshot or backup catalog"
     },
     {
      "title": "Restore, and scan before starting anything",
@@ -11142,7 +11140,7 @@
      "confidence": "estimated"
     },
     {
-     "text": "Licences, printers and links to partners do not work inside it.",
+     "text": "Licenses, printers and links to partners do not work inside it.",
      "detail": "List them in the first test. That is what tests are for.",
      "src": [],
      "confidence": "estimated"
@@ -11184,7 +11182,7 @@
    "steps": [
     {
      "title": "Someone gets in",
-     "detail": "A stolen password, a trick email or an unpatched server on the edge. Nothing looks wrong. Good sign-in controls are the cheapest defence in the whole story.",
+     "detail": "A stolen password, a trick email or an unpatched server on the edge. Nothing looks wrong. Good sign-in controls are the cheapest defense in the whole story.",
      "where": "User account or internet-facing server"
     },
     {
@@ -11407,7 +11405,7 @@
      "where": "Backup server"
     },
     {
-     "title": "Record it in the catalogue",
+     "title": "Record it in the catalog",
      "detail": "The database notes which pieces make up each version. That record is as valuable as the data.",
      "where": "Backup server database"
     },
@@ -11479,7 +11477,7 @@
    ],
    "pitfalls": [
     {
-     "text": "Treating the catalogue as an ordinary database.",
+     "text": "Treating the catalog as an ordinary database.",
      "detail": "Lose it and the pieces have no names. Back it up to another place every day.",
      "src": [],
      "confidence": "estimated"
@@ -11587,8 +11585,8 @@
   "Whether BRMS on current IBM i releases can still send saves to a Storage Protect server was not confirmed.",
   "IBM documents describe the 28 percent ransomware figure in two ways, as a share of all incidents and as a share of malware cases. The original X-Force 2025 report was not opened.",
   "IBM Docs pages (www.ibm.com/docs) were not used because the site refuses automated reading. Storage Protect platform detail is therefore thinner than the rest.",
-  "IBM quotes three figures for the average time to find and contain a breach: 276 days (Storage Defender brief, December 2025), 241 days (IBM article on the 2025 report) and 247 days (IBM page on the 2026 report). The catalogue uses 247. The reports themselves sit behind a form and were not read.",
-  "TS1170 Fibre Channel speed: the 2025 data sheet says 16 Gb, the 2024 Open Systems Redbook says two 8 Gb ports. The catalogue uses the data sheet.",
+  "IBM quotes three figures for the average time to find and contain a breach: 276 days (Storage Defender brief, December 2025), 241 days (IBM article on the 2025 report) and 247 days (IBM page on the 2026 report). The catalog uses 247. The reports themselves sit behind a form and were not read.",
+  "TS1170 Fibre Channel speed: the 2025 data sheet says 16 Gb, the 2024 Open Systems Redbook says two 8 Gb ports. The catalog uses the data sheet.",
   "TS7785: IBM prints 1.57 PB raw and 1,560 TB usable for the same system. Which figure is after RAID protection?",
   "Defender Sentinel and IBM i: the Redbook for 2.3.0 does not mention IBM i at all. We read that as not supported, and it should be confirmed with IBM."
  ]

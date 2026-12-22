@@ -2,7 +2,7 @@
 export const distributor = {
   id: 'distributor',
   title: 'Quillhaven Wholesale',
-  blurb: 'A mid-size distributor running JD Edwards on IBM i, with an ageing array, tape as the only backup, and a second site that is not ready, pasted as meeting notes.',
+  blurb: 'A mid-size distributor running JD Edwards on IBM i, with an aging array, tape as the only backup, and a second site that is not ready, pasted as meeting notes.',
   text: `Quillhaven Wholesale - discovery meeting, notes
 Industry: wholesale distribution, about 420 people, 3 warehouses
 Attendees: IT director, IBM i admin, network lead

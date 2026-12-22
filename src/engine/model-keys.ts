@@ -76,10 +76,10 @@ export const MODELS = {
   'floor-pdu': floor(0.9, 1.9, 0.8, 'Floor power distribution unit'),
   'generator': floor(1.6, 2.3, 4.5, 'Diesel generator in its enclosure'),
   // fallbacks
-  'generic-1u': rackable(1, 0.7, 'Unrecognised 1U device'),
-  'generic-2u': rackable(2, 0.75, 'Unrecognised 2U device'),
-  'generic-4u': rackable(4, 0.8, 'Unrecognised 4U device'),
-  'generic-floor': floor(0.6, 2.0, 1.1, 'Unrecognised floor-standing cabinet'),
+  'generic-1u': rackable(1, 0.7, 'Unrecognized 1U device'),
+  'generic-2u': rackable(2, 0.75, 'Unrecognized 2U device'),
+  'generic-4u': rackable(4, 0.8, 'Unrecognized 4U device'),
+  'generic-floor': floor(0.6, 2.0, 1.1, 'Unrecognized floor-standing cabinet'),
 } as const satisfies Record<string, ModelSpec>
 export type ModelKey = keyof typeof MODELS
 
