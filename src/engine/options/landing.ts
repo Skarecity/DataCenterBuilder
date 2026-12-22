@@ -106,7 +106,11 @@ export const mustLift = (c: Ctx, parts: Partition[], productId: string) => parts
 
 /** "PROD-S924" becomes "PROD-S1122" when it is replaced. A name that says nothing about the model stays. */
 export function renamed(catalog: Catalog, name: string, from: string | undefined, to: string): string {
-  const code = (id: string | undefined) => /-((?:[a-z]?\d+[a-z0-9]*)(?:-[a-z0-9]+)?)$/i.exec((id ?? '').replace(/^ibm-(power|flashsystem|storwize)/, '-$1'))?.[1], short = (id: string) => (code(id) ?? '').toUpperCase()
+  // "Storwize V5030" says the maker's name for the old machine, so it takes the maker's name for the new one
+  const spoken = (id: string | undefined) => { const p = catalog.product(id), plain = (p?.name ?? '').replace(/\s*\(.*$/, ''), maker = p?.vendor.split(' ')[0] ?? ''; return { plain, bare: plain.startsWith(`${maker} `) ? plain.slice(maker.length + 1) : plain } }
+  const was = spoken(from), will = spoken(to), full = [was.plain, was.bare, ...(catalog.product(from)?.aliases ?? [])].filter((x) => /\s/.test(x) && /\d/.test(x)).sort((x, y) => y.length - x.length).find((x) => new RegExp(`(^|\\s)${x.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}($|\\s)`, 'i').test(name)) ?? (/storwize|flashsystem/.test(from ?? '') ? name.match(/\b(?:Storwize|FlashSystem)\s+V?\d{3,4}[A-Z]?\b/i)?.[0] : undefined)
+  if (full && will.bare && !/\bchassis|series\b/i.test(will.bare)) { const at = name.toLowerCase().indexOf(full.toLowerCase()); return `${name.slice(0, at)}${full === was.plain ? will.plain : will.bare}${name.slice(at + full.length)}` }
+  const code = (id: string | undefined) => /-((?:[a-z]*\d+[a-z0-9]*)(?:-[a-z0-9]+)?)$/i.exec((id ?? '').replace(/^ibm-(power|flashsystem|storwize)/, '-$1'))?.[1], short = (id: string) => (code(id) ?? '').toUpperCase()
   const own = [code(from), ...(catalog.product(from)?.aliases ?? []), ...(/storwize|flashsystem/.test(from ?? '') ? name.match(/\bV[57]\d{3}[EF]?\b/i) ?? [] : [])].filter((x): x is string => !!x && /\d/.test(x) && x.length > 2 && !/\s/.test(x))
   const words = own.flatMap((x) => [`FS${x}`, x]).sort((a, b) => b.length - a.length)
   const hit = words.find((w) => name.toLowerCase().includes(w.toLowerCase())), next = /flashsystem/.test(to) ? `FS${short(to)}` : short(to)

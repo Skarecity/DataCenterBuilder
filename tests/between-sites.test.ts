@@ -3,6 +3,7 @@ import type { Catalog } from '@/catalog/load'
 import { loadCatalog } from '@/catalog/node'
 import { options } from '@/engine/advice'
 import { drill } from '@/engine/drills'
+import { renamed } from '@/engine/options/landing'
 import { importText } from '@/import'
 import type { Environment } from '@/model/environment'
 import { SAMPLES } from '@/samples'
@@ -28,6 +29,29 @@ describe('what lies between two buildings', () => {
     for (const s of SAMPLES) { const e = sample(s.id); for (const o of options(e, c, today)) {
       const had = new Set(e.links.map((l) => l.id)), added = across(o.apply(e)).filter((l) => !had.has(l.id) && l.kind !== 'internet')
       if (added.length) expect([o.title, ...o.tradeoffs, ...o.prerequisites.map((p) => p.text)].join(' '), `${s.id}: ${o.title}`).toMatch(/\bline\b/)
+    } }
+  })
+})
+
+describe('what a replaced machine is called', () => {
+  it.each([
+    ['Storwize V5030', 'ibm-storwize-v5000', 'ibm-flashsystem-5600', 'FlashSystem 5600'],
+    ['SAN24B-5 A', 'ibm-san24b-5', 'ibm-san24b-6', 'SAN24B-6 A'],
+    ['Power S924 2', 'ibm-power-s924', 'ibm-power-s1124', 'Power S1124 2'],
+    ['PROD-S924', 'ibm-power-s924', 'ibm-power-s1122', 'PROD-S1122'],
+    ['HILL-FS7200', 'ibm-flashsystem-7200', 'ibm-flashsystem-7600', 'HILL-FS7600'],
+    ['HMC 7063-CR1', 'ibm-hmc-7063-cr1', 'ibm-hmc-7063-cr2', 'HMC 7063-CR2'],
+    ['PRODBOX', 'ibm-power-s914', 'ibm-power-s1122', 'PRODBOX'],
+  ])('%s', (name, from, to, want) => { expect(renamed(c, name, from, to)).toBe(want) })
+})
+
+describe('what a proposal asks a client to buy', () => {
+  it('is never out of support, and says so when it is no longer sold', () => {
+    for (const s of SAMPLES) { const e = sample(s.id), had = new Map(e.devices.map((d) => [d.id, d.productId])); for (const o of options(e, c, today)) for (const d of o.apply(e).devices) {
+      if (had.has(d.id) && had.get(d.id) === d.productId) continue
+      const p = c.product(d.productId)
+      expect(p?.status, `${s.id}: ${o.title}: ${d.name}`).not.toBe('end-of-support')
+      if (p?.status === 'withdrawn') expect(o.tradeoffs.join(' ')).toContain(`${p.name} is no longer sold new`)
     } }
   })
 })

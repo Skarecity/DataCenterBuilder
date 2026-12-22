@@ -4,7 +4,7 @@ import type { Fault } from '../drills'
 import { capabilities } from '../capabilities'
 import { DWELL_DAYS, weightOf, type Ctx } from '../findings/context'
 import { contextFor, raise, SEVERITIES } from '../findings'
-import { list, minutes, span } from '../findings/text'
+import { day, list, minutes, span } from '../findings/text'
 import type { Finding, Raised } from '../findings/types'
 import { Build, isApplied } from './build'
 import { activate } from './activate'
@@ -98,6 +98,13 @@ function unmoved(before: Ctx, after: Ctx, closes: string[]): string[] {
   return via.length && sum(after.drill(fault).workloads) >= sum(had) ? [`${list(via)} would already survive an attack. This adds a second way back on that day, not a faster one or a newer copy.`] : []
 }
 
+/** Making a pair often takes a second machine of a model that has left the price list. The client should hear that from us first. */
+function offMarket(env: Environment, next: Environment, catalog: Catalog): string[] {
+  const had = new Map(env.devices.map((d) => [d.id, d.productId]))
+  const gone = [...new Set(next.devices.filter((d) => d.productId && had.get(d.id) !== d.productId).map((d) => d.productId!))].map((id) => catalog.product(id)).filter((p) => p?.status === 'withdrawn')
+  return gone.map((p) => `${p!.name} is no longer sold new${p!.lifecycle?.withdrawn ? `, since ${day(p!.lifecycle.withdrawn)}` : ''}. Ask first whether one can still be had. If not, the pair has to be built from a newer model.`)
+}
+
 /** A new line between two buildings costs every month and takes long to arrive, so a proposal that needs one says so. */
 function newLine(p: Proposal, env: Environment, next: Environment): string[] {
   const site = new Map(next.devices.map((d) => [d.id, d.siteId])), old = new Set(env.links.map((l) => l.id)), name = (id?: string) => next.sites.find((s) => s.id === id)?.name ?? 'the other site'
@@ -144,7 +151,7 @@ function work(env: Environment, catalog: Catalog, today: string): Option[] {
     const after = contextFor(next, catalog, today), left = raise(after), closes = open.filter((f) => !survivor(f, left, known)).map((f) => f.id)
     if (!closes.length) return []
     const gained = capabilities(next, catalog)
-    return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs, ...newLine(p, env, next)], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
+    return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs, ...newLine(p, env, next), ...offMarket(env, next, catalog)], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
   })
   const offered = new Set(made.map((x) => x.p.id)), guesses = new Set(open.filter((f) => f.guess).map((f) => f.id))
   const unchecked = (closes: string[]) => (closes.every((id) => guesses.has(id)) ? [{ text: 'The cabling has been checked on site. We assumed it, and this is only needed if we assumed right.', met: 'unknown' as const }] : [])

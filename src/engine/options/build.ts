@@ -4,6 +4,7 @@ import type { z } from 'zod'
 import { CHANGED, Ctx, PROPOSED } from '../findings/context'
 import { bestLevel, cannotRun, normalVersion } from '../findings/lifecycle'
 import { LAN } from '../graph'
+import { current } from './landing'
 
 /** Why a field has its value. Where the value could not be worked out, what to show in its place, with the reason. */
 export type Reasons = Record<string, string | { value: string; why: string }>
@@ -98,8 +99,8 @@ export class Build {
     A ??= boxes.find((d) => d.id !== B)?.id
     B ??= boxes.find((d) => d.id !== A)?.id
     if (!create) return { A, B }
-    const product = boxes[0]?.productId ?? this.env.devices.find((d) => this.c.is(d, 'san-switch'))?.productId ?? 'ibm-san24b-6', near = this.site(siteId)!.name
-    const make = (f: string) => this.addDevice({ name: this.freeName(`SAN-${f}${boxes.length || this.env.devices.some((d) => d.name === `SAN-${f}`) ? `-${near.split(' ')[0]!.toUpperCase()}` : ''}`), siteId, productId: product, category: 'san-switch', why: { productId: boxes.length ? 'The same model as the switch already there.' : 'A small current switch, enough for these connections.' } })
+    const like = boxes[0]?.productId ?? this.env.devices.find((d) => this.c.is(d, 'san-switch'))?.productId, product = current(this.catalog, like) ?? 'ibm-san24b-6', near = this.site(siteId)!.name
+    const make = (f: string) => this.addDevice({ name: this.freeName(`SAN-${f}${boxes.length || this.env.devices.some((d) => d.name === `SAN-${f}`) ? `-${near.split(' ')[0]!.toUpperCase()}` : ''}`), siteId, productId: product, category: 'san-switch', why: { productId: like === product ? 'The same model as the switches they have.' : 'A small current switch, enough for these connections.' } })
     A ??= make('A'); B ??= make('B')
     return { A, B }
   }
