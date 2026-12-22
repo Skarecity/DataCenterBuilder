@@ -69,7 +69,7 @@ paste ──► src/import ──► environment ──► src/engine ──► 
 
 ## Blender renders
 
-Save the scene from Explore, or export one from a saved environment:
+Choose **Save for Blender** on the Brief screen, or export one from a saved environment:
 
 ```bash
 npm run scene:export -- client.json scene.json

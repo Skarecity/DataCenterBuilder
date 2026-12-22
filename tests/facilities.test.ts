@@ -49,6 +49,12 @@ describe('facilities', () => {
     expect(at(1)).toHaveLength(1)
     expect(at(1)[0]).toMatch(/SRV0 and SRV1/)
   })
+  it('warns when a Power server sits higher than IBM supports', () => {
+    const at = (u: number, productId = 'ibm-power-s1024') => facilities(envOf({ racks: [rack], devices: [{ id: 'p', name: 'PROD', siteId: 's', rackId: 'r', u, productId }] }), bodyCatalog({ 'ibm-power-s1024': { rackUnits: 4 }, srv: { rackUnits: 2 } }))[0]!.racks[0]!.warnings
+    expect(at(33)).toEqual(['PROD starts at U33. IBM does not support this server above U29, so it should move down.'])
+    expect(at(29)).toEqual([])
+    expect(at(33, 'srv')).toEqual([])
+  })
   it('does not count UPS, cooling or patch panels as unknown load', () => {
     const [f] = facilities(envOf({ devices: [{ id: 'u', name: 'UPS1', siteId: 's', productId: 'generic-ups', category: 'power' }, { id: 'c', name: 'CRAC1', siteId: 's', productId: 'generic-crac', category: 'cooling' }, { id: 'p', name: 'PATCH', siteId: 's', productId: 'generic-patch-panel' }] }), emptyCatalog())
     expect(f!.unknownPower).toEqual([])

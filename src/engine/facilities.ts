@@ -16,6 +16,8 @@ export interface SiteFacility {
 }
 
 const BTU_PER_WATT_HOUR = 3.412
+/** IBM does not support these server nodes above rack position 29, in any rack. Sourced in catalog/facility.json, generic-rack-42u. */
+const LOW_ONLY = /^ibm-power-(s1014|s1022s?|s1024|e1080|e1180)$/, TOP_UNIT = 29
 const n = (x: number) => Math.round(x).toLocaleString('en-US')
 const kW = (watts: number) => `${+(watts / 1000).toFixed(1)} kW`
 const list = (names: string[]) => (names.length < 3 ? names.join(' and ') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`)
@@ -33,6 +35,7 @@ export function facilities(input: Environment, catalog: Catalog): SiteFacility[]
       const inside = contents.get(rack.id)!, t = total(inside, catalog), warnings: string[] = []
       if (t.watts > maxKw * 1000) warnings.push(`Known heat load of ${kW(t.watts)} is above the ${n(maxKw)} kW that room air usually cools in one rack${missing(t.unknownPower, 'power')}.`)
       if (t.kg > maxKg) warnings.push(`Known equipment weight of ${n(t.kg)} kg is above the ${n(maxKg)} kg a standard rack carries${missing(t.unknownWeight, 'weight')}.`)
+      for (const d of inside) if (LOW_ONLY.test(d.productId ?? '') && (d.u ?? 0) > TOP_UNIT) warnings.push(`${d.name} starts at U${d.u}. IBM does not support this server above U${TOP_UNIT}, so it should move down.`)
       if (site.powerFeeds === 1) warnings.push(...sharedFeed(inside, catalog))
       return { rackId: rack.id, units: inside.reduce((u, d) => u + (d.u ? modelFor(d, catalog).rackUnits : 0), 0), watts: t.watts, kg: t.kg, warnings }
     })
