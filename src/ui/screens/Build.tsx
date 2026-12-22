@@ -5,6 +5,7 @@ import { emptyEnvironment } from '@/model/edit'
 import { SAMPLES } from '@/samples'
 import { Editor } from '../Editor'
 import { RackElevation } from '../RackElevation'
+import { GONE, useClaude, whyNot } from '../claude'
 import { useStore } from '../store'
 import { saveEnvironment } from '../files'
 
@@ -30,6 +31,29 @@ function OtherWays({ text, onJson }: { text: string; onJson: (t: string) => void
   return <details><summary>The notes are too messy to read automatically</summary><div className="stack" style={{ gap: 10 }}><p className="small">Copy these instructions into the AI assistant your company approves for client data. Paste its answer into the box above. Nothing is sent from here.</p><textarea ref={box} className="paste short" readOnly value={prompt} aria-label="Instructions to copy" /><div className="tags"><button className="btn" onClick={copy}>{copied ? 'Copied' : 'Copy the instructions'}</button><button className="btn plain" onClick={() => onJson(text)} disabled={!text.trim().startsWith('{') && !text.includes('```')}>Read the pasted answer</button></div></div></details>
 }
 
+/** Offered only where the page can ask Claude. The notes leave the browser when the button is pressed, never before. */
+function AskClaude({ text, onAnswer }: { text: string; onAnswer: (answer: string) => boolean }) {
+  const ask = useClaude(), [at, setAt] = useState<number | null>(null), [error, setError] = useState<string>(), [gone, setGone] = useState(false), call = useRef<AbortController>(undefined)
+  useEffect(() => () => call.current?.abort(), [])
+  if (!ask || (gone && !error) || !text.trim() || /^\s*(\{|```)/.test(text)) return null
+  const start = async () => {
+    const mine = (call.current = new AbortController())
+    setError(undefined); setAt(0)
+    try {
+      const { text: answer, truncated } = await ask(aiPrompt(text), { signal: mine.signal, modelTier: 'complex', cache: true, onText: (now) => setAt(now.text.length) })
+      if (truncated) setError('The answer was cut short, because there is a lot in these notes. Ask about one site at a time.')
+      else if (!onAnswer(answer)) setError('Claude’s answer could not be turned into a data center. Ask again, or say more in the notes about the machines.')
+    } catch (e) {
+      if (GONE.has((e as { code?: string })?.code ?? '')) setGone(true)
+      setError(whyNot(e))
+    } finally { if (call.current === mine) setAt(null) }
+  }
+  return <div className="ask">
+    {at !== null ? <><p role="status"><b>{at ? 'Claude is writing down what it found.' : 'Claude is reading the notes.'}</b> <span className="soft">{at ? `${Math.round(at / 1000).toLocaleString('en-US')} thousand characters so far.` : 'A page of notes takes a minute or two.'}</span></p><button className="btn" onClick={() => call.current?.abort()}>Stop</button></>
+      : <>{!gone && <><button className="btn" onClick={start}>Let Claude read it</button><p className="small soft">Better for notes written in sentences. This sends the text above to Claude on your own account, so use it only for what you may share. Without it, nothing leaves this browser.</p></>}{error && <p role="alert" className="small">{error}</p>}</>}
+  </div>
+}
+
 const whole = (json: string) => { try { JSON.parse(json); return true } catch { return false } }
 
 /** Kept on Enter or on leaving the field, so one rename is one step to undo. */
@@ -42,13 +66,14 @@ function ClientName({ name, onChange }: { name: string; onChange: (name: string)
 export function Build() {
   const { text, setText, env, load, edit, undo, clear, past, edited, result, go } = useStore()
   const [mode, setMode] = useState<'paste' | 'edit'>(env && !text ? 'edit' : 'paste')
+  const claude = useClaude()
   const [error, setError] = useState<string | null>(null), [waiting, setWaiting] = useState(false)
   const file = useRef<HTMLInputElement>(null), timer = useRef<ReturnType<typeof setTimeout>>(undefined), pending = useRef<string | null>(null)
   const stop = () => { clearTimeout(timer.current); pending.current = null; setWaiting(false); setError(null) }
-  const read = (t: string, from: { text?: string; typed?: boolean; file?: string } = {}) => {
+  const read = (t: string, from: { text?: string; typed?: boolean; file?: string; answer?: boolean } = {}) => {
     stop()
     if (!t.trim()) return false
-    try { const r = /^\s*(\{|```)/.test(t) ? importJson(t, catalog) : importText(t, catalog); load(r.env, { result: r, ...from }); return true } catch (e) { setError(from.file ? `${from.file} could not be opened. ${whole(t) ? (e as Error).message : 'It is damaged or incomplete.'}` : (e as Error).message); return false }
+    try { const r = from.answer || /^\s*(\{|```)/.test(t) ? importJson(t, catalog) : importText(t, catalog); load(r.env, { result: r, ...from }); return true } catch (e) { setError(from.file ? `${from.file} could not be opened. ${whole(t) ? (e as Error).message : 'It is damaged or incomplete.'}` : (e as Error).message); return false }
   }
   const flush = () => { if (pending.current !== null) read(pending.current, { typed: true }) }
   // Reading again would replace what was changed by hand, so that waits for a yes.
@@ -62,11 +87,12 @@ export function Build() {
       <div className="seg" style={{ justifySelf: 'start' }}><button aria-pressed={mode === 'paste'} onClick={() => setMode('paste')}>Paste</button><button aria-pressed={mode === 'edit'} onClick={() => { flush(); if (!useStore.getState().env) load(emptyEnvironment(), {}); setMode('edit') }}>Edit by hand</button></div>
       {error && <p role="alert" className="notice critical">{error}</p>}
       {mode === 'paste' ? <>
-        <div><h1>Paste what the client has</h1><p className="lead soft" style={{ marginTop: 8 }}>Meeting notes, an asset list, HMC or storage command output, an RVTools export, or all of them together. It stays in this browser.</p></div>
+        <div><h1>Paste what the client has</h1><p className="lead soft" style={{ marginTop: 8 }}>Meeting notes, an asset list, HMC or storage command output, an RVTools export, or all of them together. It stays in this browser{claude ? ' unless you ask Claude to read it' : ''}.</p></div>
         <label className="visually-hidden" htmlFor="paste">Client inventory</label>
         <textarea id="paste" className="paste" spellCheck={false} value={text} onChange={(e) => type(e.target.value)} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { if (e.dataTransfer.files[0]) { e.preventDefault(); void take(e.dataTransfer.files[0]) } }}
           placeholder={'Production is an S924 with 8 cores running IBM i 7.3, JDE 9.2.\nStorage is a V5030 on two SAN24B switches. Nightly saves go to a TS4300.\nThe DR site in Dayton has an old S814. Nothing replicates to it.'} />
-        {waiting && edited && <div role="status" className="notice medium"><p>You have changed this client by hand since the notes were read. Reading them again replaces those changes. Undo brings them back.</p><button className="btn" onClick={() => read(text)}>Read the notes again</button></div>}
+        {waiting && edited && <div role="status" className="notice medium"><p>This client has changed since the notes were read, by your hand or by Claude. Reading them again here replaces that. Undo brings it back.</p><button className="btn" onClick={() => read(text)}>Read the notes again</button></div>}
+        <AskClaude text={text} onAnswer={(answer) => { const ok = read(answer, { answer: true }); if (ok) useStore.setState({ edited: true }); else setError(null); return ok }} />
         <div className="tags"><button className="btn" onClick={() => file.current?.click()}>Open a file</button><input ref={file} type="file" hidden accept=".txt,.csv,.json,.log,.tsv,.md" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />{(text || env) && <button className="btn plain" onClick={() => { stop(); clear() }}>Clear</button>}{past.length > 0 && <button className="btn plain" onClick={() => { stop(); undo() }}>Undo</button>}</div>
         <section style={{ display: 'grid', gap: 8 }}><h3>Or start from an invented client</h3><div className="samples">{SAMPLES.map((x) => <button key={x.id} className="rowbtn" aria-current={x.text === text} onClick={() => read(x.text, { text: x.text })}><b>{x.title}</b><span className="soft small">{x.blurb}</span></button>)}</div></section>
         <OtherWays text={text} onJson={(t) => read(t)} />

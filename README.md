@@ -6,8 +6,9 @@ with what could be. It is made for IBMers and business partners to use in the ro
 
 ![A Power S1024 slid out of its rack with its lid, fans, memory, adapters and drives lifted apart](docs/images/open-machine.jpg)
 
-Everything runs in the browser. There is no server, no sign-in and no telemetry, so a client's environment never
-leaves the laptop. It shows no prices.
+Everything runs in the browser. There is no server, no sign-in and no telemetry, so a client's environment does not
+leave the laptop. The one exception is a button: where the page is opened on claude.ai, **Let Claude read it** sends the
+pasted notes to Claude on the reader's own account, and only when it is pressed. It shows no prices.
 
 ## Run it
 
