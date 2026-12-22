@@ -9205,7 +9205,7 @@
           "confidence": "verified"
         },
         {
-          "with": "ibm-db2",
+          "with": "ibm-db2-zos",
           "minVersion": "Db2 for z/OS 13",
           "support": "supported",
           "note": "Db2 12 is out of standard support since 31 December 2025.",
