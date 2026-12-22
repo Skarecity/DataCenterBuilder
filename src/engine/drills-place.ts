@@ -43,13 +43,14 @@ export function hosts(w: World, part: Partition, prefer: { deviceId?: string; si
     .sort((a, b) => score(b) - score(a) || (b.device.config.memoryGB ?? 0) - (a.device.config.memoryGB ?? 0))
 }
 
-/** Can this server use that array? True when it has a path, or when its cabling is not recorded at all. */
-export function reaches(w: World, hostId: string, storageId: string): boolean {
+/** Can this server use that array? True when it has a path, or when its cabling is not recorded at all. Between sites only a storage network counts, unless both ends were set up to serve every server. */
+export function reaches(w: World, hostId: string, storageId: string, everywhere = false): boolean {
   if (hostId === storageId) return true
   if (!w.storeUp(storageId)) return false
-  if (w.after.path(hostId, storageId, [...SAN, ...LAN])) return true // a line that only carries replication does not count: nothing is zoned or mapped across it
+  const near = w.dev(hostId)?.siteId === w.dev(storageId)?.siteId
+  if (w.after.path(hostId, storageId, near || everywhere ? [...SAN, ...LAN] : SAN)) return true // a line that only carries replication does not count: nothing is zoned or mapped across it
   const cabled = w.env.links.some((l) => (l.a === hostId || l.b === hostId) && (l.purpose === 'san' || l.kind === 'fc'))
-  return !cabled && w.dev(hostId)?.siteId === w.dev(storageId)?.siteId
+  return !cabled && near
 }
 
 export interface Room { state: 'ok' | 'unknown' | 'none'; device?: Device; gaps: string[] }

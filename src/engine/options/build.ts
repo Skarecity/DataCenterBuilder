@@ -132,7 +132,9 @@ export class Build {
   /** A line between two sites for users and, unless one is given, for copies as well. Two paths, encrypted. */
   joinSites(a: string, b: string) {
     const site = (id: string) => this.device(id)?.siteId
-    if (this.env.links.some((l) => LAN.includes(l.purpose) && [site(l.a), site(l.b)].includes(a) && [site(l.a), site(l.b)].includes(b))) return
+    const network = (id: string) => { const d = this.device(id); return !!d && (['lan-switch', 'router', 'firewall'] as const).some((k) => this.c.is(d, k)) }
+    // A line between two network boxes carries whatever is sent over it, even when the notes mention it only for copies.
+    if (this.env.links.some((l) => [site(l.a), site(l.b)].includes(a) && [site(l.a), site(l.b)].includes(b) && (LAN.includes(l.purpose) || (l.purpose === 'replication' && l.kind !== 'fc' && network(l.a) && network(l.b))))) return
     const x = this.networkEdge(a), y = this.networkEdge(b), cloud = this.site(b)?.kind === 'cloud'
     if (x && y) this.addLink({ a: x, b: y, kind: 'wan', purpose: cloud ? 'cloud' : 'wan', count: 2, speedGb: 1, encrypted: true, ...(this.site(b)?.distanceKm ? { distanceKm: this.site(b)!.distanceKm } : {}), why: { speedGb: 'A starting point. The real figure comes from how much data changes in the busiest hour.', count: 'Two lines from different carriers, so that one cut does not stop the copying.' } })
   }

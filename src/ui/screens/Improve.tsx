@@ -5,26 +5,19 @@ import type { DrillResult } from '@/engine/drills'
 import type { DeviceState } from '@/scene/Machines'
 import { LENSES } from '@/scene/palette'
 import { Stage } from '@/scene/Stage'
-import { Cite, Section, span } from '../bits'
+import { Cite, Section } from '../bits'
 import { Ref } from '../ProductPage'
 import { findingsOf, optionsOf, racked, sceneOf, useComparison, useProposal, useView } from '../derive'
 import { useStore } from '../store'
+import { worst } from '../worst'
 
 export const SEVERITY: Record<Finding['severity'], string> = { critical: 'Critical', high: 'High', medium: 'Medium', low: 'Low', strength: 'Strength' }
 const EFFORT = { days: 'Days of work', weeks: 'Weeks of work', months: 'Months of work' }
 const evidenceKind = (k: string) => (k === 'protection' ? null : k as 'device')
 
-/** The worst answer across applications: what an executive hears. */
-export function worst(r: DrillResult) {
-  const hit = r.workloads.filter((w) => w.status !== 'unaffected' && w.status !== 'degraded')
-  if (!hit.length) return { stopped: 0, rto: null, rpo: null, lost: false }
-  const max = (f: (w: (typeof hit)[number]) => { min: number; max: number } | null | undefined) => hit.map(f).filter((x) => !!x).sort((a, b) => b!.max - a!.max)[0] ?? null
-  return { stopped: hit.length, rto: max((w) => w.recovery?.rtoMin), rpo: max((w) => w.recovery?.rpoMin), lost: hit.some((w) => w.status === 'down' && !w.recovery) }
-}
-const say = (r: DrillResult, of: 'rto' | 'rpo') => { const w = worst(r); return !w.stopped ? 'No stop' : w.lost && of === 'rto' ? 'No way back' : w[of] ? span(w[of]) : 'Not known' }
-
 export function DrillTable() {
-  const c = useComparison(), any = useProposal().used.length > 0
+  const c = useComparison(), any = useProposal().used.length > 0, env = useStore((s) => s.env)!, names = Object.fromEntries(env.workloads.map((w) => [w.id, w.name]))
+  const say = (r: DrillResult, of: 'rto' | 'rpo') => worst(r, of, names)
   return <div className="scroll"><table className="table compare"><thead><tr><th>If this happens</th><th>Back in</th>{any && <th>With changes</th>}<th>Work lost</th>{any && <th>With changes</th>}</tr></thead><tbody>{c.drills.map((d) => <tr key={d.label}><td>{d.label}</td><td className="num">{say(d.before, 'rto')}</td>{any && <td className="num now">{say(d.after, 'rto')}</td>}<td className="num">{say(d.before, 'rpo')}</td>{any && <td className="num now">{say(d.after, 'rpo')}</td>}</tr>)}</tbody></table></div>
 }
 

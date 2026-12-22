@@ -84,7 +84,7 @@ function mirrored(c: Case, p: Protection): Answer {
   if (p.kind === 'active-active') assumptions.push('Assumes that a quorum witness, away from both arrays, is in place to decide which side carries on. None is recorded.')
   const everCabled = !!host && !!w.base.graph.path(host.id, copy.id, ['san', 'isl', 'lan', 'wan'])
   if (c.hostUp && !c.storesUp && host) {
-    if (p.kind === 'active-active' && (reaches(w, host.id, copy.id) || !everCabled)) {
+    if (p.kind === 'active-active' && (reaches(w, host.id, copy.id, true) || !everCabled)) {
       if (!everCabled) assumptions.push(`Assumes that ${host.name} is cabled to ${copy.name} as well. No such path is recorded, and without one it would stop.`)
       return plan(c, p, { via: w.label(p), quick: true, target: host, steps: [STEPS.pause(copy.name)], rpo: ZERO, assumptions })
     }

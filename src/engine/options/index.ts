@@ -98,6 +98,14 @@ function unmoved(before: Ctx, after: Ctx, closes: string[]): string[] {
   return via.length && sum(after.drill(fault).workloads) >= sum(had) ? [`${list(via)} would already survive an attack. This adds a second way back on that day, not a faster one or a newer copy.`] : []
 }
 
+/** A new line between two buildings costs every month and takes long to arrive, so a proposal that needs one says so. */
+function newLine(p: Proposal, env: Environment, next: Environment): string[] {
+  const site = new Map(next.devices.map((d) => [d.id, d.siteId])), old = new Set(env.links.map((l) => l.id)), name = (id?: string) => next.sites.find((s) => s.id === id)?.name ?? 'the other site'
+  const added = next.links.find((l) => !old.has(l.id) && l.kind !== 'internet' && site.get(l.a) !== site.get(l.b))
+  if (!added || /line (?:between|to|for)/i.test([p.title, ...p.tradeoffs].join(' '))) return []
+  return [`It needs a network line between ${name(site.get(added.a))} and ${name(site.get(added.b))}. None is on record. If there really is none, it has to be ordered, which adds a monthly cost and can take months.`]
+}
+
 /**
  * What settles the most comes first: the most points at the highest level, then at the next one down, then what can be done
  * soonest. Something that only buys time comes after everything that would remove the same cause.
@@ -136,7 +144,7 @@ function work(env: Environment, catalog: Catalog, today: string): Option[] {
     const after = contextFor(next, catalog, today), left = raise(after), closes = open.filter((f) => !survivor(f, left, known)).map((f) => f.id)
     if (!closes.length) return []
     const gained = capabilities(next, catalog)
-    return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
+    return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs, ...newLine(p, env, next)], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
   })
   const offered = new Set(made.map((x) => x.p.id)), guesses = new Set(open.filter((f) => f.guess).map((f) => f.id))
   const unchecked = (closes: string[]) => (closes.every((id) => guesses.has(id)) ? [{ text: 'The cabling has been checked on site. We assumed it, and this is only needed if we assumed right.', met: 'unknown' as const }] : [])

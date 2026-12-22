@@ -72,7 +72,7 @@ function replicateAsync(p: Plan): Proposal[] {
     pitch: `${names(mirrored)} ${verb(mirrored.map((d) => d.id), 'sends', 'send')} every change on to a matching array at ${there.name} a few minutes behind, and servers there are ready to start ${what(c, parts)}.${swap.length ? ` ${names(swap)} ${are(swap)} replaced as part of it, because both ends need equipment that can work together.` : ''}`,
     gains: ['The copy is made below the operating system, so it is complete: programs, settings and data together, whatever runs on the servers.', `Nothing is installed on ${names(parts)}, and the application does not wait for the copy.`],
     tradeoffs: [
-      `It means buying ${list([`a second ${targetModel}`, ...fresh.map((s) => s.text)])}, then paying for support, power and a line for all of it.`,
+      `It means buying ${list([`a second ${targetModel}`, ...fresh.map((s) => s.text.replace(/, once its size is known$/, ' of a size still to be worked out'))])}, then paying for support, power and a line for all of it.`,
       'It copies mistakes and encryption as faithfully as good data. Locked copies are still needed beside it.',
       'The copy cannot be used for reports or anything else while it is being kept up to date.',
       ...(big.some((x) => x.osId === 'ibm-i') ? ['IBM i software for the recovery server needs its own licences or a backup designation. Settle that before ordering.'] : []),
@@ -129,7 +129,7 @@ function replicateSoftware(p: Plan): Proposal[] {
     pitch: `${ibmi.length ? 'Software' : list(dbs.map((d) => METHOD[d] ?? c.catalog.nameOf(d)))} reads each change to ${names(data)} as it is made and repeats it on a running copy at ${there.name}. The storage at the two sites can be of any make.`,
     gains: ['The copy is a running system, so it can take reports and saves off the main one.', ibmi.length ? `The operating system on the copy can be upgraded and tested first, and then users move across. That shortens the stop for an upgrade to minutes.` : 'Block damage on one side is noticed instead of copied.', 'Only changed records cross the line, so it needs far less of it than copying whole disks.'],
     tradeoffs: [
-      `It means ${list([...fresh.map((s) => s.text), 'a second set of software licences'])}.`, ...old as string[],
+      `It means ${list([...fresh.map((s) => s.text.replace(/, once its size is known$/, '')), 'a second set of software licences'])}.${fresh.some((s) => /once its size is known$/.test(s.text)) ? ' The size of the server is still to be worked out.' : ''}`, ...old as string[],
       ibmi.length ? 'What is not journaled is not copied. Someone has to check every week that nothing was left out, and fix what fell behind.' : 'Only the database is copied. Programs, files and settings beside it need a copy of their own.',
       'A deleted table is deleted on the copy a moment later. Locked copies are still needed beside it.',
       ...(plain.length ? [`${names(plain)} ${verb(plain.map((x) => x.id), 'has', 'have')} no database to do this, so AIX itself copies ${plain.length > 1 ? 'their' : 'its'} files. That is a second method to watch.`] : []),

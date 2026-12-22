@@ -1,0 +1,33 @@
+import { beforeAll, describe, expect, it } from 'vitest'
+import type { Catalog } from '@/catalog/load'
+import { loadCatalog } from '@/catalog/node'
+import { options } from '@/engine/advice'
+import { drill } from '@/engine/drills'
+import { importText } from '@/import'
+import type { Environment } from '@/model/environment'
+import { SAMPLES } from '@/samples'
+
+let c: Catalog
+beforeAll(() => { c = loadCatalog() })
+const sample = (id: string) => importText(SAMPLES.find((s) => s.id === id)!.text, c).env
+const today = '2026-12-22'
+const across = (e: Environment) => { const at = (id: string) => e.devices.find((d) => d.id === id)?.siteId; return e.links.filter((l) => at(l.a) !== at(l.b)) }
+
+describe('what lies between two buildings', () => {
+  it('adding a server at the second site does not let the first site use storage there', () => {
+    const e = sample('freight'), after = options(e, c, today).find((o) => o.id === 'logical-replication')!.apply(e), id = e.devices.find((d) => /FlashArray/.test(d.name))!.id
+    const far = after.devices.filter((d) => d.siteId !== after.devices.find((x) => x.id === id)!.siteId).map((d) => d.id)
+    for (const w of drill(after, c, [{ kind: 'device', id }]).workloads.filter((w) => w.recovery)) expect(far).toContain(w.recovery!.targetDeviceId)
+  })
+  it('a line that is there already carries the new copy too', () => {
+    const e = sample('freight'), o = options(e, c, today).find((x) => x.id === 'logical-replication')!
+    expect(across(o.apply(e))).toHaveLength(across(e).length)
+    expect(o.closes.some((x) => x.startsWith('single-carrier'))).toBe(false)
+  })
+  it('a proposal that needs a new line says so', () => {
+    for (const s of SAMPLES) { const e = sample(s.id); for (const o of options(e, c, today)) {
+      const had = new Set(e.links.map((l) => l.id)), added = across(o.apply(e)).filter((l) => !had.has(l.id) && l.kind !== 'internet')
+      if (added.length) expect([o.title, ...o.tradeoffs, ...o.prerequisites.map((p) => p.text)].join(' '), `${s.id}: ${o.title}`).toMatch(/\bline\b/)
+    } }
+  })
+})
