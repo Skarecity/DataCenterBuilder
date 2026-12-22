@@ -68,17 +68,26 @@ function Opened({ model, amount, part, onPart }: OpenProps) {
     return () => undo.forEach((f) => f())
   }, [parts, part, hover, invalidate])
   const find = (e: ThreeEvent<PointerEvent | MouseEvent>) => parts.find((p) => p.id === e.object.userData.partId)
-  const shown = hover ?? parts.find((p) => p.id === part)
+  const shown = hover ?? parts.find((p) => p.id === part), guides = useMemo(() => guideParts(parts), [parts])
   if (shown) shown.node.getWorldPosition(world)
   return <>
     <primitive object={root}
       onPointerMove={(e: ThreeEvent<PointerEvent>) => { e.stopPropagation(); const p = find(e) ?? null; if (p !== hover) setHover(p) }}
       onPointerOut={() => setHover(null)}
       onClick={(e: ThreeEvent<MouseEvent>) => { if (e.delta > 4) return; e.stopPropagation(); const p = find(e); onPart(p ? p.id : null, p?.component, p?.label) }} />
+    {amount > 0 && guides.map((g) => g.part !== shown && <PartTag key={`kind-${g.part.id}`} part={g.part} text={g.name} quiet />)}
     {shown && <PartTag key={shown.id} part={shown} />}
   </>
 }
-function PartTag({ part }: { part: OpenPart }) {
+/** What to call each kind of part when the whole machine is laid out. */
+const KIND_NAMES: Record<string, string> = {
+  processor: 'Processors', memory: 'Memory', drive: 'Drives', fan: 'Fans', psu: 'Power supplies', adapter: 'Adapters', controller: 'Controller', battery: 'Batteries',
+  asic: 'Switching chip', optics: 'Ports', management: 'Management', robotics: 'Robot', 'tape-drive': 'Tape drives', 'tape-media': 'Cartridges', accelerator: 'Accelerators', cooling: 'Cooling', expansion: 'Expansion',
+}
+/** One part of each kind carries its name: the middle one, so the name sits over the group. */
+const guideParts = (parts: OpenPart[]) => Object.entries(KIND_NAMES).flatMap(([kind, name]) => { const of = parts.filter((p) => p.component === kind); return of.length ? [{ part: of[Math.floor((of.length - 1) / 2)]!, name: of.length === 1 && name.endsWith('s') && kind !== 'processor' ? of[0]!.label : name }] : [] })
+
+function PartTag({ part, text, quiet }: { part: OpenPart; text?: string; quiet?: boolean }) {
   const ref = useRef<Group>(null)
   const { size, center } = useMemo(() => {
     const m = part.node as Mesh; const c = new Vector3(), s = new Vector3()
@@ -86,7 +95,7 @@ function PartTag({ part }: { part: OpenPart }) {
     return { size: s, center: c }
   }, [part])
   useFrame(() => ref.current?.position.set(part.node.position.x + center.x, part.node.position.y + center.y + size.y / 2 + 0.02, part.node.position.z + center.z))
-  return <><group ref={ref} /><Label anchor={ref} priority={9} className="part-tag" text={part.label} /></>
+  return <><group ref={ref} /><Label anchor={ref} nudge={quiet} priority={quiet ? 4 : 9} className={quiet ? 'part-tag quiet' : 'part-tag'} text={text ?? part.label} /></>
 }
 
 export interface MachineProps {

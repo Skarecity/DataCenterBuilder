@@ -179,9 +179,9 @@ function planRoom({ site, racks, devices, hasOutsideLinks }: SiteInput, { catalo
   for (const x of [-T / 2, width + T / 2]) plain('wall', [T, height, depth], [x, 0, depth / 2])
   plain('door', [1, 2.1, T + 0.04], [westX, 0, depth + T / 2])
   if (hasOutsideLinks) {
-    // stands on the floor: the wall behind it is cut away in every view, so a wall-mounted box would hang in the air
-    plain('carrier-panel', [0.6, 1, 0.3], [eastX, 0, depth - 0.15], 'Carrier links')
-    routes.panel = [eastX, 0.7, depth - 0.15]
+    // a low box on the floor: the wall is cut away in every view, so a wall-mounted one would hang in the air, and a tall one would hide racks
+    plain('carrier-panel', [0.6, 0.26, 0.3], [eastX, 0, depth - 0.15], 'Carrier links')
+    routes.panel = [eastX, 0.13, depth - 0.15]
   }
 
   // generators and chillers stand outside, behind the back wall
@@ -231,8 +231,8 @@ function planCloud({ site, devices, hasOutsideLinks }: SiteInput, { manifest, mo
   const furniture: SceneFurniture[] = [{ id: `${site.id}:cloud-pad`, siteId: site.id, kind: 'cloud-pad', position: [width / 2, -PAD, depth / 2], rotationY: 0, size: [width, PAD, depth], label: site.region ? `${site.name}, ${site.region}` : site.name }]
   const routes: Routes = { y: 0.03, rows, rowOf, westX: 0.3, eastX: width - 0.3 }
   if (hasOutsideLinks) {
-    furniture.push({ id: `${site.id}:carrier-panel`, siteId: site.id, kind: 'carrier-panel', position: [routes.eastX, 0, depth - 0.06], rotationY: 0, size: [0.5, 0.7, 0.12], label: 'Cloud connection' })
-    routes.panel = [routes.eastX, 0.35, depth - 0.06]
+    furniture.push({ id: `${site.id}:carrier-panel`, siteId: site.id, kind: 'carrier-panel', position: [routes.eastX, 0, depth - 0.06], rotationY: 0, size: [0.5, 0.26, 0.12], label: 'Cloud connection' })
+    routes.panel = [routes.eastX, 0.13, depth - 0.06]
   }
   const top = Math.max(0.6, ...sizes.map((s) => s[1]))
   return { site: describe(site, [width / 2, 0, depth / 2], [width, top, depth]), racks: [], devices: placed, furniture, routes, west: 0, east: width }

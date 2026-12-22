@@ -17,7 +17,7 @@ function Findings({ env, ids }: { env: Environment; ids: string[] }) {
   const { go, set } = useStore.getState()
   const list = findingsOf(env).filter((f) => f.evidence.some((e) => ids.includes(e.id)))
   if (!list.length) return null
-  return <Section title="What stands out"><div style={{ display: 'grid', gap: 7 }}>{list.map((f) => <button key={f.id} className="rowbtn" onClick={() => { set({ finding: f.id }); go('improve') }}><span><span className={`tag ${f.severity}`}>{f.severity === 'strength' ? 'Strength' : f.severity}</span></span><b>{f.title}</b></button>)}</div></Section>
+  return <Section title="What stands out"><div style={{ display: 'grid', gap: 7 }}>{list.map((f) => <button key={f.id} className="rowbtn" onClick={() => { set({ finding: f.id }); go('improve') }}><span><span className={`tag ${f.severity}`}>{f.severity[0]!.toUpperCase() + f.severity.slice(1)}</span></span><b>{f.title}</b></button>)}</div></Section>
 }
 
 function DeviceView({ env, d }: { env: Environment; d: Device }) {

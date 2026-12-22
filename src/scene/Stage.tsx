@@ -160,7 +160,7 @@ export function Stage(p: StageProps) {
       <Sun scene={scene} />
       <Rig scene={scene} focus={focus} side={p.side} opened={opened} />
       <Rooms scene={scene} dark={darkSites} walls={p.side === 'front'} showLabels={!close && focus.kind !== 'devices'} onPickSite={p.onSite} />
-      {scene.racks.map((r) => <RackFrame key={r.rackId} r={r} dark={darkSites.has(r.siteId)} selected={selected === r.rackId} glass={focus.kind === 'devices'} showName={!opened && focus.kind !== 'device'} onPick={p.onRack} />)}
+      {scene.racks.map((r) => <RackFrame key={r.rackId} r={r} dark={darkSites.has(r.siteId)} selected={selected === r.rackId} glass={focus.kind === 'devices' || !!opened} showName={!opened && focus.kind !== 'device'} onPick={p.onRack} />)}
       {scene.devices.map((d) => {
         const hidden = opened && opened !== d.deviceId && !!d.rackId && d.rackId === nearRack && racks.has(d.rackId)
         const state = states?.get(d.deviceId) ?? (darkSites.has(d.siteId) ? 'faded' : 'normal')
