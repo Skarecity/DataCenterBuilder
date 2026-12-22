@@ -264,5 +264,5 @@ describe('any storage attachment', () => {
         if (via === 'internal' && /^(read|write)/.test(k)) expect(new Set(f.hops.map((h) => h.deviceId)), about).toEqual(new Set(['pa']))
       }
     }
-  })
+  }, 30_000) // 4,620 combinations
 })
