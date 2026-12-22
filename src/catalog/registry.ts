@@ -257,7 +257,7 @@ export const SCOPES: Scope[] = [
   {
     id: 'databases-mainframe-software',
     title: 'Databases and mainframe software',
-    products: ['microsoft-sql-server', 'postgresql', 'mysql', 'mongodb', 'ibm-db2-zos', 'ibm-cics', 'ibm-ims', 'ibm-gdps'],
+    products: ['microsoft-sql-server', 'postgresql', 'mysql', 'mariadb', 'mongodb', 'ibm-db2-zos', 'ibm-cics', 'ibm-ims', 'ibm-gdps'],
     concepts: [],
     focus: 'What clients name when they list what they run. Current and older versions with end of support dates, which operating systems and processors each runs on (Power, Z, x86), how each stays available (Always On, streaming replication, data sharing, GDPS variants with their distances and recovery figures), how each is backed up, and what decides its recovery time.',
   },

@@ -1072,6 +1072,13 @@
       "url": "https://www.ibm.com/docs/en/ims/15.6.0?topic=156-ims-backup-recovery-management-tools",
       "kind": "docs",
       "accessed": "2026-12-22"
+    },
+    {
+      "id": "eol-maria",
+      "title": "MariaDB release dates and support rules (endoflife.date, community project)",
+      "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/mariadb.md",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
     }
   ],
   "products": [
@@ -3500,6 +3507,246 @@
         "Is the backup a dump or a physical copy, and how long did the last full restore take?",
         "Are the binary logs copied off the server? How often?",
         "Is it Community or Enterprise Edition, and who answers when it breaks?"
+      ]
+    },
+    {
+      "id": "mariadb",
+      "vendor": "MariaDB",
+      "family": "MariaDB",
+      "name": "MariaDB",
+      "category": "database",
+      "aliases": [
+        "Maria DB",
+        "MariaDB Server",
+        "MariaDB Community Server",
+        "MariaDB Enterprise Server",
+        "MariaDB Galera Cluster",
+        "Galera Cluster"
+      ],
+      "machineTypes": [],
+      "status": "current",
+      "lifecycle": {
+        "ga": "2026-05-28",
+        "endOfSupport": "2029-06-12",
+        "note": "These are the dates of 12.3, the current long-term release, for the free edition. The paid edition adds years.",
+        "src": [
+          "eol-maria"
+        ],
+        "confidence": "reported"
+      },
+      "oneLiner": "A free database that began as a copy of MySQL and has gone its own way since. Many Linux systems install it when someone asks for MySQL.",
+      "explain": "MariaDB takes the same SQL as MySQL and stores data in the same kind of engine, InnoDB. Changes go to a redo log before a commit is confirmed, so a server that crashes repairs itself when it starts. A binary log feeds replicas, which can lag behind the main server. With Galera Cluster, three or more servers check every transaction against each other before it is confirmed, so any of them can take over. Recent versions differ enough from MySQL that a backup or replica of one cannot be assumed to work with the other.",
+      "specs": [
+        {
+          "group": "Release model",
+          "label": "Long-term (LTS) release",
+          "value": "3 years of free fixes, or 5 for releases up to 11.4",
+          "note": "One appears each year. From 12.3 on it is the .3 release of each major version.",
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "group": "Release model",
+          "label": "Rolling release",
+          "value": "Supported only until the next one appears, about every three months",
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "group": "Release model",
+          "label": "Paid support",
+          "value": "MariaDB Enterprise extends the long-term releases",
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "group": "Availability",
+          "label": "Default replication",
+          "value": "Asynchronous. A failover may miss transactions that were already confirmed",
+          "src": [],
+          "confidence": "estimated",
+          "note": "From general knowledge: it works the way MySQL does here."
+        },
+        {
+          "group": "Availability",
+          "label": "Galera Cluster",
+          "value": "Three or more servers that each hold all the data and agree on every commit",
+          "src": [],
+          "confidence": "estimated",
+          "note": "From general knowledge, not read on the maker’s pages."
+        }
+      ],
+      "components": [],
+      "strengths": [
+        {
+          "text": "Included with most Linux systems, at no license cost",
+          "src": [],
+          "confidence": "estimated"
+        },
+        {
+          "text": "Galera Cluster keeps several live copies without shared storage",
+          "src": [],
+          "confidence": "estimated"
+        }
+      ],
+      "limits": [
+        {
+          "text": "Not the same product as MySQL any more. Software certified for MySQL may not be supported on it",
+          "src": [],
+          "confidence": "estimated"
+        },
+        {
+          "text": "Galera waits for every server on each commit, so distance between them slows every write",
+          "src": [],
+          "confidence": "estimated"
+        }
+      ],
+      "addOns": [],
+      "versions": [
+        {
+          "version": "12.3",
+          "ga": "2026-05-28",
+          "endOfSupport": "2029-06-12",
+          "status": "supported",
+          "highlights": [],
+          "losses": [],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "11.8",
+          "ga": "2025-06-04",
+          "endOfSupport": "2028-06-04",
+          "status": "supported",
+          "highlights": [],
+          "losses": [],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "11.4",
+          "ga": "2024-05-29",
+          "endOfSupport": "2029-05-29",
+          "status": "supported",
+          "highlights": [],
+          "losses": [],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "10.11",
+          "ga": "2023-02-16",
+          "endOfSupport": "2028-02-16",
+          "status": "supported",
+          "highlights": [],
+          "losses": [],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "10.6",
+          "ga": "2021-07-06",
+          "endOfSupport": "2026-07-06",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "No fixes for newly found security holes in the free edition"
+          ],
+          "requires": [],
+          "note": "The paid edition is supported until August 2029.",
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "10.5",
+          "ga": "2020-06-24",
+          "endOfSupport": "2025-06-24",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "No fixes for newly found security holes in the free edition"
+          ],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "10.4",
+          "ga": "2019-06-18",
+          "endOfSupport": "2024-06-18",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "No fixes for newly found security holes in the free edition"
+          ],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "10.3",
+          "ga": "2018-05-25",
+          "endOfSupport": "2023-05-25",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "No fixes for newly found security holes in the free edition"
+          ],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "version": "5.5",
+          "ga": "2012-04-11",
+          "endOfSupport": "2020-04-11",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "No fixes for newly found security holes in the free edition"
+          ],
+          "requires": [],
+          "src": [
+            "eol-maria"
+          ],
+          "confidence": "reported"
+        }
+      ],
+      "compat": [],
+      "capabilities": [
+        "async-replication",
+        "sync-replication",
+        "logical-replication"
+      ],
+      "ask": [
+        "Is it the free edition that came with Linux, or MariaDB Enterprise?",
+        "Is there a replica or a Galera Cluster, and has anyone tried to fail over to it?"
       ]
     },
     {
@@ -7077,10 +7324,10 @@
     "PostgreSQL and MongoDB: end of support dates come from a community list, because the vendor sites could not be opened. Only the end of PostgreSQL 14 was read in the project’s own notes. For MongoDB the community page contradicts itself: its table gives 8.0 and 9.0 about five years, its text says 30 months.",
     "MongoDB: the vendor’s release notes and the community list give different release days for 7.0, 8.0 and 9.0. The vendor’s dates are used.",
     "MongoDB on IBM Z: whether the free Community edition has packages for it. The packaging script allows it, but no manual page read here offers it. For Power the script has no Community choice.",
-    "MariaDB is a separate product with its own releases and has no entry yet. Many clients who write MySQL run it, because Red Hat and SUSE ship it. An entry of its own would keep its support dates apart.",
     "CICS and IMS: the lowest z/OS level for each release. The IMS 15.6 manual only points to the Program Directory. IBM keeps both in the Software Product Compatibility Reports, which could not be read.",
     "GDPS: release and support dates for each level, whether 4.9 has been announced, and the disk systems of other makers that IBM has qualified.",
     "SQL Server 2017 leaves support on 12 October 2027. Microsoft had not listed Extended Security Updates for it on the pages read.",
-    "Db2 for z/OS 13, CICS 6.x and IMS 15.6: IBM has published no end of support dates."
+    "Db2 for z/OS 13, CICS 6.x and IMS 15.6: IBM has published no end of support dates.",
+    "MariaDB: the dates come from a community list. How it differs from MySQL and how Galera Cluster works are from general knowledge, so check the maker’s pages before relying on them."
   ]
 }

@@ -428,6 +428,13 @@
    "url": "https://www.ibm.com/think/x-force/2025-cost-of-a-data-breach-navigating-ai",
    "kind": "vendor-page",
    "accessed": "2026-12-22"
+  },
+  {
+   "id": "eol-veeam",
+   "title": "Veeam Backup & Replication release dates (endoflife.date, community project)",
+   "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/veeam-backup-and-replication.md",
+   "kind": "third-party",
+   "accessed": "2026-12-22"
   }
  ],
  "products": [
@@ -5047,7 +5054,7 @@
     "widthMm": 146,
     "heightMm": 83,
     "depthMm": 210,
-    "weightKg": 3.0,
+    "weightKg": 3,
     "typicalW": 18.5,
     "maxW": 42,
     "note": "Watts are from a table in the TS4500 Redbook, whose text says 18 and 37 W; a Diamondback lists 18 and 37 W. The case size is the usual 5.25-inch full-height form with depth and weight estimated from the LTO-10 drive. Half-height drives are about 41 mm high.",
@@ -9241,6 +9248,81 @@
       "isv-tape"
      ],
      "confidence": "verified"
+    }
+   ],
+   "versions": [
+    {
+     "version": "13",
+     "ga": "2025-09-03",
+     "endOfSupport": "2028-11-30",
+     "status": "supported",
+     "highlights": [],
+     "losses": [],
+     "requires": [],
+     "src": [
+      "eol-veeam"
+     ],
+     "confidence": "reported"
+    },
+    {
+     "version": "12",
+     "ga": "2023-01-30",
+     "endOfSupport": "2027-02-28",
+     "status": "supported",
+     "highlights": [],
+     "losses": [
+      "Veeam ended regular fixes for it on November 30, 2025. A patch still appeared in December 2026"
+     ],
+     "requires": [],
+     "src": [
+      "eol-veeam"
+     ],
+     "confidence": "reported"
+    },
+    {
+     "version": "11",
+     "ga": "2021-02-11",
+     "endOfSupport": "2024-02-29",
+     "status": "unsupported",
+     "highlights": [],
+     "losses": [
+      "No help from Veeam, and no fixes for newly found security holes"
+     ],
+     "requires": [],
+     "src": [
+      "eol-veeam"
+     ],
+     "confidence": "reported"
+    },
+    {
+     "version": "10",
+     "ga": "2020-02-04",
+     "endOfSupport": "2023-02-28",
+     "status": "unsupported",
+     "highlights": [],
+     "losses": [
+      "No help from Veeam, and no fixes for newly found security holes"
+     ],
+     "requires": [],
+     "src": [
+      "eol-veeam"
+     ],
+     "confidence": "reported"
+    },
+    {
+     "version": "9.5",
+     "ga": "2016-11-16",
+     "endOfSupport": "2022-01-01",
+     "status": "unsupported",
+     "highlights": [],
+     "losses": [
+      "No help from Veeam, and no fixes for newly found security holes"
+     ],
+     "requires": [],
+     "src": [
+      "eol-veeam"
+     ],
+     "confidence": "reported"
     }
    ],
    "compat": [

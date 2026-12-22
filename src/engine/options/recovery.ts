@@ -98,7 +98,7 @@ function replicateAsync(p: Plan): Proposal[] {
   }]
 }
 
-const DATABASES = ['oracle-database', 'sap-hana', 'ibm-db2', 'sap-s4hana', 'sap-ecc', 'microsoft-sql-server', 'postgresql', 'mysql', 'mongodb', 'epic-ehr']
+const DATABASES = ['oracle-database', 'sap-hana', 'ibm-db2', 'sap-s4hana', 'sap-ecc', 'microsoft-sql-server', 'postgresql', 'mysql', 'mariadb', 'mongodb', 'epic-ehr']
 /** The database on a partition, when we were told of one. */
 export function databaseOn(c: Ctx, p: Partition): string | undefined {
   const own = c.env.software.find((s) => s.on.kind === 'partition' && s.on.id === p.id && DATABASES.includes(s.productId ?? ''))?.productId
@@ -106,7 +106,7 @@ export function databaseOn(c: Ctx, p: Partition): string | undefined {
   const w = c.env.workloads.find((x) => DATABASES.includes(x.productId ?? '') && x.members.some((m) => m.partitionId === p.id && (m.tier === 'db' || m.tier === 'all')))
   return w && (/^sap-/.test(w.productId!) ? 'sap-hana' : w.productId)
 }
-const METHOD: Record<string, string> = { 'oracle-database': 'Oracle Data Guard', 'sap-hana': 'HANA system replication', 'ibm-db2': 'Db2 HADR', 'microsoft-sql-server': 'Always On availability groups', postgresql: 'PostgreSQL streaming replication', mysql: 'MySQL replication', mongodb: 'A MongoDB replica set' }
+const METHOD: Record<string, string> = { 'oracle-database': 'Oracle Data Guard', 'sap-hana': 'HANA system replication', 'ibm-db2': 'Db2 HADR', 'microsoft-sql-server': 'Always On availability groups', postgresql: 'PostgreSQL streaming replication', mysql: 'MySQL replication', mariadb: 'MariaDB replication', mongodb: 'A MongoDB replica set' }
 const REPLICATORS = ['precisely-assure-mimix', 'maxava-ha', 'rocket-icluster']
 const replicator = (c: Ctx) => REPLICATORS.find((x) => c.installed(x).length) ?? REPLICATORS[0]!
 
