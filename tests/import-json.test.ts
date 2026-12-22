@@ -94,6 +94,11 @@ describe('an assistant\'s answer is finished the way notes are', () => {
     expect(JSON.stringify(half)).toMatch(/TEST-LPAR is not in the answer/)
     expect(with_({ partitionIds: [], deviceIds: [] }).env.protections[0]!.scope).toEqual({ partitionIds: [], deviceIds: [] })
   })
+  it('knows the database by the maker alone, and the clouds by name', () => {
+    const e = answer({ ...base, sites: [...base.sites, { id: 'c', name: 'Azure East US', role: 'dr', kind: 'cloud' }, { id: 'v', name: 'PowerVS Dallas', role: 'cloud', kind: 'cloud', providerId: 'powervs' }], software: ['Oracle', 'Oracle RAC', 'Oracle 19c EE', 'Oracle Linux', 'Oracle EBS'].map((label, i) => ({ id: `s${i}`, label, on: { kind: 'environment' } })) }).env
+    expect(e.software.map((x) => x.productId)).toEqual(['oracle-database', 'oracle-database', 'oracle-database', 'oracle-linux', 'oracle-ebs'])
+    expect(e.sites.slice(-2).map((x) => x.providerId)).toEqual(['azure', 'ibm-power-virtual-server'])
+  })
   it('takes an application as the systems that run it', () => {
     const e = answer({ ...base, workloads: [{ id: 'jde', name: 'JDE', members: [{ partitionId: 'erp', tier: 'all' }] }], protections: [{ id: 'm', name: 'MIMIX', kind: 'logical-replication', scope: { partitionIds: ['JDE'] } }] }).env
     expect(e.protections[0]!.scope.partitionIds).toEqual(['erp'])

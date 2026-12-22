@@ -214,8 +214,15 @@ function model(m: Matcher, label: string, want: (p: Product) => boolean) {
 }
 
 /** Matches the client's words to the library, which the assistant could not see. */
+/** "Oracle", "Oracle 19c" or "Oracle RAC" in a list of software is the database. Oracle's other products are called by their own names. */
+const ORACLE = /^oracle(?:\s+(?:db|rac|real application clusters?|ee|se2?|enterprise|standard|edition|\d{1,2}(?:\.\d+)*(?:c|g|ai|i)?(?:r2)?))*(?:\s*\([^)]*\))?$/i
+
 function recognise(env: Loose, catalog: Catalog) {
   const m = matcherFor(catalog)
+  for (const s of env.sites!) {
+    if (s.providerId && !catalog.product(String(s.providerId))) delete s.providerId
+    if (s.kind === 'cloud' && !s.providerId) { const h = m.best([s.name, s.region].filter(Boolean).join(' '), (y) => y.category === 'cloud-provider' || y.id === 'ibm-power-virtual-server'); if (h?.product) s.providerId = h.product.id }
+  }
   for (const x of env.devices!) {
     if (x.productId && !catalog.product(String(x.productId))) { x.label ??= x.productId; delete x.productId }
     if (x.productId) continue
@@ -229,7 +236,7 @@ function recognise(env: Loose, catalog: Catalog) {
   }
   for (const k of ['workloads', 'protections', 'software']) for (const x of env[k]!) {
     if (x.productId && !catalog.product(String(x.productId))) { if (k === 'software') x.label ??= x.productId; delete x.productId }
-    const h = !x.productId ? m.best(String(x.label ?? x.name ?? '')) : undefined
+    const said = String(x.label ?? x.name ?? ''), h = x.productId ? undefined : m.best(k === 'software' && ORACLE.test(said) ? 'Oracle Database' : said)
     if (h?.product) { x.productId = h.product.id; if (k === 'software') delete x.label }
     const on = x.on as Item | undefined, runs = env.partitions!.filter((p) => on?.kind === 'partition' ? p.id === on.id : on?.kind === 'device' ? p.deviceId === on.id : true)
     if (x.productId === 'ibm-db2' && runs.length && runs.every((p) => p.osId === 'ibm-zos')) x.productId = 'ibm-db2-zos' // on a mainframe "DB2" is another product
