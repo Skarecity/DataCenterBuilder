@@ -237,6 +237,7 @@ RTO/RPO: 4h / 15m for planning, everything else 24h/24h`) })
 })
 
 describe('a maker is not a model', () => {
+  it('but a maker of software often is the software', () => { expect(sample('hospital').env.workloads.map((w) => w.name)).toEqual(['Clinical records', 'Lab and pharmacy']) })
   it.each([
     ['Core network is a pair of Arista 7050X3, Palo Alto PA-5400 firewalls', ['arista-7050x3', 'arista-7050x3', 'palo-alto-pa-5400', 'palo-alto-pa-5400']],
     ['a pair of Palo Alto PA-5410 in Columbus', ['palo-alto-pa-5400', 'palo-alto-pa-5400']],

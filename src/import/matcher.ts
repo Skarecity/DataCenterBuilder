@@ -107,7 +107,7 @@ export class Matcher {
         const last = head[n - 1]!.toLowerCase()
         if (head.every((w) => TOO_GENERAL.has(w.toLowerCase())) || (n > 1 && TOO_GENERAL.has(last)) || (head.join('').length < 4 && !/^[A-Z]{3}$/.test(head.join('')))) continue
         if (/^\d+$/.test(head[0]!)) continue
-        if (head.filter((w) => !maker.has(w.toLowerCase())).length === 0 || (/^[A-Z]+$/i.test(head[n - 1]!) && s.includes(`${head[n - 1]!}-${words[n]}`) && /^\d/.test(words[n]!))) continue // "Palo Alto" is who made it, and "Palo Alto PA" is no more than that. Which one it is comes after
+        if ((IS_BOX.test(p.category) && head.every((w) => maker.has(w.toLowerCase()))) || (/^[A-Z]+$/i.test(head[n - 1]!) && s.includes(`${head[n - 1]!}-${words[n]}`) && /^\d/.test(words[n]!))) continue // "Palo Alto" is who made it, and "Palo Alto PA" is no more than that. Which one it is comes after. "Oracle" does mean the database
         const k = keyOf(head.join(' '))
         this.family.set(k, (this.family.get(k) ?? new Set()).add(p))
       }
