@@ -204,6 +204,7 @@ h4 { font-size: 14.5px; font-weight: 640; line-height: 1.35; }
 .outcome > header { display: flex; justify-content: space-between; align-items: start; gap: 20px; flex-wrap: wrap; } .outcome > header > div:first-child { flex: 1 1 300px; }
 .outcome .empty { height: 70vh; }
 .clientname { border: 0; border-bottom: 1.5px solid transparent; background: none; font-size: 27px; font-weight: 640; font-stretch: 108%; letter-spacing: -0.01em; width: 100%; padding: 0; } .clientname:hover { border-bottom-color: var(--line-strong); }
+.loose .btn:disabled { opacity: 1; color: var(--ink); cursor: default; }
 .elevations { display: flex; flex-wrap: wrap; gap: 24px 36px; } .elevations figure { display: grid; gap: 24px; } .elevations figcaption { font-size: 16px; }
 .rackrow { display: flex; flex-wrap: wrap; gap: 26px 16px; align-items: end; }
 .flat-rack { position: relative; background: #0e1213; border: 6px solid #2a3337; border-radius: 3px; box-shadow: inset 0 0 0 1px #000; box-sizing: content-box; padding: 0; }
@@ -232,4 +233,5 @@ fieldset { border: 1px solid var(--line); border-radius: 5px; margin: 0; padding
 dialog.save { border: 0; border-radius: 7px; padding: 24px; max-width: 420px; display: grid; gap: 14px; } dialog.save::backdrop { background: #10161766; } dialog:not([open]) { display: none; }
 @media (max-width: 1180px) { .work.wide-left { grid-template-columns: 250px minmax(0, 1fr) 372px; } }
 @media (max-width: 860px) { .build { display: block; } .intake, .outcome { padding: 20px 16px; overflow: visible; } .briefing { overflow: visible; padding: 12px; } }
-@media print { body { overflow: visible; background: #fff; } html, body, #root, .app, main, .briefing { height: auto; overflow: visible; display: block; } .topbar, .tools { display: none; } .briefing { padding: 0; } .paper { box-shadow: none; padding: 0; max-width: none; } .issue, .flat-rack, tr { break-inside: avoid; } h2, h3 { break-after: avoid; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+@page { margin: 17mm 16mm; }
+@media print { .paper, .paper > section { display: block; } .paper > * + * { margin-top: 26px; } .paper > section > * + * { margin-top: 11px; } .elevations, .elevations figure { break-inside: avoid; } h3:has(+ .elevations) { break-after: avoid; } body { overflow: visible; background: #fff; } html, body, #root, .app, main, .briefing { height: auto; overflow: visible; display: block; } .topbar, .tools { display: none; } .briefing { padding: 0; } .paper { box-shadow: none; padding: 0; max-width: none; } .issue, .flat-rack, tr { break-inside: avoid; } h2, h3 { break-after: avoid; } * { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

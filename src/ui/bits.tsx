@@ -86,5 +86,5 @@ export const when = (iso?: string) => {
   const [y, m, d] = iso.split('-').map(Number)
   if (!m) return String(y)
   const month = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][m - 1]
-  return d ? `${d} ${month} ${y}` : `${month} ${y}`
+  return d ? `${month} ${d}, ${y}` : `${month} ${y}`
 }
