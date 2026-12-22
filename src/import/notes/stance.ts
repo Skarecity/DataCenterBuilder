@@ -23,12 +23,14 @@ const PASSIVE_GONE = new RegExp(String.raw`^[^,;]{0,40}?\b(?:(?:was|were|has bee
 const ACTIVE_GONE = new RegExp(String.raw`\b(?:${GONE}|ditched|got rid of|moved (?:off|from|away from)|migrated (?:off|from|away from)|came (?:off|from)|switched from|upgraded from|went from|stopped using|no longer (?:use|have|run|own|need|using|running|has|uses|runs)|(?<!\b(?:is|are|was|were|be|being|been|get|gets|getting) )(?<!'(?:s|re) )used to (?:have|run|use|be|own|do|replicate|back up|mirror|\w+)|previously|formerly|historically|originally|(?:years|months) ago|in the past|(?<!\b(?:has|have|had|having) )(?<!'(?:ve|d|s) )\b(?:had|ran|owned) (?:an?|two|some|one|their|the|on)?)\b`, 'gi')
 const UNTIL = /^[^,;]*\buntil (?:last|recently|\d{4}|this|the end|early|late|a few|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i
 
-const PLAN = /\b(?:think(?:ing)? (?:about|of|on)|thought about|look(?:ing|ed|s)? (?:at|into|to|for|hard at)|consider(?:ing|ed|s)?|evaluat(?:e|ed|es|ing)|assess(?:ing)?|plan(?:s|ning|ned)?|want(?:s|ed|ing)?|wish(?:es|ing)?|would (?:like|love|prefer)|like to|hop(?:e|es|ing)|going to|intend(?:s|ing)?|propos(?:e|ed|es|al|ing)|quot(?:e|ed|es|ing)|budget(?:ed|ing)?|interest(?:ed)? in|explor(?:e|es|ing)|recommend(?:ed|ing|s)?|wish ?list|on order|ordered|eventually|someday|one day|in (?:the )?future|roadmap|pitch(?:ed|ing)?|ask(?:ed|ing)? (?:about|for)|keen (?:on|to)|open to|talk(?:ed|ing|s)? (?:about|of)|curious about|short-?list(?:ed)?|trial(?:l?ing)?|poc of|proof of concept|demo(?:s|ed)? of|pilot(?:ing)?|next step|need(?:s|ed)?|require[sd]?|should have|ideal(?:ly)?|discuss(?:ed|ing)?|potential(?:ly)?|migrat(?:e|ing) to|mov(?:e|ing) to|to replace)\b/gi
+const PLAN = /\b(?:think(?:ing)? (?:about|of|on)|thought about|look(?:ing|ed|s)? (?:at|into|to|for|hard at)|consider(?:ing|ed|s)?|evaluat(?:e|ed|es|ing)|assess(?:ing)?|plan(?:s|ning|ned)?|want(?:s|ed|ing)?|wish(?:es|ing)?|would (?:like|love|prefer)|like to|hop(?:e|es|ing)|going to|intend(?:s|ing)?|propos(?:e|ed|es|al|ing)|quot(?:e|ed|es|ing)|(?:pricing|prices?) (?:for|on)|budget(?:ed|ing)?|interest(?:ed)? in|explor(?:e|es|ing)|recommend(?:ed|ing|s)?|wish ?list|on order|ordered|eventually|someday|one day|in (?:the )?future|roadmap|pitch(?:ed|ing)?|ask(?:ed|ing)? (?:about|for)|keen (?:on|to)|open to|talk(?:ed|ing|s)? (?:about|of)|curious about|short-?list(?:ed)?|trial(?:l?ing)?|poc of|proof of concept|demo(?:s|ed)? of|pilot(?:ing)?|next step|need(?:s|ed)?|require[sd]?|should have|ideal(?:ly)?|discuss(?:ed|ing)?|potential(?:ly)?|migrat(?:e|ing) to|mov(?:e|ing) to|to replace)\b/gi
 const MODAL = /\b(?:will|'ll|could|should|would|might|may|can)\b/gi
 const ACQUIRE = /\b(?:add|buy|get|go|move|put|install|deploy|implement|use|replace|need|have|upgrade|migrate|switch|build|introduce|bring|be an?|be on|become|land|arrive|consolidate|adopt)\b/i
-const KEEPS = /\b(?:replac(?:e|es|ing)|retir(?:e|es|ing)|get(?:ting)? (?:off|rid of|out of|away from|more (?:from|out of))|mov(?:e|ing) (?:off|from|away from)|migrat(?:e|ing) (?:off|from|away from)|com(?:e|ing) off|decommission(?:ing)?|upgrad(?:e|ing)(?: from)?|refresh(?:ing)?|consolidat(?:e|ing)|phas(?:e|ing) out|swap(?:ping)?(?: out)?|expand(?:ing)?|extend(?:ing)?|grow(?:ing)?|patch(?:ing)?|protect(?:ing)?|replicat(?:e|ing)|mirror(?:ing)?|back(?:ing)? up|test(?:ing)?|keep(?:ing)?|reuse|re-use|mov(?:e|ing)|migrat(?:e|ing)|for|lose|losing|off|from|about how|fix(?:ing)?|automat(?:e|ing)|manag(?:e|ing)|connect(?:ing)?|attach(?:ing)?)\s+(?:(?:the|their|our|its|all|both|old|aging|ageing|older|existing|current|remaining|whole|entire|on|of)\s+)*$/i
+const KEEPS = /\b(?:replac(?:e|es|ing)|retir(?:e|es|ing)|get(?:ting)? (?:off|rid of|out of|away from|more (?:from|out of))|mov(?:e|ing) (?:off|from|away from)|migrat(?:e|ing) (?:off|from|away from)|com(?:e|ing) off|decommission(?:ing)?|upgrad(?:e|ing)(?: from)?|refresh(?:ing)?|consolidat(?:e|ing)|phas(?:e|ing) out|swap(?:ping)?(?: out)?|expand(?:ing)?|extend(?:ing)?|grow(?:ing)?|patch(?:ing)?|protect(?:ing)?|replicat(?:e|ing)|mirror(?:ing)?|back(?:ing)? up|test(?:ing)?|keep(?:ing)?|reuse|re-use|mov(?:e|ing)|migrat(?:e|ing)|for|lose|losing|off|from|about how|fix(?:ing)?|automat(?:e|ing)|manag(?:e|ing)|connect(?:ing)?|attach(?:ing)?)(?<!\b(?:quote[sd]?|quoting|pricing|prices?|proposals?|ask(?:s|ed|ing)?|looking) for)\s+(?:(?:the|their|our|its|all|both|old|aging|ageing|older|existing|current|remaining|whole|entire|on|of)\s+)*$/i
 const TOWARDS = /\b(?:to|onto|into|with|by|at|about|of|like|in|considering|evaluating|exploring|discussing|quoting|quoted|proposed|proposing|wants?|for)\s+(?:the|their|our|an?)?\s*(?:[\w.-]+\s+){0,2}$/i
 const PLANNED_AFTER = /^[^,;:]{0,30}?(?:\b(?:is|are|being|as)\s+)?(?:\b(?:planned|proposed|being considered|considered|under (?:consideration|evaluation|review|discussion)|being evaluated|on order|ordered|on the (?:roadmap|wish ?list|way|horizon|table|list)|coming|arriv(?:es|ing)|budgeted|quoted|in the (?:future|pipeline)|a possibility|an option|to be installed|to come|some ?day|eventually)\b|\b(?:next|later this) (?:year|quarter|month|week|spring|summer|autumn|fall|winter|fiscal)\b|\bin (?:Q[1-4]|H[12]|20(?:2[7-9]|[3-9]\d))\b)/i
+/** "Kubernetes is something the dev teams keep asking about", "PowerVS keeps coming up". */
+const TALKED_OF = /^[^,;:]{0,24}?(?:\b(?:is|are|was|were)|'s)\s+(?:also\s+|just\s+)?(?:something|a thing|a topic|what|one of the things|on (?:their|the|his|her) (?:mind|radar))\b[^.;]{0,60}?\b(?:ask\w*|talk\w*|think\w*|look\w*|want\w*|like[sd]?|mention\w*|interest\w*|consider\w*|explor\w*|rais\w*|mind|radar)\b|^[^,;:]{0,12}?\b(?:keeps?|kept) (?:coming up|being (?:raised|mentioned|asked))\b|^[^,;:]{0,12}?\b(?:came|comes|has come) up (?:in|as|a few|several|again|more than)\b/i
 const ENDING = /\b(?:support|maintenance|warranty|lease|contract|expir|end|retire|replac|renew|eos|due|refresh|decommission|go(?:es)? away)/i
 
 /** What a heading or a leading label such as "Wish list:" says about everything under it. */
@@ -62,9 +64,9 @@ export function stanceOf(text: string, start: number, end: number, base: Stance 
     return stanceOf(text.slice(0, open), Math.max(0, before - 1), before, base)
   }
   const flat = text.replace(/\([^)]*\)/g, (m) => ' '.repeat(m.length))
-  if (/^\s*(?::|=|-|\u2013|\?)\s*(?:no\b(?!\.)|none|not\b|n\/a|nope|nil|never|zero|missing)/i.test(flat.slice(end))) return 'no' // "UPS: none"
+  if (/^\s*(?::|=|-|\u2013|\?)\s*(?:no\b(?!\.)|none|nothing|not\b|n\/a|nope|nil|never|zero|missing)/i.test(flat.slice(end))) return 'no' // "UPS: none"
   const c = clauseAt(flat, start)
-  const own = judge(flat.slice(c.from, c.to), start - c.from, end - c.from, base)
+  const own = judge(flat.slice(c.from, c.to), start - c.from, end - c.from, base, flat.slice(end))
   if (own !== 'is') return own
   // "thinking about a FlashSystem, a second switch and PowerVS": the list keeps the first cue
   if (c.from > 0 && /^,/.test(c.joined.trim()) && !VERB.test(flat.slice(c.from, c.to))) {
@@ -77,14 +79,18 @@ export function stanceOf(text: string, start: number, end: number, base: Stance 
 
 /** "S924 or S922?" doubts the machines. "S924, out of maintenance in 2025?" doubts only the date. */
 const asked = (clause: string, end: number) => /\?\s*$/.test(clause) && (!/,/.test(clause.slice(end)) || /^\W*(?:is|are|do|does|did|can|could|would|should|has|have|what|which|how|why|who|when|where|any)\b/i.test(clause))
-function judge(clause: string, s: number, e: number, base: Stance): Stance {
+/** "Safeguarded Copy licensed but not configured" is not in use. */
+const NOT_YET = /^[^.;,]{0,40}?,?\s+(?:but|though|although|and|just)\s+(?:it(?:'s| is| was| has)?\s+|they(?:'re| are)?\s+|we\s+|that is\s+|is\s+)?(?:(?:still |currently |actually )*(?:not|never|isn't|wasn't|hasn't been|haven't|don't|didn't|no longer)\s+(?:yet |currently |actually |been |being |ever |really )*(?:configured|used|using|in use|set up|enabled|turned on|switched on|installed|deployed|implemented|running|live|activated|racked|connected|active|use)\b|nobody (?:uses|configured|set)|sits? (?:unused|idle on))/i
+function judge(clause: string, s: number, e: number, base: Stance, rest = ''): Stance {
   const before = clause.slice(0, s), after = clause.slice(e)
   const the = THE.test(before), owned = OWNED.test(before)
   const known = the || owned
 
-  if (!known && (asked(clause, e) || MAYBE.test(before) || /^\W{0,3}(?:maybe|perhaps|possibly|not sure|tb[cd]|\?)/i.test(after))) return 'maybe'
+  if (/^[^,;]{0,12}?\b(?:might|may|could)\s+still\s+(?:exist|be\s+(?:there|here|around|somewhere|racked|(?:in|at|on)\s+(?!support|warranty|maintenance|use|service|contract)))/i.test(after)) return 'maybe'
+  if (!known && (asked(clause, e) || MAYBE.test(before) || /\b(?:nobody|no one|not) (?:is |was |entirely |quite )*(?:sure|certain)\s*[.?!]?$/i.test(after) || /^\W{0,3}(?:maybe|perhaps|possibly|not sure|tb[cd]|\?)/i.test(after))) return 'maybe'
 
   if (/^[^,;]{0,30}?\b(?:(?:is|are|was|were|has|have|does|do)(?:n't| not| never)|is still not|not|never)\s+(?:yet |currently |actually |been |being |have |even )*(?:installed|in place|in use|used|configured|deployed|set up|turned on|switched on|enabled|running|licen[cs]ed|implemented|there|present|active|live|purchased|bought|exist|available|an option|on site|here|done|happening)\b/i.test(after)) return 'no'
+  if (NOT_YET.test(rest)) return 'no'
   const no = lastMatch(NO, before)
   if (no) {
     const gap = before.slice(no.index + no[0].length), cue = no[0].toLowerCase()
@@ -109,6 +115,7 @@ function judge(clause: string, s: number, e: number, base: Stance): Stance {
 
   if (KEEPS.test(before)) return base === 'was' || base === 'no' ? base : 'is'
   if (PLANNED_AFTER.test(after) && !owned && !(the && /\bnext|\bin (?:Q|H|20)/i.test(PLANNED_AFTER.exec(after)![0])) && !ENDING.test(after)) return 'plan'
+  if (!known && TALKED_OF.test(after)) return 'plan'
   const plan = lastMatch(PLAN, before)
   if (plan && !(owned && !TOWARDS.test(before)) && !(the && !TOWARDS.test(before))) return 'plan'
   const modal = lastMatch(MODAL, before)

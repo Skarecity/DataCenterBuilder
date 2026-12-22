@@ -5,11 +5,13 @@ import { readConnections } from './connections'
 import { readCopies } from './copies'
 import { cap, COUNT_WORD, toCount } from '../text'
 import { capacityIn, configIn, coresIn, memoryIn } from './figures'
+import { leftovers } from './leftovers'
 import { readTargets, readTests } from './goals'
 import { readMachines, machinesIn, isMachine, type Last } from './machines'
 import { isNoise, isSignOff } from './noise'
 import { readPartitions, survey } from './partitions'
-import { headingPlace, readPlaces } from './places'
+import { outline, receivingEnd } from './outline'
+import { headingPlace, placesIn, readPlaces } from './places'
 import { isGeneral, say, toPieces, type Heading, type Sentence } from './sentences'
 import { readRoom, readSoftware } from './software'
 import { labelStance, stanceOf, type Stance } from './stance'
@@ -19,9 +21,15 @@ import { copiesIn } from './techniques'
  * Reads notes in two passes. The first finds what exists: sites, machines, partitions, applications.
  * The second reads what is said about them: copies, links, targets and tests, which often come before the thing they mention.
  */
-const TITLE = /^(?:client|customer|company|account|organi[sz]ation|prepared for)\s*(?:name)?\s*[:=-]\s*(.+)$/i
+const TITLE = /^(?:client|customer|company|account|organi[sz]ation|prepared for)\s*(?:name)?\s*(?:[:=-]|is(?=\s+[A-Z]))\s*(.+)$/i
 const TITLE_TAIL = /^(.{3,60}?)\s*(?:[-\u2013\u2014:|,]\s*)(?:(?:asset|register|inventory|equipment|hardware|server|discovery|call|meeting|site visit|visit|kick-?off|account|infrastructure|environment|assessment|notes?|summary|overview|it(?=\s+(?:environment|infrastructure|overview|assessment|estate|review|landscape|notes|inventory)\b)|data cent(?:er|re)|current)\s*)+(?:notes?|summary|review|overview|call|meeting|inventory|assessment|environment|visit|list|register|export|extract)?\b.*$/i
-const TITLE_LEAD = /^(?:discovery |call |meeting |site visit |infrastructure |account |data cent(?:er|re) )*(?:notes?|summary|overview|review|assessment|inventory|asset list|visit)\s*(?:for|with|from|at|on|:|-|\u2013)\s*(?:the )?([A-Z][\w&'.-]*(?:\s+(?:[A-Z&][\w&'.-]*|of|and|the)){0,6})/
+const TITLE_LEAD = /^(?:[Dd]iscovery |[Cc]all |[Mm]eeting |[Ss]ite [Vv]isit |[Ii]nfrastructure |[Aa]ccount |[Dd]ata [Cc]ent(?:er|re) )*(?:[Nn]otes?|[Ss]ummary|[Oo]verview|[Rr]eview|[Aa]ssessment|[Ii]nventory|[Aa]sset list|[Vv]isit)\s*(?:\(?\d[\d/.-]*\)?\s*)?(?:for|with|from|at|on|:|-|\u2013|\u2014)\s*(?:the )?([A-Z][\w&'.-]*(?:\s+(?:[A-Z&][\w&'.-]*|of|and|the)){0,6})/
+
+/** "Call w/ Brightwater Municipal Utility". A name of one or two words could be a person's, so it has to sound like an organisation. */
+const TITLE_CALL = /^(?:[\w-]+ ){0,2}(?:[Cc]all|[Mm]eeting|[Mm]et|[Ss]poke)\s+(?:with|w\/)\s*(?:the )?([A-Z][\w&'.-]*(?:\s+(?:[A-Z&][\w&'.-]*|of|and|the)){1,6})/
+/** "spoke to Dana at Pinecrest Tool & Die this morning" */
+const TITLE_AT = /^(?:[\w-]+ ){0,2}(?:[Cc]all|[Mm]eeting|[Mm]et|[Ss]poke|[Tt]alked|[Cc]aught up|[Vv]isit(?:ed)?)\s+(?:with|w\/|to)\s+[A-Z][\w'-]*(?:\s+[A-Z][\w'.-]*)?(?:\s*,[^,]{2,30},)?\s+(?:at|from|of)\s+(?:the )?([A-Z][\w&'.-]*(?:\s+(?:[A-Z&][\w&'.-]*|of|and|the)){1,6})/
+const ORGANISATION = /&|\b(?:tool|inc|llc|ltd|plc|gmbh|corp\w*|co|company|group|holdings|bank|union|insurance|mutual|hospital|health\w*|clinic|medical|university|college|schools?|district|city|county|state|council|utility|utilities|energy|water|electric|foods?|farms?|dairy|industries|manufacturing|castings|steel|motors?|logistics|freight|transport|lines|airlines|retail|stores|wholesale|distribut\w+|supply|systems|services|partners|media|pharma\w*|labs?|foundation|authority|agency|department)\b/i
 
 export interface Noted { sentences: Sentence[]; siteAt(line: number): DSite | undefined }
 
@@ -32,23 +40,31 @@ export function readHeadings(d: Draft, lines: Line[]): { pieces: ReturnType<type
   for (const p of pieces) if ('heading' in p) {
     const h = p.heading
     if (titleOf(d, h.text)) continue
-    if (labelStance(h.text) || isTopic(h.text)) { if (isGeneral(h.text)) marks.push({ line: h.line.n }); continue }
+    if (labelStance(h.text) || topical(d, h)) { if (isGeneral(h.text)) marks.push({ line: h.line.n }); continue }
     const site = headingPlace(d, h)
     if (site) { marks.push({ line: h.line.n, site }); d.read(h.line.n, h.line.text, `Heading: ${site.name}${site.role === 'dr' ? ', the recovery site' : site.role === 'production' && site.roleSaid ? ', the production site' : ''}`, site) } else if (isGeneral(h.text)) marks.push({ line: h.line.n })
   }
   return { pieces, siteAt: (line) => marks.filter((m) => m.line <= line).at(-1)?.site }
 }
-const isTopic = (t: string) => /^(?:\d+[.)]\s*)?(?:the\s+)?(?:compute|servers?|storage|san|network(?:ing)?|lan|wan|backups?|data protection|protection|resilien\w+|recovery|dr|disaster recovery|applications?|apps|workloads?|business|software|systems?|hardware|facilit(?:y|ies)|power|security|current (?:state|environment|infrastructure)|environment|infrastructure|overview|summary|general|notes|power systems|ibm i|aix|x86|vmware|windows|linux|mainframe|ibm z|cloud|virtuali[sz]ation|databases?|operations|asset list|inventory|assets|partitions|lpars|virtual machines|vms|devices|racks|what (?:they|we) (?:have|told us|said|heard|want|need|asked for)(?: today)?|how (?:the )?(?:copies|backups?|recovery|dr|replication|it all) works?|notes (?:from|on|of) [\w ]{3,24}|(?:key |main )?(?:pain points|concerns|issues|challenges|risks|questions|next steps|actions)|today|commercial|people|output|hmc(?: output)?|other)(?:\s*(?:\/|&|and|,|-|\+)\s*(?:\w+\s*){1,3})?(?:\s+(?:output|details?|notes|side|list|environment|estate))?$/i.test(t.trim())
+const isTopic = (t: string) => /^(?:\d+[.)]\s*)?(?:the\s+)?(?:compute|distributed|open systems|servers?|storage|san|network(?:ing)?|lan|wan|backups?|data protection|protection|resilien\w+|recovery|dr|disaster recovery|applications?|apps|workloads?|business|software|systems?|hardware|facilit(?:y|ies)|power|security|current (?:state|environment|infrastructure)|environment|infrastructure|overview|summary|general|notes|power systems|ibm i|aix|x86|vmware|windows|linux|mainframe|ibm z|cloud|virtuali[sz]ation|databases?|operations|asset list|inventory|assets|partitions|lpars|virtual machines|vms|devices|racks|what (?:they|we) (?:have|told us|said|heard|want|need|asked for)(?: today)?|how (?:the )?(?:copies|backups?|recovery|dr|replication|it all) works?|notes (?:from|on|of) [\w ]{3,24}|(?:key |main )?(?:pain points|concerns|issues|challenges|risks|questions|next steps|actions)|today|commercial|people|output|hmc(?: output)?|other)(?:\s*(?:\/|&|and|,|-|\+)\s*(?:\w+\s*){1,3})?(?:\s+(?:output|details?|notes|side|list|environment|estate))?$/i.test(t.trim())
+
+/** "DR - Testing" is a topic. "DR - Dayton" is a place, and what follows is there. */
+const topical = (d: Draft, h: Heading) => isTopic(h.text) && !(/^(?:the )?(?:dr|disaster recovery|recovery|backup)(?: site)?\s*[-\u2013\u2014:,(]\s*[A-Z][a-z]/.test(h.text.replace(/^(?:DR|Dr|Disaster Recovery|Recovery|Backup)\b/, (x) => x.toLowerCase())) && headingPlace(d, h))
 
 function titleOf(d: Draft, text: string): boolean {
-  const t = text.trim(), sender = /^from\s*:\s*[^,<@]+,\s*([A-Z][\w&'. -]{2,50})$/i.exec(t)?.[1]
+  const t = text.trim().replace(/\.\s+notes\s*:?$/i, ''), sender = /^from\s*:\s*[^,<@]+,\s*([A-Z][\w&'. -]{2,50})$/i.exec(t)?.[1]
   if (/^(?:from|to|cc|bcc|subject|date|sent|re|fw|fwd)\s*:/i.test(t) && !sender) return false
-  const said = sender ?? TITLE.exec(t)?.[1] ?? (d.clientName ? undefined : TITLE_LEAD.exec(t)?.[1] ?? TITLE_TAIL.exec(t)?.[1])
+  const call = d.clientName ? undefined : TITLE_CALL.exec(t)?.[1] ?? TITLE_AT.exec(t)?.[1]
+  const said = sender ?? TITLE.exec(t)?.[1] ?? (d.clientName ? undefined : (call && (ORGANISATION.test(call) || call.split(/\s+/).length > 2) ? call : undefined) ?? TITLE_LEAD.exec(t)?.[1] ?? TITLE_TAIL.exec(t)?.[1])
   if (!said) return false
-  const name = said.replace(/\s*[-\u2013\u2014|,]\s*(?:\d.*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w* .*)$/i, '').replace(/[.,;:]$/, '').trim()
+  const name = said.replace(/\s*[-\u2013\u2014|,]\s*(?:\d.*|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)\w* .*|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*)$/i, '').replace(/[.,;:]$/, '').trim()
   if (name.split(/\s+/).filter((w) => /^[a-z]/.test(w) && !/^(?:of|and|the|for|de|van|von|la|le|du|y|e)$/.test(w)).length) return false
+  if (/^\w+ is /i.test(t) && (d.matcher.scan(name).length || d.findSite(name))) return false
   if (!/^[A-Z\d]/.test(name) || name.length > 60 || d.matcher.scan(name).some((h) => h.product && isMachine(h.product)) || isTopic(name) || /^(?:production|dr|primary|main|second\w*)\b/i.test(name)) return false
   d.clientName ??= name
+  d.industry ??= INDUSTRY.find(([re]) => re.test(name))?.[1]
+  const many = /\b(two|three|four|five|six|\d)\s+(?:main |own )?(?:sites|data ?cent(?:er|re)s|locations)\b/i.exec(t)?.[1], n = many ? toCount(many) : undefined
+  if (n && n > 1) d.siteCount ??= n
   return true
 }
 
@@ -57,11 +73,12 @@ export function readNotes(d: Draft, pieces: ReturnType<typeof toPieces>, lines: 
   let site: DSite | undefined, base: Stance = 'is', signedOff = false
   const headed = new Set(d.understood.map((u) => u.line))
   const raw = new Map(lines.map((l) => [l.n, l.text]))
+  const under = outline(d, lines)
   let first = true
   for (const p of pieces) {
     if ('heading' in p) {
       const h: Heading = p.heading
-      if (titleOf(d, h.text) || (d.clientName && h.text.includes(d.clientName))) { d.read(h.line.n, h.line.text, `Client: ${d.clientName}`); first = false; continue }
+      if (titleOf(d, h.text) || (d.clientName && h.text.includes(d.clientName))) { d.read(h.line.n, h.line.text, `Client: ${d.clientName}${sitesSaid(d, h.text)}`); first = false; continue }
       const st = labelStance(h.text)
       base = st ?? 'is'
       if (isSignOff(h.text)) signedOff = true
@@ -69,37 +86,42 @@ export function readNotes(d: Draft, pieces: ReturnType<typeof toPieces>, lines: 
       if (at) { site = at; first = false; continue }
       if (isGeneral(h.text) && !st) site = undefined
       if (isCaption(h.text) && !st) { d.read(h.line.n, h.line.text, 'Caption for the listing below it'); first = false; continue }
-      if (st || isTopic(h.text) || isNoise(h.text, signedOff)) { first = false; continue }
+      if (st || topical(d, h) || isNoise(h.text, signedOff)) { first = false; continue }
       // a short line that looked like a heading but says something, such as "Dual VIOS"
       const s: Sentence = { text: h.text, line: h.line, to: h.line.n, base: 'is', site, said: [], objects: [], devices: [], partitions: [] }
       if (first && !d.clientName && /^[A-Z]/.test(h.text) && h.text.split(/\s+/).length <= 5 && !d.matcher.scan(h.text).length) { d.clientName = h.text; d.read(h.line.n, h.line.text, `Client: ${h.text}`); first = false; continue }
       first = false
-      all.push(s); firstPass(d, s, last)
+      all.push(s)
       continue
     }
     const s = p.sentence
     if (isSignOff(s.text)) signedOff = true
-    if (titleOf(d, s.text)) { d.read(s.line.n, s.line.text, `Client: ${d.clientName}`); first = false; continue }
+    if (titleOf(d, s.text)) { d.read(s.line.n, s.line.text, `Client: ${d.clientName}${sitesSaid(d, s.text)}`); first = false; continue }
     first = false
     if (isNoise(s.text, signedOff) || (isTopic(s.text) && !/^\s*[-*\u2022]/.test(s.line.text) && !d.matcher.scan(s.text).length)) continue
     if (isCaption(s.text) && !/^\s*[-*\u2022]/.test(s.line.text)) { d.read(s.line.n, s.line.text, 'Caption for the listing below it'); continue }
-    s.site = site
+    s.site = under.get(s.line.n) ?? site
     if (s.base === 'is') s.base = base
     all.push(s)
-    firstPass(d, s, last)
   }
+  for (const s of all) placesIn(d, s.text, s.line, d.matcher.scan(s.text), s.base)
+  receivingEnd(d, all)
+  for (const s of all) firstPass(d, s, last)
   const copy: { copy?: DProtection } = {}
   for (const s of all) secondPass(d, s, copy)
   // one entry per line, because that is how people check what was missed
   const missed = new Map<number, string[]>(), read = new Map<string, { s: Sentence; as: string[]; objects: Sentence['objects'] }>()
   for (const s of all) {
     if (!s.said.length) { missed.set(s.line.n, [...(missed.get(s.line.n) ?? []), s.text]); continue }
-    const key = `${s.line.n}|${s.text}`
+    const key = `${s.line.n}|${s.text}`, unused = leftovers(d, s)
+    if (unused.length) { say(s, `Not used: ${unused.map((x) => `"${x}"`).join(', ')}`); missed.set(s.line.n, [...(missed.get(s.line.n) ?? []), ...unused]) }
     read.set(key, { s, as: s.said.filter((x, i) => !s.said.some((y, j) => j !== i && y.length > x.length && y.startsWith(x))), objects: s.objects })
   }
   for (const { s, as, objects } of read.values()) d.read(s.line.n, s.text, as.join('. '), ...objects)
-  for (const [n, texts] of missed) d.skip(n, texts.length === 1 && raw.get(n) ? texts[0]! : texts.join(' '))
+  for (const [n, texts] of missed) d.skip(n, texts.length === 1 && raw.get(n) ? texts[0]! : texts.join(' ... '))
 }
+
+const sitesSaid = (d: Draft, t: string) => (d.siteCount && /\b(?:sites|cent(?:er|re)s|locations)\b/i.test(t) ? `, ${d.siteCount} sites` : '')
 
 function firstPass(d: Draft, s: Sentence, last: Last) {
   const hits = d.matcher.scan(s.text), found = readPlaces(d, s, hits, s.base)
@@ -108,6 +130,8 @@ function firstPass(d: Draft, s: Sentence, last: Last) {
   const stops = [...r.groups.map((g) => g.start), ...(r.ownsFigures ? r.os.map((o) => o.start) : [])]
   const mentions = machinesIn(d, s.text, hits, s.base, stops)
   readMachines(d, s, mentions, last)
+  const named = [...new Set(found.map((f) => f.site).filter((x) => x.kind !== 'cloud'))]
+  last.sites = named.length > 1 ? named : s.devices.length ? undefined : last.sites
   readPartitions(d, s, r, last)
   if (!s.devices.length && !r.groups.length) figuresFor(d, s, last)
   if (/\bnpiv\b/i.test(s.text) && stanceOf(s.text, s.text.search(/\bnpiv\b/i), s.text.search(/\bnpiv\b/i) + 4, s.base) === 'is') { d.npivSeen = true; say(s, 'Partitions reach the storage through N_Port ID Virtualization (NPIV)') }
@@ -144,7 +168,7 @@ function figuresFor(d: Draft, s: Sentence, last: Last) {
 
 /** "About 110 VMs" is a fact worth keeping, but 110 machines nobody named are not worth drawing. */
 function readCounts(d: Draft, s: Sentence) {
-  const m = new RegExp(String.raw`\b(\d{1,3}(?:,\d{3})+|\d+|${COUNT_WORD})\s*(?:\+|or so|odd)?\s*(?:\w+\s+){0,2}?(VMs?|virtual machines|virtual servers|LPARs?|partitions|guests)\b`, 'i').exec(s.text), n = m ? toCount(m[1]!.replace(/,/g, '')) ?? 0 : 0
+  const m = new RegExp(String.raw`(?<![\d.]|\b(?:windows|server|rhel|sles|aix|linux|ibm i|red hat|vmware|esxi?|vsphere|power|oracle)\s)\b(\d{1,3}(?:,\d{3})+|\d+|${COUNT_WORD})\s*(?:\+|or so|odd)?\s*(?:\w+\s+){0,2}?(VMs?|virtual machines|virtual servers|LPARs?|partitions|guests)\b`, 'i').exec(s.text), n = m ? toCount(m[1]!.replace(/,/g, '')) ?? 0 : 0
   if (!m || s.base !== 'is' || n < 2 || s.partitions.length >= 2 || stanceOf(s.text, m.index, m.index + m[0].length, s.base) !== 'is') return
   const what = /vm|virtual|guest/i.test(m[2]!) ? 'virtual machines' : 'partitions'
   if (/:\s*$/.test(s.text)) { say(s, `${m[1]} ${what}, listed below`); return }

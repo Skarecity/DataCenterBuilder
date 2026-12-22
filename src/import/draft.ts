@@ -45,8 +45,13 @@ export class Draft {
   siteCount?: number
   /** The notes say recovery is tested, without saying when. */
   vagueTest = false
+  /** Servers are cabled straight into the storage, when the notes say so. */
+  direct = false
+  /** What the notes say is not replicated or not backed up, so no copy of "everything" claims to cover it. */
+  readonly uncovered: { backup: boolean; partitions: DPartition[]; devices: DDevice[] }[] = []
   /** How long the last recovery test took, when the notes say. */
   tookMin?: number
+  took?: { unit: string; line: number }
   npivSeen = false
   /** Power and cooling as described. Applied once the sites are settled. */
   readonly room: { key: 'ups' | 'generator' | 'powerFeeds'; has: boolean; site?: DSite }[] = []
@@ -59,7 +64,7 @@ export class Draft {
   /** Machines each line of the notes mentions, for the sentences that follow on the same line. */
   readonly onLine = new Map<number, DDevice[]>()
   readonly targets: { workloads: DWorkload[]; rpoMin?: number; rtoMin?: number; line: number; origin: string }[] = []
-  readonly tests: { at: string; about: 'restore' | 'failover' | 'any'; site?: DSite; protections: DProtection[]; servers?: DDevice[]; line: number; origin: string }[] = []
+  readonly tests: { at: string; about: 'restore' | 'failover' | 'any'; site?: DSite; protections: DProtection[]; servers?: DDevice[]; tookMin?: number; away?: boolean; line: number; origin: string }[] = []
   private readonly bySerial = new Map<string, DDevice>()
   private readonly byName = new Map<string, DDevice[]>()
   private readonly partsByName = new Map<string, DPartition[]>()
@@ -90,6 +95,7 @@ export class Draft {
       s = { what: 'site', name: f.name ?? '', aka: new Set(), role: f.role ?? 'production', kind: f.kind ?? 'own', named: !!f.name, roleSaid: !!f.role, assumed: [], origin: f.origin, line: f.line }
       this.sites.push(s)
     }
+    if (f.name && s.named && f.name.startsWith(`${s.name} `) && /^(?: [A-Z][\w'.]*){1,2}$/.test(f.name.slice(s.name.length))) s.name = f.name // "Quay" in a listing is "Quay Street" in the notes
     if (f.name && !s.named) { s.name = f.name; s.named = true }
     if (f.role && !s.roleSaid) { s.role = f.role; s.roleSaid = true }
     if (f.kind && s.kind === 'own') s.kind = f.kind
@@ -158,7 +164,9 @@ export class Draft {
   shortName(productId?: string): string | undefined {
     const p = this.catalog.product(productId)
     if (!p) return undefined
-    const bare = p.name.replace(/\([^)]*\)/g, '').trim(), short = bare.replace(new RegExp(`^(?:${p.vendor.split(' ')[0]}|IBM) `), '').replace(/^(?:Storage Networking|System Storage|System Networking|Storage|Power(?= [A-Z]\d)) /, '')
+    const known = p.category.startsWith('cloud-') ? /\(([A-Z]{2,6})\)/.exec(p.name)?.[1] : undefined
+    if (known) return known
+    const bare = p.name.replace(/\([^)]*\)/g, '').trim(), short = bare.replace(new RegExp(`^(?:${p.vendor.replace(/[^\w ]/g, '.')}|${p.vendor.split(' ')[0]}|IBM) `), '').replace(/^(?:Storage Networking|System Storage|System Networking|Storage|Power(?= [A-Z]\d)) /, '')
     return short || bare
   }
 
@@ -199,8 +207,9 @@ export class Draft {
   }
 
   reach(part: Partial<Reach> = {}): Reach { return { os: new Set(), vms: false, partitions: [], devices: [], workloads: [], said: false, ...part } }
-  protect(p: Omit<DProtection, 'what' | 'assumed'>): DProtection {
-    const same = this.protections.find((x) => x.kind === p.kind && (x.productId ?? '') === (p.productId ?? x.productId ?? '') && (!p.to || !x.to || x.to === p.to) && (!landing(p) || !landing(x) || landing(x) === landing(p))
+  /** `apart` is for a second copy of the same kind: it is never folded into the first. */
+  protect(p: Omit<DProtection, 'what' | 'assumed'>, apart = false): DProtection {
+    const same = this.protections.find((x) => (apart ? x.name === p.name : x.standIn === p.standIn) && x.kind === p.kind && (x.productId ?? '') === (p.productId ?? x.productId ?? '') && (!p.to || !x.to || x.to === p.to) && (!landing(p) || !landing(x) || landing(x) === landing(p))
       && (!p.reach.said || !x.reach.said || sameReach(x.reach, p.reach)))
     if (!same) { const made: DProtection = { ...p, what: 'protection', assumed: [] }; this.protections.push(made); return made }
     for (const [k, v] of Object.entries(p)) if (v !== undefined && (same as unknown as Record<string, unknown>)[k] === undefined) (same as unknown as Record<string, unknown>)[k] = v

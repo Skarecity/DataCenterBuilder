@@ -93,6 +93,7 @@ export const hmcPartitions: Format = {
       const words = env === 'vioserver' ? 'VIOS' : env === 'os400' ? 'IBM i' : /aix/i.test(version) ? 'AIX' : version
       if (words) p.osId ??= osProduct(d, words)
       if (words && !p.osId) p.osLabel ??= words
+      if (env === 'aixlinux' && !p.osId) p.osLabel ??= 'AIX or Linux' // the console does not know which
       d.settle(p, 'osVersion', linuxLevel(version) ?? osLevel(version), 'level')
       setPurpose(p)
       const off = /not activated|shut/i.test(r.get('state'))

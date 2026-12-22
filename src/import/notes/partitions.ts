@@ -2,7 +2,7 @@ import type { Draft } from '../draft'
 import type { Hit } from '../matcher'
 import { cap, plural, tally, toCount, COUNT_WORD } from '../text'
 import { osLevel, purposeOf } from '../formats/format'
-import type { DDevice, DPartition, DSite } from '../types'
+import type { DDevice, DPartition, DSite, Line } from '../types'
 import { appName, appsIn, jobAfter, fitted, placeApp, tiersAfter, type AppMention } from './apps'
 import { coresIn, memoryIn } from './figures'
 import { groupFor, namesIn, type Group } from './names'
@@ -26,7 +26,7 @@ export const versionAfter = (text: string, h: Hit): string | undefined => {
   const near = `${h.text} ${text.slice(h.end, h.end + 34)}`.split(/[,;()]| and | on | with /)[0]!
   const m = /(?:\bV\dR\d(?:M\d)?\b|\b\d{4}-\d\d(?:-\d\d(?:-\d{4})?)?|\b\d+(?:\.\d+)+\b)(?:\s*(?:TL|TR|SP|U)\s?\d+)*/i.exec(near)
   if (m) return osLevel(m[0]) + (/\bU\s?(\d)/.exec(m[0]) ? ` U${/\bU\s?(\d)/.exec(m[0])![1]}` : '')
-  return /\b(20\d\d(?: ?R2)?)\b/.exec(near)?.[1] ?? /(?:^|[a-z\s])((?:1[0-6]|[6-9])(?:\s*SP\s?\d+)?)\b(?!\s*(?:x|cores?|c|TB|GB|LPARs?|partitions?|VMs?|servers?|users?|nodes?|years?|days?|hours?|%))/i.exec(near.slice(2))?.[1]?.replace(/\s*SP\s?/i, ' SP')
+  return /\b(20\d\d(?: ?R2)?)\b/.exec(near)?.[1] ?? /(?:^|[a-z\s])((?:1[0-6]|[6-9])\s*SP\s?\d+(?!\d)|(?:1[0-6]|[6-9])\b(?!\s*SP\s?\d)(?!\s*(?:x|cores?|c|TB|GB|LPARs?|partitions?|VMs?|servers?|users?|nodes?|years?|days?|hours?|%)))/i.exec(near.slice(2))?.[1]?.replace(/\s*SP\s?/i, ' SP')
 }
 const archFor = (name: string): OsMention['arch'] => (/IBM i\b|\bAIX\b/.test(name) ? 'power' : /z\/|\bz(?:OS|VM|VSE)/.test(name) ? 'z' : /Windows/.test(name) ? 'x86' : undefined)
 
@@ -49,7 +49,7 @@ export function survey(d: Draft, text: string, hits: Hit[], base: Stance, taken:
   }
   if (!vios && /\bVIOS\b|\bvirtual i\/o servers?\b/i.test(text) && !hits.some(isVios)) { const m = /\b(?:VIOS|virtual i\/o servers?)\b/i.exec(text)!, pair = /\b(?:dual|redundant|two|both|2\s*x?|pair of)\s+(?:[\w-]+\s+)?$/i.test(text.slice(0, m.index)); vios = { count: pair ? 2 : 1, stance: stanceOf(text, m.index, m.index + m[0].length, base) } }
   const firstOs = os[0]?.start ?? Infinity
-  return { groups, apps, os, vios, ownsFigures: LPAR.test(text) || groups.length > 0 || (firstOs < Infinity && /\bon (?:the|that|this|it|same)\b/i.test(text.slice(firstOs))) }
+  return { groups, apps, os, vios, ownsFigures: LPAR.test(text) || groups.length > 0 || (firstOs < Infinity && /\bon (?:the|that|this|it|same)\b/i.test(text.slice(firstOs)) && !/\bcores?\s+(?:active|activated|licen[cs]ed)\s+(?:out )?of\b|\b\d+\s*(?:out of|of|\/)\s*\d+\s*cores?\b|\bcores? installed\b/i.test(text)) }
 }
 
 /** The server something runs on, preferring the one the sentence names. */
@@ -82,12 +82,12 @@ function score(d: Draft, p: DPartition, w: { osId?: string; version?: string; pu
 }
 
 export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server?: DDevice; partitions: DPartition[] }) {
-  const text = s.text, refs = siteRefs(d, text), site = siteAt(refs, text, 0, 0, s), origin = text, line = s.line
+  const text = s.text, refs = siteRefs(d, text), site = siteAt(d, refs, text, 0, 0, s), origin = text, line = s.line
   const byGroup = new Map<Group, DPartition[]>()
   for (const g of r.groups) {
     const stance = stanceOf(text, g.start, g.end, s.base)
     if (stance !== 'is') { for (const n of g.names) if (!d.findPartition(n)) d.remarks.push({ topic: n, stance, text, line: line.n }); continue }
-    const os = r.os.find((o) => groupFor(r.groups, text, o.start, o.end) === g), where = siteAt(refs, text, g.start, g.end, s)
+    const os = r.os.find((o) => groupFor(r.groups, text, o.start, o.end) === g), where = siteAt(d, refs, text, g.start, g.end, s)
     const parts = g.names.map((n) => {
       const had = d.findPartition(n)
       if (had) return had
@@ -122,7 +122,7 @@ export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server
     const bare = o.stance === 'is' && !s.devices.length && !r.groups.length && !refs.length ? last.partitions.filter((p) => !p.osId && p.line !== undefined && s.line.n - p.line < 2 && (!o.arch || !p.device || d.archOf(p.device) === o.arch)) : []
     if (bare.length) { for (const p of bare) { p.osId = o.osId; p.osVersion = o.version } say(s, `${o.label}${o.version ? ` ${o.version}` : ''} on ${bare.map((p) => p.name).join(', ')}`, ...bare); free.push(...bare); return }
     if (o.stance !== 'is') { d.remarks.push({ topic: `${o.label}${o.version ? ` ${o.version}` : ''}`, stance: o.stance, text, line: line.n }); say(s, `${o.stance === 'no' ? 'Said not to be in use' : o.stance === 'was' ? 'No longer in use' : 'Only being considered'}: ${o.label}${o.version ? ` ${o.version}` : ''}`); return }
-    const where = siteAt(refs, text, o.start, o.end, s), power = /\bon power\b/i.test(text), arch = o.arch ?? (power ? 'power' : undefined)
+    const where = siteAt(d, refs, text, o.start, o.end, s), power = /\bon power\b/i.test(text), arch = o.arch ?? (power ? 'power' : undefined)
     const upTo = loose[i + 1]?.start ?? text.length, own = r.ownsFigures ? text.slice(o.start, upTo) : '', cores = coresIn(own), mem = memoryIn(own.replace(/^.*?\d+(?:\.\d+)?\s*(?:TL|TR|SP)?\s?\d*/, ''))
     const nearApps = r.apps.filter((a) => a.stance === 'is' && a.start < upTo && (i === 0 || a.start > o.start)), want = { osId: o.osId, version: o.version, purpose: purposeIn(text.slice(Math.max(0, o.start - 24), Math.min(upTo, o.end + 40))), cores: cores.active ?? cores.installed, memoryGB: mem.memoryGB, apps: nearApps }
     const host = hostFor(d, s, where, arch, last, o.start, o.end) ?? (arch === 'power' || arch === 'z' ? unknownHost(d, s, where, arch) : undefined)
@@ -159,6 +159,15 @@ export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server
   s.partitions = all
   if (all.length) { last.partitions = all; if (all[0]!.device) last.server = all[0]!.device }
 }
+/** "prod IBM i + 2 VIOS" in the notes column belongs to the server on that row. */
+export function partitionsOnRow(d: Draft, text: string, line: Line, device: DDevice): string[] {
+  const r = survey(d, text, d.matcher.scan(text), 'is', [])
+  if (!r.os.length && !r.vios) return []
+  const s: Sentence = { text, line, to: line.n, base: 'is', site: device.site, said: [], objects: [], devices: [device], partitions: [] }
+  readPartitions(d, s, r, { server: device, partitions: [] })
+  return s.said
+}
+
 const best = (d: Draft, pool: DPartition[], want: Parameters<typeof score>[2]): DPartition | undefined => {
   const ranked = pool.filter((p) => p.kind !== 'vios').map((p) => ({ p, n: score(d, p, want) })).sort((a, b) => b.n - a.n)
   return ranked[0] && ranked[0].n >= 3 && ranked[0].n > (ranked[1]?.n ?? 0) ? ranked[0].p : undefined
@@ -166,7 +175,8 @@ const best = (d: Draft, pool: DPartition[], want: Parameters<typeof score>[2]): 
 
 function unknownHost(d: Draft, s: Sentence, site: DSite | undefined, arch: 'power' | 'x86' | 'z' | undefined): DDevice {
   const label = arch === 'z' ? 'IBM Z mainframe' : arch === 'x86' ? 'Server' : 'IBM Power server', category = arch === 'z' ? 'mainframe' : 'server'
-  const x = d.device({ category, label, said: arch === 'power' ? 'Power server' : label, site, origin: s.text, line: s.line.n })
+  // a server said to be at the second site is not the one described before without a site
+  const elsewhere = site && site.role !== 'production' ? new Set(d.devices.filter((y) => !y.site)) : undefined, x = d.device({ category, label, said: arch === 'power' ? 'Power server' : label, site, origin: s.text, line: s.line.n }, elsewhere)
   x.generic = true
   d.assume(x, 'product', label, arch === 'x86' ? 'something has to run these machines, and none was named' : `${arch === 'z' ? 'this operating system runs' : 'IBM i and AIX run'} only on ${arch === 'z' ? 'IBM Z' : 'IBM Power'}, and no server was named`)
   d.ask(3, `Which model is the ${arch === 'z' ? 'mainframe' : arch === 'x86' ? 'server' : 'Power server'}, and how old is it?`)

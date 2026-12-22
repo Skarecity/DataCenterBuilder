@@ -86,7 +86,7 @@ export const listing = (items: string[], and = 'and') => (items.length < 2 ? ite
 /** 240 becomes "4 hours". */
 export const span = (m: number) => (m === 0 ? 'nothing' : m >= 1440 && m % 1440 === 0 ? plural(m / 1440, 'day') : m >= 60 && m % 60 === 0 ? plural(m / 60, 'hour') : m < 1 ? plural(Math.round(m * 60), 'second') : plural(m, 'minute'))
 /** 1440 becomes "every day". */
-export const every = (m: number) => `every ${span(m).replace(/^1 /, '')}`
+export const every = (m: number) => (m === 10080 ? 'every week' : m === 43200 ? 'every month' : `every ${span(m).replace(/^1 /, '')}`)
 export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 export const quote = (s: string, max = 90) => { const t = s.trim().replace(/\s+/g, ' '); return t.length > max ? `${t.slice(0, max - 3).trimEnd()}...` : t }
 

@@ -2,18 +2,20 @@ import type { Catalog } from '@/catalog/load'
 import { Draft } from './draft'
 import { emit } from './emit'
 import { finish } from './finish'
+import { importJson } from './json'
 import { readHeadings, readNotes } from './notes'
 import { questions } from './questions'
 import { NOTES, segment } from './segment'
 import { quote, toLines } from './text'
 import type { ImportResult } from './types'
 
-export { importJson } from './json'
+export { importJson }
 export { aiPrompt } from './prompt'
 export type { ImportResult } from './types'
 
 /** Reads whatever a client handed over. Pure: the same text always gives the same picture, and nothing leaves the browser. */
 export function importText(text: string, catalog: Catalog): ImportResult {
+  if (/"devices"\s*:\s*\[/.test(text) && /"sites"\s*:\s*\[/.test(text)) return importJson(text, catalog) // an assistant's answer, with or without words around it
   const lines = toLines(text), d = new Draft(catalog), { blocks, notes } = segment(lines)
   const { pieces, siteAt } = readHeadings(d, notes)
   for (const b of blocks) b.format.parse(b.lines, d, { cmd: b.cmd, site: siteAt(b.lines[0]!.n) })

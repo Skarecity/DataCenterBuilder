@@ -15,6 +15,9 @@ const ENGLISH = /^(?:and|or|the|a|an|are|is|on|in|with|for|of|to|all|each|both|r
 
 const strong = (t: string) => (/^[A-Z][A-Z0-9_-]{3,}$/.test(t) || (/^[a-z][a-z_-]{2,}\d{1,3}[a-z]?$/.test(t) && !/^(?:raid|lto|gen|tier|vlan|sha|http|power|level|phase|day|week|fcm|release|version|rack|site|aes|ts|fs|sap|ecc|db|p|z)[-_]?\d+$/.test(t)) || (/^[A-Z][A-Za-z]*[-_]?[A-Za-z]*\d{1,3}$/.test(t) && /\d$/.test(t) && t.length > 4 && !/^(?:Power|Tier|Phase|Gen|Rack|Site|Room|Hall|Level|Version|Release|Exchange|Windows|Server)\d+$/i.test(t))) && !NOT_NAMES.has(t.toUpperCase()) && !NOT_NAMES.has(t.replace(/\d+$/, '').toUpperCase())
 
+/** "a server called APP1" names the machine, not a partition on it. */
+export const CALLED = /\b(?:servers?|hosts?|box(?:es)?|machines?|arrays?|switch(?:es)?|mainframes?|librar(?:y|ies)|firewalls?)\s*,?\s+(?:is\s+)?(?:called|named|known as)\s+["']?$/i
+
 export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: number; end: number }[]): Group[] {
   const shouting = text.length > 14 && text === text.toUpperCase()
   const free = (s: number, e: number) => !hits.some((h) => s < h.end && e > h.start) && !taken.some((h) => s < h.end && e > h.start)
@@ -24,7 +27,7 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
   for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.-])${TOKEN}(?![\w]|\.\w)`, 'g'))) {
     const t = m[0], at = m.index
     if (d.findPartition(t) && (strong(t) || t !== t.toLowerCase())) { add(t, at); continue }
-    if (!strong(t) || shouting || d.named(t)) continue
+    if (!strong(t) || shouting || d.named(t) || CALLED.test(text.slice(0, at))) continue
     const after = text.slice(at + t.length), before = text.slice(0, at)
     // a bare capitalised word is only a name when the words around it treat it as one
     const listed = at === 0 && /^\s+[-\u2013\u2014]\s/.test(after)
@@ -32,11 +35,11 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
   }
   // "LPARs: PROD, DEV and TEST" and "PROD, DEV and TEST LPARs": here even plain words are names
   const item = String.raw`(?:the\s+)?(${TOKEN})(?:\s*\([^)]*\))?`
-  for (const m of text.matchAll(new RegExp(String.raw`${LIST_NOUN}\s*(?:are|is|:|=|-|\u2013|called|named|include|includes|\()\s*${item}(?:\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|\/\s*)${item.replace('(' + TOKEN + ')', TOKEN)})*`, 'g'))) {
-    const inner = /[:=(-]|\b(?:are|is|called|named|includes?)\b/.exec(m[0])!, from = m.index + inner.index + inner[0].length
+  for (const m of text.matchAll(new RegExp(String.raw`${LIST_NOUN}(?:\s*(?:are|is|:|=|-|\u2013|called|named|include|includes|\()|\s+(?:on|in|at|under)\s+[^:;()]{2,40}:)\s*${item}(?:\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|\/\s*)${item.replace('(' + TOKEN + ')', TOKEN)})*`, 'g'))) {
+    const under = /^\S+(?:\s+[Mm]achines?)?\s+(?:on|in|at|under)\s[^:]*:/.exec(m[0]), inner = under ?? /[:=(-]|\b(?:are|is|called|named|includes?)\b/.exec(m[0])!, from = m.index + inner.index + inner[0].length
     let depth = 0
     for (const t of text.slice(from, m.index + m[0].length).matchAll(new RegExp(String.raw`[()]|${TOKEN}`, 'g'))) {
-      if (t[0] === '(') depth++; else if (t[0] === ')') depth--; else if (depth <= 0 && /^[A-Z]|\d$/.test(t[0]) && !ENGLISH.test(t[0]) && !/^(?:IBM|AIX|LPARS?|VIOS|RHEL|SLES|Linux|Windows)$/i.test(t[0]) && !d.matcher.scan(t[0]).length) add(t[0], from + t.index)
+      if (t[0] === '(') depth++; else if (t[0] === ')') depth--; else if (depth <= 0 && (under ? /\d$|^[A-Z]{2}[A-Z0-9_-]+$/ : /^[A-Z]|\d$/).test(t[0]) && !ENGLISH.test(t[0]) && !/^(?:IBM|AIX|LPARS?|VIOS|RHEL|SLES|Linux|Windows)$/i.test(t[0]) && !d.matcher.scan(t[0]).length) add(t[0], from + t.index)
     }
   }
   for (const m of text.matchAll(new RegExp(String.raw`((?:${TOKEN}\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|\/\s*))*${TOKEN})\s+${LIST_NOUN}\b`, 'g'))) {
@@ -61,7 +64,7 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
 export function groupFor(groups: Group[], text: string, start: number, end: number): Group | undefined {
   const next = groups.find((g) => g.start >= end)
   if (next) {
-    const gap = text.slice(end, next.start), quiet = !/[.;]|,\s*(?:and\s+)?(?:the|a|an)\b/.test(gap)
+    const gap = text.slice(end, next.start), quiet = !/[.;](?=\s|$)|,\s*(?:and\s+)?(?:the|a|an)\b/.test(gap)
     if (quiet && (/\b(?:on|in|under|inside|across|between|to)\s+(?:the\s+|an?\s+|their\s+)?(?:[\w-]+\s+){0,3}$/i.test(gap) || /^[\s,]*(?:[\w.-]+\s+){0,3}(?:lpars?|partitions?|vms?|servers?|called|named)\s*(?:called|named|:|-|\()?\s*$/i.test(gap) || /^\s*(?:\d[\w.]*\s*)?(?:-|:)?\s*$/.test(gap))) return next
   }
   const inBracket = groups.find((g) => start >= g.body[0] && end <= g.body[1])

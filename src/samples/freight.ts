@@ -2,7 +2,7 @@
 export const freight = {
   id: 'freight',
   title: 'Drumlin Oake Freight',
-  blurb: 'A haulage firm on VMware, Dell and Pure Storage, with one IBM i server that sends every invoice and that nobody wants to talk about. Pasted as call notes and two RVTools tabs.',
+  blurb: 'A haulage firm on VMware, Dell and Pure Storage, with one IBM i server that sends every invoice and that nobody wants to talk about, pasted as call notes and two RVTools tabs.',
   text: `Drumlin Oake Freight - notes from the call, exports from their VMware team below
 
 - Two sites. Cairn Road is production. Tannery Lane is the recovery site, 28 km away

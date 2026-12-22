@@ -14,8 +14,8 @@ type Role = DSite['role']
 const anyCase = (src: string) => src.replace(/\\.|[a-z]/gi, (c) => (c.length > 1 ? c : `[${c.toLowerCase()}${c.toUpperCase()}]`))
 const ROLE_WORD = anyCase(String.raw`production|prod|primary|main|disaster recovery|dr|ha|secondary|second|standby|recovery|failover|backup|third|tertiary|branch|remote|other|head ?office|headquarters|hq|local|campus`)
 const NOUN = anyCase(String.raw`data ?cent(?:er|re)s?|data ?rooms?|computer rooms?|server rooms?|machine rooms?|dcs?|sites?|colos?|co-?location(?: (?:site|facility|cage))?|facilit(?:y|ies)|locations?|campus|buildings?|warehouse|plant|office|cage|suite|rooms?`)
-const CAPS = String.raw`[A-Z][\w'&.]*(?:-[A-Z]\w+)*(?:\s+(?:[A-Z][\w'&]*(?:-[A-Z]\w+)*|of(?=\s[A-Z])|\d{1,2}(?=\b(?!\s*(?:x|km|mi|TB|GB|cores?|LPARs?|servers?|VMs?)\b))))*`
-const NOT_PLACE = new Set(`the a an we they it our their this that there these those is are has have had runs one two three four five both all no none not and or but with for from to in on at by of as if so yes i he she
+const CAPS = String.raw`[A-Z][\w'&.]*(?:-[A-Z]\w+)*(?:\s+(?:[A-Z][\w'&]*(?:-[A-Z]\w+)*|of(?=\s[A-Z])|\d{1,2}(?=\b(?!\s*-?\s*(?:x|k(?:m|ilomet)\w*|mi(?:n|le)?s?|min(?:ute)?s?|hours?|hrs?|h|days?|weeks?|months?|years?|TB|GB|Gb|G|MW|kW|cores?|racks?|people|users?|staff|of|percent|away|LPARs?|partitions?|servers?|hosts?|VMs?)\b|\s*%))))*`
+const NOT_PLACE = new Set(`the a an we they it our their this that there these those single sole just only another is are has have had runs one two three four five both all no none not and or but with for from to in on at by of as if so yes i he she
 power storage server servers network san lan wan lpar lpars vios hmc ibm dell hpe cisco vmware dr ha prod production primary secondary main test dev development backup backups replication recovery plan plans site sites data center centre
 datacenter dc hq tape disk array flash cloud os aix linux windows ibmi rpo rto ups it erp current environment infrastructure today everything nothing nightly weekly daily monday tuesday wednesday thursday friday saturday sunday january
 february march april may june july august september october november december jan feb mar apr jun jul aug sep sept oct nov dec q1 q2 q3 q4 old new nobody someone mpls vpn fc eth iscsi nfs partition partitions vm vms system systems box boxes
@@ -37,20 +37,25 @@ function place(d: Draft, raw: string | undefined): { name: string; state?: strin
   const words = raw.trim().split(/\s+/)
   while (words.length && NOT_PLACE.has(words.at(-1)!.toLowerCase().replace(/\W/g, '')) && !/^(?:DC|HQ)$/.test(words.at(-1)!)) words.pop()
   if (!words.length || NOT_PLACE.has(words[0]!.toLowerCase().replace(/\W/g, ''))) return undefined
-  const name = words.join(' ').replace(/[.,]$/, '')
+  const state = words.length > 1 && STATES.has(words.at(-1)!) ? words.pop() : undefined, name = words.join(' ').replace(/[.,]$/, '')
   if (name.length < 3 || /^[A-Z]{2,}\d+[A-Z]*$/.test(name) || /^[A-Z][A-Z\d_-]+$/.test(name) && /\d|[_-]/.test(name) || d.matcher.scan(name).length || !siteWords(name).length) return undefined
-  return { name }
+  return { name, state }
 }
+const STATES = new Set('AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY AB BC MB NB NS ON QC SK'.split(' '))
 
 interface Found { site: DSite; start: number; end: number }
 const PATTERNS: [RegExp, (m: RegExpExecArray) => { role?: string; at?: string }][] = [
   // "DR site in Dayton", "Main site Harbour DC", "DR in a colo at Quay Street", "Primary data center: Albany"
-  [new RegExp(String.raw`\b(${ROLE_WORD})(?:\s+(?:and\s+)?(?:${NOUN}))?\s*(?:(?:is|are|runs?|sits|lives?|stays)\s+)?(?:(?:hosted|located|based|housed)\s+)?(?:(?:in|at|out of|from)\s+(?:(?:an?|the|our|their)\s+)?(?:[a-z]+\s+)?(?:(?:${NOUN})\s+)?(?:(?:in|at|near|called)\s+)?|(?::|-|\u2013|\u2014|,|\()\s*(?:in |at )?(?:(?:the|our|their)\s+)?)(${CAPS})`, 'g'), (m) => ({ role: m[1], at: m[2] })],
+  [new RegExp(String.raw`\b(${ROLE_WORD})(?:\s+(?:and\s+)?(?:${NOUN}))?\s*(?:(?:is|are|runs?|sits|lives?|stays)\s+)?(?:(?:hosted|located|based|housed)\s+)?(?:(?:in|at|out of|from)\s+(?:(?:an?|the|our|their)\s+)?(?:[a-z]+\s+)?(?:(?:${NOUN})\s+)?(?:(?:in|at|near|called)\s+)?|(?::|-|\u2013|\u2014|,|\()\s*(?:in |at )?(?:(?:the|our|their)\s+)?)(${CAPS})(?![\w'&])(?!\s+(?:is|as|for)\s+(?:(?:the|our|their|used for|for)\s+)?(?:${ROLE_WORD})\b)`, 'g'), (m) => ({ role: m[1], at: m[2] })], // not "Oslo is production, Bergen is DR"
   [new RegExp(String.raw`\b(${ROLE_WORD})(?:\s+(?:${NOUN}))?\s+(?:is|=)\s+(?:(?:the|our|their)\s+)?(${CAPS})\s+(?:${NOUN})\b`, 'g'), (m) => ({ role: m[1], at: m[2] })],
   [new RegExp(String.raw`\b(DR)\s+(?:is|=)\s+(?:(?:the|our|their)\s+)?(${CAPS})(?=[.,;(]|$)`, 'g'), (m) => ({ role: m[1], at: m[2] })],
   [new RegExp(String.raw`\b(${ROLE_WORD})\s+(?:${NOUN})\s+(?:(?:is|called|named)\s+)?(?:(?:in|at)\s+)?(${CAPS})`, 'g'), (m) => ({ role: m[1], at: m[2] })],
   // "Dayton (DR)", "Columbus is the production site", "Dayton is DR"
   [new RegExp(String.raw`\b(${CAPS})(?:\s+(?:${NOUN}))?\s*(?:\(|,\s*(?:the|our|their)\s+|\s(?:is|as)\s+(?:the\s+|our\s+|their\s+|used\s+for\s+|for\s+)?)\s*(${ROLE_WORD})\b(?!\s+(?:lpars?|partitions?|servers?|box|vms?))`, 'g'), (m) => ({ role: m[2], at: m[1] })],
+  // "Columbus OH main data center"
+  [new RegExp(String.raw`\b(${CAPS})(?:,\s*[A-Z]{2})?\s+(?:(?:is\s+)?(?:the|our|their)\s+)?(${ROLE_WORD})\s+(?:${NOUN})\b`, 'g'), (m) => ({ role: m[2], at: m[1] })],
+  // "Single site in Boulder", "space at a colo in OKC"
+  [new RegExp(String.raw`\b(?:${anyCase('data ?cent(?:er|re)s?|sites?|colos?|co-?location(?: (?:site|facility|cage))?|dcs?|campus|headquarters')})\s+(?:(?:is|are|sits|based|located)\s+)?(?:in|at|near|outside)\s+(?:downtown\s+)?(${CAPS})`, 'g'), (m) => ({ at: m[1] })],
   // "the Columbus data center", "Harbour DC"
   [new RegExp(String.raw`\b(${CAPS})\s+(${NOUN})\b`, 'g'), (m) => ({ at: /^(?:warehouse|plant|office)$/.test(m[2]!) ? `${m[1]} ${m[2]}` : m[1] })],
 ]
@@ -63,10 +68,10 @@ export function placesIn(d: Draft, text: string, line: Line, hits: Hit[], base: 
   const make = (at: string | undefined, role: string | undefined, start: number, end: number) => {
     const p = place(d, at)
     if (!p || stanceOf(text, start, end, base) !== 'is') return
-    const r = role ? roleOf(role) : undefined, state = /^,\s*([A-Z]{2})\b(?!\s*(?:site|has))/.exec(text.slice(end))?.[1]
+    const r = role ? roleOf(role) : undefined, state = p.state ?? /^,\s*([A-Z]{2})\b(?!\s*(?:site|has))/.exec(text.slice(end))?.[1]
     const known = d.findSite(p.name)
     // "backup in Dayton" says what is kept there; it does not make Dayton the main site
-    const s = known ?? d.site({ name: p.name, role: r, kind: /\b(?:colo|co-?location)/i.test(text.slice(Math.max(0, start - 30), end + 12)) ? 'colo' : undefined, origin: text, line: line.n })
+    const s = d.site({ name: p.name, role: r, kind: /\b(?:colo|co-?location)/i.test(text.slice(Math.max(0, start - 30), end + 12)) ? 'colo' : undefined, origin: text, line: line.n })
     if (known && r && !known.roleSaid) { known.role = r; known.roleSaid = true }
     if (/\b(?:colo|co-?location)/i.test(text.slice(Math.max(0, start - 30), end + 12))) s.kind = 'colo'
     s.location ??= state ? `${p.name}, ${state}` : undefined
@@ -84,6 +89,15 @@ export function placesIn(d: Draft, text: string, line: Line, hits: Hit[], base: 
     if (!at) continue
     const start = text.indexOf(at.split(' ')[0]!, m.index), end = start + at.length
     if (!overlaps(start, end)) make(at, role, start, end)
+  }
+  // "Production S1022 at Reading", "an S914 in Dayton": the machine says that what follows is a place
+  for (const h of hits) {
+    if (!h.products.some((p) => /server|mainframe|storage|tape|switch|director|appliance/.test(p.category))) continue
+    const m = new RegExp(String.raw`^(?:\s+(?:servers?|box(?:es)?|arrays?|switch(?:es)?|librar(?:y|ies)|mainframe|storage))?\s+(?:(?:sits|sitting|located|installed|running|is|are)\s+)?(?:at|in)\s+(?:the\s+|our\s+|their\s+)?(?:(DR)\b|(${CAPS}))(?=\s*(?:[.,;()]|$|and\b|with\b|\s-|that\b|which\b|for\b|runs?\b))`).exec(text.slice(h.end))
+    if (!m) continue
+    const at = h.end + m[0].length - (m[1] ?? m[2]!).length, before = text.slice(0, h.start).split(/[.;,]/).at(-1)!, role = new RegExp(String.raw`\b(${ROLE_WORD})\b(?!.*\b(?:${ROLE_WORD})\b)`).exec(before)?.[1]
+    if (overlaps(at, at + (m[1] ?? m[2]!).length)) continue
+    if (m[1]) { if (stanceOf(text, h.start, h.end, base) === 'is') { const s = d.sites.find((x) => x.role === 'dr' && x.roleSaid) ?? d.site({ role: 'dr', origin: text, line: line.n }); if (!s.name) { s.name = 'DR site'; s.named = false } found.push({ site: s, start: at, end: at + 2 }) } } else make(m[2], role, at, at + m[2]!.length)
   }
   cloudsIn(d, text, line, hits, base, found)
   for (const m of text.matchAll(LONE)) { // "the DR site has an old S814": a site with no name yet
@@ -130,9 +144,10 @@ export function siteRefs(d: Draft, text: string): Found[] {
   const out: Found[] = []
   for (const s of d.sites) {
     for (const w of s.aka) for (const m of text.matchAll(new RegExp(`\\b${w.replace(/[^\p{L}\p{N}]/gu, '')}\\b`, 'gi'))) if (/^[A-Z]/.test(m[0]) || w.length > 4) out.push({ site: s, start: m.index, end: m.index + m[0].length })
+    if (s.kind === 'colo' && d.sites.filter((x) => x.kind === 'colo').length === 1) for (const m of text.matchAll(/\b(?:the|our|their|that)\s+(?:colo|co-?location(?: (?:site|facility|cage))?)\b/gi)) out.push({ site: s, start: m.index, end: m.index + m[0].length })
     if (!s.roleSaid && s.role !== 'production') continue
-    const re = s.role === 'dr' ? new RegExp(String.raw`\b(?:dr|disaster recovery|second(?:ary)?|recovery|standby|failover|backup|other|remote)\s+(?:${NOUN})\b|\bDR(?=\s+(?:is|has|runs|side|end|box|server|array)\b|\s*:)`, 'gi')
-      : s.role === 'production' ? new RegExp(String.raw`\b(?:production|prod|primary|main)\s+(?:${NOUN})\b|\b(?:Production|Prod|HQ|Primary)(?=\s+(?:is|has|runs|side|end)\b|\s*:)`, 'g')
+    const re = s.role === 'dr' ? new RegExp(String.raw`\b(?:dr|disaster recovery|second(?:ary)?|recovery|standby|failover|backup|other|remote)\s+(?:${NOUN})\b|(?<=\b(?:at|in)\s)DR\b|\bDR(?=\s+(?:is|has|runs|side|end|box|server|array)\b|\s*:)`, 'gi')
+      : s.role === 'production' ? new RegExp(String.raw`\b(?:production|prod|primary|main)\s+(?:${NOUN})\b|(?<=\bin\s)production\b|\b(?:Production|Prod|HQ|Primary)(?=\s+(?:is|has|runs|side|end)\b|\s*:)`, 'g')
         : s.role === 'ha' ? new RegExp(String.raw`\bHA\s+(?:${NOUN})\b`, 'gi') : null
     if (re) for (const m of text.matchAll(re)) out.push({ site: s, start: m.index, end: m.index + m[0].length })
   }
@@ -140,10 +155,15 @@ export function siteRefs(d: Draft, text: string): Found[] {
 }
 
 /** The site a mention belongs to: the nearest one named in the sentence, else the label, else the heading. */
-export function siteAt(refs: Found[], text: string, start: number, end: number, s: Sentence): DSite | undefined {
+export function siteAt(d: Draft, refs: Found[], text: string, start: number, end: number, s: Sentence): DSite | undefined {
+  // "two S1022s in production, one S914 at DR"
+  if (/^\s*(?:servers?|box(?:es)?|arrays?)?\s*(?:in|for)\s+production\b/i.test(text.slice(end))) { const home = refs.find((r) => r.site === d.home)?.site ?? d.home; return home ?? undefined }
   let best: DSite | undefined, cost = Infinity
   for (const r of refs) {
     const between = r.start >= end ? text.slice(end, r.start) : text.slice(r.end, start)
+    if (r.start >= end && /\bto\s+(?:the\s+)?[A-Z][\w-]*\s+(?:at|in|on)\b/.test(between)) continue // "ORAPRD, Data Guard to ORADR at the second site"
+    // "Metro Mirror to a second DS8910F in Hartford": the first one is not in Hartford
+    if (r.start >= end && /\b(?:replicat\w*|mirror\w*|cop(?:y|ies|ied)|hyperswap|to|with)\b[^.;]*\b(?:to|with)\s+(?:an?|the|its|another|one)\s+(?:second|other|another|identical|matching|smaller|older|twin|similar)\b|\b(?:to|with)\s+(?:a second|another|its twin)\b/i.test(between)) continue
     let c = between.length + (r.start >= end ? 0 : 4)
     if (/[;.]|, (?:and |but )?(?:the|they|we|there|two|a|an)\b| and (?:a|an|the|two|\d)\b|\bfrom\b|\bto\b/i.test(between)) c += 60
     if (r.start >= end && /^\s*(?:\([^)]*\)\s*)?(?:[\w-]+\s+)?(?:in|at|over in|out of)\s+(?:the\s+)?$/.test(between)) c -= 20

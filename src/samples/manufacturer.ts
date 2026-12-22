@@ -2,7 +2,7 @@
 export const manufacturer = {
   id: 'manufacturer',
   title: 'Torvane Castings',
-  blurb: 'A manufacturer on SAP HANA and Power10 with OpenShift, recovery in IBM Power Virtual Server, and good habits. Pasted as a spreadsheet asset list and notes.',
+  blurb: 'A manufacturer on SAP HANA and Power10 with OpenShift, recovery in IBM Power Virtual Server, and good habits, pasted as a spreadsheet asset list and notes.',
   text: `Torvane Castings - asset register export, Data Center Leipzig
 Asset Tag,Hostname,Category,Manufacturer,Model,Machine Type,Serial Number,Location,Rack,U Position,Cores,Memory (GB),Usable TB,Used TB,OS / Firmware,Role,Notes
 TC-0001,TOR-S1024-1,Server,IBM,Power S1024,9105-42A,78TVA01,Leipzig,A01,10,48,4096,,,FW1060,Production,"40 cores active"

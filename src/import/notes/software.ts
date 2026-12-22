@@ -26,7 +26,7 @@ export function readSoftware(d: Draft, s: Sentence, hits: Hit[]) {
     if (/^vmware$/i.test(h.text) && /^\s*(?:site recovery|srm|side|admin)/i.test(t.slice(h.end))) continue
     const name = p?.name ?? h.text, stance = stanceOf(t, h.start, h.end, s.base)
     if (stance !== 'is') { d.remarks.push({ topic: name, stance, text: t, line: s.line.n }); say(s, `${{ no: 'Not in place, so not drawn', plan: 'Only being considered, so not drawn', was: 'No longer used, so not drawn', maybe: 'In doubt, so not drawn' }[stance]}: ${name}`); continue }
-    const servers = s.devices.filter((x) => d.is(x, 'server', 'mainframe', 'cloud-compute')), site = siteAt(refs, t, h.start, h.end, s), hyper = p?.category === 'hypervisor'
+    const servers = s.devices.filter((x) => d.is(x, 'server', 'mainframe', 'cloud-compute')), site = siteAt(d, refs, t, h.start, h.end, s), hyper = p?.category === 'hypervisor'
     const arch = /power/i.test(name) ? 'power' : 'x86', on: DSoftware['on'][] = []
     const hosts: DDevice[] = hyper ? (servers.filter((x) => (d.archOf(x) ?? arch) === arch).length ? servers.filter((x) => (d.archOf(x) ?? arch) === arch) : d.devices.filter((x) => d.is(x, 'server') && d.archOf(x) === arch && (!site || !x.site || x.site === site || refs.length === 0))) : servers.length === 1 || p?.category === 'container-platform' ? servers : []
     if (hyper && arch === 'x86') hosts.forEach((x) => d.hypervised.add(x))
@@ -52,7 +52,7 @@ export function readRoom(d: Draft, s: Sentence) {
   for (const [re, key, word] of ROOM) {
     const m = re.exec(t)
     if (!m) continue
-    const stance = stanceOf(t, m.index, m.index + m[0].length, s.base), site = siteAt(refs, t, m.index, m.index + m[0].length, s) ?? d.home
+    const stance = stanceOf(t, m.index, m.index + m[0].length, s.base), site = siteAt(d, refs, t, m.index, m.index + m[0].length, s) ?? d.home
     const everywhere = /\b(?:both|all|each|every|either|two) (?:of the |the )?(?:data ?cent(?:er|re)s?|sites?|rooms?|locations?|buildings?)\b/i.test(t) ? d.sites.filter((x) => x.kind !== 'cloud') : []
     if (stance === 'is' || stance === 'no') {
       for (const at of everywhere.length ? everywhere : [site]) d.room.push({ key, has: stance === 'is', site: at })
@@ -63,7 +63,7 @@ export function readRoom(d: Draft, s: Sentence) {
   if (feeds) {
     const n = /single|one|^1/i.test(feeds[1]!) ? 1 : 2, no = stanceOf(t, feeds.index, feeds.index + feeds[0].length, s.base) === 'no'
     const v: 1 | 2 = no ? (n === 2 ? 1 : 2) : n as 1 | 2
-    d.room.push({ key: 'powerFeeds', has: v === 2, site: siteAt(refs, t, feeds.index, feeds.index + feeds[0].length, s) ?? d.home })
+    d.room.push({ key: 'powerFeeds', has: v === 2, site: siteAt(d, refs, t, feeds.index, feeds.index + feeds[0].length, s) ?? d.home })
     say(s, v === 1 ? 'A single power feed' : 'Two power feeds')
   }
 }

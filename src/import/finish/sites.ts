@@ -23,9 +23,12 @@ export function settleSites(d: Draft) {
   }
   const main = home ?? d.sites.find((s) => s.role === 'production')!
   if (!main.name) { main.name = 'Main site'; d.assume(main, 'name', 'Main site', 'the text does not name it') }
+  const receives = (s: DSite) => d.protections.some((p) => !/^backup/.test(p.kind) && (p.toSite === s || (p.to?.site === s && p.from?.site !== s)))
   for (const s of real()) if (!s.roleSaid && s !== main) { // a second site with no stated purpose
-    s.role = 'branch'
-    d.assume(s, 'role', 'branch site', 'the text does not say what this site is for')
+    const spare = receives(s)
+    s.role = spare ? 'dr' : 'branch'
+    if (spare) s.roleSaid = true
+    d.assume(s, 'role', spare ? 'recovery site' : 'branch site', spare ? `copies of what runs at ${main.name} go there` : 'the text does not say what this site is for')
     d.ask(2, `What is ${s.name} used for: could it run production if ${main.name} were lost?`)
   }
   for (const s of d.sites) if (!s.name) s.name = s.role === 'dr' ? 'DR site' : 'Second site'

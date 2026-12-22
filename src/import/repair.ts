@@ -31,7 +31,9 @@ export function repair(v: unknown, s: Shape, path: string, out: Repairs): unknow
     for (const [k, x] of Object.entries(src)) {
       const own = s.properties[k] ? k : Object.keys(s.properties).find((p) => p.toLowerCase() === k.toLowerCase().replace(/[_\s-]/g, ''))
       if (!own) { if (x !== null && x !== '') out.dropped.push({ path: `${path}.${k}`, text: `${k}: ${typeof x === 'object' ? JSON.stringify(x) : String(x)}`.slice(0, 200) }); continue }
-      const y = repair(x, s.properties[own]!, path ? `${path}.${own}` : own, out)
+      const want = s.properties[own]!
+      if (x === '' && want.type === 'string' && !want.minLength && s.required?.includes(own)) { made[own] = ''; continue } // blank, but it has to be there
+      const y = repair(x, want, path ? `${path}.${own}` : own, out)
       if (y !== undefined) made[own] = y
     }
     return made

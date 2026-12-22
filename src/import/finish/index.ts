@@ -1,12 +1,13 @@
 import type { Draft } from '../draft'
 import type { DDevice, DSite } from '../types'
-import { attachStorage, cableLan, cableSan, cableSites } from './cabling'
+import { cableLan, cableSan, cableSites } from './cabling'
 import { placeApps, settleCopies, settleTests } from './coverage'
 import { purposeOf } from '../formats/format'
 import { familyOf } from '../notes/techniques'
 import { listing } from '../text'
 import { workFromNotes } from './jobs'
 import { nameApart, settleSites } from './sites'
+import { attachStorage } from './storage'
 
 /** Fills in what any such data center must have, and records each guess. It never adds a second of anything, a backup, a copy or a test. */
 export function finish(d: Draft): DSite {
@@ -18,6 +19,7 @@ export function finish(d: Draft): DSite {
   }
   housePartitions(d, main)
   nameApart(d)
+  for (const x of d.devices) if (!x.productId && x.generic && x.config.machineType) d.ask(3, `${x.name} is given as machine type ${x.config.machineType}, which is not in the library. Is that right, and how old is it?`)
   workFromNotes(d)
   placeApps(d)
   addVios(d)

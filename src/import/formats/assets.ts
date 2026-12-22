@@ -5,6 +5,8 @@ import type { DDevice, DeviceConfig, DPartition, DSite, Line } from '../types'
 import { configIn } from '../notes/figures'
 import { appOn } from '../notes/apps'
 import { copyOnRow } from '../notes/copies'
+import { partitionsOnRow, versionAfter } from '../notes/partitions'
+import { stanceOf } from '../notes/stance'
 import { osLevel, osProduct, purposeOf, setPurpose, type Format } from './format'
 
 /** Asset lists from spreadsheets. Headings are hints: every company names and orders them differently. */
@@ -78,6 +80,7 @@ export const assetList: Format = {
   end(lines, i) { const t = read(lines, i); return t && t.rows.length ? t.end : i },
   parse(lines, d, ctx) {
     const t = read(lines, 0)!, fields = headings(t.cols), later: (() => void)[] = []
+    kindsNotNames(fields, t.rows)
     const roles = new Map<DSite, Set<string>>()
     for (const r of t.rows) {
       if (r.cells.every((c) => !c || /^[-:=\s]+$/.test(c))) continue
@@ -99,43 +102,61 @@ export const assetList: Format = {
   },
 }
 
+/** A column headed "Asset" that says only "Server", "Storage", "Server" holds kinds of machine, not their names. */
+function kindsNotNames(fields: (Field | null)[], rows: Row[]) {
+  const i = fields.findIndex((f) => f?.key === 'name')
+  if (i < 0 || fields.some((f) => f?.key === 'category')) return
+  const said = rows.map((r) => (r.cells[i] ?? '').trim()).filter(Boolean)
+  if (said.length > 1 && new Set(said).size < said.length && said.every((v) => !/[\d_]/.test(v) && !!kindOf(v))) fields[i] = { key: 'category' }
+}
+
 interface Cells { r: Row; get(key: string): string; unit(key: string): string | undefined; site?: DSite }
 
 function deviceRow(d: Draft, { r, get, unit, site }: Cells, kind?: string) {
   const model = get('model'), vendor = get('vendor'), words = model.toLowerCase().includes(vendor.toLowerCase()) ? model : `${vendor} ${model}`.trim()
   const want = (c: string) => !kind || c === kind || (kind === 'server' && /server|mainframe/.test(c)) || (/storage|san-|lan-|router/.test(kind) && c.split('-')[0] === kind.split('-')[0])
-  const hit = d.matcher.byType(get('mtm')) ?? d.matcher.best(words, (p) => want(p.category) || !kind)?.product ?? (model ? undefined : d.matcher.best(get('name'), (p) => want(p.category))?.product)
+  const found = d.matcher.byType(get('mtm')) ?? d.matcher.best(words, (p) => want(p.category) || !kind)?.product ?? (model ? undefined : d.matcher.best(get('name'), (p) => want(p.category))?.product)
+  const said = shortModel(d, model, vendor)
   const many = d.matcher.best(words, (p) => want(p.category)), label = words || get('category') || get('name')
-  if (!label && !hit) { d.skip(r.line.n, r.line.text); return }
-  const category = hit?.category ?? kind ?? d.matcher.guessCategory(label)
+  if (!label && !found) { d.skip(r.line.n, r.line.text); return }
+  const hit = found && rating(words) && rating(found.name) && rating(words) !== rating(found.name) ? undefined : found, category = found?.category ?? kind ?? d.matcher.guessCategory(label)
   if (!hit && !kind && !category && !get('serial')) { d.skip(r.line.n, r.line.text); return }
   const qty = Math.max(1, toCount(get('qty')) ?? 1), names = expandRange(get('name')), n = Math.min(64, Math.max(qty, names.length))
-  const notes = get('notes'), said = configIn(notes, category), os = get('os')
+  const notes = get('notes'), inWords = configIn(notes, category), os = get('os')
   const storage = category === 'storage-array' || category === 'storage-virtualizer', server = category === 'server' || category === 'mainframe'
   const usable = storage || !server ? toTB(get('usable'), unit('usable')) : undefined, used = get('used')
   const config: DeviceConfig = {
     machineType: get('mtm') || undefined, coresInstalled: num(get('cores')), coresActive: num(get('active')), memoryGB: get('memory') ? toGB(get('memory'), unit('memory')) : undefined, usableTB: usable,
-    usedTB: /%/.test(used) && usable ? +((usable * num(used)!) / 100).toFixed(2) : toTB(used || undefined), ...Object.fromEntries(Object.entries(said).filter(([k, v]) => v !== undefined && k !== 'coresInstalled')), notes: notes || undefined,
+    usedTB: /%/.test(used) && usable ? +((usable * num(used)!) / 100).toFixed(2) : toTB(used || undefined), ...Object.fromEntries(Object.entries(inWords).filter(([k, v]) => v !== undefined && (k !== 'coresInstalled' || !get('cores')))), notes: notes || undefined,
   }
-  const hyper = d.matcher.best(os, (p) => p.category === 'hypervisor')?.product, runs = hyper ? undefined : osProduct(d, os)
+  const inNotes = os ? undefined : d.matcher.scan(notes).find((h) => h.product?.category === 'hypervisor' && stanceOf(notes, h.start, h.end) === 'is'), hyper = inNotes?.product ?? d.matcher.best(os, (p) => p.category === 'hypervisor')?.product, runs = hyper ? undefined : osProduct(d, os)
   if (os && !runs && !hyper) config.firmware = os
   const made: DDevice[] = [], known = new Set<DDevice>()
   for (let k = 0; k < n; k++) {
     const own = names.length === n ? names[k] : n > 1 && names[0] ? `${names[0]}-${k + 1}` : names[0]
-    const x = d.device({ name: own || undefined, serial: k === 0 && get('serial') && !/e\+/i.test(get('serial')) ? get('serial') : undefined, productId: hit?.id, label: hit ? undefined : label, candidates: !hit && many && many.products.length > 1 ? many.products.map((p) => p.id) : undefined, category, site, config, role: get('role') || undefined, origin: r.line.text, line: r.line.n }, known)
+    const x = d.device({ name: own || undefined, said, serial: k === 0 && get('serial') && !/e\+/i.test(get('serial')) ? get('serial') : undefined, productId: hit?.id, label: hit ? undefined : label, candidates: !hit && many && many.products.length > 1 ? many.products.map((p) => p.id) : undefined, category, site, config, role: get('role') || undefined, origin: r.line.text, line: r.line.n }, known)
     known.add(x); made.push(x)
     const u = num(get('u').split(/[-\u2013]/)[0])
     if (get('rack') && site) { x.rack ??= d.rack(get('rack'), site); if (u && Number.isInteger(u) && u > 0) x.u ??= n > 1 && !/-/.test(get('u')) ? undefined : u + k * Math.max(1, Math.round(d.catalog.product(x.productId)?.physical?.rackUnits ?? 1)) }
-    if (hyper) d.install({ productId: hyper.id, version: osLevel(os) ?? (/\d+(?:\.\d+)?/.exec(os)?.[0]), on: { kind: 'device', at: x }, origin: r.line.text, line: r.line.n })
+    if (hyper) d.install({ productId: hyper.id, version: inNotes ? versionAfter(notes, inNotes) : osLevel(os) ?? (/\d+(?:\.\d+)?/.exec(os)?.[0]), on: { kind: 'device', at: x }, origin: r.line.text, line: r.line.n })
     if (runs) hostPartition(d, x, runs, os, get('role'), r.line)
     if (get('app')) appOn(d, get('app'), d.partitions.filter((p) => p.device === x && p.kind !== 'vios'), x, r.line, r.line.text)
   }
-  if (made.length === 1 && notes) copyOnRow(d, notes, r.line, made[0]!)
+  const also: string[] = hyper ? [`running ${hyper.name}`] : []
+  if (made.length === 1 && notes) { copyOnRow(d, notes, r.line, made[0]!); if (server && !os) also.push(...partitionsOnRow(d, notes, r.line, made[0]!)) }
   if (site && /ups/i.test(`${label} ${get('category')}`)) site.ups = true
   if (site && /generator/i.test(`${label} ${get('category')}`)) site.generator = true
   if (/e\+/i.test(get('serial'))) d.ask(8, `The serial number of ${made[0]!.name} was turned into a number by the spreadsheet. What is it really?`)
-  d.read(r.line.n, r.line.text, `${made.length > 1 ? `${made.length} x ` : ''}${hit?.name ?? label}${site ? ` at ${site.name}` : ''}${made.length === 1 && made[0]!.named ? `, called ${made[0]!.name}` : ''}`, ...made)
+  d.read(r.line.n, r.line.text, `${made.length > 1 ? `${made.length} x ` : ''}${hit?.name ?? label}${site ? ` at ${site.name}` : ''}${made.length === 1 && made[0]!.named ? `, called ${made[0]!.name}` : ''}${also.map((x) => `. ${cap(x)}`).join('')}`, ...made)
 }
+
+/** "Power S1024" in the model column is what the client calls it when the row gives no name. */
+function shortModel(d: Draft, model: string, vendor: string): string | undefined {
+  const t = model.replace(new RegExp(`^(?:${vendor.replace(/[^\w ]/g, '.') || 'IBM'}|IBM)\\s+`, 'i'), '').replace(/^Power (?=[A-Z]\d)/, '').replace(/\s*\([^)]*\)/g, '').trim()
+  return /\d/.test(t) && t.length < 28 && !/^\d{4}-/.test(t) && !d.matcher.byType(t) ? t : undefined
+}
+/** A 40 kW UPS is not the 100 kW one the library holds. */
+const rating = (t: string) => /(\d+(?:\.\d+)?)\s*k(?:VA|W)\b/i.exec(t)?.[1]
 
 /** A server row that names an operating system: the server runs it directly, or holds one partition with it. */
 function hostPartition(d: Draft, x: DDevice, osId: string, os: string, role: string, line: Line) {

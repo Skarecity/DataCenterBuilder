@@ -42,8 +42,24 @@ export function readAsides(d: Draft, s: Sentence, last: Last) {
     const x = s.devices.find((y) => d.is(y, 'server')) ?? last.server
     if (x) { d.ownDisks.add(x); say(s, `${x.name} keeps its data on disks inside the server`, x) }
   }
+  const direct = /\b(?:direct(?:ly)?[- ](?:attach\w*|connect\w*|cabled)|cabled straight)\b(?!\s+tape)/i.exec(t)
+  if (direct && !/\btapes?\b/i.test(t) && stanceOf(t, direct.index, direct.index + direct[0].length, s.base) === 'is') { d.direct = true; say(s, 'Servers are cabled straight into the storage') }
+  const vsan = /\bv-?san\b|\bstorage spaces direct\b/i.exec(t)
+  if (vsan && stanceOf(t, vsan.index, vsan.index + vsan[0].length, s.base) === 'is') { // the hosts pool their own disks
+    const here = s.devices.filter((x) => d.archOf(x) === 'x86'), hosts = here.length ? here : (last.group ?? []).filter((x) => d.archOf(x) === 'x86')
+    for (const x of hosts) d.ownDisks.add(x)
+    if (hosts.length) say(s, `${hosts.length > 1 ? 'These servers keep' : `${hosts[0]!.name} keeps`} data on disks inside, pooled between them`, ...hosts)
+  }
   const iscsi = /\biscsi\b/i.exec(t)
   if (iscsi && stanceOf(t, iscsi.index, iscsi.index + 5, s.base) === 'is') { const speed = /\b(\d{1,3})\s*(?:Gb|G|GbE)\s*(?:\/s)?\s*(?:iscsi|ethernet)/i.exec(t); d.iscsi = { speedGb: speed ? +speed[1]! : undefined }; say(s, `Servers reach the storage over the network (iSCSI)${speed ? ` at ${speed[1]} Gb` : ''}`) }
+  const array = s.devices.filter((x) => d.is(x, 'storage-array', 'storage-virtualizer')), way = /\b(nfs)\b|\bfib(?:er|re) channel\b|\bFC\b/i.exec(t)
+  if (array.length === 1 && way && stanceOf(t, way.index, way.index + way[0].length, s.base) === 'is') { array[0]!.reachedBy = way[1] ? 'nfs' : 'fc'; say(s, `Servers reach ${array[0]!.name} ${way[1] ? 'over the network (NFS)' : 'over Fibre Channel'}`) }
+  const worry = /\b(?:worried|concerned|nervous|anxious|afraid|scared)\s+(?:about|of|by|that)\s+([^,.;]{4,80})/i.exec(t)
+  if (worry) { d.notes.push(`${cap(worry[0].replace(/\s+/g, ' '))}`); say(s, `Kept as a note: ${worry[0]}`) }
+  const size = /\b(?:(?:about|around|roughly|nearly|over|some)\s+)?\d[\d,]*\s+(?:people|employees|staff|users|beds|stores|branches|shops|trucks|customers)\b/i.exec(t)
+  if (size && !/\bbackup|\bcopies\b/i.test(t)) { d.notes.push(cap(size[0])); say(s, `Kept as a note: ${size[0]}`) }
+  const level = /\bfirmware\s*(?:level|version|is|at|on|:)?\s*((?:FW|SV|VL|VM|ML)?\d[\w.]*)/i.exec(t), box = s.devices.length === 1 ? s.devices[0] : s.devices.length ? undefined : last.any
+  if (level && box) { d.configure(box, { firmware: level[1] }); say(s, `${box.name}: firmware ${level[1]}`, box) }
   const sites = /^\W*(?:they have |there are |we have |across |runs? (?:in|from) )?(two|three|four|five|six|\d)\s+(?:main |own |separate )?(?:sites|data ?cent(?:er|re)s|locations)\b/i.exec(t), n = sites ? toCount(sites[1]!) : undefined
   if (n && n > 1) { d.siteCount = n; say(s, `${n} sites`) }
 }

@@ -4,7 +4,7 @@ import { Environment } from '@/model/environment'
 /** The environment's shape as plain data, taken from the schema itself so the two cannot drift apart. */
 export interface Shape {
   type?: string | string[]; enum?: unknown[]; const?: unknown; properties?: Record<string, Shape>; required?: string[]; items?: Shape
-  minimum?: number; maximum?: number; exclusiveMinimum?: number; minItems?: number; default?: unknown
+  minimum?: number; maximum?: number; exclusiveMinimum?: number; minItems?: number; minLength?: number; default?: unknown
 }
 let made: Shape | undefined
 export const shape = (): Shape => (made ??= z.toJSONSchema(Environment, { io: 'input' }) as Shape)

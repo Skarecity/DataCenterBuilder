@@ -2,7 +2,7 @@
 export const distributor = {
   id: 'distributor',
   title: 'Quillhaven Wholesale',
-  blurb: 'A mid-size distributor running JD Edwards on IBM i, with an ageing array, tape as the only backup, and a second site that is not ready. Pasted as meeting notes.',
+  blurb: 'A mid-size distributor running JD Edwards on IBM i, with an ageing array, tape as the only backup, and a second site that is not ready, pasted as meeting notes.',
   text: `Quillhaven Wholesale - discovery meeting, notes
 Industry: wholesale distribution, about 420 people, 3 warehouses
 Attendees: IT director, IBM i admin, network lead
@@ -24,8 +24,8 @@ Production - Columbus
 
 Backup
 - TS4300 tape library with 2 LTO-7 drives. BRMS does a full save every night, kept 30 days
+- Veeam writes the VMs to the same tape library every night
 - Tapes go off site every Friday with a courier
-- Veeam backs up the VMs to a Dell Data Domain every night
 - Nobody has done a full restore test. Never tested
 
 Second site - Dayton warehouse, 115 km away

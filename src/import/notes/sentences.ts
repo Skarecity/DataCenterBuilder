@@ -43,13 +43,23 @@ function headingText(lines: Line[], i: number, isProduct: (s: string) => boolean
 function split(text: string): { text: string; at: number }[] {
   const out: { text: string; at: number }[] = []
   let from = 0
-  for (const m of text.matchAll(/[.!?]["')]?\s+(?=["'(]?[A-Z0-9])|;\s+|\s+\/\/\s+/g)) {
+  for (const m of text.matchAll(/[.!?]["')]?\s+(?=["'(]?(?:[A-Z0-9]|(?:they|we|it|he|she|there|no|also|but|and|not|then|their|our|the|everything|nothing)\b))|;\s+|\s+\/\/\s+/g)) {
     const end = m.index + 1, before = text.slice(from, end)
     if (/\b(?:e\.g|i\.e|vs|approx|inc|ltd|corp|co|st|mt|mr|mrs|ms|dr|no|rel|ver|incl|etc|dept|ext|est|min|max|gen)\.$/i.test(before) && !/\b(?:DR|no)\.$/.test(before)) continue
     out.push({ text: before, at: from }); from = m.index + m[0].length
   }
   out.push({ text: text.slice(from), at: from })
   return out.filter((s) => /[\p{L}\p{N}]/u.test(s.text))
+}
+
+/** An editor breaks a line only when the next word would not fit. Someone who types without capitals ends lines wherever a thought ends. */
+function wrapped(lines: Line[], j: number): boolean {
+  let from = j, to = j
+  while (lines[from - 1]?.text.trim()) from--
+  while (lines[to + 1]?.text.trim()) to++
+  const run = lines.slice(from, to + 1).map((l) => l.text.trimEnd()), casual = run.filter((x) => /^\s*[a-z]/.test(x)).length, width = Math.max(...run.map((x) => x.length))
+  if (run.length < 4 || casual < run.length - 1) return true
+  return lines[j]!.text.trimEnd().length + 1 + (/^\s*(\S+)/.exec(lines[j + 1]!.text)?.[1]!.length ?? 0) > width && width <= 100
 }
 
 export function toPieces(lines: Line[], isProduct: (s: string) => boolean): Piece[] {
@@ -62,7 +72,7 @@ export function toPieces(lines: Line[], isProduct: (s: string) => boolean): Piec
     // a sentence wrapped by the editor it was typed in continues in lower case on the next line
     let text = stripBullet(l.text), j = i
     const marks = [{ at: 0, line: l }]
-    while (j + 1 < lines.length && lines[j]!.text.trim().length > 44 && !/[.!?:;]\s*$/.test(lines[j]!.text) && !BULLET.test(lines[j + 1]!.text) && (/^\s*[a-z(]/.test(lines[j + 1]!.text) || /(?:,|\b(?:and|with|to|the|of|a|an|on|in|at|for|by|from|or|is|are|has|have|about|than|over))\s*$/i.test(lines[j]!.text)) && lines[j + 1]!.text.trim()) {
+    while (j + 1 < lines.length && lines[j]!.text.trim().length > 44 && !/[.!?:;]\s*$/.test(lines[j]!.text) && !BULLET.test(lines[j + 1]!.text) && ((/^\s*[a-z(]/.test(lines[j + 1]!.text) && wrapped(lines, j)) || /(?:,|\b(?:and|with|to|the|of|a|an|on|in|at|for|by|from|or|is|are|has|have|about|than|over))\s*$/i.test(lines[j]!.text)) && lines[j + 1]!.text.trim()) {
       j++
       marks.push({ at: text.length + 1, line: lines[j]! })
       text += ` ${lines[j]!.text.trim()}`

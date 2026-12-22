@@ -7,7 +7,7 @@ const ABOUT: Record<string, string> = {
   partitions: 'Partitions, virtual machines and Virtual I/O Servers. deviceId is the machine they run on. Leave osId out and write the operating system and level in osVersion, such as "IBM i 7.4 TR8".',
   workloads: 'Business applications. members lists the partitions that run each one.',
   links: 'Cables and circuits between two devices. Give speeds, distances and round-trip times only when the text does. Also add the plain cabling the listed machines must have, such as each server and array to each SAN switch at its site, and record it in assumed. If only one switch or one path is described, leave it at one.',
-  protections: 'Replication, snapshots, clusters and backups. In scope, two empty lists mean everything at the site of fromDeviceId. lastTested is "never" only when the text says so.',
+  protections: 'Replication, snapshots, clusters and backups. In scope, two empty lists mean everything at the site of fromDeviceId. lastTested is "never" only when the text says so. offsiteEveryMin is how often tape cartridges leave the building, in minutes, such as 10080 for weekly. Leave it out when the text does not say how often, and ask. Tapes that leave the building have offline true, and toSiteId is never a cloud site for them. testTookMin is how long the last recovery test took, in minutes. rpoMin is 0 for a copy the text calls synchronous, and is left out for a delayed copy whose delay is not given. vSphere Replication, Zerto and Site Recovery Manager copy whole virtual machines, so their kind is async-mirror, not db-replication.',
   software: 'Other software. Put the product name in label and leave productId out.',
 }
 

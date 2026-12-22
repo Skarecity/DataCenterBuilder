@@ -51,7 +51,7 @@ export function emit(d: Draft): Pick<ImportResult, 'env' | 'understood' | 'assum
     links: d.links.map((l) => drop({ id: id(l), a: id(l.a), b: id(l.b), kind: l.kind, purpose: l.purpose, count: whole(l.count), speedGb: l.speedGb, fabric: l.fabric, distanceKm: l.distanceKm, rttMs: l.rttMs, encrypted: l.encrypted, ...about(l) })),
     protections: d.protections.map((p) => drop({
       id: id(p), name: p.name, kind: p.kind, productId: p.productId, scope: { partitionIds: p.reach.partitions.map(id), deviceIds: p.reach.devices.map(id) }, fromDeviceId: p.from && id(p.from), toDeviceId: p.to && id(p.to), toSiteId: p.toSite && id(p.toSite),
-      rpoMin: p.rpoMin, everyMin: p.everyMin, retentionDays: p.retentionDays, immutable: p.immutable, offline: p.offline, automated: p.automated, lastTested: p.lastTested, ...about(p),
+      rpoMin: p.rpoMin, everyMin: p.everyMin, offsiteEveryMin: p.offsiteEveryMin, retentionDays: p.retentionDays, immutable: p.immutable, offline: p.offline, automated: p.automated, lastTested: p.lastTested, testTookMin: p.testTookMin, ...about(p),
     })),
     software: d.software.map((s) => drop({ id: id(s), productId: s.productId, label: s.productId ? undefined : s.label, version: s.version, on: 'at' in s.on ? { kind: s.on.kind, id: id(s.on.at) } : { kind: s.on.kind }, ...about(s) })),
   }
@@ -64,8 +64,8 @@ export function emit(d: Draft): Pick<ImportResult, 'env' | 'understood' | 'assum
     if (o.what === 'workload' && !o.members.length) continue
     for (const a of o.assumed) {
       const name = 'name' in o ? o.name : o.what === 'link' ? [o.a.name, o.b.name].find((n) => a.value.startsWith(n)) ?? `The link from ${o.a.name} to ${o.b.name}` : 'Software'
-      const own = a.value.replace(name, '*'), why = a.why.replace(/\.$/, ''), key = `${o.what}|${a.field}|${own}|${why.replace(name, '*')}`, g = groups.get(key)
-      if (g && a.field !== 'name') { if (!g.names.includes(name)) g.names.push(name) } else groups.set(g ? `${key}|${name}` : key, { names: [name], first: id(o), field: a.field, value: a.value, why })
+      const own = a.value.replace(name, '*'), why = a.why.replace(/\.$/, ''), row = a.field === 'name' && /\d/.test(a.value), key = `${o.what}|${a.field}|${row ? a.value.replace(/\d+/g, '#') : own}|${why.replace(name, '*')}`, g = groups.get(key)
+      if (g && (a.field !== 'name' || row)) { if (!g.names.includes(name)) g.names.push(name) } else groups.set(g ? `${key}|${name}` : key, { names: [name], first: id(o), field: a.field, value: a.value, why })
     }
   }
   const assumed: ImportResult['assumed'] = [...groups.values()].map((g) => ({ objectId: g.first, text: wording(g.names, g.field, g.value, g.why) }))
@@ -75,9 +75,11 @@ export function emit(d: Draft): Pick<ImportResult, 'env' | 'understood' | 'assum
 
 function wording(names: string[], field: string, value: string, why: string): string {
   const who = names.length > 4 ? `${names.slice(0, 3).join(', ')} and ${names.length - 3} more` : listing(names)
+  if (field === 'name' && names.length > 1) return `${names.length > 3 ? `"${names[0]}" to "${names.at(-1)}"` : listing(names.map((n) => `"${n}"`))} are names given here, because ${why}.`
   if (field === 'name') return `${/^one /.test(value) ? cap(value) : `"${value}"`} is a name given here, because ${why}.`.replace(/^(One [^"]*?) is a name given here/, '$1 was added')
   if (field === 'site') return `${who} ${names.length > 1 ? 'are' : 'is'} placed at ${value}, because ${why}.`
   if (names.length > 1 && value.startsWith(names[0]!)) { const rest = value.slice(names[0]!.length).trim(); return `${who}${rest.startsWith('is ') ? ` are ${rest.slice(3)}` : `: ${rest}`}, because ${why}.` }
   if (names.length > 1 && value.startsWith('keeps its data')) return `${who}: these keep their data${value.slice('keeps its data'.length)}, because ${why}.`
+  if (names.length > 1 && value.startsWith('reaches ')) return `${who}: these reach ${value.slice(8)}, because ${why}.`
   return value.startsWith(who) ? `${value}, because ${why}.` : `${who}: ${value}, because ${why}.`
 }

@@ -3,7 +3,8 @@ import { appName, placeApp, standIn, tierOf, type AppMention } from '../notes/ap
 import { familyOf, type Family } from '../notes/techniques'
 import { squash } from '../text'
 import type { DDevice, DPartition, DProtection, DSite } from '../types'
-import { volumeFits } from './cabling'
+import { tapeOwner } from './cabling'
+import { volumeFits } from './storage'
 
 /** Ties applications to partitions, and copies to what they cover. */
 
@@ -84,10 +85,23 @@ const FAMILY_ARCH: Record<Family, 'power' | 'x86' | 'z' | undefined> = { i: 'pow
 
 export function settleCopies(d: Draft, main: DSite) {
   volumeCopies(d)
-  for (const p of d.protections) {
+  for (const p of d.protections.filter((x) => x.standIn)) { // the copy it starts may be described elsewhere
+    const real = d.protections.find((x) => x !== p && !x.standIn && /^(?:active-active|sync-mirror|async-mirror)$/.test(x.kind) && (!x.toSite || !p.toSite || x.toSite === p.toSite))
+    if (real) { d.protections.splice(d.protections.indexOf(p), 1); real.automated ??= true } else d.ask(2, 'What copies the data for Site Recovery Manager: vSphere Replication, or the storage itself?')
+  }
+  for (const p of [...d.protections].sort((a, b) => Number(a.kind === 'cluster-ha') - Number(b.kind === 'cluster-ha'))) {
     const home = p.reach.site && p.reach.site.role !== 'dr' ? p.reach.site : main
+    if (/removable/.test(p.name) && !p.reach.said && !p.reach.partitions.length && !p.reach.devices.length) { // the drive is part of one server, so it cannot hold a copy of the others
+      const x = tapeOwner(d, home, p.to)
+      if (x) { p.from ??= x; p.reach = d.reach({ devices: [x], said: true }); d.assume(p, 'scope', x.name, 'a removable disk drive is plugged into one server') }
+    }
     scope(d, p, home)
     aim(d, p, home)
+    if (/^(?:sync-mirror|active-active)$/.test(p.kind)) p.rpoMin ??= 0 // the write is confirmed only when both sides hold it
+    if (p.kind === 'backup-tape') {
+      if (p.toSite?.kind === 'cloud') p.toSite = undefined // cartridges cannot go to a cloud
+      if (p.offline && !p.keeper && !p.toSite) { d.assume(p, 'offline', 'the tapes go to an off-site store', 'the text says they leave the building, but not where they go'); d.ask(5, 'Where do the tapes go when they leave the building, and how long does it take to get them back?') }
+    }
   }
 }
 
@@ -115,10 +129,13 @@ function scope(d: Draft, p: DProtection, home: DSite) {
     return
   }
   if (r.partitions.length) return
+  if (r.said && r.devices.length) { const on = running(d).filter((x) => r.devices.includes(x.device!)); if (on.length) { r.partitions = on; r.devices = [] } return }
   const found = new Set<DPartition>()
   for (const w of r.workloads) for (const m of w.members) if (p.kind !== 'db-replication' && p.kind !== 'db-active-active' ? true : m.tier === 'db' || m.tier === 'all') found.add(m.partition)
   for (const f of r.os) for (const x of local) if (familyOf(d, x) === f) found.add(x)
   if (r.vms) for (const x of local) if (x.kind === 'vm') found.add(x)
+  if (p.app && !found.size) for (const s of d.software) if (s.on.kind === 'partition' && p.app.test(`${d.catalog.nameOf(s.productId)} ${s.label ?? ''}`) && s.on.at.device?.site === home) found.add(s.on.at)
+  if (p.app && found.size && !r.workloads.length && !r.os.size && !r.vms) { r.partitions = [...found]; d.assume(p, 'scope', brief(r.partitions), `that is what ${p.name} works on`); return }
   const asked = r.workloads.length || r.os.size || r.vms
   if (asked && found.size) { r.partitions = [...found].filter((x) => r.said || x.purpose !== 'test' && x.purpose !== 'development' || /^backup/.test(p.kind)); if (!r.partitions.length) r.partitions = [...found]; if (!r.said) d.assume(p, 'scope', brief(r.partitions), `that is what ${p.name.replace(/ to .*/, '')} works on`); return }
   if (asked) { // the machines are known but not what runs in them
@@ -126,9 +143,15 @@ function scope(d: Draft, p: DProtection, home: DSite) {
     r.devices = d.devices.filter((x) => x.site === home && d.is(x, 'server', 'mainframe') && (arch.includes(undefined) || arch.includes(d.archOf(x))))
     if (r.devices.length) return
   }
-  const onArrays = p.from && d.is(p.from, 'storage-array', 'storage-virtualizer')
+  const onArrays = p.from && d.is(p.from, 'storage-array', 'storage-virtualizer'), backs = /^backup/.test(p.kind)
+  const without = /^(?:snapshot|immutable-snapshot)$/.test(p.kind) ? [] : local.filter((x) => d.uncovered.some((u) => u.backup === backs && (u.partitions.length ? u.partitions.includes(x) : u.devices.includes(x.device!)))), kept = local.filter((x) => !without.includes(x))
+  if (without.length && kept.length) { // the notes rule some of them out
+    r.partitions = kept
+    d.assume(p, 'scope', `everything at ${home.name} except ${brief(without)}`, `the text says ${without.length === 1 ? 'it is' : 'they are'} not ${backs ? 'backed up' : 'replicated'}`)
+    return
+  }
   d.assume(p, 'scope', onArrays ? `everything on ${p.from!.name}` : `everything at ${home.name}`, 'the text does not say what is covered')
-  if (/^backup/.test(p.kind) && new Set(local.map((x) => familyOf(d, x))).size > 1) d.ask(3, `Does ${/^[A-Z]{2}/.test(p.name) ? p.name : p.name.charAt(0).toLowerCase() + p.name.slice(1)} cover everything, or only some of the servers?`)
+  if (/^backup/.test(p.kind) && new Set(local.map((x) => familyOf(d, x))).size > 1) d.ask(3, `Does ${/^(?:Backup|Nightly|Weekly|Hourly)\b/.test(p.name) ? `the ${p.name.charAt(0).toLowerCase()}${p.name.slice(1)}` : p.name.replace(/ to (?:disk|tape|virtual tape|the cloud)$/, '')} cover everything, or only some of the servers?`)
 }
 const brief = (ps: DPartition[]) => (ps.length > 6 ? `${ps.length} partitions` : ps.map((x) => x.name).join(', '))
 
@@ -141,9 +164,16 @@ function aim(d: Draft, p: DProtection, home: DSite) {
     if (fit.length === 1) { p.to = fit[0]; d.assume(p, 'to', fit[0]!.name, `it is ${partners.length > 1 && ha ? 'the partner named for high availability' : 'the partner that fits'}`) } else return
   }
   const array = /^(?:active-active|sync-mirror|async-mirror|snapshot|immutable-snapshot)$/.test(p.kind), remote = /^(?:active-active|sync-mirror|async-mirror|logical-replication|db-replication|db-active-active|host-mirror)$/.test(p.kind)
-  if (array) p.from ??= first?.storage[0]?.device ?? here(...ARRAY)[0]
+  if (array) p.from ??= first?.storage[0]?.device ?? here(...ARRAY)[0] ?? (p.reach.vms ? first?.device ?? p.reach.devices[0] : undefined)
   else if (remote || /-ha$/.test(p.kind)) p.from ??= first?.device
-  else p.from ??= first?.device ?? p.reach.devices[0] ?? here('server', 'mainframe')[0]
+  else if (!p.from) {
+    p.from = /^backup-(?:tape|vtl)$/.test(p.kind) ? tapeWriter(d, p, home) : undefined
+    p.from ??= first?.device ?? p.reach.devices[0] ?? here('server', 'mainframe')[0]
+  }
+  if (p.kind === 'cluster-ha' && !p.to && !p.toSite) { // the cluster moves the work to where the data already goes
+    const data = d.protections.find((x) => x !== p && x.line === p.line && x.to && x.from === p.from && /^(?:db-replication|sync-mirror|active-active|logical-replication|host-mirror)$/.test(x.kind) && d.is(x.to, 'server', 'mainframe'))
+    if (data) { p.to = data.to; p.toSite = data.toSite; d.assume(p, 'to', data.to!.name, `${data.name} keeps the copy there`) }
+  }
   if (remote || (p.kind === 'cluster-ha' && p.toSite)) {
     if (!p.to && !p.toSite) {
       const spare = array ? here(...ARRAY).find((x) => x !== p.from) : here('server', 'mainframe').find((x) => x !== p.from && p.from && d.archOf(x) === d.archOf(p.from))
@@ -152,22 +182,36 @@ function aim(d: Draft, p: DProtection, home: DSite) {
     if (!p.to && p.toSite) {
       const there = d.devices.filter((x) => x.site === p.toSite && (array ? d.is(x, ...ARRAY) : d.is(x, 'server', 'mainframe', 'cloud-compute') && (!p.from || !d.archOf(x) || d.archOf(x) === d.archOf(p.from))))
       if (there.length) p.to = there.find((x) => p.from?.productId && x.productId === p.from.productId) ?? there[0]
-      else if (array && p.toSite.kind !== 'cloud') d.ask(3, `What storage at ${p.toSite.name} receives the copy?`)
+      else if (array && p.toSite.kind !== 'cloud' && !(p.from && d.is(p.from, 'server'))) d.ask(3, `What storage at ${p.toSite.name} receives the copy?`)
     }
   }
-  if (p.kind === 'cluster-ha' && !p.to && p.from) { const spare = here('server', 'mainframe').find((x) => x !== p.from && d.archOf(x) === d.archOf(p.from!)); if (spare) { p.to = spare; d.assume(p, 'to', spare.name, 'it is the other server of the same kind') } }
+  if (p.kind === 'cluster-ha' && !p.to && p.from) { const others = here('server', 'mainframe').filter((x) => x !== p.from && d.archOf(x) === d.archOf(p.from!)), spare = others.find((x) => x.productId === p.from!.productId) ?? others[0]; if (spare) { p.to = spare; d.assume(p, 'to', spare.name, 'it is the other server of the same kind') } }
   if (/^backup/.test(p.kind) && !p.to) target(d, p, home)
   if (p.to && !p.toSite && p.to.site !== p.from?.site) p.toSite = p.to.site
 }
+/** The machine that writes the tapes. The cable and the backup both follow this one choice. */
+function tapeWriter(d: Draft, p: DProtection, home: DSite): DDevice | undefined {
+  const tape = p.to?.beside, servers = d.devices.filter((x) => x.site === (p.to?.site ?? home) && d.is(x, 'server', 'mainframe') && (!p.reach.devices.length || p.reach.devices.includes(x)))
+  if (tape && (!p.reach.devices.length || p.reach.devices.includes(tape))) return tape
+  const named = servers.find((x) => /\bbackup\b/i.test(`${x.role ?? ''} ${x.label ?? ''} ${x.name}`))
+  if (named || servers.length < 2) return named ?? servers[0]
+  const covered = (x: DDevice) => d.partitions.filter((y) => y.device === x && y.kind !== 'vios' && (!p.reach.partitions.length || p.reach.partitions.includes(y))), ibmi = servers.find((x) => covered(x).some((y) => familyOf(d, y) === 'i' && (y.purpose ?? 'production') === 'production'))
+  const pick = ibmi ?? servers.find((x) => d.archOf(x) !== 'x86' && covered(x).length) ?? servers.find((x) => covered(x).length)
+  if (pick) d.assume(p, 'from', `written from ${pick.name}`, `no backup server is named${ibmi ? ', and IBM i production runs there' : ''}`)
+  return pick
+}
 function target(d: Draft, p: DProtection, home: DSite) {
-  const want = p.kind === 'backup-tape' ? 'tape-library' : p.kind === 'backup-vtl' ? 'virtual-tape' : 'backup-appliance', sites = [p.toSite, home].filter((s): s is DSite => !!s)
+  const want = p.kind === 'backup-tape' ? 'tape-library' : p.kind === 'backup-vtl' ? 'virtual-tape' : 'backup-appliance', sites = [p.toSite && p.toSite.kind !== 'cloud' ? p.toSite : home]
+  if (/removable/.test(p.name)) return
   const found = p.kind === 'backup-cloud' ? undefined : sites.map((s) => d.devices.find((x) => x.site === s && d.is(x, want))).find(Boolean)
   if (found) { p.to = found; return }
   if (p.kind !== 'backup-tape') return
   const site = p.toSite && p.toSite.kind !== 'cloud' ? p.toSite : home, x: DDevice = { what: 'device', name: 'Tape drive or library', named: false, site, label: 'Tape drive or library', category: 'tape-library', config: {}, assumed: [], origin: p.origin, generic: true }
   d.devices.push(x)
   d.assume(x, 'product', 'a tape drive or library', 'backups go to tape, so there must be one, but no model is given')
-  d.ask(5, 'Which tape drive or library is in use, and which LTO generation?')
+  const lto = /\bLTO[\s-]?(\d+)\b/i.exec(p.origin ?? '')?.[1]
+  if (lto) d.configure(x, { notes: `LTO-${lto}` })
+  d.ask(5, lto ? `Which tape drive or library writes the LTO-${lto} tapes?` : 'Which tape drive or library is in use, and which LTO generation?')
   p.to = x
 }
 
@@ -177,7 +221,8 @@ export function settleTests(d: Draft) {
     const fail = d.protections.filter((p) => !copy(p)), on = t.protections.length ? t.protections : t.about === 'restore' ? d.protections.filter((p) => /^backup|vault/.test(p.kind)) : t.about === 'failover' ? (fail.length ? fail : d.protections.filter((p) => p.toSite)) : fail.length ? fail : d.protections
     // "nobody has restored that server" says nothing about the copies of the others
     const about = t.servers?.length ? on.filter((p) => (p.reach.partitions.length ? p.reach.partitions.some((x) => t.servers!.includes(x.device!)) : p.reach.devices.length ? p.reach.devices.some((x) => t.servers!.includes(x)) : true)) : on
-    for (const p of about) p.lastTested ??= t.at
+    const far = t.away ? about.filter((p) => p.toSite && p.toSite !== p.from?.site) : [] // a recovery test at the other site says nothing about a takeover inside this one
+    for (const p of far.length ? far : about) if (p.lastTested === undefined) { p.lastTested = t.at; if (t.at !== 'never') p.testTookMin = t.tookMin }
   }
   for (const t of d.targets) for (const w of (t.workloads.length ? t.workloads : d.workloads)) {
     if (!t.workloads.length && t.rpoMin !== undefined && w.rpoTargetMin === undefined && d.workloads.length > 1) d.assume(w, 'rpoTargetMin', 'the same recovery targets as everything else', 'the text gives one set of targets for the business')

@@ -30,6 +30,12 @@ wireless ai aircooled anomaly assure backups branch cabling carrier catalog clea
 mainframe medical metered middleware midrange migrate migration modernization mpls nested overhead patch perforated racks rackmount rackmounted ready rear single spectrum static switched third third-party three uninterruptible vanilla
 virtual virtualio vision warehouse wireless ibm sap cisco dell hpe hitachi vantara red-hat broadcom vmware suse brocade netapp lenovo ladder raised cable`.split(/\s+/)))
 
+/** Makers whose name says what the box is, for equipment the catalog does not hold. An empty entry is a maker of many things. */
+const MAKERS: Record<string, string> = {
+  emc: 'storage-array', nimble: 'storage-array', equallogic: 'storage-array', compellent: 'storage-array', isilon: 'file-object-storage', synology: 'file-object-storage', qnap: 'file-object-storage', nexsan: 'storage-array', infortrend: 'storage-array', tintri: 'storage-array',
+  exagrid: 'backup-appliance', quantum: 'tape-library', overland: 'tape-library', tandberg: 'tape-library', qualstar: 'tape-library', sonicwall: 'firewall', watchguard: 'firewall', sophos: 'firewall', supermicro: 'server', hp: '', compaq: '', fujitsu: '', huawei: '', netgear: 'lan-switch', ubiquiti: 'lan-switch', eaton: 'power', vertiv: 'power', liebert: 'power',
+}
+
 interface Token { key: string; start: number; end: number; runStart: boolean; runEnd: boolean }
 const isWord = (c: string | undefined) => !!c && /[A-Za-z0-9]/.test(c)
 
@@ -51,6 +57,7 @@ export class Matcher {
   private readonly types = new Map<string, Product>()
   private readonly vendors = new Map<string, Set<Product>>()
   private readonly shapes = new Map<string, Map<string, number>>() // vendor|shape -> category counts
+  private readonly patterns = new Map<string, Map<string, number>>() // the look of a model code, whoever makes it
   private longest = 1
 
   constructor(readonly catalog: Catalog) {
@@ -61,14 +68,18 @@ export class Matcher {
       const noVersion = noVendor.replace(/\s+v?\d+(\.\d+)*[a-z]?$/i, '')
       for (const t of p.machineTypes) this.types.set(t.toUpperCase(), p)
       for (const s of [bare, noVendor, ...(noVersion !== noVendor && /[a-z]{3}/i.test(noVersion) && !/\d/.test(noVersion) ? [noVersion] : []), ...p.aliases, ...p.machineTypes]) {
+        if (s !== bare && !p.aliases.includes(s) && /^[a-z][a-z /-]*$/.test(s)) continue // "Manhattan warehouse management" without its maker is any warehouse system
         if (/^\d+$/.test(s) || !/[a-z]/i.test(s)) { if (!/-/.test(s)) continue } // a bare number is never a name
         this.add(s, p)
         if (p.aliases.includes(s) || s === bare) strong.set(keyOf(s), p)
       }
       const model = /^FlashSystem (\d{4})$/.exec(noVendor)?.[1]
       if (model) this.add(`FS${model}`, p)
+      // "Fortinet 600F" is how people say FortiGate 600F
+      for (const a of p.aliases) { const n = /^[A-Za-z]+ (\d{3,4}[A-Z]{1,2})$/.exec(a)?.[1]; if (n) this.add(`${vendor} ${n}`, p) }
       if (vendor.length > 1 && vendor !== 'generic' && vendor !== 'several') this.vendors.set(vendor, (this.vendors.get(vendor) ?? new Set()).add(p))
       this.addFamilies(p, noVendor)
+      if (IS_BOX.test(p.category)) for (const w of new Set(p.aliases.flatMap((a) => a.split(/\s+/)).filter((x) => /^[A-Z]{1,4}-?\d{3,5}[A-Za-z]{0,3}$/.test(x)))) for (const k of new Set([pattern(w), pattern(w.replace(/[A-Za-z]+$/, ''))])) { const c = this.patterns.get(k) ?? new Map<string, number>(); c.set(p.category, (c.get(p.category) ?? 0) + 1); this.patterns.set(k, c) }
       for (const a of [...p.aliases, ...p.machineTypes]) if (/\d/.test(a) && /^[A-Z][\w-]*$/i.test(a)) {
         const k = `${vendor}|${shape(a)}`, c = this.shapes.get(k) ?? new Map<string, number>()
         c.set(p.category, (c.get(p.category) ?? 0) + 1); this.shapes.set(k, c)
@@ -93,7 +104,7 @@ export class Matcher {
       for (let n = 1; n <= Math.min(words.length, 3); n++) {
         const head = words.slice(0, n)
         const last = head[n - 1]!.toLowerCase()
-        if (head.every((w) => TOO_GENERAL.has(w.toLowerCase())) || (n > 1 && TOO_GENERAL.has(last)) || head.join('').length < 4) continue
+        if (head.every((w) => TOO_GENERAL.has(w.toLowerCase())) || (n > 1 && TOO_GENERAL.has(last)) || (head.join('').length < 4 && !/^[A-Z]{3}$/.test(head.join('')))) continue
         if (/^\d+$/.test(head[0]!)) continue
         const k = keyOf(head.join(' '))
         this.family.set(k, (this.family.get(k) ?? new Set()).add(p))
@@ -106,7 +117,7 @@ export class Matcher {
 
   /** The best product for one cell or label. Longest match wins; `want` limits the categories considered. */
   best(text: string, want?: (p: Product) => boolean): Hit | undefined {
-    const hits = this.scan(text).filter((h) => !want || h.products.some(want))
+    const hits = this.scan(text).filter((h) => (!want || h.products.some(want)) && !(h.product && this.isBladeOf(h.product, h.text)))
     return hits.sort((a, b) => Number(!!b.product) - Number(!!a.product) || (b.end - b.start) - (a.end - a.start))[0]
   }
 
@@ -135,13 +146,19 @@ export class Matcher {
           found = hit(text, toks[i]!.start, end, [...f], tailS || !this.family.has(key)); last = tailS ? j + 1 : j
         }
       }
-      if (found) { out.push(this.settle(found, text)); i = last }
+      if (found) { const h = this.settle(found, text); if (h.products.length) out.push(h); i = last }
     }
     return joinParts(out, text)
   }
 
   /** "S1022s" is a model of its own and also the plural of S1022. Only the words around it can tell. */
   private settle(h: Hit, text: string): Hit {
+    // "DL380 Gen10" is not the Gen11 machine the library holds
+    const gen = /^\s*(Gen|G|V|M)\s?(\d{1,2})\b/i.exec(text.slice(h.end)), other = gen && !/\b(?:Gen|G|V|M)\s?\d+$/i.test(h.text) ? h.products.filter((x) => { const own = new RegExp(`\\b${gen[1]}\\w*?\\s?(\\d{1,2})\\b`, 'i').exec(plain(x.name)); return !own || own[1] === gen[2] }) : h.products
+    const spelled = /^\s*(?:Gen|G|V|M)\s?\d{1,2}[A-Z]{0,2}\b(?:\s+plus\b)?/i.exec(text.slice(h.end))?.[0], exact = spelled && !h.product && !/\b(?:Gen|G|V|M)\s?\d+$/i.test(h.text) ? [h.text, h.text.replace(/^\S+\s+/, '')].map((x) => [...(this.full.get(keyOf(x + spelled))?.products ?? [])]).find((x) => x.length === 1 && h.products.includes(x[0]!)) : undefined
+    if (exact) return { ...h, end: h.end + spelled!.length, text: text.slice(h.start, h.end + spelled!.length), product: exact[0], products: exact } // "HPE DL380 G10" is not the Gen10 Plus
+    if (other.length < h.products.length) h = { ...h, products: other, product: other.length === 1 ? other[0] : undefined }
+    if (!h.products.length) return h
     const p = h.product
     if (p && /\ds$/.test(h.text)) {
       const shorter = this.full.get(keyOf(h.text.slice(0, -1)))
@@ -149,6 +166,8 @@ export class Matcher {
       const before = text.slice(Math.max(0, h.start - 24), h.start)
       if (one && one !== p && !/\b(an?|one|single|the|1 ?x?)\s+(\S+\s+)?$/i.test(before)) return withName({ ...h, product: one, products: [one, p], plural: true }, text)
     }
+    const rest = !p && h.products.length > 1 ? [...(this.full.get(keyOf(h.text.replace(/^\S+\s+/, '')))?.products ?? [])] : []
+    if (rest.length === 1 && h.products.includes(rest[0]!)) return withName({ ...h, product: rest[0], products: rest }, text) // "IBM Power S924" means what "Power S924" means
     if (!p && h.products.length > 1) { // "JD Edwards 9.2": the version tells them apart
       const v = /^\s*(?:v|version |release )?([A-Z]?\d+(?:\.\d+)+)\b/i.exec(text.slice(h.end))?.[1]
       const fits = v ? h.products.filter((x) => [x.name, ...x.aliases, ...x.versions.map((y) => y.version)].some((s) => new RegExp(`(^|[^\\d.])${v.replace(/\./g, '\\.')}([^\\d]|$)`, 'i').test(s))) : []
@@ -167,17 +186,30 @@ export class Matcher {
     return true
   }
 
+  /** "R7515" looks like the servers the library holds, "PA-850" like its firewalls. Nothing is said when the pattern fits several kinds. */
+  kindOfModel(code: string): string | undefined {
+    const seen = this.patterns.get(pattern(code)) ?? this.patterns.get(pattern(code.replace(/[A-Za-z]+$/, ''))), all = [...(seen ?? [])].sort((a, b) => b[1] - a[1]), sum = all.reduce((n, [, k]) => n + k, 0)
+    return all[0] && all[0][1] / sum >= 0.75 ? all[0][0] : undefined
+  }
+  /** The library lists blades under the chassis they slide into. Eight blades are not eight chassis. */
+  isBladeOf(p: Product, words: string): boolean {
+    const own = /\b[a-z]*(\d{3,5})\b/i.exec(plain(p.name))?.[1]
+    return /\b(?:chassis|enclosure|frame)\b/i.test(p.name) && p.category === 'server' && !/\b(?:chassis|enclosure|frame|series)\b/i.test(words) && /\d{3}/.test(words) && !(own && words.includes(own)) && !p.machineTypes.some((t) => words.toUpperCase().includes(t))
+  }
+
   /** What kind of thing an unrecognised label probably is, judged by the catalog products it resembles. */
   guessCategory(label: string): string | undefined {
     const words = label.split(/[\s,]+/).filter(Boolean)
     const votes = new Map<string, number>()
     const vote = (c: string, n: number) => votes.set(c, (votes.get(c) ?? 0) + n)
-    for (const w of words) if (w.length > 3) for (const p of this.family.get(keyOf(w)) ?? []) vote(p.category, 1)
+    for (const w of words) if (w.length > 3 || /^[A-Z]{3}$/.test(w)) for (const p of this.family.get(keyOf(w)) ?? []) vote(p.category, 1)
     const vendor = words.map((w) => w.toLowerCase()).find((w) => this.vendors.has(w))
     if (!votes.size && vendor) for (const w of words) for (const [c, n] of this.shapes.get(`${vendor}|${shape(w)}`) ?? []) vote(c, n)
-    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0]
+    return [...votes].sort((a, b) => b[1] - a[1])[0]?.[0] ?? words.map((w) => MAKERS[w.toLowerCase()]).find(Boolean) ?? words.map((w) => (/\d{3}/.test(w) ? this.kindOfModel(w) : undefined)).find(Boolean)
   }
-  isVendor(word: string): boolean { return this.vendors.has(word.toLowerCase()) }
+  /** The one thing a maker is known for, when it is known for one thing. */
+  makes(word: string): string | undefined { return MAKERS[word.toLowerCase()] || undefined }
+  isVendor(word: string): boolean { return this.vendors.has(word.toLowerCase()) || word.toLowerCase() in MAKERS }
 }
 
 /** "Pure Storage FlashArray//X70" is one machine said in three words the library knows separately. */
@@ -185,11 +217,16 @@ function joinParts(hits: Hit[], text: string): Hit[] {
   const out: Hit[] = []
   for (const h of hits) {
     const a = out.at(-1), both = a && !a.name && !h.name && /^[\s/-]*(?:storage|emc)?\s*$/i.test(text.slice(a.end, h.start)) ? a.products.filter((p) => h.products.includes(p)) : []
+    // "Cisco UCS C220": the maker's line, then the model. The model is what they own
+    if (a && a.product && h.product && !a.name && a.product.vendor === h.product.vendor && !/\d/.test(a.text) && /\d/.test(h.text) && /^ $/.test(text.slice(a.end, h.start)) && IS_BOX.test(a.product.category) && IS_BOX.test(h.product.category)) { out[out.length - 1] = { ...h, start: a.start, text: text.slice(a.start, h.end) }; continue }
     if (a && both.length && (!a.product || !h.product)) out[out.length - 1] = hit(text, a.start, h.end, both, h.plural); else out.push(h)
   }
   return out
 }
+const IS_BOX = /^(?:server|mainframe|storage-|file-object|san-|lan-|tape-library|virtual-tape|backup-appliance|router|firewall)/
 const strongFor = (p: Product, key: string) => p.aliases.some((a) => keyOf(a) === key) || keyOf(plain(p.name)) === key
+/** Short prefixes say little, so the number of digits counts; "PA-" and "SR" speak for themselves. */
+const pattern = (s: string) => s.replace(/\d+/, (n) => (/^[A-Z]{2,}/.test(s) ? '#' : '#'.repeat(n.length)))
 const shape = (s: string) => s.toUpperCase().replace(/\d/g, '#')
 const opensSentence = (text: string, at: number) => /(^|[.!?:]\s+|^\s*[-*]\s*)$/.test(text.slice(0, at))
 const hit = (text: string, start: number, end: number, products: Product[], plural: boolean): Hit => ({ start, end, text: text.slice(start, end), products, product: products.length === 1 ? products[0] : undefined, plural })
@@ -201,6 +238,8 @@ function withName(h: Hit, text: string): Hit {
   while (e < text.length && /[\w-]/.test(text[e]!)) e++
   if (s === h.start && e === h.end) return h
   const whole = text.slice(s, e).replace(/^-+|-+$/g, ''), rest = whole.replace(h.text, '')
+  // "Catalyst 9300-48P" is the 48-port version, not a switch somebody called that
+  if (s === h.start && h.product && /^(?:lan|san)-/.test(h.product.category) && /^-\d{2}[A-Z]{1,4}(?:-[A-Z0-9]{1,4})*$/.test(rest)) return { ...h, end: e, text: text.slice(s, e) }
   const looksNamed = /[A-Za-z0-9]/.test(rest) && (rest === rest.toUpperCase() || whole === whole.toLowerCase()) && !/^-?(based|attached|class|like|style|era|only|side|level|\d+)$/i.test(rest)
   return looksNamed ? { ...h, start: s, end: e, name: whole } : h
 }

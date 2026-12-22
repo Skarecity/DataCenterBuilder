@@ -1,6 +1,7 @@
 import type { Catalog } from '@/catalog/load'
 import { checkReferences, Environment } from '@/model/environment'
 import { matcherFor } from './matcher'
+import { isMachine } from './notes/machines'
 import { repair, type Repairs } from './repair'
 import { shape } from './shape'
 import { osLevel } from './formats/format'
@@ -36,14 +37,17 @@ export function importJson(text: string, catalog?: Catalog): ImportResult {
   if (typeof inner !== 'object' || !LISTS.some((k) => k in inner)) throw new Error('This JSON does not describe a data center. It needs at least a list called "sites" and a list called "devices".')
   if (typeof inner.schema === 'number' && inner.schema > 1) throw new Error('This file was saved by a newer version of the tool. Open it there, or update this one.')
   const fixes: Repairs = { changed: [], dropped: [] }, src = inner === outer ? Object.fromEntries(Object.entries(outer).filter(([k]) => !['questions', 'unread'].includes(k))) : inner
-  const env = repair(src, shape(), '', fixes) as Loose & { schema: number; name: string }
-  env.schema = 1; env.name ||= 'New client' as never
+  // what the tool saved needs no repair, and must open exactly as it was; anything else is mended first
+  const clean = Environment.safeParse(src), exact = clean.success && same(clean.data, src)
+  const env = (exact ? clean.data : repair(src, shape(), '', fixes)) as unknown as Loose & { schema: number; name: string }
+  env.schema = 1; env.name ??= 'New client'
   for (const k of LISTS) env[k] ??= []
   if (!env.sites!.length) { env.sites!.push({ id: 'main-site', name: 'Main site', role: 'production', assumed: [{ field: 'name', value: 'Main site', why: 'the answer lists no sites' }] }); fixes.changed.push('sites: added one, because none was listed') }
   for (const [k, list] of Object.entries(env)) if (Array.isArray(list)) for (const [i, x] of list.entries()) if (!x || typeof x !== 'object') throw new Error(`In ${k}, entry ${i + 1} is not an object.`)
-  identify(env, fixes)
-  connect(env, fixes)
-  if (catalog) recognise(env, catalog)
+  const saved = exact || LISTS.every((k) => env[k]!.every((x) => Array.isArray(x.assumed)))
+  identify(env, fixes, exact)
+  connect(env, fixes, saved)
+  if (catalog && !(saved && hasProducts(env, catalog))) recognise(env, catalog)
   const done = Environment.safeParse(env)
   if (!done.success) throw new Error(problems(done.error.issues, env))
   const broken = checkReferences(done.data)
@@ -55,17 +59,56 @@ export function importJson(text: string, catalog?: Catalog): ImportResult {
     if (k !== 'links') understood.push({ line: lineOf(x.id), text: ('origin' in x && x.origin) || name, as: `${ONE[k]!.replace(/^./, (c) => c.toUpperCase())}: ${name}${model && model !== name ? `, ${model}` : ''}`, objectIds: [x.id] })
   }
   if (e.links.length) understood.push({ line: lineOf(e.links[0]!.id), text: 'links', as: plural(e.links.length, 'connection'), objectIds: e.links.map((l) => l.id) })
-  const assumed: ImportResult['assumed'] = LISTS.flatMap((k) => e[k].flatMap((x) => x.assumed.map((a) => ({ objectId: x.id, text: `${'name' in x ? x.name : x.id}: ${a.value}, because ${a.why.replace(/\.$/, '')}.` }))))
+  const assumed: ImportResult['assumed'] = LISTS.flatMap((k) => e[k].flatMap((x) => x.assumed.filter((a) => a.value || a.why).map((a) => ({ objectId: x.id, text: `${('name' in x && x.name) || x.id}: ${[a.value, a.why && `because ${a.why.replace(/\.$/, '')}`].filter(Boolean).join(', ')}.` }))))
   for (const t of fixes.changed) assumed.push({ objectId: '', text: `Corrected in the answer. ${t}.` })
   const texts = (v: unknown) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? x : typeof x === 'object' && x && 'text' in x ? String(x.text) : '')).filter(Boolean) : [])
   const unread = [...fixes.dropped.map((d) => d.text), ...texts(outer.unread)].map((t, i) => ({ line: i + 1, text: t }))
   return { env: e, format: [{ id: 'environment-json', title: 'Saved environment', lines: [1, text.split('\n').length] }], understood, assumed, unread, questions: [...new Set(texts(outer.questions))].slice(0, 10) }
 }
 
-/** Gives every object an id nobody else has. */
-function identify(env: Loose, fixes: Repairs) {
+const same = (a: unknown, b: unknown): boolean => {
+  if (a === b) return true
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>, keys = Object.keys(x)
+  return keys.length === Object.keys(y).length && keys.every((k) => k in y && same(x[k], y[k]))
+}
+/** An assistant cannot see the library, so a file that names products in it was saved here. */
+const hasProducts = (env: Loose, catalog: Catalog) => LISTS.some((k) => env[k]!.some((x) => !!catalog.product((x.productId ?? x.osId) as string | undefined)))
+
+/** Other parts of the tool write "siteId:A" for one side of a site, so an id may not hold a colon. References move with it. */
+function withoutColons(env: Loose) {
+  const moved = new Map<string, Map<string, string>>()
+  for (const k of LISTS) {
+    const used = new Set(env[k]!.map((x) => x.id)), to = new Map<string, string>()
+    for (const x of env[k]!) if (x.id?.includes(':')) {
+      const base = x.id.replace(/:+/g, '-').replace(/^-+|-+$/g, '') || 'item'
+      let id = to.get(x.id) ?? base
+      if (!to.has(x.id)) { for (let i = 2; used.has(id); i++) id = `${base}-${i}`; to.set(x.id, id); used.add(id) }
+      x.id = id
+    }
+    if (to.size) moved.set(k, to)
+  }
+  if (!moved.size) return
+  const point = (x: Item | undefined, key: string, list: string) => { const id = x && moved.get(list)?.get(String(x[key])); if (x && id) x[key] = id }
+  const each = (v: unknown) => (Array.isArray(v) ? (v as Item[]) : [])
+  for (const x of env.racks!) point(x, 'siteId', 'sites')
+  for (const x of env.devices!) { point(x, 'siteId', 'sites'); point(x, 'rackId', 'racks') }
+  for (const x of env.partitions!) { point(x, 'deviceId', 'devices'); for (const s of each(x.storage)) point(s, 'deviceId', 'devices') }
+  for (const x of env.workloads!) for (const m of each(x.members)) point(m, 'partitionId', 'partitions')
+  for (const x of env.links!) { point(x, 'a', 'devices'); point(x, 'b', 'devices') }
+  for (const x of env.protections!) {
+    point(x, 'fromDeviceId', 'devices'); point(x, 'toDeviceId', 'devices'); point(x, 'toSiteId', 'sites')
+    const s = x.scope as Record<string, unknown> | undefined
+    for (const [k, list] of [['partitionIds', 'partitions'], ['deviceIds', 'devices']] as const) if (s && Array.isArray(s[k])) s[k] = (s[k] as string[]).map((v) => moved.get(list)?.get(v) ?? v)
+  }
+  for (const x of env.software!) { const on = x.on as Item | undefined, list = { site: 'sites', device: 'devices', partition: 'partitions', environment: 'software' }[String(on?.kind)]; if (list) point(on, 'id', list) }
+}
+
+/** Gives every object an id nobody else has. A saved file may use one id in two lists, which confuses nothing. */
+function identify(env: Loose, fixes: Repairs, exact: boolean) {
+  withoutColons(env)
   const taken = new Set<string>()
-  for (const k of LISTS) for (const x of env[k]!) {
+  for (const k of LISTS) { if (exact) taken.clear(); for (const x of env[k]!) {
     const base = x.id ?? (String(x.name ?? x.label ?? ONE[k]).toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'item')
     let id = base
     for (let i = 2; taken.has(id); i++) id = `${base}-${i}`
@@ -74,11 +117,11 @@ function identify(env: Loose, fixes: Repairs) {
     if (k !== 'links' && k !== 'software') x.name ??= (x.label as string) ?? id
     if (k === 'sites') x.role ??= 'production'
     taken.add(id)
-  }
+  } }
 }
 
 /** Points references at ids when the answer used names, and removes those that lead nowhere. */
-function connect(env: Loose, fixes: Repairs) {
+function connect(env: Loose, fixes: Repairs, saved: boolean) {
   const find = (list: string, v: unknown): string | undefined => { const t = String(v); return env[list]!.find((x) => x.id === t)?.id ?? env[list]!.find((x) => squash(String(x.name ?? '')) === squash(t) || squash(x.id!) === squash(t))?.id }
   const point = (x: Item, key: string, list: string) => {
     if (x[key] === undefined) return
@@ -99,9 +142,10 @@ function connect(env: Loose, fixes: Repairs) {
     for (const [k, list] of [['partitionIds', 'partitions'], ['deviceIds', 'devices']] as const) s[k] = (s[k] ?? []).map((v) => find(list, v)).filter((v) => v !== undefined)
     point(p, 'fromDeviceId', 'devices'); point(p, 'toDeviceId', 'devices'); point(p, 'toSiteId', 'sites')
   }
+  if (!saved) for (const p of env.protections!) if (p.kind === 'backup-tape' && env.sites!.find((s) => s.id === p.toSiteId)?.kind === 'cloud') { delete p.toSiteId; fixes.changed.push(`${p.name ?? p.id}: tapes cannot be sent to a cloud, so the cloud was removed as the place they go`) }
   for (const s of env.software!) {
     const on = (s.on ??= { kind: 'environment' }) as Item, list = { site: 'sites', device: 'devices', partition: 'partitions' }[String(on.kind)]
-    if (list) { point(on, 'id', list); if (on.id === undefined) s.on = { kind: 'environment' } } else delete on.id
+    if (list) { point(on, 'id', list); if (on.id === undefined) s.on = { kind: 'environment' } } else if (!saved) delete on.id // the tool's own support contracts name the software they cover
   }
 }
 
@@ -111,8 +155,8 @@ function recognise(env: Loose, catalog: Catalog) {
   for (const x of env.devices!) {
     if (x.productId && !catalog.product(String(x.productId))) { x.label ??= x.productId; delete x.productId }
     if (x.productId) continue
-    const words = [x.label, x.name].filter(Boolean).map(String), h = words.map((w) => m.scan(w).find((y) => y.product && !/^(?:os|application|database|middleware)$/.test(y.product.category))).find(Boolean)
-    if (h?.product) { x.productId = h.product.id; delete x.label; delete x.category } else x.label ??= x.name
+    const h = [x.label, x.name].filter(Boolean).map((w) => m.best(String(w), (y) => isMachine(y) || y.category === 'cloud-compute')).find((y) => y?.product)
+    if (h?.product) { x.productId = h.product.id; delete x.label; delete x.category } else { x.label ??= x.name; x.category ??= m.guessCategory(String(x.label)) }
   }
   for (const p of env.partitions!) {
     if (p.osId && !catalog.product(String(p.osId))) { p.osVersion = `${p.osId} ${p.osVersion ?? ''}`.trim(); delete p.osId }

@@ -1,7 +1,7 @@
 import type { Product } from '@/catalog/schema'
 import type { Draft } from '../draft'
 import type { Hit } from '../matcher'
-import { COUNT_WORD, listing, plural, toCount } from '../text'
+import { cap, COUNT_WORD, listing, plural, toCount } from '../text'
 import type { DDevice, DPartition, DSite, DeviceConfig } from '../types'
 import { configIn } from './figures'
 import { siteAt, siteRefs } from './places'
@@ -43,7 +43,9 @@ export interface MachineMention { said: string; start: number; end: number; text
 export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, stops: number[] = []): MachineMention[] {
   type Raw = Pick<MachineMention, 'said' | 'start' | 'end' | 'product' | 'candidates' | 'label' | 'category' | 'name' | 'plural' | 'generic'>
   const raw: Raw[] = []
-  const free = (s: number, e: number) => !raw.some((r) => s < r.end && e > r.start) && !hits.some((h) => s < h.end && e > h.start && !(h.product ? isMachine(h.product) : h.products.some(isMachine)))
+  // "an old iSeries" is a box, although the same word also names the system it runs
+  const box = (h: Hit) => h.products.every((p) => p.category === 'os') && /^(?:i\s?series|as\/?400|p\s?series|system [ip])$/i.test(h.text) && /\b(?:an?|the|our|their|its|that|this|one|two|old|another|\d+)\s+(?:[\w-]+\s+){0,2}$/i.test(text.slice(0, h.start)) && !/^\s+(?:lpars?|partitions?|side|data|libraries|apps?|applications?)\b/i.test(text.slice(h.end))
+  const free = (s: number, e: number) => !raw.some((r) => s < r.end && e > r.start) && !hits.some((h) => s < h.end && e > h.start && !box(h) && !(h.product ? isMachine(h.product) : h.products.some(isMachine)))
   for (const h of hits) {
     const kinds = h.products.filter(isMachine)
     if (!kinds.length || kinds.length < h.products.length / 2 || PEOPLE.test(text.slice(h.end)) || (kinds.every((p) => p.category === 'router') && !/\d|router/i.test(h.text))) continue
@@ -51,6 +53,8 @@ export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, st
       if (!isVirtual(text, h.start, h.end)) raw.push({ said: 'HMC', start: h.start, end: h.end, label: 'HMC', category: 'management-console', plural: h.plural, generic: true })
       continue
     }
+    const prior = raw.at(-1), typed = /^\d{4}(?:-\w{3})?$/i.test(h.text)
+    if (h.product && prior && prior.product === h.product && typed && /^\s*[(,/-]?\s*(?:type |model |MTM:? ?)*$/i.test(text.slice(prior.end, h.start))) { prior.end = text[h.end] === ')' ? h.end + 1 : h.end; continue }
     if (h.product) { raw.push({ said: h.text, start: h.start, end: h.end, product: h.product, category: h.product.category, name: h.name, plural: h.plural, generic: false }); continue }
     const model = /^[\s-]?((?=[\w.-]*\d)[A-Z]{0,3}[\w.-]*\w)/.exec(text.slice(h.end))?.[1], extra = model && !/^\d+(?:TB|GB|Gb|x)$/i.test(model) ? text.slice(h.end).indexOf(model) + model.length : 0
     const tally = new Map<string, number>(); for (const p of kinds) tally.set(p.category, (tally.get(p.category) ?? 0) + 1)
@@ -61,8 +65,19 @@ export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, st
     const end = m.index + m[0].length
     if (!d.matcher.isVendor(m[1]!) || !free(m.index, end)) continue
     const plain = m[0].replace(/(\d)s$/, '$1'), next = /^\s*(\w+)/.exec(text.slice(end))?.[1] ?? '', noun = NOUNS.find(([re, c]) => !c.startsWith('any') && new RegExp(re.source, 'i').test(`x86 ${next}`))
-    const category = d.matcher.guessCategory(plain) ?? (/^(?:hosts?|servers?|blades?|nodes?)$/i.test(next) ? 'server' : /^(?:array|storage|filer)/i.test(next) ? 'storage-array' : /^switch/i.test(next) ? 'lan-switch' : noun?.[1])
+    const category = d.matcher.guessCategory(plain) ?? (/^(?:hosts?|servers?|blades?|nodes?)$/i.test(next) ? 'server' : /^(?:array|storage|filer)/i.test(next) ? 'storage-array' : /^(?:switch|core$|spine|leaf)/i.test(next) ? 'lan-switch' : noun?.[1] ?? (/^\s*for\s+(?:the\s+|all\s+|our\s+|shared\s+)?storage\b/i.test(text.slice(end)) ? 'storage-array' : hits.some((h) => h.product?.category === 'hypervisor' && h.start >= end && /^[\s,(]*(?:w\/|with|running|runs?|on|hosts?|servers?)?\s*$/i.test(text.slice(end, h.start))) ? 'server' : undefined))
     raw.push({ said: plain, start: m.index, end, label: plain, category: category ?? 'unknown', plural: plain !== m[0], generic: false })
+  }
+  // "two DL380 Gen8", "a PA-850": the library has the family but not this one
+  for (const m of text.matchAll(/(?<![\w/-])((?:[A-Z][A-Za-z]{2,}\s+)?([A-Z]{1,4}-?\d{3,5}[A-Za-z]{0,3}?))(s)?(\s(?:Gen|G|V|M)\s?\d{1,2})?(?![\w-])/g)) {
+    const first = m[1]!.split(/\s+/)[0]!, own = /\s/.test(m[1]!) && !/^(?:UCS|ProLiant|PowerEdge|ThinkSystem|Nexus|Catalyst)$/i.test(first) ? m[2]! : m[1]!, start = m.index + m[1]!.length - own.length, end = m.index + m[0].length, category = d.matcher.kindOfModel(m[2]!) ?? (own === m[1] && /\s/.test(own) ? d.matcher.guessCategory(own) : undefined)
+    if (!category || !free(start, end) || !new RegExp(String.raw`(?:^\W*|\b(?:\d{1,3}\s?x?|${COUNT_WORD}|an?|the|our|their|its|old|another|pair of)\s+(?:[a-z]+\s+)?)$`, 'i').test(text.slice(0, start))) continue
+    raw.push({ said: `${own}${m[4] ?? ''}`, start, end, label: `${own}${m[4] ?? ''}`, category, plural: !!m[3], generic: false })
+  }
+  // "Commvault to a DD6400": what a backup is written to is a machine, whatever it is
+  for (const m of text.matchAll(/\b(?:veeam|commvault|net ?backup|rubrik|networker|(?:spectrum|storage) protect|tsm|back(?:s|ed|ing)?[- ]?ups?)\b[^.;]{0,40}?\b(?:to|on|onto)\s+(an?|our|their|two|the)\s+((?:[A-Z][A-Za-z]+\s+)?(?!LTO|S3\b|RAID|TS\d)[A-Z]{1,5}-?\d{3,5}[A-Z]{0,2})\b/gi)) {
+    const start = m.index + m[0].length - m[2]!.length, end = m.index + m[0].length
+    if (/^[A-Z]/.test(m[2]!) && free(start, end)) raw.push({ said: m[2]!, start, end, label: m[2]!, category: 'backup-appliance', plural: false, generic: false })
   }
   // only the maker is known: "a Dell box", "an HPE array"
   for (const m of text.matchAll(/\b([A-Z][A-Za-z]+)\s+(box(?:es)?|appliances?|servers?|arrays?|storage|units?|hosts?|switch(?:es)?|firewalls?|blades?)\b/g)) {
@@ -77,6 +92,8 @@ export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, st
     const start = m.index, end = start + m[0].length, beside = raw.find((r) => (/^[\s,-]*(?:\w+[\s-]+)?$/.test(text.slice(r.end, start)) && r.end <= start && start - r.end < 14) || (r.start >= end && /^[\s-]*$/.test(text.slice(end, r.start))))
     if (!free(start, end) || PEOPLE.test(text.slice(end))) continue
     if (category === 'any-server' && /\bvirtual\s+$/i.test(text.slice(0, start))) continue
+    // "12 cores/server" and "the server room" are not about one more machine
+    if (category === 'any-server' && (/\d[^,;.]*?(?:\/|\bper\s+|\beach\s+)$/i.test(text.slice(0, start)) || /^\s+(?:rooms?|closets?|cabinets?|cupboards?|farms?)\b/i.test(text.slice(end)))) continue
     if (/^systems?$/i.test(m[0]) && !/\b(?:the|that|this|old|new|same|production|dr|test|power|\d+|two|both)\s+$/i.test(text.slice(0, start))) continue // "the clinical records system" is an application
     const many = /(?:s|es)$/i.test(m[0]) && !/(?:nas|iseries|pseries|i series)$/i.test(m[0])
     if (beside && (beside.category === category || /^any|^switch$/.test(category) || (/switch|director/.test(beside.category) && /switch/.test(category)) || (beside.category === 'unknown') || (beside.category === 'server' && category === 'server') || (/storage|tape|backup/.test(beside.category) && /storage|tape|backup/.test(category)))) {
@@ -87,24 +104,47 @@ export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, st
     }
     raw.push({ said: m[0], start, end, label: category.startsWith('any') || category === 'switch' ? label : tidyLabel(m[0], /tape drive/i.test(m[0]) ? 'Tape drive' : label), category, plural: many, generic: true })
   }
+  // "a synology nas": the maker says more than the word after it
+  for (const r of raw) if (r.generic && !/server|management/.test(r.category)) {
+    const word = /\b([A-Za-z]+)\s+$/.exec(text.slice(0, r.start)), kind = word && d.matcher.makes(word[1]!)
+    if (!word || !kind || !free(r.start - word[0].length, r.start)) continue
+    r.start -= word[0].length; r.label = `${cap(word[1]!)} ${/^(?:nas|san)$/i.test(r.said) ? r.said.toUpperCase() : r.said.toLowerCase()}`; r.said = r.label; r.category = kind; r.generic = false
+  }
+  // "a Zorblax 9000 array": nobody knows the maker, so the client's words are all there is
+  for (const r of raw) if (r.generic && !/^any-server$|management/.test(r.category)) {
+    const m = /(?<![\w-])((?:[A-Z][a-z]+[\w-]*\s+){1,2}(?:(?=[\w-]*\d)[\w-]+\s+)?)$/.exec(text.slice(0, r.start)), words = m?.[1]!.trim()
+    if (!m || !words || !free(r.start - m[1]!.length, r.start) || words.split(/\s+/).some((w) => COMMON.test(w) || d.findSite(w) || new RegExp(`^(?:${COUNT_WORD})$`, 'i').test(w)) || (!/\d/.test(words) && r.start - m[1]!.length === 0)) continue
+    r.start -= m[1]!.length; r.said = text.slice(r.start, r.end); r.label = r.said.replace(/(?<=switch|box)es$|s$/, ''); r.generic = false
+    if (r.category === 'any-storage') r.category = 'storage-array'; else if (r.category === 'any-tape') r.category = 'tape-library'; else if (r.category === 'switch') r.category = 'lan-switch'
+  }
   raw.sort((a, b) => a.start - b.start)
-  return raw.map((r, i) => {
+  const all = raw.map((r, i): MachineMention => {
     const prev = Math.max(0, ...raw.slice(0, i).map((x) => x.end)), lead = LEAD.exec(text.slice(prev, r.start)), word = lead?.[1]?.toLowerCase().trim() ?? '', tail = TAIL.exec(text.slice(r.end))
     const paired = /^,?\s*(?:one|a)\b[^.]*\b(?:one|another|the other)\b/i.test(text.slice(r.end))
     const n = toCount(word.replace(/^the /, '')) ?? (tail ? toCount(tail[1] ?? tail[2] ?? tail[3] ?? tail[4]!) : undefined), counted = n !== undefined && !/^(?:an?|another|second|a second)$/.test(word)
+    const twin = n === undefined && /^\s*(?:firewalls?|switch(?:es)?|directors?|servers?|nodes?|hosts?|routers?)?\s*\(?(?:(?:ha|redundant)\s+)?pair\b(?!\s+of)/i.test(text.slice(r.end, r.end + 40)) // "600F firewalls pair"
     const bound = Math.min(raw[i + 1]?.start ?? text.length, ...stops.filter((s) => s > r.end))
     const late = stops.some((s) => s < r.start), own = late ? text.slice(r.end, bound).split(',')[0]! : text.slice(r.end, bound), adj = lead?.[2] ?? '', core = /(\d+)[\s-]*cores?\s+$/i.exec(text.slice(prev, r.start))
     const config = configIn(`${core ? `${core[1]} cores, ` : ''}${own}`, r.category === 'any-server' ? 'server' : r.category === 'any-storage' ? 'storage-array' : r.category === 'any-tape' ? 'tape-library' : r.category)
     config.machineType ??= /\b(\d{4}-(?=\d*[A-Z])[0-9A-Z]{3})\b/.exec(text.slice(r.start, r.end))?.[1]
     if (!config.machineType) delete config.machineType
     return {
-      ...r, text: text.slice(r.start, r.end), count: Math.min(64, n ?? (r.plural ? 2 : paired ? 2 : 1)), counted, definite: /^(?:the|their|our|its|that|this|both|each|every|the other|other|the second)$/.test(word) || /\b(?:the|their|our)\s+(?:\w+\s+){0,3}$/i.test(text.slice(prev, r.start)), vague: /^(?:an?|another|some)$/.test(word),
+      ...r, text: text.slice(r.start, r.end), count: Math.min(64, n ?? (r.plural || paired || twin ? 2 : 1)), counted: counted || twin, definite: /^(?:the|their|our|its|that|this|both|each|every|the other|other|the second)$/.test(word) || /\b(?:the|their|our)\s+(?:\w+\s+){0,3}$/i.test(text.slice(prev, r.start)), vague: /^(?:an?|another|some)$/.test(word),
       another: /^(?:another|a second|a third|second|third)$/.test(word) || /\b(?:second|another|extra|additional|spare)\b/i.test(adj), stance: stanceOf(text, r.start, r.end, base), config,
+      name: r.name ?? /^\s*,?\s*(?:is\s+)?(?:called|named|known as)\s+["']?([A-Za-z][\w.-]*[\w])/.exec(text.slice(r.end))?.[1],
     }
   })
+  // "3x ESXi hosts, HPE DL380 Gen10": the second half says what the first half counted
+  return all.filter((m, i) => {
+    const next = all[i + 1], left = next ? text.slice(m.end, next.start).replace(/[A-Za-z]+/g, (w) => (d.matcher.isVendor(w) || /^(?:both|all|each)$/i.test(w) ? '' : w)) : ''
+    if (!next || !m.generic || !m.counted || next.generic || next.counted || !/^[\s,:(-]*$/.test(left) || (m.category !== next.category && !(m.category === 'any-server' && next.category === 'server'))) return true
+    next.count = m.count; next.counted = true
+    return false
+  })
 }
+const COMMON = /^(?:The|A|An|Our|Their|Its|This|That|Old|New|One|Two|Production|Prod|Primary|Secondary|Main|Second|Backup|Dr|Test|Dev|Core|Edge|Storage|San|Lan|Network|Fibre|Fiber|Channel|Disk|Tape|Virtual|Physical|External|Internal|Central|Shared|Existing|Current|Big|Small|Both|All|Each|And|With|Flash|Hybrid|Server|Data|Power|Local|Remote|Another|There|Then|Also|Plus|No|Single|Dual|Same|Other|Any|Their|My|Your|Database|Application|Web|Windows|Linux|Entry|Midrange|Enterprise|Total|Every|Spare|Separate|Ageing|Aging|Legacy)$/i
 const isVirtual = (text: string, start: number, end: number) => /\bvirtual(?! i\/o)\b|\bvhmc\b/i.test(text.slice(Math.max(0, start - 24), end + 24))
-const tidyLabel = (said: string, label: string) => { const t = said.replace(/(?<=switch|director|box)es$|(?<!i|p|e)s$/i, '').replace(/ies$/, 'y'); return /^[a-z]/.test(t) && !/\d/.test(t) ? label : t }
+const tidyLabel = (said: string, label: string) => { const own = /^(?:i\s?series|as\/?400|p\s?series)\b/i.exec(said)?.[0]; if (own) return /^i/i.test(own) ? 'iSeries' : /^p/i.test(own) ? 'pSeries' : 'AS/400'; const t = said.replace(/(?<=switch|director|box)es$|(?<!i|p|e)s$/i, '').replace(/ies$/, 'y'); return /^[a-z]/.test(t) && !/\d/.test(t) ? label : t }
 
 const near = (d: Draft, cat: string) => (x: DDevice) => {
   const c = d.categoryOf(x) ?? ''
@@ -115,7 +155,14 @@ const near = (d: Draft, cat: string) => (x: DDevice) => {
   if (cat === 'san-switch') return c === 'san-switch' || c === 'san-director'
   return c === cat
 }
+/** An iSeries and a p740 are two machines, and so are two machine types. */
+const seriesOf = (t: string) => (/\bi\s?series\b|\bas\/?400\b|\bsystem i\b/i.test(t) ? 'i' : /\bp\s?series\b|\bsystem p\b|\bp[57]\d\d\b|\brs\/?6000\b/i.test(t) ? 'p' : undefined)
+const clash = (m: MachineMention, x: DDevice) => {
+  const type = x.config.machineType, a = seriesOf(m.text), b = seriesOf(`${x.label ?? ''} ${x.name}`)
+  return (!!type && !!m.product?.machineTypes.length && !m.product.machineTypes.includes(type)) || (!!type && !!m.config.machineType && type !== m.config.machineType) || (!!a && !!b && a !== b)
+}
 const like = (d: Draft, m: MachineMention) => (x: DDevice): boolean => {
+  if (clash(m, x)) return false
   if (m.product) return x.productId === m.product.id || (!x.productId && !!x.candidates?.includes(m.product.id)) || (!x.productId && x.generic === true && d.categoryOf(x) === m.product.category && (d.archOf(x) ?? d.archOfProduct(m.product.id)) === d.archOfProduct(m.product.id))
   if (m.candidates) return x.productId ? m.candidates.includes(x.productId) : x.label === m.label || (x.generic === true && x.category === m.category)
   if (m.generic) {
@@ -128,19 +175,40 @@ const like = (d: Draft, m: MachineMention) => (x: DDevice): boolean => {
 const usedAs = (text: string): string | undefined => (/\b(?:test|qa|uat)\b/i.test(text) ? 'Test' : /\bdev(?:elopment)?\b/i.test(text) ? 'Development' : undefined)
 
 /** What "it", "each" and "that server" point back to. */
-export interface Last { server?: DDevice; any?: DDevice; group?: DDevice[]; partitions: DPartition[] }
+export interface Last { server?: DDevice; any?: DDevice; group?: DDevice[]; partitions: DPartition[]; sites?: DSite[] }
+
+const PLACES = String.raw`(?:of\s+)?(?:the\s+)?(?:two\s+)?(?:sites?|data ?cent(?:er|re)s?|dcs?|locations?|buildings?)`
+const AT_EACH = new RegExp(String.raw`\b(?:at|in)\s+(?:each|both|every)\s+${PLACES}\b|\bper site\b`, 'i'), EACH_PLACE = new RegExp(String.raw`\b(?:each|both|every)\s+${PLACES}\s+(?:also\s+)?(?:has|have|runs?|holds?|contains?|gets?)\b`, 'i')
+const EACH = /^\W*(?:and\s+)?(?:each|both|each one|each of (?:them|these)|they (?:each|both))\s+(?:also\s+)?(?:has|have|runs?|holds?|contains?|got)\b/i
+/** "Each has an E1080", said of two sites, means one at both. Nothing is spread over sites that were not named. */
+function spread(d: Draft, s: Sentence, m: MachineMention, refs: { start: number }[], last: Last): DSite[] | undefined {
+  const own = d.sites.filter((x) => x.kind !== 'cloud'), whole = EACH_PLACE.exec(s.text), at = AT_EACH.exec(s.text)
+  if (EACH.test(s.text) && last.sites) return last.sites
+  if (own.length < 2) return undefined
+  if (whole && m.start > whole.index) return own
+  return at && m.end <= at.index && !/[;.]/.test(s.text.slice(m.end, at.index)) && !refs.some((r) => r.start >= m.end && r.start < at.index) ? own : undefined
+}
 
 /** Turns the mentions into machines: the ones already known where they fit, new ones where they do not. */
 export function readMachines(d: Draft, s: Sentence, mentions: MachineMention[], last: Last) {
   const refs = siteRefs(d, s.text), made = new Map<MachineMention, DDevice[]>()
+  // "Both are Dell R760" describes the machines just named
+  const same = /^\W*(?:both|they|these|those|all(?: of them| \w+)?)\s+(?:\w+\s+)?are\b/i.test(s.text) ? mentions.find((m) => m.product && !m.name && m.stance === 'is') : undefined
+  const open = same ? [...(d.onLine.get(s.line.n) ?? []), ...(d.onLine.get(s.line.n - 1) ?? [])].filter((x, i, a) => a.indexOf(x) === i && !x.productId && d.is(x, same.category)) : []
+  if (same && open.length) { for (const x of open) { refine(d, x, same, undefined, s); d.configure(x, { machineType: same.config.machineType }) } say(s, `${open.map((x) => x.name).join(', ')}: ${same.product!.name}`, ...open); s.devices.push(...open); return made }
   for (const m of mentions) {
     if (m.stance !== 'is') { aside(d, s, m); continue }
-    const site = siteAt(refs, s.text, m.start, m.end, s), told = refs.length > 0 || !!s.spot, under = !told && !!s.site && site === s.site
-    const got = resolve(d, s, m, site, told || (under && !m.definite), last)
+    const blades = m.product && d.matcher.isBladeOf(m.product, m.text) ? m.count : 0
+    if (blades) { m.said = 'blade chassis'; m.config = { notes: `${blades} x ${m.text.replace(/^Cisco |^HPE? |^Dell |s$/g, '')}${/^\s*\([^)]*\)/.exec(s.text.slice(m.end))?.[0] ?? ''} blades` }; m.count = 1; m.plural = false }
+    const site = siteAt(d, refs, s.text, m.start, m.end, s), told = refs.length > 0 || !!s.spot, under = !told && !!s.site && site === s.site
+    const each = spread(d, s, m, refs, last), share = each && m.count === each.length && /\bone\s+(?:at|in|for|per)\s+(?:each|both|every)\b/i.test(s.text) ? 1 : m.count
+    const got = each ? each.flatMap((x) => resolve(d, s, { ...m, count: share, plural: share > 1 }, x, true, last)) : resolve(d, s, m, site, told || (under && !m.definite), last)
     if (!got.length) continue
     made.set(m, got)
     for (const x of got) {
-      const { percent, bare, ...config } = m.config
+      const { percent: full, bare, ...config } = m.config
+      const fullAt = full === undefined || got.length < 2 ? -1 : s.text.slice(m.end).search(/\d+\s*(?:%|percent)/) + m.end, whose = refs.findLast((r) => r.start >= m.end && r.start < fullAt)?.site, percent = whose && x.site !== whose ? undefined : full // "200TB each, Leeds is 71% full"
+      if (percent === undefined && full !== undefined) delete config.usedTB
       if (got.length > 1 && config.serial) delete config.serial
       d.configure(x, config)
       if (config.coresActive !== undefined && x.config.coresInstalled !== undefined && x.config.coresActive! > x.config.coresInstalled) x.config.coresActive = undefined
@@ -148,7 +216,11 @@ export function readMachines(d: Draft, s: Sentence, mentions: MachineMention[], 
       if (bare && config.usableTB && x.config.usableTB === config.usableTB) d.assume(x, 'usableTB', `${config.usableTB} TB usable`, 'the notes give a size without saying raw or usable')
       x.role ??= /\b(?:production|prod)\s+(?:is|runs on|box|server|array)\b/i.test(s.text.slice(0, m.start + 20)) ? 'Production' : usedAs(`${s.text.slice(Math.max(0, m.start - 16), m.start)}`)
     }
-    if (m.category === 'tape-library' && last.server && !/librar/i.test(m.text)) for (const x of got) x.beside ??= last.server
+    if (m.category === 'tape-library') {
+      const lto = m.generic ? /\bLTO[\s-]?(\d+)\s+(?:\w+\s+){0,2}$/i.exec(s.text.slice(0, m.start))?.[1] : undefined
+      for (const x of got) { if (lto) d.configure(x, { notes: `LTO-${lto}` }); if (!/librar/i.test(m.text)) x.beside ??= serverAbove(d, s, last, site) }
+    }
+    if (blades) for (const x of got) { d.assume(x, 'count', `one chassis for ${blades === 1 ? 'the blade' : `the ${blades} blades`}`, 'the text counts the blades, not the chassis they slide into'); d.ask(4, `How many chassis hold the ${m.config.notes!.replace(/^\d+ x /, '')}? With one, its failure takes every blade with it.`) }
     last.any = got[0]; last.group = got
     if (near(d, 'any-server')(got[0]!)) last.server = got[0]
     if (near(d, 'san-switch')(got[0]!) && /\bfor ficon\b|\bficon (?:only|directors?|switch(?:es)?)\b/i.test(s.text)) for (const x of got) x.role ??= 'FICON'
@@ -159,8 +231,21 @@ export function readMachines(d: Draft, s: Sentence, mentions: MachineMention[], 
   return made
 }
 
+/** The server a drive is listed with: on the same line, or the one described just above it with no other equipment in between. */
+function serverAbove(d: Draft, s: Sentence, last: Last, site: DSite | undefined): DDevice | undefined {
+  const isServer = (y: DDevice) => d.is(y, 'server', 'mainframe'), here = (d.onLine.get(s.line.n) ?? []).findLast(isServer)
+  if (here) return here
+  const above = [...d.onLine].filter(([n]) => n < s.line.n && n >= s.line.n - 2).sort((a, b) => b[0] - a[0])[0]?.[1]
+  return above?.length === 1 && isServer(above[0]!) && above[0] === last.server && (!site || !above[0]!.site || above[0]!.site === site) ? above[0] : undefined
+}
+
 function resolve(d: Draft, s: Sentence, m: MachineMention, site: DSite | undefined, told: boolean, last: Last): DDevice[] {
-  if (m.name) return [d.device({ name: m.name, productId: m.product?.id, label: m.product ? undefined : m.label, category: m.category, site, origin: s.text, line: s.line.n })]
+  if (m.name) {
+    const plain = m.category === 'any-server' ? { category: 'server', label: 'Server' } : m.category === 'any-storage' ? { category: 'storage-array', label: 'Storage array' } : m.category === 'any-tape' ? { category: 'tape-library', label: 'Tape library' } : { category: m.category, label: m.label }
+    return [d.device({ name: m.name, productId: m.product?.id, label: m.product ? undefined : plain.label, category: plain.category, site, origin: s.text, line: s.line.n }, m.another ? new Set(d.devices) : undefined)]
+  }
+  // "veeam to the nas": the Synology named a moment ago
+  if (m.definite && /\b(?:nas|filers?)$/i.test(m.said) && d.devices.some((x) => d.is(x, 'file-object-storage'))) m.category = 'file-object-storage'
   const all = d.devices.filter(like(d, m)), here = all.filter((x) => x.site === site || !x.site || (!site && x.site === d.home))
   if (m.definite && m.counted && m.count > 1 && here.length < m.count && all.length >= m.count) return all.slice(0, m.count)
   let fits = here.length || told ? here : m.another ? [] : all
@@ -193,10 +278,13 @@ function pick(d: Draft, fits: DDevice[], m: MachineMention, s: Sentence): DDevic
 }
 function refine(d: Draft, x: DDevice, m: MachineMention, site: DSite | undefined, s: Sentence) {
   x.site ??= site; x.origin ??= s.text
-  if (m.product && !x.productId) { x.productId = m.product.id; if (!x.named) x.name = d.shortName(m.product.id) ?? x.name; x.label = undefined; x.candidates = undefined; x.generic = false }
+  if (m.product && !x.productId) { x.productId = m.product.id; if (!x.named) x.name = callIt(d, m) || x.name; x.label = undefined; x.candidates = undefined; x.generic = false }
 }
-function create(d: Draft, s: Sentence, m: MachineMention, site: DSite | undefined, n: number): DDevice[] {
-  return Array.from({ length: Math.max(0, n) }, () => {
+function create(d: Draft, s: Sentence, m: MachineMention, at: DSite | undefined, n: number): DDevice[] {
+  // "Global Mirror between the arrays", when two sites are described: one array at each
+  const own = d.sites.filter((x) => x.kind !== 'cloud'), split = n === 2 && m.generic && m.definite && own.length === 2 && /\b(?:between|across)\s+(?:the\s+|both\s+|two\s+)*$/i.test(s.text.slice(0, m.start))
+  return Array.from({ length: Math.max(0, n) }, (_, k) => {
+    const site = split ? own[k] : at
     const x: DDevice = { what: 'device', name: callIt(d, m), named: false, site, productId: m.product?.id, label: m.product ? undefined : m.label ?? m.text, candidates: m.candidates, category: m.product || m.category === 'unknown' ? undefined : m.category, config: {}, assumed: [], origin: s.text, line: s.line.n, generic: m.generic }
     d.devices.push(x)
     if (m.plural && !m.counted) d.assume(x, 'count', `${plural(m.count, x.name)}`, `the notes say "${m.text}" without a number, so two are shown`)

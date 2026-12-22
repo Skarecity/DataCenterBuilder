@@ -2,7 +2,7 @@
 export const bank = {
   id: 'bank',
   title: 'Fennimarch Bank',
-  blurb: 'A bank on IBM Z with DS8000 storage and virtual tape at two sites, and an x86 estate beside it. Pasted as an email from their infrastructure manager.',
+  blurb: 'A bank on IBM Z with DS8000 storage and virtual tape at two sites, and an x86 estate beside it, pasted as an email from their infrastructure manager.',
   text: `From: Infrastructure manager, Fennimarch Bank
 Subject: RE: Overview of our environment before Thursday
 

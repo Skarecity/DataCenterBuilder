@@ -44,6 +44,7 @@ export interface DDevice extends Drafted {
   candidates?: string[] // the client's words fit more than one product
   rack?: DRack; u?: number; role?: string; config: DeviceConfig; hosts?: string[]
   usedPercent?: number
+  reachedBy?: StorageAttach['via'] // how servers reach this array, when the notes say
   beside?: DDevice // the server a tape drive was named with
   generic?: boolean // known only by what it is: "a tape library"
 }
@@ -67,8 +68,11 @@ export interface DLink extends Drafted {
 export interface Reach { os: Set<Family>; vms: boolean; partitions: DPartition[]; devices: DDevice[]; workloads: DWorkload[]; site?: DSite; said: boolean }
 export interface DProtection extends Drafted {
   what: 'protection'; name: string; kind: ProtectionKind; productId?: string; reach: Reach
+  app?: RegExp // the kind of database it copies, for the ones that copy a database
   from?: DDevice; to?: DDevice; toSite?: DSite; rpoMin?: number; everyMin?: number; retentionDays?: number
-  immutable?: boolean; offline?: boolean; automated?: boolean; lastTested?: string
+  offsiteEveryMin?: number; immutable?: boolean; offline?: boolean; automated?: boolean; lastTested?: string; testTookMin?: number
+  standIn?: boolean // drawn because something runs the failover, until the text says what copies the data
+  keeper?: string // who has the cartridges, when the text says
 }
 export interface DSoftware extends Drafted {
   what: 'software'; productId?: string; label?: string; version?: string
@@ -77,7 +81,7 @@ export interface DSoftware extends Drafted {
 export type DObject = DSite | DRack | DDevice | DPartition | DWorkload | DLink | DProtection | DSoftware
 
 /** A link between buildings, as described. Its two ends are chosen once all machines are known. */
-export interface Circuit { kind: Link['kind']; speedGb?: number; distanceKm?: number; rttMs?: number; count?: number; encrypted?: boolean; sites: DSite[]; origin: string; line: number }
+export interface Circuit { kind: Link['kind']; speedGb?: number; distanceKm?: number; rttMs?: number; count?: number; encrypted?: boolean; sites: DSite[]; cloud?: boolean; origin: string; line: number }
 /** A volume on an array. Names tie volumes to servers better than anything else in a storage listing. */
 export interface Volume { array: DDevice; name: string; tb?: number; group?: string; snapshots?: number; safeguarded?: number; receiving?: boolean; line: number }
 

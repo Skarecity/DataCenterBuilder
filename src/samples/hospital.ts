@@ -2,7 +2,7 @@
 export const hospital = {
   id: 'hospital',
   title: 'Marrowgate Regional Hospital',
-  blurb: 'A hospital on AIX and Oracle with two sites and storage mirroring, but no copy an attacker could not delete. Pasted as HMC and FlashSystem command output with a short note.',
+  blurb: 'A hospital on AIX and Oracle with two sites and storage mirroring, but no copy an attacker could not delete, pasted as HMC and FlashSystem command output with a short note.',
   text: `Marrowgate Regional Hospital
 Industry: healthcare
 

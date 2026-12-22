@@ -6,7 +6,8 @@ import type { DeviceConfig } from '../types'
 const N = String.raw`(\d[\d,]*(?:\.\d+)?)`, ON = '(?:active|activated|licen[cs]ed|enabled|turned on|switched on|in use)'
 
 export function coresIn(text: string): { installed?: number; active?: number } {
-  const t = text.replace(/\b(?:oracle|database|db|rdbms)\b([\w\s.]{0,14}?)\b(?:10|11|12|18|19|21|23)[cg](?:ai)?\b/gi, '$1').replace(/\b(?:dedicated|physical|power\d*|entitled|shared|processor|cpu)\s+(?=cores?\b)/gi, '')
+  // "Oracle 19c" is a release, not 19 cores
+  const t = (/\b(?:oracle|database|db|rdbms|asm)\b/i.test(text) ? text.replace(/\b(?:10|11|12|18|19|21|23)[cg](?:ai)?\b/gi, ' ') : text).replace(/\b(?:dedicated|physical|power\d*|entitled|shared|processor|cpu)\s+(?=cores?\b)/gi, '')
   let m = new RegExp(String.raw`\b${N}\s*(?:of|out of|\/)\s*(?:the\s+)?${N}\s*(?:installed\s+)?(?:cores?|c)\b`, 'i').exec(t)
   if (m) return { active: num(m[1]), installed: num(m[2]) }
   m = new RegExp(String.raw`\b${N}\s*(?:${ON}\s+)?cores?\s*(?:are\s+)?(?:${ON})?\s*,?\s*(?:of|out of)\s*(?:the\s+)?${N}(?!\s*(?:TB|GB|%))`, 'i').exec(t)
@@ -29,6 +30,8 @@ export function memoryIn(text: string): { memoryGB?: number; diskTB?: number } {
   const sizes = [...text.matchAll(new RegExp(String.raw`\b${N}\s*(T|G)i?B\b(?!\s*(?:/s|ps|per))(?:\s*(?:of\s+)?(disk|storage|usable|used|on|internal|data|nvme|ssd|flash))?`, 'gi'))]
   const disk = sizes.find((m) => m[3] && m.index !== said?.index)
   if (said) { const other = disk ?? sizes.find((m) => m.index !== said.index && /t/i.test(m[2]!)); return { memoryGB: toGB(said[1]! + said[2]), diskTB: other ? toTB(`${other[1]}${other[2]}b`) : undefined } }
+  const gig = sizes.length ? undefined : /\bcores?\b[^.;]{0,24}?\b(\d{2,4})\s*gigs?\b/i.exec(text)?.[1] // "4 core, 128 gig"
+  if (gig) return { memoryGB: +gig }
   const [first, second] = sizes.filter((m) => m !== disk)
   const d = disk ?? second
   return { memoryGB: first ? toGB(first[1]! + first[2]) : undefined, diskTB: d ? toTB(`${d[1]}${d[2]}b`) : undefined }
@@ -40,6 +43,9 @@ export function capacityIn(text: string): Capacity {
   const size = String.raw`\b${N}\s*([TP])i?B?\b`
   const both = new RegExp(String.raw`\b${N}\s*(?:TB\s*)?(?:of|out of|\/)\s*(?:the\s+)?${N}\s*([TP])i?B?\b\s*(?:usable\s*)?(?:is |are )?(used|full|allocated|in use|consumed)?`, 'i').exec(text)
   if (both) { out.usedTB = toTB(`${both[1]}${both[3]}b`); out.usableTB = toTB(`${both[2]}${both[3]}b`) }
+  // "45TB used of 70"
+  const spent = both ? null : new RegExp(String.raw`\b${N}\s*([TP])i?B?\s*(?:used|full|allocated|consumed|written)\s*(?:of|out of|\/)\s*(?:the\s+|about\s+|~)?${N}\s*(?:([TP])i?B?)?\b(?!\s*%)`, 'i').exec(text)
+  if (spent) { out.usedTB = toTB(`${spent[1]}${spent[2]}b`); out.usableTB = toTB(`${spent[3]}${spent[4] ?? spent[2]}b`) }
   out.usableTB ??= tb(new RegExp(String.raw`${size}\s*(?:of\s+)?(?:usable|useable|net\b)`, 'i').exec(text)) ?? tb(new RegExp(String.raw`(?:usable|useable)(?: capacity)?\s*(?:is|of|:|=)?\s*${size}`, 'i').exec(text))
   out.usedTB ??= tb(new RegExp(String.raw`${size}\s*(?:is |are |of data |of it )?(?:used|allocated|written|consumed|in use|occupied)\b`, 'i').exec(text))
   out.effectiveTB = tb(new RegExp(String.raw`${size}\s*effective`, 'i').exec(text))
