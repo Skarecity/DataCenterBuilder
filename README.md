@@ -75,6 +75,8 @@ paste ──► src/import ──► environment ──► src/engine ──► 
 |---|---|
 | ![Production and recovery rooms joined by a fibre](docs/images/overview.jpg) | ![A mainframe on the left and open racks on the right](docs/images/aisle.jpg) |
 
+![A pulse of light leaves a server, crosses the overhead tray to a storage switch and lands on a flash array](docs/images/write-to-flash.gif)
+
 Choose **Save for Blender** on the Brief screen, or export one from a saved environment:
 
 ```bash
