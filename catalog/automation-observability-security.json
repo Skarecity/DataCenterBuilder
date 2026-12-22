@@ -360,13 +360,6 @@
       "accessed": "2026-12-22"
     },
     {
-      "id": "eol-va",
-      "title": "Vault life cycle data (endoflife.date project)",
-      "url": "https://raw.githubusercontent.com/endoflife-date/endoflife.date/master/products/hashicorp-vault.md",
-      "kind": "third-party",
-      "accessed": "2026-12-22"
-    },
-    {
       "id": "va-seal",
       "title": "Vault seal and unseal",
       "url": "https://raw.githubusercontent.com/hashicorp/web-unified-docs/main/content/vault/v2.x/content/docs/concepts/seal.mdx",
@@ -565,77 +558,77 @@
     {
       "id": "co-plat",
       "title": "IBM Concert platform overview",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=overview-concert-platform",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=overview-concert-platform",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-new",
-      "title": "IBM Concert 3.0.x: what is new",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=notes-whats-new",
+      "title": "IBM Concert 3.1.x: what is new",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=notes-whats-new",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-dep",
       "title": "IBM Concert supported deployment models and upgrade paths",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=notes-supported-deployment-models-upgrade-paths",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=notes-supported-deployment-models-upgrade-paths",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-vm",
       "title": "IBM Concert system requirements for a virtual machine",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=planning-system-requirements-vm",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=planning-system-requirements-vm",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-pow",
       "title": "IBM Concert: IBM Power dimension",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=dimensions-power",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=dimensions-power",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-powsup",
       "title": "IBM Concert: supported components and platforms for IBM Power",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=power-supported-components-platforms",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=power-supported-components-platforms",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-powund",
       "title": "IBM Concert: understanding the IBM Power dimension",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=power-understanding-dimension",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=power-understanding-dimension",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-ibmi",
       "title": "IBM Concert: patching IBM i systems",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=concert-patching-i-systems-in",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=concert-patching-i-systems-in",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-vios",
       "title": "IBM Concert: patching VIOS",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=concert-patching-vios",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=concert-patching-vios",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-aix",
       "title": "IBM Concert: patching AIX",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=concert-patching-aix",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=concert-patching-aix",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
     {
       "id": "co-off",
       "title": "IBM Concert: IBM Power offline CVE remediation",
-      "url": "https://www.ibm.com/docs/en/concert/3.0.x?topic=workflows-power-offline-cve-remediation",
+      "url": "https://www.ibm.com/docs/en/concert/3.1.x?topic=workflows-power-offline-cve-remediation",
       "kind": "docs",
       "accessed": "2026-12-22"
     },
@@ -1303,6 +1296,314 @@
       "url": "https://www.ibm.com/docs/en/gdp/12.x?topic=integration-qradar-guardium",
       "kind": "docs",
       "accessed": "2026-12-22"
+    },
+    {
+      "id": "ans-deps",
+      "title": "Collections bundled in the ansible 15.1.0 community package",
+      "url": "https://raw.githubusercontent.com/ansible-community/ansible-build-data/main/15/ansible-15.1.0.deps",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "mod-reboot",
+      "title": "ibm.power_ibmi: ibmi_reboot module source",
+      "url": "https://raw.githubusercontent.com/IBM/ansible-for-i/devel/plugins/modules/ibmi_reboot.py",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "mod-altdisk",
+      "title": "ibm.power_aix: alt_disk module source",
+      "url": "https://raw.githubusercontent.com/IBM/ansible-power-aix/dev-collection/plugins/modules/alt_disk.py",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "mod-lpm",
+      "title": "ibm.power_hmc: powervm_lpar_migration module source",
+      "url": "https://raw.githubusercontent.com/IBM/ansible-power-hmc/dev-collection/plugins/modules/powervm_lpar_migration.py",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "mod-upios",
+      "title": "ibm.power_vios: updateios module source",
+      "url": "https://raw.githubusercontent.com/IBM/ansible-power-vios/dev-collection/plugins/modules/updateios.py",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibmi-grp",
+      "title": "IBM i group PTFs with level (IBM Support)",
+      "url": "https://www.ibm.com/support/pages/ibm-i-group-ptfs-level",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "hmc-rec",
+      "title": "Recommended fixes: HMC code upgrades (IBM Support)",
+      "url": "https://www.ibm.com/support/pages/recommended-fixes-hmc-code-upgrades",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "fw-doc",
+      "title": "Server firmware update and upgrade documentation (IBM Support)",
+      "url": "https://www.ibm.com/support/pages/server-firmware-update-and-upgrade-documentation",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rh-27dev",
+      "title": "What's new in Red Hat Ansible Automation Platform 2.7 (Red Hat Developer)",
+      "url": "https://developers.redhat.com/articles/2026/06/10/whats-new-red-hat-ansible-automation-platform-2-7",
+      "kind": "vendor-page",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rh-core220",
+      "title": "Technology Preview of ansible-core 2.20 in Ansible Automation Platform",
+      "url": "https://access.redhat.com/articles/7137844",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rh-life3p",
+      "title": "Mirror of Red Hat product life cycle data",
+      "url": "https://rhlifecycle.kubernetes.day/",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "hc-ibm",
+      "title": "IBM completes acquisition of HashiCorp, 27 February 2025",
+      "url": "https://newsroom.ibm.com/2025-02-27-ibm-completes-acquisition-of-hashicorp,-creates-comprehensive,-end-to-end-hybrid-cloud-platform",
+      "kind": "announcement",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "hc-add",
+      "title": "IBM HashiCorp self-managed product support lifecycle addendum",
+      "url": "https://www.ibm.com/support/pages/ibm-hashicorp-self-managed-product-support-lifecycle-addendum",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "tf-sm2",
+      "title": "IBM Terraform Self-Managed 2.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-terraform-self-managed2xx",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "tf-repl",
+      "title": "Terraform Enterprise on Replicated: March 2025 final release",
+      "url": "https://www.ibm.com/support/pages/terraform-enterprise-replicated-march-2025-final-release",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "tfp-hmc-act",
+      "title": "powerhmc provider: actions guide",
+      "url": "https://raw.githubusercontent.com/terraform-ibm/terraform-provider-powerhmc/main/docs/guides/actions.md",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "va-sm2",
+      "title": "IBM Vault Self-Managed 2.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-vault-self-managed2xx",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "va-cad",
+      "title": "Vault Enterprise release cadence",
+      "url": "https://raw.githubusercontent.com/hashicorp/web-unified-docs/main/content/vault/v2.x/content/docs/enterprise/release-cadence.mdx",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "va-zos5",
+      "title": "IBM Vault Premium Package for z/OS 5.0.0 product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-vault-premium-package-zos500",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "qr-76x",
+      "title": "IBM QRadar 7.6.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-qradar76x",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-122l",
+      "title": "IBM Guardium Data Protection 12.2.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-guardium-data-protection122x",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-121l",
+      "title": "IBM Guardium Data Protection 12.1.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-guardium-data-protection121x",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-120l",
+      "title": "IBM Guardium Data Protection 12.0.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-guardium-data-protection120x",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-115l",
+      "title": "IBM Security Guardium Data Protection 11.5 product lifecycle",
+      "url": "https://www.ibm.com/support/pages/node/6620827",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-1223n",
+      "title": "Guardium Data Protection 12.2.3 release notes",
+      "url": "https://www.ibm.com/support/pages/node/7277083",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-itech",
+      "title": "Guardium and Db2 for i technical resources",
+      "url": "https://www.ibm.com/support/pages/guardium-and-db2-i-technical-resources",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-sys",
+      "title": "Guardium Data Protection 12.2.x system requirements and supported platforms",
+      "url": "https://www.ibm.com/support/pages/node/7255260",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "gu-appl",
+      "title": "Guardium 12.2.x appliance technical requirements",
+      "url": "https://www.ibm.com/support/pages/ibm-guardium-appliance-technical-requirements-122x",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "qs-tde",
+      "title": "IBM Guardium Cryptography Manager: database encryption key management and supported databases",
+      "url": "https://www.ibm.com/docs/en/SSQQH4_2.0.0/inventory/gem_tde_databases_matrix.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "tu-vc",
+      "title": "Turbonomic: vCenter Server target",
+      "url": "https://www.ibm.com/docs/en/SSFV9Z_8.x.x/ux-app/_Target_Configuration_Topics/Hypervisors_vCenter.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "tu-z",
+      "title": "Installing Turbonomic on Red Hat OpenShift for IBM Z and LinuxONE",
+      "url": "https://www.ibm.com/docs/en/SSFV9Z_8.x.x/doc-external/_deployment/TOPIC_IBMZ_Intro.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ve-life",
+      "title": "IBM Verify Identity Access and IBM Security Verify Access support lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-verify-identity-access-and-ibm-security-verify-access-support-lifecycle",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ve-110l",
+      "title": "IBM Verify Identity Access 11.0.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-verify-identity-access110x",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ve-100l",
+      "title": "IBM Security Verify Access 10.0.x product lifecycle",
+      "url": "https://www.ibm.com/support/pages/ibm-security-verify-access100x",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ve-k8s",
+      "title": "IBM Verify Identity Access 11.0: Kubernetes support",
+      "url": "https://www.ibm.com/docs/en/SSRN3F_11.0.0/kc/admin/concept/con_kubernetes.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "cs-faq",
+      "title": "CrowdStrike deployment FAQ",
+      "url": "https://www.crowdstrike.com/en-gb/products/faq/",
+      "kind": "vendor-page",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "cs-tt",
+      "title": "Microsoft: faulty CrowdStrike update affected 8.5 million devices (TechTarget)",
+      "url": "https://www.techtarget.com/cybersecurity/news/366596532/Microsoft-Faulty-CrowdStrike-update-affected-85M-devices",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "cs-rca",
+      "title": "CrowdStrike root cause analysis for Channel File 291",
+      "url": "https://www.crowdstrike.com/blog/channel-file-291-rca-available/",
+      "kind": "vendor-page",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "sp-nix",
+      "title": "Splunk universal forwarder 10.4: installation on Linux and UNIX",
+      "url": "https://help.splunk.com/en/splunk-enterprise/forward-and-process-data/universal-forwarder-manual/10.4/install-the-universal-forwarder/install-a-nix-universal-forwarder",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "sn-iron",
+      "title": "Precisely Ironstream for ServiceNow (IBM Z and IBM i connector)",
+      "url": "https://www.precisely.com/product/precisely-ironstream/ironstream-for-servicenow/",
+      "kind": "vendor-page",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "nist-ps",
+      "title": "NIST IR 8547 is final: the 2030 and 2035 dates (Pyramid Systems)",
+      "url": "https://pyramidsystems.com/insights/blog/nist-ir-8547-final-pqc-transition",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "nsa-faq",
+      "title": "NSA: Commercial National Security Algorithm Suite 2.0 FAQ",
+      "url": "https://media.defense.gov/2022/Sep/07/2003071836/-1/-1/1/CSI_CNSA_2.0_FAQ_.PDF",
+      "kind": "standard",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ncsc-tl",
+      "title": "UK NCSC: timelines for migration to post-quantum cryptography",
+      "url": "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines",
+      "kind": "standard",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ncsc-dec",
+      "title": "UK NCSC advises urgent action on migration to post-quantum cryptography",
+      "url": "https://www.ncsc.gov.uk/news/ncsc-advises-urgent-action-on-migration-to-post-quantum-cryptography",
+      "kind": "standard",
+      "accessed": "2026-12-22"
     }
   ],
   "products": [
@@ -1324,10 +1625,11 @@
       "machineTypes": [],
       "status": "current",
       "lifecycle": {
-        "note": "Lifecycle runs per release, see versions. AAP 2.6 left full support on 2026-10-01 and is in maintenance; AAP 2.7 documentation is published but its support dates could not be read in a Red Hat source.",
+        "note": "Lifecycle runs per release, see versions. Red Hat gives each release Full Support for about a year, then Maintenance Support 1, then Maintenance Support 2 with critical security fixes only. Release 2.7 came out in early June 2026. Release 2.6 left Full Support on 2026-10-01.",
         "src": [
           "eol-aap",
-          "rh-aap27"
+          "rh-aap27",
+          "rh-27dev"
         ],
         "confidence": "reported"
       },
@@ -1387,21 +1689,23 @@
           "label": "Latest community package",
           "value": "ansible 15.1.0 (2026-12-01)",
           "src": [
-            "pypi-ansible"
+            "pypi-ansible",
+            "ans-deps"
           ],
           "confidence": "verified",
           "group": "Engine",
-          "note": "Includes ibm.storage_virtualize, splunk.es and cisco.nxos. The ibm.power_* collections are installed separately."
+          "note": "Bundles ibm.storage_virtualize 3.5.0, splunk.es 6.0.1, cisco.nxos 13.0.0 and community.hashi_vault 7.1.0. The ibm.power_* collections and servicenow.itsm are installed separately."
         },
         {
           "label": "ibm.power_ibmi",
           "value": "3.6.0 (2026-12-11)",
           "src": [
-            "col-ibmi-cl"
+            "col-ibmi-cl",
+            "col-ibmi"
           ],
           "confidence": "verified",
           "group": "IBM collections",
-          "note": "IBM i. Fixes and fix groups, CL commands, SQL, users, objects, subsystems, security checks. Tested with ansible-core 2.16 to 2.20."
+          "note": "IBM i. Fixes and fix groups, CL commands, SQL, users, objects, subsystems, security checks. Supports ansible-core 2.16 to 2.20; the test environment listed by IBM is 2.19."
         },
         {
           "label": "ibm.power_aix",
@@ -1417,7 +1721,8 @@
           "label": "ibm.power_vios",
           "value": "1.3.0",
           "src": [
-            "col-vios-cl"
+            "col-vios-cl",
+            "col-vios"
           ],
           "confidence": "verified",
           "group": "IBM collections",
@@ -1437,11 +1742,12 @@
           "label": "ibm.storage_virtualize",
           "value": "3.6.0",
           "src": [
-            "col-sv-cl"
+            "col-sv-cl",
+            "ans-deps"
           ],
           "confidence": "verified",
           "group": "IBM collections",
-          "note": "FlashSystem and SAN Volume Controller. Volumes, hosts, snapshots, safeguarded policies, replication policies, storage partitions, FlashSystem grid."
+          "note": "FlashSystem and SAN Volume Controller. Volumes, hosts, snapshots, safeguarded policies, replication policies, storage partitions, FlashSystem grid. The community package still carries 3.5.0, so install this one from Ansible Galaxy or Automation Hub."
         },
         {
           "label": "ibm.cloudcollection",
@@ -1607,9 +1913,9 @@
           "text": "Check mode is not complete.",
           "src": [
             "ans-check",
-            "col-ibmi",
-            "col-aix",
-            "col-hmc"
+            "mod-reboot",
+            "mod-altdisk",
+            "mod-lpm"
           ],
           "confidence": "verified",
           "detail": "A module without check mode support reports nothing and does nothing in a rehearsal. The IBM modules for rebooting IBM i, for alternate disk copy on AIX and for creating or migrating partitions do not declare support for it."
@@ -1620,7 +1926,7 @@
             "col-ibmi"
           ],
           "confidence": "verified",
-          "detail": "Version 3.6.0 is tested with ansible-core 2.16 to 2.20. A control node on 2.21 or 2.22 is outside that range, so pin the version."
+          "detail": "Version 3.6.0 supports ansible-core 2.16 to 2.20, and IBM lists 2.19 as its test environment. A control node on 2.21 or 2.22 is outside that range, so pin the version."
         },
         {
           "text": "Old systems fall off as the engine moves on.",
@@ -1636,7 +1942,15 @@
             "col-ibmi"
           ],
           "confidence": "verified",
-          "detail": "If the *DATABASE host server is not running, every module that uses SQL fails."
+          "detail": "If the *DATABASE host server is not running, every module that uses SQL fails. Modules that only run CL commands keep working."
+        },
+        {
+          "text": "The documented VIOS setup gives automation full root rights.",
+          "src": [
+            "col-vios"
+          ],
+          "confidence": "verified",
+          "detail": "IBM's README tells you to create a user called ansible on each VIOS with the sudo rule \"ALL=(ALL) NOPASSWD: ALL\". Whoever holds that SSH key controls the disks and network of every partition behind it. Guard the key and log its use."
         },
         {
           "text": "Large storage estates can strain the array interface.",
@@ -1653,7 +1967,7 @@
             "rh-aap24"
           ],
           "confidence": "reported",
-          "detail": "Ansible Automation Platform releases leave full support after about a year. Release 2.4 ended completely on 2026-06-30 and 2.6 moved to maintenance on 2026-10-01."
+          "detail": "Ansible Automation Platform releases leave Full Support after about a year. Release 2.4 ended completely on 2026-06-30, 2.5 has received only critical security fixes since 2026-10-02, and 2.6 moved to maintenance on 2026-10-01."
         }
       ],
       "addOns": [
@@ -1730,7 +2044,7 @@
             "A login method for the controller"
           ],
           "src": [
-            "pypi-ansible"
+            "ans-deps"
           ],
           "confidence": "verified",
           "tradeoffs": "Automation stops if Vault is sealed or unreachable, so Vault needs its own high availability.",
@@ -1760,21 +2074,27 @@
           "version": "Ansible Automation Platform 2.7",
           "status": "current",
           "highlights": [
-            "Newest documented release"
+            "Visual builder for execution environments",
+            "ansible-core 2.20 offered as an extra image, in Technology Preview at first; the standard image stays on 2.16"
           ],
           "losses": [],
           "requires": [],
           "src": [
-            "rh-aap27"
+            "rh-aap27",
+            "rh-27dev",
+            "rh-core220",
+            "rh-life3p"
           ],
           "confidence": "reported",
-          "note": "Red Hat publishes documentation for 2.7. Its lifecycle dates could not be read in a Red Hat source, so confirm them before planning."
+          "note": "Released on 2 or 3 June 2026, depending on the source. Full Support to 2027-06-02 and Maintenance Support 1 to 2028-06-02 come from a third-party copy of Red Hat life cycle data. Confirm on the Red Hat portal before planning.",
+          "ga": "2026-06",
+          "endOfSupport": "2028-06-02"
         },
         {
           "version": "Ansible Automation Platform 2.6",
           "status": "supported",
           "highlights": [
-            "Based on ansible-core 2.16, which the IBM i collection is tested with"
+            "Based on ansible-core 2.16, the lowest level the IBM i collection supports"
           ],
           "losses": [
             "Full support ended 2026-10-01; maintenance fixes only until 2027-10-01"
@@ -1786,14 +2106,15 @@
           "confidence": "reported",
           "ga": "2025-10-01",
           "endOfSupport": "2027-10-01",
-          "endOfExtendedSupport": "2028-10-01"
+          "endOfExtendedSupport": "2028-10-01",
+          "note": "The 2028 date ends Maintenance Support 2, which brings critical security fixes only."
         },
         {
           "version": "Ansible Automation Platform 2.5",
           "status": "extended",
           "highlights": [],
           "losses": [
-            "Maintenance ended 2026-10-02"
+            "Maintenance Support 1 ended 2026-10-02"
           ],
           "requires": [],
           "src": [
@@ -1803,7 +2124,7 @@
           "ga": "2024-09-30",
           "endOfSupport": "2026-10-02",
           "endOfExtendedSupport": "2027-10-02",
-          "note": "Only covered now if the client holds extended support."
+          "note": "In Maintenance Support 2 until 2027-10-02: critical security fixes only. Plan the move to 2.6 or 2.7 now."
         },
         {
           "version": "Ansible Automation Platform 2.4",
@@ -1819,7 +2140,8 @@
           ],
           "confidence": "reported",
           "ga": "2023-06-27",
-          "endOfSupport": "2026-06-30"
+          "endOfSupport": "2025-10-01",
+          "endOfExtendedSupport": "2026-06-30"
         }
       ],
       "compat": [
@@ -1893,7 +2215,7 @@
           "with": "cisco-nexus-93180yc-fx3",
           "support": "supported",
           "src": [
-            "pypi-ansible"
+            "ans-deps"
           ],
           "confidence": "verified",
           "note": "The cisco.nxos collection ships in the community package."
@@ -1931,16 +2253,26 @@
       "machineTypes": [],
       "status": "current",
       "lifecycle": {
-        "note": "HashiCorp supports the two most recent minor releases. The Business Source License now names IBM Corp. as licensor.",
+        "note": "Command line: fixes go to the two most recent minor releases. IBM Terraform Self-Managed 2.x (the former Terraform Enterprise) follows IBM Support Cycle-2: two years of base support from 2026-04-21, one year extended, three years without new fixes. IBM prints no end date.",
         "src": [
           "eol-tf",
-          "tf-lic"
+          "tf-sm2"
         ],
         "confidence": "reported"
       },
       "oneLiner": "Describes infrastructure as text files, works out what has to be created, changed or removed, shows the plan first and then builds it.",
       "explain": "Terraform reads files that describe the infrastructure you want: a workspace, a network, a virtual server, a volume. A provider is the plug-in that knows how to talk to one platform. Terraform keeps a state file that ties each block in the text to the real object it created. On each run it refreshes that state from the platform, compares it with the text, and prints a plan: create, update in place, or destroy and create again. A person or a pipeline approves the plan, then apply carries it out in dependency order, several objects at a time. Because of the state file Terraform knows what it owns. Delete a block and the next plan removes the real thing. That is its strength and its danger. It stops at the edge of the machine: installing software and applying fixes is work for a configuration tool such as Ansible. For IBM it covers Power Virtual Server and IBM Cloud, PowerVC, and since 2026 partitions on the Hardware Management Console (HMC). The IBM providers for the HMC and PowerVC may only be used with a paid Terraform edition.",
       "specs": [
+        {
+          "label": "Owner",
+          "value": "IBM, since 2025-02-27",
+          "src": [
+            "hc-ibm"
+          ],
+          "confidence": "reported",
+          "group": "Ownership",
+          "note": "Seen in a search summary of the IBM newsroom. The licence text names IBM Corp. as licensor and was read directly."
+        },
         {
           "label": "Latest release",
           "value": "1.17.3",
@@ -1959,7 +2291,7 @@
           ],
           "confidence": "reported",
           "group": "Release",
-          "note": "1.15 went out of support when 1.17 arrived."
+          "note": "1.14 dropped out when 1.16 arrived on 2026-08-26, 1.15 when 1.17 arrived on 2026-10-21."
         },
         {
           "label": "Licence since 1.6.0",
@@ -1980,6 +2312,17 @@
           "confidence": "verified",
           "group": "Editions",
           "note": "Newer IBM provider documents call the paid editions IBM Terraform (SaaS) and IBM Terraform Self-Managed."
+        },
+        {
+          "label": "Self-managed edition today",
+          "value": "IBM Terraform Self-Managed 2.x (GA 2026-04-21)",
+          "src": [
+            "tf-sm2",
+            "hc-add"
+          ],
+          "confidence": "verified",
+          "group": "Editions",
+          "note": "Formerly Terraform Enterprise. It has its own version numbers, which are not the command line versions."
         },
         {
           "label": "Where state lives by default",
@@ -2028,7 +2371,7 @@
           "src": [],
           "confidence": "estimated",
           "group": "IBM providers",
-          "note": "Two searches and a check of IBM repository names found no Terraform provider. Use the Ansible collection for FlashSystem."
+          "note": "Three searches and a check of IBM repository names found no Terraform provider. That is not proof that none exists. Use the Ansible collection for FlashSystem. The PowerVC provider can register a FlashSystem with PowerVC, but that does not manage the array."
         },
         {
           "label": "Default wait for a Power Virtual Server instance to be created",
@@ -2188,7 +2531,8 @@
         {
           "text": "Older HMCs and servers are outside the HMC provider.",
           "src": [
-            "tfp-hmc"
+            "tfp-hmc",
+            "tfp-pvc"
           ],
           "confidence": "verified",
           "detail": "It needs HMC V11R1 or later and Power10 or Power11. Power9 estates need PowerVC with its provider, or Ansible."
@@ -2230,7 +2574,9 @@
           ],
           "src": [
             "tfp-hmc",
-            "tfp-hmc-lpar"
+            "tfp-hmc-lpar",
+            "tfp-hmc-act",
+            "tfp-hmc-idx"
           ],
           "confidence": "verified",
           "tradeoffs": "Good for building many identical partitions. Unsafe for changing a partition that holds data, because every change is a rebuild.",
@@ -2313,7 +2659,24 @@
             "eol-tf"
           ],
           "confidence": "reported",
-          "endOfSupport": "2026-10-21"
+          "endOfSupport": "2026-10-21",
+          "ga": "2026-04-29"
+        },
+        {
+          "version": "1.14",
+          "endOfSupport": "2026-08-26",
+          "status": "unsupported",
+          "highlights": [
+            "First release with actions, which the HMC provider uses for power on and off"
+          ],
+          "losses": [
+            "No fixes"
+          ],
+          "requires": [],
+          "src": [
+            "eol-tf"
+          ],
+          "confidence": "reported"
         },
         {
           "version": "1.5 and earlier",
@@ -2330,6 +2693,51 @@
           ],
           "confidence": "verified",
           "note": "The Business Source License starts at 1.6.0. Clients who stopped at 1.5 for licence reasons often moved to the OpenTofu fork."
+        },
+        {
+          "version": "IBM Terraform Self-Managed 2.x",
+          "ga": "2026-04-21",
+          "status": "current",
+          "highlights": [
+            "First self-managed release line under IBM Support Cycle-2"
+          ],
+          "losses": [],
+          "requires": [],
+          "src": [
+            "tf-sm2"
+          ],
+          "confidence": "verified",
+          "note": "Two years of base support counted from this date points to April 2028. IBM has not printed a date."
+        },
+        {
+          "version": "Terraform Self-Managed 1.2 (former Terraform Enterprise)",
+          "endOfSupport": "2027-11-30",
+          "status": "supported",
+          "highlights": [],
+          "losses": [
+            "IBM states that it will not deliver patch releases for the 1.x line"
+          ],
+          "requires": [],
+          "src": [
+            "hc-add"
+          ],
+          "confidence": "verified",
+          "note": "Release 1.0 ends 2027-05-31 and 1.1 ends 2027-08-31."
+        },
+        {
+          "version": "Terraform Enterprise on Replicated",
+          "endOfSupport": "2026-04-01",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "The Replicated installer is no longer supported"
+          ],
+          "requires": [],
+          "src": [
+            "tf-repl"
+          ],
+          "confidence": "reported",
+          "note": "Clients still on it have to move to the container deployment."
         }
       ],
       "compat": [
@@ -2376,7 +2784,7 @@
           "support": "unsupported",
           "src": [],
           "confidence": "estimated",
-          "note": "No Terraform provider for Storage Virtualize was found. Use the ibm.storage_virtualize Ansible collection. The same applies to every FlashSystem model."
+          "note": "No Terraform provider for Storage Virtualize was found in three searches. Use the ibm.storage_virtualize Ansible collection. The same applies to every FlashSystem model."
         }
       ],
       "capabilities": [
@@ -2402,18 +2810,20 @@
         "HashiCorp Vault",
         "Vault Enterprise",
         "HCP Vault",
-        "IBM Vault"
+        "IBM Vault",
+        "IBM Vault Self-Managed",
+        "IBM Vault Enterprise"
       ],
       "machineTypes": [],
       "status": "current",
       "lifecycle": {
         "ga": "2026-04-14",
-        "note": "Date is for Vault 2.0. Vault Enterprise 2.x follows IBM Support Cycle-2: two years of base support from the major release, one year extended, three years sustained without new fixes.",
+        "note": "Date is for Vault 2.0. The paid self-run edition, which IBM calls IBM Vault Self-Managed, follows IBM Support Cycle-2: two years of base support from the major release, one year extended, three years without new fixes. IBM prints no end date.",
         "src": [
-          "va-sup",
-          "eol-va"
+          "va-sm2",
+          "va-sup"
         ],
-        "confidence": "reported"
+        "confidence": "verified"
       },
       "oneLiner": "A central, audited place that holds passwords, keys and certificates, and can create short-lived logins on request so nothing permanent sits in scripts.",
       "explain": "Vault is a server that programs and people ask for secrets. A caller first proves who it is, using a method such as a Kubernetes identity, a directory login or a certificate, and gets a token tied to a policy. With that token it asks for a secret. Vault can return a stored value, or it can create one on the spot: a database user valid for one hour, a signed SSH certificate, a TLS certificate. Each created secret has a lease. When the lease ends Vault revokes it, so a leaked password stops working by itself. Every request is written to the audit log. All data on disk is encrypted. After a restart Vault is sealed and serves nothing until it can recover its key, either from several key holders or automatically from a cloud key service or hardware security module (HSM). A cluster normally has three or five nodes that vote. Vault holds secrets for software. It does not sign employees in to applications; that is the job of an identity product such as IBM Verify.",
@@ -2469,7 +2879,7 @@
           "label": "Network ports",
           "value": "8200 for clients, 8201 between nodes",
           "src": [
-            "va-raft"
+            "va-repl"
           ],
           "confidence": "verified",
           "group": "Cluster"
@@ -2617,10 +3027,10 @@
           "text": "Community users must stay on the newest release.",
           "src": [
             "va-sup",
-            "eol-va"
+            "va-cad"
           ],
           "confidence": "reported",
-          "detail": "Long-term support exists only in Enterprise, and even there fixes arrive in the latest minor release."
+          "detail": "Long-term support existed only in the paid edition, and it ends with 1.19 in 2027. In 2.x even paying clients get fixes only in the newest release of the major version, so plan for regular updates."
         },
         {
           "text": "Applications have to be changed to use it well.",
@@ -2706,7 +3116,8 @@
           "requires": [],
           "src": [
             "va-rn",
-            "va-sup"
+            "va-sup",
+            "va-cad"
           ],
           "confidence": "reported",
           "ga": "2026-08-31",
@@ -2721,39 +3132,72 @@
           "losses": [],
           "requires": [],
           "src": [
+            "va-sm2",
             "va-sup",
-            "eol-va"
+            "va-cad"
           ],
-          "confidence": "reported",
+          "confidence": "verified",
           "ga": "2026-04-14",
-          "note": "Two years of base support counted from this date points to April 2028. Confirm the published date on the IBM lifecycle page."
+          "note": "Two years of base support counted from this date points to April 2028. Fixes go into the newest 2.x release, so 2.0 itself is not patched any further."
         },
         {
-          "version": "1.21 and 1.19 LTS",
+          "version": "1.21",
+          "endOfSupport": "2027-04-30",
           "status": "supported",
           "highlights": [
-            "Enterprise maintenance continues to April 2027"
+            "Last 1.x release"
+          ],
+          "losses": [],
+          "requires": [],
+          "src": [
+            "hc-add",
+            "va-sup"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "version": "1.20",
+          "endOfSupport": "2026-10-31",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "No fixes since 2026-10-31"
+          ],
+          "requires": [],
+          "src": [
+            "hc-add"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "version": "1.19 LTS",
+          "endOfSupport": "2027-04-30",
+          "status": "supported",
+          "highlights": [
+            "Last long-term support release under the old HashiCorp policy"
           ],
           "losses": [],
           "requires": [],
           "src": [
             "va-sup",
-            "eol-va"
+            "hc-add"
           ],
-          "confidence": "reported",
-          "endOfSupport": "2027-04-30"
+          "confidence": "verified",
+          "note": "Two primary sources disagree. The Vault support page gives 30 April 2027; the IBM lifecycle addendum of 10 November 2026 gives 31 October 2027. Plan to the earlier date and ask IBM which one holds."
         },
         {
           "version": "1.16",
           "status": "unsupported",
           "highlights": [],
-          "losses": [],
+          "losses": [
+            "No fixes since 2026-04-30"
+          ],
           "requires": [],
           "src": [
-            "eol-va"
+            "hc-add"
           ],
-          "confidence": "reported",
-          "endOfSupport": "2026-04"
+          "confidence": "verified",
+          "endOfSupport": "2026-04-30"
         }
       ],
       "compat": [
@@ -2770,7 +3214,7 @@
           "with": "red-hat-ansible",
           "support": "supported",
           "src": [
-            "pypi-ansible"
+            "ans-deps"
           ],
           "confidence": "verified",
           "note": "The community.hashi_vault collection reads secrets at run time."
@@ -2788,10 +3232,11 @@
           "with": "ibm-zos",
           "support": "limited",
           "src": [
-            "va-ldap"
+            "va-ldap",
+            "va-zos5"
           ],
           "confidence": "verified",
-          "note": "RACF passwords through the LDAP engine."
+          "note": "RACF passwords through the LDAP engine. A separate IBM Vault Premium Package for z/OS 5.0.0 has been available since 2026-09-18; ask IBM what it covers."
         },
         {
           "with": "ibm-i",
@@ -2834,7 +3279,7 @@
       "machineTypes": [],
       "status": "current",
       "lifecycle": {
-        "note": "Continuous delivery with a release every two weeks. Fixes arrive only in the latest release.",
+        "note": "Continuous delivery with a release every two weeks. Each release is supported for two years, but fixes arrive only in the newest one.",
         "src": [
           "in-new",
           "in-pol"
@@ -2842,7 +3287,7 @@
         "confidence": "verified"
       },
       "oneLiner": "Shows every request as it passes through applications, databases, queues and servers, so a slow or failing step is found in minutes instead of a conference call.",
-      "explain": "An Instana agent runs on each server. It looks for what is running there, such as Java, Node.js, Db2, IBM MQ or a web server, and loads a matching sensor without being told. Sensors collect measurements every second and follow requests from one program to the next, which is called distributed tracing. The agent sends everything to the Instana backend, which IBM can host or the client can run. The backend builds a live map of what depends on what, compares behaviour with normal, and groups related alarms into one incident with a probable cause. For IBM Power it reads partitions, servers and VIOS from the Hardware Management Console (HMC), PowerVC, AIX hosts and IBM i. On IBM i it sees the system, Db2 for i, Java, Node.js and Python. RPG and COBOL programs are different: following a request through them needs a tracing kit that is still in public preview and changes to the source. In IBM Concert the same technology appears as Observe.",
+      "explain": "An Instana agent runs on each server. It looks for what is running there, such as Java, Node.js, Db2, IBM MQ or a web server, and loads a matching sensor without being told. Sensors collect measurements every second and follow requests from one program to the next, which is called distributed tracing. The agent sends everything to the Instana backend, which IBM can host or the client can run. The backend builds a live map of what depends on what, compares behaviour with normal, and groups related alarms into one incident with a probable cause. For IBM Power it reads partitions, servers and VIOS from the Hardware Management Console (HMC), PowerVC, AIX hosts and IBM i. On IBM i it sees the system, Db2 for i, Java, Node.js and Python. RPG programs are different: following a request through them needs a tracing kit that is still in public preview and changes to the source. IBM does not name COBOL for that kit. In IBM Concert the same technology appears as Observe.",
       "specs": [
         {
           "label": "Latest hosted release",
@@ -3047,12 +3492,13 @@
       ],
       "limits": [
         {
-          "text": "RPG and COBOL are not traced automatically.",
+          "text": "RPG programs are not traced automatically, and COBOL is not named at all.",
           "src": [
-            "in-ile"
+            "in-ile",
+            "in-pol"
           ],
           "confidence": "verified",
-          "detail": "The tracing kit for IBM i ILE programs is in public preview, needs 7.4 TR5 or later and source changes. Older OPM programs cannot use it at all."
+          "detail": "The tracing kit for IBM i ILE programs is in public preview, needs 7.4 TR5 or later and source changes. IBM describes it for RPG and does not mention COBOL. Older OPM programs cannot use it. IBM says its preview features are supported and safe for production use."
         },
         {
           "text": "Full detail is short-lived.",
@@ -3060,7 +3506,15 @@
             "in-pol"
           ],
           "confidence": "verified",
-          "detail": "Traces and logs are kept 7 days, and one-second infrastructure detail for 24 hours. An auditor who wants a year of logs needs another system."
+          "detail": "In the hosted service traces and logs are kept 7 days, and one-second infrastructure detail for 24 hours. A self-hosted client can change the settings and pay in disk space. An auditor who wants a year of logs needs another system."
+        },
+        {
+          "text": "The hosted service has a data allowance.",
+          "src": [
+            "in-pol"
+          ],
+          "confidence": "verified",
+          "detail": "IBM counts 325 GB a month for each Standard managed server and 50 GB for each Essentials server, averaged over the account. Data above that is billed. Chatty logs and OpenTelemetry feeds are the usual cause."
         },
         {
           "text": "Power hardware data is coarse.",
@@ -3119,7 +3573,7 @@
           "id": "ile-sdk",
           "name": "IBM i ILE tracing kit (public preview)",
           "type": "software",
-          "adds": "Lets RPG, COBOL and C programs report their steps so a request can be followed through them.",
+          "adds": "Lets ILE RPG programs report their steps so a request can be followed through them.",
           "unlocks": [
             "observability"
           ],
@@ -3132,7 +3586,7 @@
             "in-ile"
           ],
           "confidence": "verified",
-          "tradeoffs": "Preview status and code changes. Pick the few programs that matter.",
+          "tradeoffs": "Preview status and code changes. Pick the few programs that matter. IBM does not name COBOL or C, so ask before promising them.",
           "productId": "ibm-i"
         },
         {
@@ -3223,7 +3677,8 @@
             "in-hmc"
           ],
           "confidence": "verified",
-          "minVersion": "V9"
+          "minVersion": "V9",
+          "note": "HMC V9 covers Power9 only, V10 covers Power8 to Power10, V11 covers Power9 to Power11."
         },
         {
           "with": "ibm-powervc",
@@ -3266,7 +3721,7 @@
       ],
       "ask": [
         "When the main application is slow, who gets called first and how long until you know the cause?",
-        "How much of the critical path runs in RPG or COBOL? That part needs code changes to be traced.",
+        "How much of the critical path runs in RPG or COBOL? RPG needs code changes to be traced, and COBOL may not be traceable at all.",
         "May monitoring data leave your network, or must it be self-hosted?",
         "How long must you keep logs, and for whom?",
         "What do you pay for monitoring today, and how many tools is that?"
@@ -3472,12 +3927,12 @@
           "detail": "Both decide real performance and licence cost on Power, so a person must check them before acting."
         },
         {
-          "text": "On Power it sees little beyond the processor.",
+          "text": "On Power the picture stops at the server.",
           "src": [
             "tu-pvm"
           ],
           "confidence": "verified",
-          "detail": "The PowerVM data is not joined to applications above or storage below, and partition memory appears only if a tool such as Instana supplies it."
+          "detail": "It sees processor use, the memory of the host and, if switched on, power and energy. The data is not joined to applications above or storage below, and the memory of a partition appears only if a tool such as Instana supplies it."
         },
         {
           "text": "FlashSystem behind SAN Volume Controller is not supported.",
@@ -3485,7 +3940,15 @@
             "tu-fs"
           ],
           "confidence": "verified",
-          "detail": "Neither are mirrored volumes, child pools or clusters with more than one enclosure."
+          "detail": "Neither are child pools or clusters with more than one enclosure. IBM's page is unclear on mirrored volumes: one line says that only the primary copy is found, another that they are not found at all."
+        },
+        {
+          "text": "Old VMware releases are out.",
+          "src": [
+            "tu-vc"
+          ],
+          "confidence": "verified",
+          "detail": "Turbonomic needs vCenter 8.0 or vSphere 9.0. vCenter 7.0 is no longer accepted as a target or as a place to run Turbonomic."
         },
         {
           "text": "Shrinking needs history and trust.",
@@ -3511,15 +3974,15 @@
           ],
           "requires": [
             "HMC 9, 10 or 11",
-            "hmcviewer user",
-            "The HMC property ComputeLTMEnabled set to true for each server, through the HMC programming interface",
+            "An HMC user with the hmcviewer role and \"Allow remote access via the web\" switched on",
+            "The HMC property ComputeLTMEnabled set to true for each server. Turbonomic can set it itself if the HMC user has the hmcoperator role or the right to manage utilisation data",
             "The PowerVM probe enabled in the Turbonomic installation"
           ],
           "src": [
             "tu-pvm"
           ],
           "confidence": "verified",
-          "tradeoffs": "Only one HMC of a redundant pair can be added. The property ComputeLTMEnabled is easily confused with LongTermMonitorEnabled, which is a different setting.",
+          "tradeoffs": "With a redundant pair of HMCs, add only one of them. The property ComputeLTMEnabled is easily confused with LongTermMonitorEnabled, which is a different setting.",
           "productId": "ibm-powervm"
         },
         {
@@ -3616,18 +4079,21 @@
           "with": "vmware-vsphere",
           "support": "supported",
           "src": [
-            "tu-ov"
+            "tu-vc"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "minVersion": "8.0",
+          "note": "vCenter 8.0 or vSphere 9.0. vCenter 7.0 is no longer supported."
         },
         {
           "with": "red-hat-openshift",
           "support": "supported",
           "src": [
-            "tu-ov"
+            "tu-rn",
+            "tu-z"
           ],
           "confidence": "verified",
-          "note": "Can also host Turbonomic itself, including on IBM Z."
+          "note": "Watches containers through its Kubeturbo agent, and can run on OpenShift itself."
         },
         {
           "with": "ibm-instana",
@@ -3638,6 +4104,15 @@
           ],
           "confidence": "reported",
           "note": "Instana supplies application response times to size against."
+        },
+        {
+          "with": "ibm-linuxone-5",
+          "support": "limited",
+          "note": "Turbonomic can run on OpenShift on IBM Z and LinuxONE, but there it handles only workloads found through OpenShift and Instana.",
+          "src": [
+            "tu-z"
+          ],
+          "confidence": "verified"
         }
       ],
       "capabilities": [
@@ -3666,8 +4141,8 @@
       "machineTypes": [],
       "status": "current",
       "lifecycle": {
-        "ga": "2026-08-25",
-        "note": "Date is for release 3.0.1.1. Release 3.0.0 could only be installed fresh.",
+        "ga": "2026-09-30",
+        "note": "Date is for release 3.1.0. The newest build is 3.1.0.4 of 2026-11-30. Release 3.0.0 could only be installed fresh.",
         "src": [
           "co-new",
           "co-dep"
@@ -3675,26 +4150,28 @@
         "confidence": "verified"
       },
       "oneLiner": "Collects what is known about every system, works out which security holes matter most, and prepares or runs the patches after a person approves them.",
-      "explain": "IBM Concert gathers facts that usually sit in separate tools: which systems exist, which software and fix levels they run, which published security holes, called CVEs, apply, and which business application depends on them. It scores the findings so that a serious hole on an exposed production system comes first. It then builds a remediation plan. A named person reviews and approves it, a schedule sets the window, and a workflow applies the fixes and records the result. The platform has several parts. Observe is powered by Instana and Optimize by Turbonomic; Protect, Resilience and Operate are Concert functions. For IBM Power it reads the Hardware Management Console (HMC) to find servers, VIOS and partitions, compares firmware and operating system levels with IBM's security notices, and supports IBM i, AIX, VIOS, Linux, firmware and the HMC itself. The generation of server decides how far it goes. On Power11 it can run the patches. On Power10 it finds and recommends, and a person does the patching. Recommendations are written with the help of an AI model and IBM describes them as assistance, not as the final word.",
+      "explain": "IBM Concert gathers facts that usually sit in separate tools: which systems exist, which software and fix levels they run, which published security holes, called CVEs, apply, and which business application depends on them. It scores the findings so that a serious hole on an exposed production system comes first, and builds a remediation plan. A named person approves it, a schedule sets the window, and a workflow applies the fixes and records the result. IBM can host it, or the client can run it. Observe is powered by Instana and Optimize by Turbonomic; Protect, Resilience and Operate are Concert functions. For IBM Power it reads the Hardware Management Console (HMC) to find servers, VIOS and partitions and compares firmware and operating system levels with IBM's security notices. How far it goes depends on two things. The server: on Power11 it can run the patches, on Power10 it finds and recommends, and a person does the patching. The operating system: AIX 7.3, IBM i 7.4 and the VIOS 4.1 family are the lowest levels listed. Recommendations are written with an AI model, and IBM describes them as assistance, not as the final word.",
       "specs": [
         {
-          "label": "Latest release read",
-          "value": "3.0.1.1 (2026-08-25)",
+          "label": "Latest release",
+          "value": "3.1.0.4 (2026-11-30)",
           "src": [
             "co-new"
           ],
           "confidence": "verified",
-          "group": "Release"
+          "group": "Release",
+          "note": "A patch for clients who use outside object storage. The feature release is 3.1.0 of 2026-09-30."
         },
         {
           "label": "How it is delivered",
-          "value": "Software the client runs: a virtual machine or a Kubernetes cluster",
+          "value": "Hosted by IBM on IBM Cloud or AWS, or run by the client on a virtual machine or Kubernetes cluster",
           "src": [
-            "co-dep"
+            "co-dep",
+            "co-new"
           ],
           "confidence": "verified",
           "group": "Deployment",
-          "note": "x86 virtual machine, OpenShift, Amazon EKS and RKE2; Power virtual machine or OpenShift; IBM Z on OpenShift."
+          "note": "The 3.1.0 builds for client sites are x86 only. The newest build that runs on Power itself is 3.0.1.1. IBM Z has a separate product, IBM Concert for Z."
         },
         {
           "label": "Virtual machine processors",
@@ -3704,7 +4181,8 @@
           ],
           "confidence": "verified",
           "group": "Deployment",
-          "unit": "cores"
+          "unit": "cores",
+          "note": "Production size. The processor must support the x86-64-v3 instruction set."
         },
         {
           "label": "Virtual machine memory",
@@ -3714,7 +4192,8 @@
           ],
           "confidence": "verified",
           "group": "Deployment",
-          "unit": "GiB"
+          "unit": "GiB",
+          "note": "Production size."
         },
         {
           "label": "Virtual machine disk",
@@ -3724,11 +4203,12 @@
           ],
           "confidence": "verified",
           "group": "Deployment",
-          "unit": "GB"
+          "unit": "GB",
+          "note": "Production size."
         },
         {
           "label": "Operating system",
-          "value": "Red Hat Enterprise Linux 9 or later",
+          "value": "Red Hat Enterprise Linux 9 or later; Ubuntu and SUSE are also listed",
           "src": [
             "co-vm"
           ],
@@ -3756,7 +4236,7 @@
         },
         {
           "label": "Components covered",
-          "value": "HMC, server firmware, VIOS updates and interim fixes, AIX interim fixes, IBM i PTFs, RHEL and SLES packages",
+          "value": "HMC, server firmware, VIOS updates and interim fixes, adapter microcode, AIX interim fixes, IBM i PTFs, RHEL and SLES packages",
           "src": [
             "co-powsup"
           ],
@@ -3771,6 +4251,16 @@
           ],
           "confidence": "verified",
           "group": "IBM Power"
+        },
+        {
+          "label": "Lowest operating system levels",
+          "value": "VIOS 7300-00, AIX 7.3, IBM i 7.4",
+          "src": [
+            "co-powsup"
+          ],
+          "confidence": "verified",
+          "group": "IBM Power",
+          "note": "RHEL is covered below version 10 only."
         }
       ],
       "components": [
@@ -3820,7 +4310,7 @@
           "kind": "other",
           "qty": "1 or more",
           "what": "A Linux machine that downloads and stores fixes and runs the Ansible jobs against the partitions.",
-          "why": "It is the only machine that needs a route to IBM. Sites without internet access load it by hand."
+          "why": "The partitions do not need a route to IBM, only this machine does. The Concert platform itself also reaches out, to IBM watsonx.ai and to the client's change tool, unless the offline method is used."
         }
       ],
       "strengths": [
@@ -3860,13 +4350,13 @@
           "detail": "Interim fixes are applied in dependency order after a checksum check. If one fails, the fixes that depend on it are skipped."
         },
         {
-          "text": "It can run on IBM Power itself.",
+          "text": "Hosted or on site, the client chooses.",
           "src": [
-            "co-new",
-            "co-dep"
+            "co-dep",
+            "co-new"
           ],
           "confidence": "verified",
-          "detail": "Power virtual machines and OpenShift on Power are supported deployment targets."
+          "detail": "IBM runs it on IBM Cloud and AWS. The same functions can be installed on the client's own x86 servers."
         }
       ],
       "limits": [
@@ -3887,12 +4377,29 @@
           "detail": "The support page names Power10 and Power11. A Power9 estate should not be promised coverage."
         },
         {
-          "text": "VIOS 3.1 is outside automated remediation.",
+          "text": "Many installed operating system levels are too old for it.",
           "src": [
             "co-powsup"
           ],
           "confidence": "verified",
-          "detail": "IBM requires VIOS at level 7300-00 or later, the VIOS 4.1 family."
+          "detail": "VIOS must be at 7300-00 or later (the VIOS 4.1 family), AIX at 7.3 and IBM i at 7.4. VIOS 3.1, AIX 7.2 and IBM i 7.3 are outside automated remediation, and so is RHEL 10."
+        },
+        {
+          "text": "It cannot run on Power at the current release.",
+          "src": [
+            "co-dep"
+          ],
+          "confidence": "verified",
+          "detail": "Release 3.0.1.1 could be installed on Power virtual machines and on OpenShift on Power. The 3.1.0 builds are for x86 only so far. An all-Power site needs an x86 server, the hosted service, or the older release."
+        },
+        {
+          "text": "Release numbers move fast.",
+          "src": [
+            "co-new",
+            "co-dep"
+          ],
+          "confidence": "verified",
+          "detail": "Three feature releases came out between June and September 2026. A client who runs it has to plan regular upgrades. Read the upgrade table first: 3.0.0 accepted no upgrade from older releases."
         },
         {
           "text": "A partly finished IBM i job is not rolled back.",
@@ -3919,14 +4426,6 @@
           ],
           "confidence": "verified",
           "detail": "IBM calls the AI-written recommendations assistive. In offline mode the advisory files may also be out of date."
-        },
-        {
-          "text": "The client has to run it.",
-          "src": [
-            "co-dep"
-          ],
-          "confidence": "verified",
-          "detail": "There is no hosted version in the 3.0 documentation, so someone must install, back up and update the platform."
         }
       ],
       "addOns": [
@@ -3989,11 +4488,32 @@
       ],
       "versions": [
         {
-          "version": "3.0.1.1",
+          "version": "3.1.0",
+          "ga": "2026-09-30",
           "status": "current",
           "highlights": [
-            "Runs as a virtual machine on Power",
-            "Workflows on Power",
+            "Checks whether a security hole can really be exploited (self-run installations only)",
+            "View made for infrastructure owners",
+            "Hosted service at 3.1.0.1 since 2026-10-28",
+            "Newest build 3.1.0.4 of 2026-11-30"
+          ],
+          "losses": [
+            "x86 only for installations at the client"
+          ],
+          "requires": [],
+          "src": [
+            "co-new",
+            "co-dep"
+          ],
+          "confidence": "verified",
+          "note": "No end of support date was found for the 3.x line."
+        },
+        {
+          "version": "3.0.1.1",
+          "status": "supported",
+          "highlights": [
+            "The only release that runs on Power virtual machines and OpenShift on Power",
+            "Hosted service on IBM Cloud and AWS",
             "Offline remediation of security holes on Power"
           ],
           "losses": [],
@@ -4001,7 +4521,8 @@
             "Upgrade from 2.3.x on x86 or 2.2.x on Power OpenShift"
           ],
           "src": [
-            "co-new"
+            "co-new",
+            "co-dep"
           ],
           "confidence": "verified",
           "ga": "2026-08-25"
@@ -4011,13 +4532,16 @@
           "status": "supported",
           "highlights": [],
           "losses": [
-            "Fresh installation only, no upgrade path into it"
+            "Fresh installation only, no upgrade path into it",
+            "No IBM Power support"
           ],
           "requires": [],
           "src": [
-            "co-dep"
+            "co-dep",
+            "co-new"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "ga": "2026-06-12"
         }
       ],
       "compat": [
@@ -4029,17 +4553,19 @@
             "co-powsup"
           ],
           "confidence": "verified",
-          "note": "Automated patching on Power11 only."
+          "note": "IBM i 7.4 or later. Automated patching on Power11 only.",
+          "minVersion": "7.4"
         },
         {
           "with": "ibm-aix",
-          "support": "supported",
+          "support": "limited",
           "src": [
             "co-aix",
             "co-powsup"
           ],
           "confidence": "verified",
-          "note": "Interim fixes. Automated on Power11 only."
+          "note": "AIX 7.3 or later, interim fixes. AIX 7.2 is not listed. Automated on Power11 only.",
+          "minVersion": "7.3"
         },
         {
           "with": "ibm-vios",
@@ -4065,7 +4591,8 @@
           "src": [
             "co-powsup"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "note": "On Power: versions below 10 only."
         },
         {
           "with": "suse-sles",
@@ -4081,7 +4608,8 @@
           "src": [
             "co-dep"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "note": "To run Concert itself: x86 for 3.1.0. OpenShift on Power only with 3.0.1.1."
         },
         {
           "with": "red-hat-ansible",
@@ -4100,7 +4628,7 @@
         "resource-optimisation"
       ],
       "ask": [
-        "Which Power generation runs production? Automated patching needs Power11.",
+        "Which Power generation runs production, and which AIX, IBM i and VIOS levels? Automated patching needs Power11, AIX 7.3, IBM i 7.4 and VIOS 4.1.",
         "How long does it take from an IBM security notice to a patched production partition?",
         "Who decides today which of the open security findings gets fixed first?",
         "Do the partitions or the HMC have any route to the internet?",
@@ -4123,8 +4651,10 @@
       "machineTypes": [],
       "status": "current",
       "lifecycle": {
-        "note": "Version 12.x is current, with 12.2.4 the newest release listed. An end date for 11.x could not be found in an open source.",
+        "ga": "2025-09-23",
+        "note": "Date is for 12.2, the current release line, with 12.2.4 the newest update. It follows IBM Support Cycle-2: two years of base support, one year extended, three years without new fixes. IBM prints no end date yet.",
         "src": [
+          "gu-122l",
           "gu-rel"
         ],
         "confidence": "verified"
@@ -4191,23 +4721,25 @@
         },
         {
           "label": "Network ports used",
-          "value": "446 and 16016",
+          "value": "446 (448 encrypted), 449, 8471 (9471), 8476 (9476) and 16016 to the collector",
           "src": [
             "gu-iinst"
           ],
           "confidence": "verified",
-          "group": "IBM i"
+          "group": "IBM i",
+          "note": "The second number of each pair is the encrypted port. The driver in use can change the list."
         },
         {
           "label": "Vulnerability tests for Db2 for i",
           "value": 115,
           "src": [
-            "gu-iva"
+            "gu-iva",
+            "gu-sys"
           ],
           "confidence": "verified",
           "group": "IBM i",
           "unit": "tests",
-          "note": "The page names IBM i 6.1, 7.1 and 7.2 only."
+          "note": "This page names IBM i 6.1, 7.1 and 7.2 only. The 12.2 requirements page adds 7.3."
         }
       ],
       "components": [
@@ -4315,13 +4847,30 @@
           "detail": "Blocking, query rewrite and file activity monitoring are not supported by the IBM i S-TAP."
         },
         {
-          "text": "Its IBM i pages name old releases.",
+          "text": "IBM's own pages disagree about current IBM i releases.",
           "src": [
-            "gu-istap",
-            "gu-iva"
+            "gu-itech",
+            "gu-sys"
           ],
           "confidence": "verified",
-          "detail": "The documentation for load balancing, encryption and vulnerability tests mentions IBM i 7.1 and 7.2 at the latest. Get written confirmation for 7.4, 7.5 and 7.6 before proposing it."
+          "detail": "A technical page of April 2025 lists service levels for IBM i 7.2 to 7.6. The 12.2 system requirements page, updated in December 2026, stops at IBM i 7.3. Get written confirmation for your exact release before proposing it."
+        },
+        {
+          "text": "On IBM i the copy to the collector is unencrypted unless you ask.",
+          "src": [
+            "gu-iinst",
+            "gu-istap"
+          ],
+          "confidence": "verified",
+          "detail": "The installer uses no encryption by default. IBM documents encryption and load balancing for this agent only on IBM i 7.1 and 7.2."
+        },
+        {
+          "text": "The IBM i agent starts by recording everything.",
+          "src": [
+            "gu-iinst"
+          ],
+          "confidence": "verified",
+          "detail": "Right after installation it captures all activity until filter rules are set, which can flood the collector. Installing it needs a profile with *ALLOBJ, *JOBCTL and *SECADM rights."
         },
         {
           "text": "Terminating a session usually comes too late for the first statement.",
@@ -4349,6 +4898,14 @@
           "src": [],
           "confidence": "estimated",
           "detail": "If an application uses one shared account, Guardium sees that account unless the application passes the user on."
+        },
+        {
+          "text": "The Guardium machines themselves need x86.",
+          "src": [
+            "gu-appl"
+          ],
+          "confidence": "reported",
+          "detail": "Version 12.2 appliances, physical or virtual, run on x86 hardware. An all-Power site needs an x86 host for them."
         }
       ],
       "addOns": [
@@ -4418,7 +4975,7 @@
       ],
       "versions": [
         {
-          "version": "12.2.4",
+          "version": "12.2 (newest update 12.2.4)",
           "status": "current",
           "highlights": [
             "Active threat analytics dashboard",
@@ -4429,22 +4986,74 @@
           "losses": [],
           "requires": [],
           "src": [
+            "gu-122l",
             "gu-rel",
             "gu-new"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "ga": "2025-09-23",
+          "note": "Two years of base support counted from this date points to September 2027. IBM has not printed a date."
         },
         {
-          "version": "12.0, 12.1",
+          "version": "12.1",
+          "ga": "2024-09-19",
           "status": "supported",
           "highlights": [],
           "losses": [],
           "requires": [],
           "src": [
-            "gu-rel"
+            "gu-121l"
           ],
           "confidence": "verified",
-          "note": "Same documentation set as 12.2. Move to the newest 12.2 update."
+          "note": "Two years of base support have passed since release, but the IBM page prints no end date. Ask IBM, and plan the move to 12.2."
+        },
+        {
+          "version": "12.0",
+          "ga": "2023-09-26",
+          "endOfSupport": "2026-09-30",
+          "endOfExtendedSupport": "2030-09-30",
+          "status": "extended",
+          "highlights": [],
+          "losses": [
+            "Base support ended 2026-09-30"
+          ],
+          "requires": [],
+          "src": [
+            "gu-120l"
+          ],
+          "confidence": "verified",
+          "note": "Covered now only if the client holds extended support, which can run until 2030-09-30."
+        },
+        {
+          "version": "11.5",
+          "ga": "2022-09-16",
+          "endOfSupport": "2026-04-30",
+          "endOfExtendedSupport": "2030-04-30",
+          "status": "extended",
+          "highlights": [],
+          "losses": [
+            "Base support ended 2026-04-30"
+          ],
+          "requires": [],
+          "src": [
+            "gu-115l"
+          ],
+          "confidence": "verified",
+          "note": "Covered now only if the client holds extended support, which can run until 2030-04-30."
+        },
+        {
+          "version": "11.4",
+          "endOfExtendedSupport": "2026-04-30",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "Extended support ended 2026-04-30"
+          ],
+          "requires": [],
+          "src": [
+            "gu-1223n"
+          ],
+          "confidence": "verified"
         }
       ],
       "compat": [
@@ -4453,26 +5062,30 @@
           "support": "limited",
           "src": [
             "gu-istap",
-            "gu-iinst"
+            "gu-iinst",
+            "gu-itech",
+            "gu-sys"
           ],
           "confidence": "verified",
-          "note": "SQL and native access are recorded. No blocking. Confirm the exact IBM i release with IBM."
+          "note": "SQL and native access are recorded. No blocking. IBM pages disagree on whether 7.4 to 7.6 are supported with Guardium 12.2, so confirm the exact release."
         },
         {
           "with": "ibm-db2",
           "support": "supported",
           "src": [
-            "gu-mech"
+            "gu-sys"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "note": "Db2 9.7 to 11.5 are listed for activity monitoring, 12.1 for vulnerability tests from 12.2.2."
         },
         {
           "with": "ibm-aix",
           "support": "supported",
           "src": [
-            "gu-mech"
+            "gu-sys"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "note": "Listed for database and file monitoring. Check the exact AIX level in the requirements page."
         },
         {
           "with": "red-hat-openshift",
@@ -4536,12 +5149,13 @@
       "status": "current",
       "lifecycle": {
         "ga": "2026-06-30",
-        "note": "Date is for 7.6.0. IBM sold only the hosted QRadar products to Palo Alto Networks in 2024. The on-premises product stays with IBM, which released 7.6.0 in 2026.",
+        "note": "Date is for 7.6.0, which follows IBM Support Cycle-5: five years of base support, one year extended, three years without new fixes. IBM sold only the hosted QRadar products to Palo Alto Networks in 2024 and still develops the on-premises product.",
         "src": [
+          "qr-76x",
           "qr-life",
           "qr-div"
         ],
-        "confidence": "reported"
+        "confidence": "verified"
       },
       "oneLiner": "Collects security logs and network flows from the whole estate, joins related events into one case, and shows the security team what to look at first.",
       "explain": "QRadar is a security information and event management system (SIEM), a place where logs from everything come together. Event Collectors receive logs from servers, firewalls, storage and applications, and Flow Collectors watch network traffic. A parser called a device support module (DSM) turns each format into common fields such as user, address and action. Event Processors test every event against rules, store it, and pass matches to the Console. The Console joins related matches into one offense: ten failed sign-ons, then a success, then a large download, become one case with a score. An analyst starts there, not with millions of log lines. The licence is counted in events per second (EPS) and flows per minute (FPM). Ownership needs saying clearly. In 2024 IBM sold the hosted QRadar products to Palo Alto Networks, which has since ended them. The on-premises product was not sold. IBM still develops it and released version 7.6.0 on 30 June 2026. It runs on IBM appliances, virtual machines or in a cloud account.",
@@ -4667,7 +5281,8 @@
             "qr-vm"
           ],
           "confidence": "verified",
-          "group": "Virtual"
+          "group": "Virtual",
+          "note": "Virtual appliances need x86 hardware. IBM Power is not an option."
         },
         {
           "label": "Minimum software for M8 appliances",
@@ -4701,8 +5316,8 @@
           "name": "Event Collector",
           "kind": "other",
           "qty": "0 or more",
-          "what": "Receives logs at a remote site and forwards them, and can hold them if the line fails.",
-          "why": "A branch with a weak link needs one so logs are not lost."
+          "what": "Receives logs at a remote site, turns them into QRadar events and forwards them. It can limit bandwidth or send on a schedule.",
+          "why": "A branch with a weak link needs one. It is a relay, not a log store, so size the link for the daily volume."
         },
         {
           "id": "fc",
@@ -4812,7 +5427,7 @@
           "count": 2,
           "optional": false,
           "side": "rear",
-          "note": "Used for heavy event rates and for keeping a high-availability pair in step.",
+          "note": "IBM lists the ports without naming a use. Heavy event rates and high-availability synchronisation are the usual reasons to use them.",
           "src": [
             "qr-29"
           ],
@@ -4874,11 +5489,10 @@
           "src": [
             "qr-i",
             "qr-icfg",
-            "qr-aix",
-            "i-syslog"
+            "qr-aix"
           ],
           "confidence": "verified",
-          "detail": "Parsers exist for IBM i and for AIX, and the IBM i parser accepts syslog in Common Event Format, which IBM i 7.6 can produce itself."
+          "detail": "IBM supplies parsers for IBM i and for AIX. The IBM i parser reads a transferred file or syslog in Common Event Format."
         },
         {
           "text": "High availability is built in.",
@@ -4887,7 +5501,7 @@
             "qr-hac"
           ],
           "confidence": "verified",
-          "detail": "A second appliance copies the data or shares storage, takes over the address, and uses the licence of the first."
+          "detail": "A second appliance copies the data or shares storage, takes over the address, and uses the licence of the first. The second appliance needs its own activation key."
         },
         {
           "text": "Version 7.6 can inspect TLS 1.3 traffic.",
@@ -4924,7 +5538,7 @@
             "qr-aix"
           ],
           "confidence": "verified",
-          "detail": "The guide lists IBM i 5R4 and AIX 6.1 and 7.1. They may work with current releases, but test them. The IBM i log source also has to be added by hand."
+          "detail": "The guide lists IBM i 5R4, and AIX 6.1 and 7.1 for audit records. They may work with current releases, but test them. The IBM i log source also has to be added by hand."
         },
         {
           "text": "High availability does not work in public cloud, and all hosts must run the same version.",
@@ -4932,7 +5546,24 @@
             "qr-ha",
             "qr-comp"
           ],
-          "confidence": "verified"
+          "confidence": "verified",
+          "detail": "The hardening profile for US government sites (STIG) also cannot be combined with high availability."
+        },
+        {
+          "text": "Old logs are deleted unless you say otherwise.",
+          "src": [
+            "qr-ret"
+          ],
+          "confidence": "verified",
+          "detail": "The default is 30 days, after which the data is removed. An audit rule that asks for a year needs its own retention setting and the disks to hold it."
+        },
+        {
+          "text": "Older appliances have run out of support.",
+          "src": [
+            "qr-life"
+          ],
+          "confidence": "verified",
+          "detail": "Support for the machine type 4412 boxes ended during 2025. Most machine type 4563 boxes (G2 and G4) end on 2028-09-30. The M8 models are supported for five years after IBM stops selling them."
         },
         {
           "text": "It needs people.",
@@ -4947,7 +5578,7 @@
             "qr-life"
           ],
           "confidence": "reported",
-          "detail": "IBM encouraged hosted clients to move to Palo Alto Networks. IBM still ships new versions, but no end date for 7.5 or 7.6 was found in writing. Ask IBM for its roadmap."
+          "detail": "IBM encouraged hosted clients to move to Palo Alto Networks, and it ended Log Manager and Incident Forensics in April 2026. Against that, version 7.6 came out in June 2026 with five years of base support. Ask IBM for its roadmap."
         }
       ],
       "addOns": [
@@ -4961,7 +5592,8 @@
           ],
           "requires": [
             "Same type of appliance or machine",
-            "A fast link between the two for data synchronisation"
+            "A fast link between the two for data synchronisation",
+            "A high-availability activation key"
           ],
           "src": [
             "qr-ha",
@@ -5027,11 +5659,13 @@
           "losses": [],
           "requires": [],
           "src": [
+            "qr-76x",
             "qr-life",
             "qr-new"
           ],
-          "confidence": "reported",
-          "ga": "2026-06-30"
+          "confidence": "verified",
+          "ga": "2026-06-30",
+          "note": "Five years of base support counted from this date points to June 2031. IBM has not printed a date. Coming from 7.5.0 Update Package 10 to 15, go to 7.6.0.1 or later."
         },
         {
           "version": "7.5.0",
@@ -5046,12 +5680,12 @@
           "src": [
             "qr-life"
           ],
-          "confidence": "reported",
+          "confidence": "verified",
           "ga": "2022-01",
-          "note": "IBM has not announced an end date in the pages found."
+          "note": "Still supported. IBM has printed no end date. It says it posts such notices within 90 days of the date, so watch the page."
         },
         {
-          "version": "7.4",
+          "version": "7.4.1 to 7.4.3",
           "status": "unsupported",
           "highlights": [],
           "losses": [
@@ -5059,22 +5693,41 @@
           ],
           "requires": [],
           "src": [
-            "qr-74"
+            "qr-74",
+            "qr-life"
           ],
-          "confidence": "reported",
-          "endOfSupport": "2023-04-28"
+          "confidence": "verified",
+          "endOfSupport": "2023-04-28",
+          "note": "7.4.0 already ended on 2022-09-30."
+        },
+        {
+          "version": "Log Manager and Incident Forensics (all versions)",
+          "endOfSupport": "2026-04-30",
+          "endOfExtendedSupport": "2030-04-30",
+          "status": "extended",
+          "highlights": [],
+          "losses": [
+            "Base support ended 2026-04-30"
+          ],
+          "requires": [],
+          "src": [
+            "qr-life"
+          ],
+          "confidence": "verified",
+          "note": "Separate QRadar products. Vulnerability Manager ended on 2023-04-30."
         }
       ],
       "compat": [
         {
           "with": "ibm-i",
-          "support": "supported",
+          "support": "limited",
           "src": [
-            "i-syslog",
-            "qr-i"
+            "qr-i",
+            "qr-icfg",
+            "i-syslog"
           ],
-          "confidence": "verified",
-          "note": "On IBM i 7.6 the SQL function QSYS2.DISPLAY_JOURNAL can return audit entries as standard syslog in Common Event Format, which the parser accepts. Check the function on older releases. The older method transfers a file by SFTP."
+          "confidence": "estimated",
+          "note": "The documented method transfers a file by SFTP. The parser also reads Common Event Format syslog, which IBM documents for third-party senders. IBM i 7.6 can format audit entries that way with QSYS2.DISPLAY_JOURNAL, but that function only returns rows, so something has to send them. We found no IBM page that tests the two together."
         },
         {
           "with": "ibm-aix",
@@ -5150,12 +5803,14 @@
       "machineTypes": [],
       "status": "current",
       "lifecycle": {
-        "note": "The hosted service is updated continuously. The self-run product is IBM Verify Identity Access 11.0, formerly IBM Security Verify Access.",
+        "note": "Date is for the self-run product, IBM Verify Identity Access 11.0, formerly IBM Security Verify Access. It follows IBM Support Cycle-5, with fixes only in the newest update. The hosted service is updated continuously.",
         "src": [
-          "ve-new",
-          "ve-via"
+          "ve-110l",
+          "ve-life",
+          "ve-new"
         ],
-        "confidence": "verified"
+        "confidence": "verified",
+        "ga": "2024-12-20"
       },
       "oneLiner": "Signs people in once for all their applications, asks for a second proof when the risk calls for it, and removes access when they leave.",
       "explain": "IBM Verify is an identity service. When someone opens an application, the application sends the browser to Verify. Verify checks the password, usually against the company directory, and may ask for a second proof such as a push approval or a passkey. This is multifactor authentication (MFA). Adaptive access looks at device, place and habit to decide when to ask. Verify then returns a signed statement and the application lets the person in without its own password. It can also create accounts when someone joins, ask managers to confirm rights, and close accounts when someone leaves. A small on-premises program, the Verify Bridge, calls out to the service, so the internal directory needs no open door from the internet. Verify Gateway adds the second proof to Linux and AIX logins. IBM i is not on the Gateway list, but IBM i 7.6 has its own one-time password function. Clients who must run identity themselves use IBM Verify Identity Access, an appliance or set of containers that also sits in front of web applications as a protecting proxy.",
@@ -5188,7 +5843,7 @@
           ],
           "confidence": "verified",
           "group": "Server logins",
-          "note": "RHEL 7 to 9 on x86, Power and IBM Z; SLES 12 and 15; Ubuntu; Debian."
+          "note": "RHEL 8 and 9, SLES 15 and Ubuntu 20.04 and 22.04 on x86, Power and IBM Z. RHEL 7 on x86 only, SLES 12 on IBM Z only. Debian is listed too. RHEL 10 is not."
         },
         {
           "label": "Verify Gateway for AIX PAM",
@@ -5198,7 +5853,7 @@
           ],
           "confidence": "verified",
           "group": "Server logins",
-          "note": "AIX 7.2 and 7.3."
+          "note": "AIX 7.2 and 7.3, with OpenSSL 3.0.10.1000 or later."
         },
         {
           "label": "IBM i",
@@ -5212,13 +5867,13 @@
         },
         {
           "label": "Email one-time passwords",
-          "value": "30 per 5 minutes",
+          "value": "30 per 5 minutes for each registered address",
           "src": [
             "ve-rate"
           ],
           "confidence": "verified",
           "group": "Limits",
-          "note": "Published service limit. Check the current table before a large rollout."
+          "note": "SMS and voice codes: 10 per 5 minutes. App codes: 6 per minute. Published service limits; check the current table before a large rollout."
         }
       ],
       "components": [
@@ -5330,12 +5985,12 @@
           "detail": "That is work for a secrets manager such as Vault."
         },
         {
-          "text": "Version 11 of the self-run product enforces checks that were loose before.",
+          "text": "An upgrade to version 11 of the self-run product can break sign-ins.",
           "src": [
             "ve-crit"
           ],
           "confidence": "verified",
-          "detail": "Host names in certificates are now verified by default, so some connections may fail after an upgrade."
+          "detail": "Host names in certificates are now checked, so connections to a server with a wrong certificate fail. Two old ways of passing a sign-on between domains, CDSSO and eCSSO, are gone."
         }
       ],
       "addOns": [
@@ -5349,7 +6004,7 @@
           ],
           "requires": [
             "Root access for installation",
-            "OpenSSL 1.0.2.2100 or later on AIX",
+            "OpenSSL 3.0.10.1000 or later on AIX",
             "Outbound HTTPS to Verify"
           ],
           "src": [
@@ -5413,13 +6068,52 @@
             "SQL Server and PostgreSQL 16 supported as databases",
             "Digital credentials add-on"
           ],
-          "losses": [],
+          "losses": [
+            "Two old cross-domain sign-on methods (CDSSO and eCSSO) are removed"
+          ],
           "requires": [
             "x86-64-v2 processor"
           ],
           "src": [
+            "ve-110l",
+            "ve-life",
             "ve-via",
             "ve-crit"
+          ],
+          "confidence": "verified",
+          "ga": "2024-12-20",
+          "note": "Newest update 11.0.4 (December 2026). Five years of base support counted from this date points to December 2029."
+        },
+        {
+          "version": "Security Verify Access 10.0",
+          "ga": "2020-06-12",
+          "endOfSupport": "2026-04-30",
+          "endOfExtendedSupport": "2029-04-30",
+          "status": "extended",
+          "highlights": [],
+          "losses": [
+            "Base support ended in April 2026"
+          ],
+          "requires": [],
+          "src": [
+            "ve-life",
+            "ve-100l"
+          ],
+          "confidence": "reported",
+          "note": "The April 2026 end was read on the IBM page. The extended date was seen in a search summary only. The upgrade target is Verify Identity Access 11.0."
+        },
+        {
+          "version": "Security Access Manager 9.0",
+          "ga": "2015-10-23",
+          "endOfSupport": "2022-04-30",
+          "status": "unsupported",
+          "highlights": [],
+          "losses": [
+            "No fixes"
+          ],
+          "requires": [],
+          "src": [
+            "ve-life"
           ],
           "confidence": "verified"
         }
@@ -5441,7 +6135,8 @@
             "ve-pam"
           ],
           "confidence": "verified",
-          "minVersion": "7"
+          "minVersion": "7",
+          "note": "RHEL 7 on x86 only. RHEL 8 and 9 also on Power and IBM Z. RHEL 10 is not listed."
         },
         {
           "with": "suse-sles",
@@ -5450,7 +6145,8 @@
             "ve-pam"
           ],
           "confidence": "verified",
-          "minVersion": "12"
+          "minVersion": "12",
+          "note": "SLES 12 on IBM Z only. SLES 15 on x86, Power and IBM Z."
         },
         {
           "with": "ibm-i",
@@ -5475,10 +6171,11 @@
           "with": "red-hat-openshift",
           "support": "supported",
           "src": [
+            "ve-k8s",
             "ve-pack"
           ],
           "confidence": "verified",
-          "note": "Verify Identity Access runs as containers."
+          "note": "Verify Identity Access runs as containers, and IBM documents Kubernetes and OpenShift."
         }
       ],
       "capabilities": [
@@ -5486,6 +6183,7 @@
       ],
       "ask": [
         "Does an administrator need a second proof to sign in to the HMC, VIOS, AIX and IBM i today?",
+        "Do you still run Security Verify Access 10 or Access Manager 9? Version 10 left base support in April 2026.",
         "When someone leaves, how many places must be updated and how long does it take?",
         "May identity live in a cloud service, or must it stay on premises?",
         "Does your cyber insurer require MFA for privileged access, and on which systems?",
@@ -5539,17 +6237,18 @@
           ],
           "confidence": "verified",
           "group": "Deployment",
-          "note": "It does not run on ARM or IBM Power. Plan an x86 cluster even at an all-IBM site."
+          "note": "It does not run on ARM or IBM Power. Plan an x86 host even at an all-IBM site."
         },
         {
           "label": "Platform",
-          "value": "Kubernetes 1.33 to 1.36 or Red Hat OpenShift 4.20 to 4.22",
+          "value": "Kubernetes, Red Hat OpenShift, or a single virtual machine",
           "src": [
-            "qs-req"
+            "qs-req",
+            "qs-new"
           ],
-          "confidence": "verified",
+          "confidence": "reported",
           "group": "Deployment",
-          "note": "Another page of the same documentation gives OpenShift 4.16 to 4.20."
+          "note": "The requirements page contradicts itself: a table gives Kubernetes 1.33 to 1.36 and OpenShift 4.20 to 4.22, the text below it Kubernetes 1.36 or later and OpenShift 4.16 to 4.20. Ask IBM for the current range. The virtual machine option came with 2.0.3.0."
         },
         {
           "label": "Extra small",
@@ -5580,13 +6279,13 @@
         },
         {
           "label": "Databases whose master keys it can hold",
-          "value": "Db2, Oracle, PostgreSQL, MongoDB, SQL Server, MySQL, Informix, Cassandra, ScyllaDB",
+          "value": "Db2 11.1 or later, Oracle 12c to 21c, PostgreSQL (EDB), MongoDB, SQL Server, MySQL, Informix, Cassandra, ScyllaDB",
           "src": [
-            "qs-ov"
+            "qs-tde"
           ],
           "confidence": "verified",
           "group": "Keys",
-          "note": "Through the KMIP key management protocol."
+          "note": "Through the KMIP key management protocol. Mostly enterprise editions, so check the edition. Db2 here means Db2 on Linux, UNIX and Windows. Db2 for i is not listed."
         }
       ],
       "components": [
@@ -5688,15 +6387,16 @@
             "qs-plug"
           ],
           "confidence": "verified",
-          "detail": "The published list has a Linux discovery plug-in and one for z/OS. IBM i and AIX would be seen through network scans or an import."
+          "detail": "The published list has a Linux discovery plug-in and one for z/OS. IBM i and AIX would be seen only through network scans or an import, so keys kept inside them stay hidden."
         },
         {
           "text": "It does not run on IBM Power.",
           "src": [
-            "qs-req"
+            "qs-req",
+            "qs-new"
           ],
           "confidence": "verified",
-          "detail": "The requirement is x86_64 on Kubernetes or OpenShift."
+          "detail": "The requirement is an x86_64 processor, on Kubernetes, OpenShift or a virtual machine."
         },
         {
           "text": "The name and packaging keep changing.",
@@ -5773,7 +6473,9 @@
             "HashiCorp Vault discovery",
             "Several tenants in one installation",
             "Business application view",
-            "Certificate revocation"
+            "Certificate revocation",
+            "Installation on a virtual machine without a Kubernetes cluster",
+            "Instructions for sites with no internet connection"
           ],
           "losses": [],
           "requires": [],
@@ -5790,8 +6492,8 @@
           "src": [
             "qs-req"
           ],
-          "confidence": "verified",
-          "minVersion": "4.20"
+          "confidence": "reported",
+          "note": "x86 only. IBM's page gives two ranges, 4.16 to 4.20 and 4.20 to 4.22. Release 4.20 is in both."
         },
         {
           "with": "hashicorp-vault",
@@ -5832,19 +6534,20 @@
           "with": "ibm-db2",
           "support": "supported",
           "src": [
-            "qs-ov"
+            "qs-tde"
           ],
           "confidence": "verified",
-          "note": "Holds the master key for Db2 encryption."
+          "note": "Holds the master key for Db2 encryption.",
+          "minVersion": "11.1"
         },
         {
           "with": "oracle-database",
           "support": "supported",
           "src": [
-            "qs-ov"
+            "qs-tde"
           ],
           "confidence": "verified",
-          "note": "Holds the master key for transparent data encryption."
+          "note": "Holds the master key for transparent data encryption. Enterprise Edition 12c to 21c."
         },
         {
           "with": "ibm-i",
@@ -5853,7 +6556,7 @@
             "qs-plug"
           ],
           "confidence": "verified",
-          "note": "No plug-in found."
+          "note": "No discovery plug-in in the published list. Network scans or an import only."
         },
         {
           "with": "ibm-aix",
@@ -5862,7 +6565,7 @@
             "qs-plug"
           ],
           "confidence": "verified",
-          "note": "No plug-in found."
+          "note": "No discovery plug-in in the published list. Network scans or an import only."
         }
       ],
       "capabilities": [
@@ -5874,7 +6577,7 @@
         "Do you have a list of every certificate and who owns it? When did one last expire by surprise?",
         "Has a customer, regulator or insurer asked for your quantum-safe plan yet?",
         "Which partner connections could not change their encryption without a project?",
-        "Is there an x86 Kubernetes or OpenShift cluster to run it on?"
+        "Is there an x86 virtual machine or cluster to run it on?"
       ],
       "ports": []
     },
@@ -5946,7 +6649,7 @@
         },
         {
           "label": "AIX",
-          "value": "AIX 7.2 and 7.3 in the 10.0 requirements; 7.3 in the 10.4 requirements",
+          "value": "AIX 7.3 in the 10.4 requirements, universal forwarder only",
           "src": [
             "sp-req93",
             "sp-req100",
@@ -5955,18 +6658,19 @@
           ],
           "confidence": "reported",
           "group": "Platforms",
-          "note": "Seen in search summaries. The download page offers forwarder packages for AIX 7.2 and 7.3. Read the current table before promising a level."
+          "note": "The 10.0 requirements also listed AIX 7.2, and the download page still offers a 7.2 package. Seen in search summaries, so read the current table before promising a level."
         },
         {
           "label": "Linux on Power and IBM Z",
-          "value": "RHEL on IBM Z and on Power little endian appear in the 10.0 requirements",
+          "value": "RHEL 8 on IBM Z in the 10.4 requirements, universal forwarder only",
           "src": [
+            "sp-req104",
             "sp-req100",
             "sp-uf"
           ],
           "confidence": "reported",
           "group": "Platforms",
-          "note": "Which parts of Splunk are supported on them, the forwarder or the full product, has to be read in the table."
+          "note": "Linux on Power little endian had forwarder packages at 10.0. It was not seen in the 10.4 table. Ask Splunk."
         },
         {
           "label": "IBM i",
@@ -6067,6 +6771,22 @@
           "detail": "9.4 ended on 2026-12-16. Many installed systems are already behind."
         },
         {
+          "text": "The Splunk servers themselves cannot run on AIX or on IBM Z.",
+          "src": [
+            "sp-req104"
+          ],
+          "confidence": "reported",
+          "detail": "For AIX and IBM Z the 10.4 requirements list only the forwarder. Indexers and search heads need other hardware, normally x86, or the hosted service."
+        },
+        {
+          "text": "The AIX forwarder needs manual care.",
+          "src": [
+            "sp-nix"
+          ],
+          "confidence": "reported",
+          "detail": "It does not register itself to start with the system, so after a restart logs stop until someone sets that up. AIX tar must not be used to unpack it; use GNU tar."
+        },
+        {
           "text": "IBM i needs another route.",
           "src": [],
           "confidence": "estimated",
@@ -6074,9 +6794,7 @@
         },
         {
           "text": "Logs alone do not show the path of a request.",
-          "src": [
-            "sp-otel"
-          ],
+          "src": [],
           "confidence": "estimated",
           "detail": "That is a separate product, Splunk Observability Cloud, or a tool such as Instana."
         },
@@ -6120,7 +6838,7 @@
           "src": [
             "sp-otel"
           ],
-          "confidence": "verified",
+          "confidence": "reported",
           "tradeoffs": "A separate product with its own data store."
         }
       ],
@@ -6227,7 +6945,8 @@
             "sp-req104"
           ],
           "confidence": "reported",
-          "note": "Universal forwarder. Check the AIX level against the Splunk release."
+          "note": "Universal forwarder only, from Splunk 10.4. Older releases also listed AIX 7.2.",
+          "minVersion": "7.3"
         },
         {
           "with": "ibm-i",
@@ -6236,7 +6955,7 @@
             "i-syslog"
           ],
           "confidence": "estimated",
-          "note": "No forwarder found. IBM i 7.6 can produce syslog from its audit journal, which Splunk accepts."
+          "note": "No forwarder found. IBM i 7.6 can write audit entries in syslog format, but something has to send them to Splunk."
         },
         {
           "with": "red-hat-enterprise-linux",
@@ -6252,8 +6971,8 @@
           "src": [
             "sp-otel"
           ],
-          "confidence": "verified",
-          "note": "Through the OpenTelemetry Collector."
+          "confidence": "reported",
+          "note": "Through the OpenTelemetry Collector for Kubernetes. The page names Kubernetes, not OpenShift."
         },
         {
           "with": "red-hat-ansible",
@@ -6348,7 +7067,7 @@
           ],
           "confidence": "estimated",
           "group": "Platforms",
-          "note": "Concluded from the installer and the Ansible collection. Ask CrowdStrike to confirm in writing."
+          "note": "Concluded from the installer, the Ansible collection and the public FAQ, none of which names them. Ask CrowdStrike to confirm in writing."
         },
         {
           "label": "Kubernetes nodes",
@@ -6407,12 +7126,13 @@
       ],
       "strengths": [
         {
-          "text": "It covers Linux on IBM Z.",
+          "text": "It covers some Linux releases on IBM Z.",
           "src": [
-            "cs-inst"
+            "cs-inst",
+            "cs-faq"
           ],
-          "confidence": "verified",
-          "detail": "The installer handles s390x, so Linux on a z17 or LinuxONE can carry the same sensor as x86."
+          "confidence": "reported",
+          "detail": "The installer accepts the s390x processor. The public FAQ names only certain Red Hat and Ubuntu releases there, so check the exact release and which functions work."
         },
         {
           "text": "A machine can be isolated by a playbook.",
@@ -6452,9 +7172,12 @@
         },
         {
           "text": "A faulty update can stop many machines at once.",
-          "src": [],
+          "src": [
+            "cs-tt",
+            "cs-rca"
+          ],
           "confidence": "estimated",
-          "detail": "On 19 July 2024 a CrowdStrike content update made about 8.5 million Windows machines crash. Set staged update policies and keep recovery servers in a later group."
+          "detail": "On 19 July 2024 a CrowdStrike content update crashed about 8.5 million Windows machines, by Microsoft's estimate less than 1 percent of all Windows machines. Linux and macOS were not affected. CrowdStrike published a root cause analysis and changed how it stages updates. Any tool with this depth of access carries the same kind of risk. Set staged update policies and keep recovery servers in a later group."
         },
         {
           "text": "It needs a path to the internet.",
@@ -6500,7 +7223,7 @@
           "src": [
             "col-cs"
           ],
-          "confidence": "verified",
+          "confidence": "reported",
           "tradeoffs": "Another place where logs are kept and paid for. Decide on one main system."
         },
         {
@@ -6527,7 +7250,8 @@
           "with": "windows-server",
           "support": "supported",
           "src": [
-            "col-cs"
+            "col-cs",
+            "cs-instr"
           ],
           "confidence": "verified"
         },
@@ -6538,16 +7262,17 @@
             "cs-inst"
           ],
           "confidence": "verified",
-          "note": "x86, ARM and IBM Z only."
+          "note": "x86, ARM and certain releases on IBM Z. Not on Power."
         },
         {
           "with": "suse-sles",
           "support": "supported",
           "src": [
-            "cs-inst"
+            "cs-inst",
+            "cs-faq"
           ],
-          "confidence": "verified",
-          "note": "x86, ARM and IBM Z only. SAP HANA on Power runs on ppc64le and is not covered."
+          "confidence": "reported",
+          "note": "x86 and ARM. The installer also handles SLES on IBM Z, but the public FAQ does not name it. SAP HANA on Power runs on ppc64le and is not covered."
         },
         {
           "with": "ubuntu-server",
@@ -6559,12 +7284,13 @@
         },
         {
           "with": "ibm-linuxone-5",
-          "support": "supported",
+          "support": "limited",
           "src": [
-            "cs-inst"
+            "cs-inst",
+            "cs-faq"
           ],
-          "confidence": "verified",
-          "note": "Linux guests on s390x."
+          "confidence": "reported",
+          "note": "Linux guests on s390x. The public FAQ names only certain Red Hat and Ubuntu releases."
         },
         {
           "with": "ibm-aix",
@@ -6705,7 +7431,7 @@
           ],
           "confidence": "verified",
           "group": "Discovery",
-          "note": "The index of the IT Operations Management documentation has none."
+          "note": "The index of the IT Operations Management documentation has none. That does not rule out one in the ServiceNow Store."
         },
         {
           "label": "Operating systems",
@@ -6801,10 +7527,11 @@
           "text": "IBM i is not found by itself, as far as the documentation shows.",
           "src": [
             "sn-idx",
-            "sn-hmc"
+            "sn-hmc",
+            "sn-iron"
           ],
           "confidence": "estimated",
-          "detail": "Partitions appear through the HMC, but not what runs inside. Plan an import, an Ansible job or a partner connector."
+          "detail": "Partitions appear through the HMC, but not what runs inside. Plan an import, an Ansible job or a partner connector. Precisely says its Ironstream product feeds IBM i data to ServiceNow; that is the seller's own claim."
         },
         {
           "text": "A wrong list is worse than none.",
@@ -6992,10 +7719,11 @@
           "with": "ibm-i",
           "support": "limited",
           "src": [
-            "sn-idx"
+            "sn-idx",
+            "sn-iron"
           ],
           "confidence": "estimated",
-          "note": "No discovery pattern found. The partition itself is seen through the HMC."
+          "note": "No discovery pattern found. The partition itself is seen through the HMC. A partner connector (Precisely Ironstream) is offered."
         },
         {
           "with": "red-hat-ansible",
@@ -7040,7 +7768,7 @@
         {
           "title": "Write the wanted state",
           "where": "Playbook on the control node",
-          "detail": "A playbook is a YAML file. It names a group of systems and lists tasks. Each task calls one module. Example: - ibm.power_ibmi.ibmi_fix_group_check: {groups: [\"SF99965\"]} asks whether that IBM i fix group is at the level IBM currently publishes."
+          "detail": "A playbook is a YAML file. It names a group of systems and lists tasks. Each task calls one module. Example: - ibm.power_ibmi.ibmi_fix_group_check: {groups: [\"SF99968\"]} asks whether the IBM i 7.6 security fix group is at the level IBM currently publishes."
         },
         {
           "title": "Choose the targets",
@@ -7101,7 +7829,7 @@
           "confidence": "verified"
         },
         {
-          "label": "ansible-core range tested with the IBM i collection",
+          "label": "ansible-core range supported by the IBM i collection",
           "value": "2.16 to 2.20",
           "src": [
             "col-ibmi"
@@ -7122,7 +7850,9 @@
           "text": "Check mode gives false comfort.",
           "src": [
             "ans-check",
-            "col-hmc"
+            "mod-reboot",
+            "mod-altdisk",
+            "mod-lpm"
           ],
           "confidence": "verified",
           "detail": "Modules without support report nothing in a rehearsal. The IBM i reboot, the AIX alternate disk copy and partition mobility modules are among them. For mobility use its own validate action."
@@ -7175,7 +7905,11 @@
         "col-ibmi",
         "col-aix",
         "col-hmc",
-        "col-sv"
+        "col-sv",
+        "ibmi-grp",
+        "mod-reboot",
+        "mod-altdisk",
+        "mod-lpm"
       ]
     },
     {
@@ -7204,7 +7938,7 @@
         {
           "title": "Plan",
           "where": "Workstation or pipeline",
-          "detail": "It compares design, state and reality, and lists objects to create, change in place, replace or destroy. \"Must be replaced\" means destroyed first and built again."
+          "detail": "It compares design, state and reality, and lists objects to create, change in place, replace or destroy. \"Must be replaced\" means destroyed first and built again, unless the block says create_before_destroy."
         },
         {
           "title": "Approve",
@@ -7304,7 +8038,7 @@
         },
         {
           "myth": "Terraform can manage FlashSystem and patch AIX.",
-          "truth": "No Storage Virtualize provider was found, and patching is outside its purpose. Both are Ansible work."
+          "truth": "No Terraform provider for Storage Virtualize was found, and patching is not what the tool is for. Both are Ansible work."
         }
       ],
       "products": [
@@ -7790,49 +8524,49 @@
       "id": "patch-pipeline",
       "title": "A patch pipeline for a Power data center",
       "domain": "automation",
-      "oneLiner": "A fixed order for applying fixes from the management console down to the operating system, with a way back prepared first and test systems always ahead of production.",
+      "oneLiner": "A fixed order for applying fixes from the management console down to the operating system, with a way back prepared at each step and test systems ahead of production.",
       "analogy": "Servicing an airliner fleet. The bulletin is read, its urgency judged, and one aircraft is done first. Engines are serviced one side at a time so the aircraft can still fly. Each step is signed. The old part is kept until the new one has flown. Nobody grounds the whole fleet on the same night, and nobody skips the bulletin because the last flight went well.",
       "why": "Attackers use published holes, often long after a fix exists. Many IBM i, AIX and VIOS systems are years behind, because patching is manual, needs a weekend and has no clear way back. A pipeline makes it routine.",
       "steps": [
         {
           "title": "Find out what is missing",
           "where": "Control node, IBM Concert or both",
-          "detail": "IBM i: - ibm.power_ibmi.ibmi_fix_group_check: {groups: [\"SF99965\"]} compares with IBM's published levels. AIX: - ibm.power_aix.flrtvc: {apar: sec, path: /usr/sys/inst.images, download_only: true} lists and downloads missing security fixes."
+          "detail": "IBM i 7.6: - ibm.power_ibmi.ibmi_fix_group_check: {groups: [\"SF99968\", \"SF99969\"]} compares the security group and the HIPER group (serious problems) with IBM's published levels. On 7.5 the numbers are SF99958 and SF99959. AIX: - ibm.power_aix.flrtvc: {apar: sec, path: /usr/sys/inst.images, download_only: true} lists and downloads missing security fixes."
         },
         {
           "title": "Decide the order of urgency",
           "where": "Security and operations together",
-          "detail": "Rank by exposure and by business value. IBM Concert does this from security notices and the map of applications. Record the decision as a change request."
+          "detail": "Rank by exposure and by business value. IBM Concert does this from security notices and the map of applications. Check with IBM's Fix Level Recommendation Tool that the new HMC, firmware, VIOS and operating system levels fit together. Record the decision as a change request."
         },
         {
           "title": "Prepare the way back",
           "where": "Each system and the storage",
-          "detail": "AIX: - ibm.power_aix.alt_disk: {action: copy, targets: hdisk1}. VIOS: - ibm.power_vios.alt_root_vg: {targets: hdisk1}. IBM i: a current save, and fixes applied temporarily so they can be removed. Take a volume snapshot on FlashSystem if the application can be paused for it."
+          "detail": "Take each copy just before the step that needs it, not all at the start. VIOS: a backup kept off the server, plus - ibm.power_vios.alt_root_vg: {targets: hdisk1}. AIX: - ibm.power_aix.alt_disk: {action: copy, targets: hdisk1}. IBM i: a current save, and fixes applied temporarily so they can be removed. Take a volume snapshot on FlashSystem if the application can be paused for it."
         },
         {
           "title": "HMC first",
           "where": "Hardware Management Console",
-          "detail": "The console must be at a level that supports the new firmware and VIOS. An HMC restart does not stop partitions. With two HMCs, do one at a time. The ibm.power_hmc.hmc_update_upgrade module covers this."
+          "detail": "IBM's advice is to update the HMC first and the server firmware soon after, because an older console may not manage newer firmware. An HMC restart does not stop partitions. With two HMCs, do one at a time. The ibm.power_hmc.hmc_update_upgrade module covers this."
         },
         {
           "title": "Server firmware",
           "where": "Power server",
-          "detail": "Validate first: - ibm.power_hmc.powervm_lpar_migration with action: validate. Then move the partitions away with action: migrate, update the firmware with ibm.power_hmc.firmware_update and state: updated, and move them back."
+          "detail": "Start with the server that hosts the test partitions. Fixes within a firmware release are often applied while the server runs, but a move to a new release always stops it. In that case empty the server first: - ibm.power_hmc.powervm_lpar_migration with action: validate, then action: migrate. Update with ibm.power_hmc.firmware_update and state: updated, and move the partitions back."
         },
         {
           "title": "Virtual I/O Servers, one at a time",
           "where": "First VIOS, check, then second VIOS",
-          "detail": "Confirm that every client partition has a working path through the other VIOS. Then - ibm.power_vios.updateios: {action: update, device: /home/padmin/update}, restart, and check the paths again before touching its partner. serial: 1 enforces this."
+          "detail": "Again start on the server with the test partitions. Confirm that every client partition has a working path through the other VIOS. Then - ibm.power_vios.updateios: {action: update, device: /home/padmin/update, accept_licenses: yes}, restart, and check the paths again before touching its partner. serial: 1 enforces this. Restart the HMC before using Live Partition Mobility again; IBM asks for it after a VIOS update."
         },
         {
           "title": "Test systems",
           "where": "Operating systems outside production",
-          "detail": "Apply the same fixes with the same playbook and let the application owners run it for the agreed time. A different procedure for test proves nothing."
+          "detail": "The console, firmware and VIOS steps have already run on the test server. Now apply the operating system fixes with the same playbook that production will get, and let the application owners run it for the agreed time. A different procedure for test proves nothing."
         },
         {
           "title": "Production operating systems",
           "where": "IBM i, AIX, Linux",
-          "detail": "IBM i: load and apply temporarily, then - ibm.power_ibmi.ibmi_reboot: {reboot_timeout: 3600} for fixes that wait for a restart (IPL). AIX: update the clone and restart from it, or use Live Kernel Update. With PowerHA, patch the standby node, move the workload, then patch the other."
+          "detail": "IBM i: load and apply temporarily, make sure the partition starts from its B side so that system code fixes can be removed, then - ibm.power_ibmi.ibmi_reboot: {reboot_timeout: 3600} for fixes that wait for a restart (IPL). AIX: update the clone and restart from it, or use Live Kernel Update. With PowerHA, patch the standby node, move the workload, then patch the other."
         },
         {
           "title": "Prove and close",
@@ -7841,6 +8575,27 @@
         }
       ],
       "parameters": [
+        {
+          "label": "Server firmware",
+          "value": "fixes within a release may run live; a new release always needs a restart",
+          "src": [
+            "fw-doc"
+          ],
+          "confidence": "verified",
+          "group": "Firmware",
+          "note": "On servers managed by the operating system instead of an HMC, every firmware change needs a restart."
+        },
+        {
+          "label": "What IBM fixes in the order",
+          "value": "HMC first, then server firmware",
+          "src": [
+            "hmc-rec",
+            "fw-doc"
+          ],
+          "confidence": "verified",
+          "group": "Order",
+          "note": "IBM publishes no single order for VIOS, AIX and IBM i after that. The order here is common practice. Release notes can require another one."
+        },
         {
           "label": "IBM i fixes applied temporarily",
           "value": "can be removed",
@@ -7901,12 +8656,20 @@
           "detail": "Client partitions lose their disks and network when the second one restarts. Check multipath state after the first."
         },
         {
+          "text": "VIOS in a shared storage pool.",
+          "src": [
+            "mod-upios"
+          ],
+          "confidence": "verified",
+          "detail": "A fix pack cannot be applied while the VIOS is an active node of a shared storage pool. This is a note in IBM's own module. Plan to take one node out of the pool's cluster at a time, and never both nodes together."
+        },
+        {
           "text": "Mobility was never tested.",
           "src": [
             "col-hmc"
           ],
           "confidence": "estimated",
-          "detail": "Live Partition Mobility fails validation the night it is needed, often because of a missing storage zone or VLAN. Validate every month."
+          "detail": "Live Partition Mobility fails validation the night it is needed, often because of a missing storage zone or VLAN. Partitions that own a physical adapter cannot be moved at all. Validate every month."
         },
         {
           "text": "The clone is stale.",
@@ -7914,7 +8677,7 @@
             "aix-clone"
           ],
           "confidence": "estimated",
-          "detail": "Changes made to the running AIX system after the clone was taken are lost when you start from the clone. Clone just before patching."
+          "detail": "Changes made to the running AIX system after the clone was taken are lost when you start from the clone. Clone in the same window, just before patching."
         },
         {
           "text": "A failed IBM i job is left half done.",
@@ -7940,7 +8703,7 @@
         },
         {
           "myth": "Patching always means downtime.",
-          "truth": "Firmware, HMC and VIOS updates can be done with no outage if there are two VIOS and Live Partition Mobility. IBM i and AIX restarts can be hidden behind a cluster, and AIX has Live Kernel Update."
+          "truth": "HMC and VIOS updates, and most firmware fixes, can be done with no outage if there are two VIOS per server. A new firmware release needs an empty server, which takes Live Partition Mobility and spare capacity elsewhere. Operating system restarts can be hidden behind a cluster, and AIX has Live Kernel Update."
         },
         {
           "myth": "Automation makes patching riskier.",
@@ -7969,7 +8732,11 @@
         "i-fixnoipl",
         "aix-clone",
         "vios-upd",
-        "ans-strat"
+        "ans-strat",
+        "ibmi-grp",
+        "hmc-rec",
+        "fw-doc",
+        "mod-upios"
       ]
     },
     {
@@ -8001,7 +8768,7 @@
           "detail": "Add the years the data must stay secret to the years the change will take. If the sum is longer than the time until a capable quantum computer, you are already late. This is known as Mosca's test."
         },
         {
-          "title": "Change key exchange first, in hybrid form",
+          "title": "Protect connections first, in hybrid form",
           "where": "TLS connections",
           "detail": "X25519MLKEM768 uses an old and a new method together, so the session is safe if either holds. OpenSSL 3.5 offers it by default. It needs TLS 1.3 at both ends."
         },
@@ -8011,9 +8778,9 @@
           "detail": "The opening message grows from 32 bytes to about 1.2 KB for the key. Some older devices mishandle that and drop the connection."
         },
         {
-          "title": "Then signatures and trust",
+          "title": "Then signatures and trust, firmware signing early",
           "where": "Certificates, firmware and code signing",
-          "detail": "Signatures cannot be broken in advance, so they come second. The chain is longer: certificate authorities, devices and partners must all follow."
+          "detail": "A signature cannot be recorded now and forged later, so web certificates can follow. The exception is software and firmware signing: NSA tells its suppliers to begin there at once, because a key built into a device is hard to change years later. The chain is long: certificate authorities, devices and partners must all follow."
         },
         {
           "title": "Build so it can change again",
@@ -8046,29 +8813,35 @@
           "label": "NIST: RSA and elliptic curve methods",
           "value": "deprecated after 2030, disallowed after 2035",
           "src": [
-            "hndl"
+            "hndl",
+            "nist-ps"
           ],
           "confidence": "reported",
           "group": "Deadlines",
-          "note": "NIST IR 8547, final version October 2026, as reported by IBM. The NIST site could not be opened here."
+          "note": "NIST IR 8547, final version of 27 October 2026, as reported by IBM and a consultancy. The 2024 draft applied the 2030 date to 112-bit strength only; the final is reported to cover all quantum-vulnerable methods. The NIST site could not be opened here."
         },
         {
-          "label": "NSA CNSA 2.0: new national security systems",
-          "value": "2027",
+          "label": "NSA CNSA 2.0: new purchases for US national security systems",
+          "value": "from 1 January 2027",
           "src": [
-            "hndl"
+            "hndl",
+            "nsa-faq"
           ],
           "confidence": "reported",
-          "group": "Deadlines"
+          "group": "Deadlines",
+          "note": "This binds US national security systems and their suppliers, not every company. Not read at NSA."
         },
         {
-          "label": "UK NCSC: highest-priority migrations",
-          "value": "by 1 January 2031",
+          "label": "UK NCSC: three milestones",
+          "value": "plan ready by 2028, highest-priority work done by 1 January 2031, everything by 2035",
           "src": [
-            "hndl"
+            "hndl",
+            "ncsc-tl",
+            "ncsc-dec"
           ],
           "confidence": "reported",
-          "group": "Deadlines"
+          "group": "Deadlines",
+          "note": "Guidance, not law. Seen in search summaries."
         },
         {
           "label": "Key share size in the first TLS message",
@@ -8137,6 +8910,14 @@
           ],
           "confidence": "reported",
           "detail": "The hybrid key exchange works only with TLS 1.3, so the clean-up of old TLS versions comes first."
+        },
+        {
+          "text": "Devices are bought today with signing keys that cannot be replaced.",
+          "src": [
+            "nsa-faq"
+          ],
+          "confidence": "estimated",
+          "detail": "Equipment installed now may still run in 2035. Ask each supplier how the firmware is signed and whether the key can be changed in the field."
         }
       ],
       "misconceptions": [
@@ -8167,27 +8948,32 @@
         "ossl",
         "oqs",
         "cf-pqc",
-        "qs-ann"
+        "qs-ann",
+        "nist-ps",
+        "nsa-faq",
+        "ncsc-tl",
+        "ncsc-dec"
       ]
     }
   ],
   "limits": [],
   "formats": [],
   "openQuestions": [
-    "Ansible Automation Platform 2.7: Red Hat publishes documentation for it, but its general availability and end dates could not be read in a Red Hat source.",
-    "Ansible Automation Platform and Terraform end dates come from the endoflife.date project, because the vendor lifecycle pages were not reachable. Confirm before quoting.",
+    "Ansible Automation Platform 2.7: it was released in early June 2026, but sources disagree on the day (2 or 3 June), and the end dates come from a third-party copy of Red Hat data. The Red Hat lifecycle page could not be opened.",
+    "Ansible Automation Platform and Terraform command line end dates come from the endoflife.date project and a mirror, because the vendor lifecycle pages were not reachable. Confirm before quoting.",
     "QRadar SaaS sale: IBM gives 5 September 2024 as the date, Palo Alto Networks gives 31 August 2024 as completion.",
-    "QRadar 7.5 and 7.6: no end of support date was found in writing. One blog says Log Manager and Incident Forensics ended on 30 April 2026; IBM confirmation was not found.",
+    "QRadar 7.5 and 7.6: IBM has printed no end of support date. 7.6 follows the five-year support cycle, which points to June 2031.",
     "The ibm.qradar Ansible collection ends in December 2026. No successor is named.",
     "QRadar M8 appliances: IBM does not publish weight or typical power draw. The maxW value is the rating of one power supply.",
     "No Terraform provider for FlashSystem or Storage Virtualize was found. Check with IBM Storage whether one is planned.",
     "The ibm.power_vios README does not name VIOS 4.1. Ask IBM whether updateios and viosupgrade are tested with it.",
-    "Guardium on IBM i: the pages for load balancing, encryption and vulnerability tests stop at IBM i 7.2. The support matrix for 7.4 to 7.6 has to be requested from IBM. The end date of Guardium 11.x was not found.",
-    "IBM Quantum Safe Cryptography Manager: the documentation gives two different OpenShift ranges (4.16 to 4.20 and 4.20 to 4.22) and still uses the previous product name.",
-    "CrowdStrike: no sensor for AIX, IBM i or Linux on Power was found in the installer or the collection. The vendor's own platform list could not be opened, so ask for written confirmation. The July 2024 outage figures are from memory.",
-    "ServiceNow: no IBM i discovery page was found in the index of the IT Operations Management documentation. A partner connector may exist.",
-    "Splunk: the AIX and Linux on Power listings were seen in search summaries. Whether they apply to the forwarder only should be read in the current requirements table.",
-    "NIST, NSA and UK dates for post-quantum migration were read on an IBM page, not at the agencies.",
-    "IBM completed the purchase of HashiCorp in early 2025 (from memory, 27 February 2025). The IBM Corp. licensor entry in the Terraform and Vault licences was read directly."
+    "Guardium on IBM i: one IBM page lists service levels for IBM i 7.2 to 7.6, but the 12.2 requirements page updated in December 2026 stops at 7.3. Ask IBM which holds. The end date of Guardium 12.1 is not printed although its two years of base support have passed.",
+    "IBM Quantum Safe Cryptography Manager: one requirements page gives two different ranges for OpenShift (4.16 to 4.20 and 4.20 to 4.22) and for Kubernetes, and it still uses the previous product name.",
+    "CrowdStrike: no sensor for AIX, IBM i or Linux on Power was found in the installer, the collection or the public FAQ. The vendor's own platform list could not be opened, so ask for written confirmation. The July 2024 outage figures come from search summaries.",
+    "ServiceNow: no IBM i discovery page was found in the index of the IT Operations Management documentation. Precisely sells a connector; its scope was not checked. The end of support date for Yokohama was not found.",
+    "Splunk: the platform listings were seen in search summaries. Whether Linux on Power still has a supported forwarder in 10.4 and later has to be read in the current requirements table.",
+    "NIST, NSA and UK dates for post-quantum migration were read on an IBM page and in search summaries, not at the agencies.",
+    "HashiCorp Vault 1.19: the Vault support page gives 30 April 2027 as the end, the IBM lifecycle addendum gives 31 October 2027. Ask IBM which one applies.",
+    "IBM Concert: no end of support date was found for the 3.x line, and IBM has not said when a 3.1 build for Power servers will follow 3.0.1.1."
   ]
 }
