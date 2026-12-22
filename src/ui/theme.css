@@ -62,6 +62,7 @@ input[type='range'], input[type='checkbox'], progress { accent-color: var(--aqua
 .topbar .end { margin-left: auto; display: flex; align-items: center; gap: 8px; }
 .topbar .btn { background: transparent; border-color: #5a686d; color: #fff; }
 .topbar .btn:hover { border-color: #fff; background: transparent; }
+.topbar { --claude-color: #fff; --claude-background: transparent; --claude-radius: 5px; }
 .topbar .btn.on { background: var(--aqua); border-color: var(--aqua); color: #062b2e; }
 main { min-height: 0; position: relative; }
 

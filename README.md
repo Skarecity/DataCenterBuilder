@@ -28,7 +28,7 @@ npm run dev
 | **Follow the data** | One read, write, snapshot, backup or user request, hop by hop through the client's own equipment, with the time each hop takes and why it exists. |
 | **Break it** | Fail a site, a fabric, a power feed or any machine, or start a ransomware attack. See what stops, what brings it back, how long that takes and how much work is lost. |
 | **Improve** | What is exposed, with evidence from their environment, and options that change it, including the trade-offs of each. Switch between today and proposed. |
-| **Brief** | The leave-behind. |
+| **Brief** | The leave-behind. Print it, or save it as one page to email. |
 | **Library** | Every product and idea with its specifications, strengths, limits and sources. |
 
 ## What Build can read

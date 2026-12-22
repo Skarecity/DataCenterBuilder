@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from 'react'
+import { Component, createElement, type ReactNode } from 'react'
 import { Brief } from './screens/Brief'
 import { Break } from './screens/Break'
 import { Build } from './screens/Build'
@@ -19,6 +19,9 @@ class Guard extends Component<{ children: ReactNode; onReset: () => void }, { er
   }
 }
 
+/** Drawn by claude.ai when the app is opened there. Anywhere else they are empty and take no room. */
+const HOST_TOOLS = ['claude-people', 'claude-comment', 'claude-share']
+
 export function App() {
   const { screen, go, env, units, presenting, set } = useStore()
   const usable = (s: Screen) => s === 'build' || s === 'library' || !!env?.devices.length
@@ -27,7 +30,7 @@ export function App() {
     <header className="topbar">
       <div className="client" title={env?.name}>{env?.name ?? 'Data Center Builder'}</div>
       <nav aria-label="Screens">{SCREENS.map(([s, name]) => <button key={s} aria-current={s === screen ? 'page' : undefined} disabled={!usable(s)} onClick={() => go(s)}>{name}</button>)}</nav>
-      <div className="end"><button className="btn compact" onClick={() => set({ units: units === 'us' ? 'metric' : 'us' })} title="Switch units">{units === 'us' ? 'US units' : 'Metric'}</button><button className={presenting ? 'btn compact on' : 'btn compact'} aria-pressed={presenting} onClick={() => set({ presenting: !presenting })}>{presenting ? 'Presenting' : 'Present'}</button></div>
+      <div className="end"><button className="btn compact" onClick={() => set({ units: units === 'us' ? 'metric' : 'us' })} title="Switch units">{units === 'us' ? 'US units' : 'Metric'}</button><button className={presenting ? 'btn compact on' : 'btn compact'} aria-pressed={presenting} onClick={() => set({ presenting: !presenting })}>{presenting ? 'Presenting' : 'Present'}</button>{HOST_TOOLS.map((t) => createElement(t, { key: t }))}</div>
     </header>
     <main><Guard key={screen} onReset={() => go('build')}><Current /></Guard></main>
   </div>

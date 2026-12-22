@@ -4,7 +4,7 @@ import { capabilitiesOf, facilitiesOf, findingsOf, today, useComparison, useProp
 import { RackElevation } from '../RackElevation'
 import { when } from '../bits'
 import { protectionName } from '../Inspector'
-import { saveEnvironment, saveScene } from '../files'
+import { canPrint, saveEnvironment, savePage, saveScene } from '../files'
 import { useStore } from '../store'
 import { DrillTable, SEVERITY } from './Improve'
 
@@ -21,7 +21,7 @@ export function Brief() {
   // The serious ones in full, at least five when there are that many. The rest is a list, so the page has a clear beginning.
   const top = Math.max(5, issues.filter((f) => f.severity === 'critical' || f.severity === 'high').length), first = issues.slice(0, top), rest = issues.slice(top)
   const text = () => (document.querySelector('.paper') as HTMLElement).innerText
-  return <div className="briefing"><div className="tools"><button className="btn main" onClick={() => print()}>Print or save as PDF</button><button className="btn" onClick={(e) => { const b = e.currentTarget; navigator.clipboard.writeText(text()).then(() => { b.textContent = 'Copied' }, () => { b.textContent = 'Copying is blocked here' }) }}>Copy as text</button><button className="btn" onClick={() => saveEnvironment(plan.env)}>Save the {applied.length ? 'proposed ' : ''}environment</button><button className="btn" onClick={() => saveScene(plan.env)}>Save for Blender</button></div>
+  return <div className="briefing"><div className="tools">{canPrint() && <button className="btn main" onClick={() => print()}>Print or save as PDF</button>}<button className={canPrint() ? 'btn' : 'btn main'} onClick={() => void savePage(env.name, document.querySelector('.paper')!)}>Save as a page</button><button className="btn" onClick={(e) => { const b = e.currentTarget; navigator.clipboard.writeText(text()).then(() => { b.textContent = 'Copied' }, () => { b.textContent = 'Copying is blocked here' }) }}>Copy as text</button><button className="btn" onClick={() => saveEnvironment(plan.env)}>Save the {applied.length ? 'proposed ' : ''}environment</button><button className="btn" onClick={() => saveScene(plan.env)}>Save for Blender</button></div>
     <article className="paper">
       <header><h1>{env.name}</h1><p className="lead">Infrastructure review, {when(today)}</p></header>
       <section><h2>What you have</h2><p>{env.sites.map((s) => s.name).join(' and ')}: {env.devices.length} machines{kw > 0 && ` drawing about ${kw.toFixed(1)} kW`}, running {env.workloads.map((w) => w.name).join(', ') || 'applications we have not listed yet'}.</p>
