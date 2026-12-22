@@ -4,6 +4,8 @@ Paste in what a client runs today and it becomes a data center you can walk thro
 write from the application to flash and back, take away a building and see what survives, then compare today
 with what could be. It is made for IBMers and business partners to use in the room with a client.
 
+![A Power S1024 slid out of its rack with its lid, fans, memory, adapters and drives lifted apart](docs/images/open-machine.jpg)
+
 Everything runs in the browser. There is no server, no sign-in and no telemetry, so a client's environment never
 leaves the laptop. It shows no prices.
 
@@ -68,6 +70,10 @@ paste ──► src/import ──► environment ──► src/engine ──► 
   models without manufacturer logos.
 
 ## Blender renders
+
+| Two buildings and the line between them | Standing in the aisle |
+|---|---|
+| ![Production and recovery rooms joined by a fibre](docs/images/overview.jpg) | ![A mainframe on the left and open racks on the right](docs/images/aisle.jpg) |
 
 Choose **Save for Blender** on the Brief screen, or export one from a saved environment:
 
