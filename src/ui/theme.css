@@ -91,7 +91,7 @@ main { min-height: 0; position: relative; }
 /* labels in the scene: printed equipment labels */
 .pin { position: absolute; left: 0; top: 0; pointer-events: none; visibility: hidden; will-change: transform; z-index: 1; }
 .pin b { font-weight: inherit; }
-.site-tag { white-space: nowrap; display: flex; gap: 10px; align-items: baseline; font-stretch: 106%; }
+.site-tag { white-space: nowrap; display: flex; gap: 10px; align-items: baseline; font-stretch: 106%; text-shadow: 0 0 3px #e6ebeb, 0 0 3px #e6ebeb, 0 0 6px #e6ebeb; }
 .site-tag b { font-size: 17px; font-weight: 660; }
 .site-tag span { color: var(--soft); font-size: 14px; }
 .rack-tag { white-space: nowrap; background: #fff; border-radius: 2px; padding: 0 6px; font-size: 12.5px; font-weight: 600; font-stretch: var(--narrow); line-height: 1.55; }

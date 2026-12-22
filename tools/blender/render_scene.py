@@ -193,7 +193,7 @@ def build(scene, quiet, radius, whole_walls=False, from_behind=False):
         (x, y, z), (w, h, d) = s['origin'], s['size']
         box('floor', (w, 0.02, d), (x, y - 0.01, z), cloud if s['kind'] == 'cloud' else floor)
         box('plinth', (w + 0.1, 0.28, d + 0.1), (x, y - 0.17, z), plinth, 0.01)
-        label(s['name'], (x - w / 2, y - 0.3, z + d / 2 + 0.2), 0.3)
+        label(s['name'], (x - w / 2, y - 0.3, z + d / 2 + 0.62), 0.3)
         if s['kind'] != 'cloud':
             t = h if whole_walls else min(h, CUT)
             if not from_behind:
@@ -277,7 +277,15 @@ def fit(points, way, half_width, aspect, margin=1.06):
     return eye, eye - back
 
 
-def camera(scene, shot, side, opened, aspect):
+def film_ends(scene, links):
+    """The machines a film visits, and their one site (None when the links run between sites)."""
+    ids = {c[k] for c in scene['cables'] if c.get('linkId') in links for k in ('fromDeviceId', 'toDeviceId')}
+    ends = [d for d in scene['devices'] if d['deviceId'] in ids]
+    sites = {d['siteId'] for d in ends}
+    return ends, sites.pop() if len(sites) == 1 else None
+
+
+def camera(scene, shot, side, opened, aspect, links=()):
     kind, _, ident = shot.partition(':')
     flip = -1 if side == 'rear' else 1
 
@@ -306,12 +314,18 @@ def camera(scene, shot, side, opened, aspect):
         if kind == 'site':
             find(scene['sites'], 'siteId')
         sites = [s for s in scene['sites'] if kind != 'site' or s['siteId'] == ident]
-        points = [p for s in sites for p in corners((s['origin'][0], s['origin'][1] + 1, s['origin'][2]), (s['size'][0] / 2 + 0.1, 1.0, s['size'][2] / 2 + 0.5))]
+        points = [p for s in sites for p in corners((s['origin'][0], s['origin'][1] + 1, s['origin'][2]), (s['size'][0] / 2 + 0.1, 1.0, s['size'][2] / 2 + 0.9))]
         way = Vector((0.2, 0.62, flip)) if len(sites) > 1 else Vector((0.5, 0.56, flip))
         if kind == 'aisle':
             racks = [r for r in scene['racks'] if r['siteId'] == (ident or scene['racks'][0]['siteId'])] or scene['devices']
             points = [p for r in racks for p in corners((r['position'][0], r['size'][1] / 2, r['position'][2]), (r['size'][0] / 2, r['size'][1] / 2, 0.1))]
             way = Vector((0.55, 0.16, flip))
+        ends, home = film_ends(scene, links) if kind == 'flow' else ([], None)
+        if home:  # within one hall: stand behind the machines, where the cables are
+            points = [Vector(q) for c in scene['cables'] if c.get('linkId') in links for q in c['points']]
+            points += [q for d in ends for q in corners(d['position'], (d['size'][0] / 2 + 0.1, d['size'][1] + 0.1, 0.1))]
+            f = Vector((math.sin(ends[0]['rotationY']), 0, math.cos(ends[0]['rotationY'])))
+            way = -f + Vector((f.z * 0.25, 0.12, -f.x * 0.25))
     data = bpy.data.cameras.new('camera')
     data.lens, data.clip_start, data.clip_end = 45, 0.02, 300
     eye, target = fit(points, way, math.atan(18 / 45), aspect)
@@ -344,7 +358,7 @@ def setup(args):
     s.world = w
 
 
-def film(args, routes, links):
+def film(args, routes, links, size):
     """A block of data crossing the chosen links in order, one still per frame, joined with ffmpeg."""
     path = []
     for name in links:
@@ -353,7 +367,7 @@ def film(args, routes, links):
             sys.exit(f'No cable for link {name}. Links here: {sorted({c.get("linkId") for c, _ in routes.values()})}')
         pts = strands[0][1]
         path += pts if not path or (pts[0] - path[-1]).length <= (pts[-1] - path[-1]).length else pts[::-1]
-    packet = box('packet', (0.12, 0.12, 0.12), (0, 0, 0), material('packet', '#00c4d1', 0.3, 0, 6), 0.01)
+    packet = box('packet', (size, size, size), (0, 0, 0), material('packet', '#00c4d1', 0.3, 0, 6), 0.01)
     at = [0.0]
     for a, b in zip(path, path[1:]):
         at.append(at[-1] + (b - a).length)
@@ -391,13 +405,14 @@ def main():
     setup(args)
     kind, _, ident = args.shot.partition(':')
     links = [x for x in args.links.split(',') if x]
-    lib, placed, routes = build(scene, set(links), 0.0045 if kind in ('rack', 'device') else 0.011, kind == 'aisle', args.side == 'rear' and kind in ('rack', 'device'))
+    behind = kind == 'flow' and film_ends(scene, links)[1] is not None
+    lib, placed, routes = build(scene, set(links), 0.0045 if behind or kind in ('rack', 'device') else 0.011, kind == 'aisle', behind or args.side == 'rear' and kind in ('rack', 'device'))
     if args.open and kind == 'device':
         open_machine(lib, next(d for d in scene['devices'] if d['deviceId'] == ident), placed)
-    camera(scene, args.shot, args.side, args.open, args.width / args.height)
+    camera(scene, args.shot, args.side, args.open, args.width / args.height, links)
     args.out = args.out.resolve()
     if kind == 'flow':
-        film(args, routes, links)
+        film(args, routes, links, 0.05 if behind else 0.14)
     else:
         bpy.context.scene.render.filepath = str(args.out)
         bpy.ops.render.render(write_still=True)
