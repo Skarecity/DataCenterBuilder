@@ -1,0 +1,126 @@
+import type { Catalog } from '@/catalog/load'
+import type { Environment, Workload } from '@/model/environment'
+import type { Fault } from '../drills'
+import { capabilities } from '../capabilities'
+import { DWELL_DAYS, WEIGHT, type Ctx } from '../findings/context'
+import { contextFor, raise, SEVERITIES } from '../findings'
+import { minutes, span } from '../findings/text'
+import type { Finding, Raised } from '../findings/types'
+import { Build, isApplied } from './build'
+import { activate } from './activate'
+import { availability } from './availability'
+import { copies } from './copies'
+import { operations } from './operations'
+import { recovery } from './recovery'
+import { storage } from './storage'
+import { support } from './support'
+import { surroundings } from './surroundings'
+import type { Option, Proposal } from './types'
+
+const areas: ((c: Ctx, found: Raised[]) => Proposal[])[] = [activate, recovery, copies, storage, availability, support, surroundings, operations]
+
+const EFFORT = ['days', 'weeks', 'months']
+
+function run(p: Proposal, env: Environment, catalog: Catalog, today: string): Environment {
+  if (isApplied(env, p.id)) return env
+  const b = new Build(env, catalog, today, { id: p.id, title: p.title })
+  p.build(b)
+  return b.env
+}
+
+/**
+ * The finding that keeps `f` open, if there is one: the same one, or a new one of the same rule about the same equipment.
+ * A date that moved into the future is progress, so for support dates only something as urgent as before counts.
+ */
+export function survivor<T extends Finding>(f: Finding, after: T[], before: Set<string>): T | undefined {
+  const same = after.find((x) => x.id === f.id)
+  if (same) return same
+  const about = new Set(f.evidence.map((e) => e.id)), rank = (x: Finding) => SEVERITIES.indexOf(x.severity)
+  return after.find((x) => x.ruleId === f.ruleId && !before.has(x.id) && x.evidence.some((e) => about.has(e.id)) && !(f.ruleId.endsWith('-support') && rank(x) > rank(f)))
+}
+
+/** The faults people judge a design by. */
+export function hardFaults(c: Ctx): { label: string; fault: Fault; name: string }[] {
+  const main = [...c.env.workloads].sort((a, b) => WEIGHT[b.criticality] - WEIGHT[a.criticality])[0]
+  const parts = (main?.members ?? []).map((m) => ({ tier: m.tier, p: c.partitions.get(m.partitionId) })).filter((x) => x.p), data = (parts.find((x) => x.tier === 'db') ?? parts.find((x) => x.tier === 'all') ?? parts[0])?.p ?? c.important[0]
+  const site = (data && c.siteOf(data)) ?? c.homeSites[0] ?? c.env.sites.find((s) => s.role === 'production') ?? c.env.sites[0]
+  // The array that carries the most weight, not the one with the most disks.
+  const load = (id: string) => c.workloadsOf(c.usersOf(id)).reduce((n, w) => n + WEIGHT[w.criticality], 0)
+  const array = (data && c.storageOf(data)[0]) ?? c.env.devices.filter((d) => c.isStorage(d) && d.siteId === site?.id).sort((a, b) => load(b.id) - load(a.id))[0], host = data && c.hostOf(data)
+  return [
+    ...(site ? [{ label: `${site.name} is lost`, fault: { kind: 'site', id: site.id } as Fault, name: site.name }] : []),
+    { label: `Ransomware, after ${DWELL_DAYS} days unnoticed`, fault: { kind: 'ransomware', dwellDays: DWELL_DAYS } as Fault, name: 'ransomware' },
+    ...(array ? [{ label: `Storage array ${array.name} is lost`, fault: { kind: 'device', id: array.id } as Fault, name: array.name }] : []),
+    ...(host ? [{ label: `${host.name} is lost${main ? `, the server behind ${main.name}` : ''}`, fault: { kind: 'device', id: host.id } as Fault, name: host.name }] : []),
+  ]
+}
+
+type Outcome = ReturnType<Ctx['drill']>['workloads'][number]
+const RUNS = new Set(['unaffected', 'degraded'])
+/** Lower is better. Running beats a short stop, which beats a recovery, which beats having no way back. */
+export function pain(o: Outcome | undefined): number {
+  if (!o || RUNS.has(o.status)) return o?.status === 'degraded' ? 1 : 0
+  if (o.status === 'interrupted') return 10
+  const r = o.recovery
+  if (!r) return 1e9
+  return 1e3 + (r.rpoMin?.max ?? 1e5) + (r.rtoMin?.max ?? 1e6) + (r.fits === false ? 1e6 : 0) + (r.complete ? 0 : 1e7)
+}
+function say(o: Outcome | undefined, w: Workload): string {
+  if (!o || RUNS.has(o.status)) return `${w.name} keeps running`
+  const r = o.recovery
+  if (o.status === 'interrupted') return `${w.name} is back by itself ${!r?.rtoMin ? 'in minutes' : r.rtoMin.min < 1 ? `within ${minutes(r.rtoMin.max)}` : `in about ${span(r.rtoMin)}`}`
+  if (!r) return 'there is no recorded way back'
+  // A copy without a machine is worth something, and a client should hear exactly what.
+  const age = r.rpoMin?.max ? `a copy that is up to ${minutes(r.rpoMin.max)} old` : r.rpoMin ? 'an up-to-date copy' : 'a copy of unknown age'
+  if (r.protectionId && r.complete && (r.fits === false || !r.rtoMin)) return `${w.name} can be rebuilt from ${age}, ${r.fits === false ? 'once there is a machine with room for it' : 'in a time nobody has measured'}`
+  const lost = r.rpoMin?.max ? `up to ${minutes(r.rpoMin.max)} of work lost` : r.rpoMin ? 'nothing lost' : 'an unknown amount of work lost'
+  return r.rtoMin && r.complete && r.fits !== false ? `${w.name} is back in about ${span(r.rtoMin)}, with ${lost}` : `we cannot say when ${w.name} would be back`
+}
+/** What the drills show, in one line for each fault that ends better. */
+function measured(before: Ctx, after: Ctx): string[] {
+  return hardFaults(before).flatMap(({ fault, name }) => {
+    if (fault.kind === 'device' && !after.devices.has(fault.id)) return []
+    const a = before.drill(fault), b = after.drill(fault), of = (r: typeof a, w: Workload) => r.workloads.find((x) => x.workloadId === w.id)
+    const better = [...before.env.workloads].sort((x, y) => WEIGHT[y.criticality] - WEIGHT[x.criticality]).find((w) => { const [x, y] = [pain(of(a, w)), pain(of(b, w))]; return x >= 10 && y < x * 0.7 })
+    if (!better) return []
+    const then = say(of(b, better), better), now = say(of(a, better), better)
+    if (then === now) return [] // better, but not in a way these words can show
+    return [`${name === 'ransomware' ? 'After a ransomware attack' : `If ${name} is lost`}, ${then}. Today ${now.replace(better.name, 'it')}.`]
+  }).slice(0, 2)
+}
+
+const recent: { key: string; catalog: Catalog; made: Option[] }[] = []
+/**
+ * Everything worth proposing to this client. An option that would settle nothing is not offered.
+ * Each one is tried out to see what it settles, which takes seconds for thousands of machines, and both the findings and
+ * the proposals need the result. So the last few answers are kept, by what the environment says and not by which object it is.
+ */
+export function options(env: Environment, catalog: Catalog, today: string): Option[] {
+  const key = `${today} ${JSON.stringify(env)}`, had = recent.find((x) => x.key === key && x.catalog === catalog)
+  if (had) return [...had.made]
+  const made = work(structuredClone(env), catalog, today) // a copy, so that a later edit of the original cannot reach the proposals
+  recent.unshift({ key, catalog, made }); recent.length = Math.min(recent.length, 3)
+  return [...made]
+}
+function work(env: Environment, catalog: Catalog, today: string): Option[] {
+  const c = contextFor(env, catalog, today), found = raise(c), open = found.filter((f) => f.severity !== 'strength'), known = new Set(found.map((f) => f.id)), have = capabilities(env, catalog)
+  const seen = new Set<string>()
+  const made = areas.flatMap((area) => area(c, open)).filter((p) => !seen.has(p.id) && seen.add(p.id)).flatMap((p) => {
+    const next = run(p, env, catalog, today)
+    if (next === env) return []
+    const after = contextFor(next, catalog, today), left = raise(after), closes = open.filter((f) => !survivor(f, left, known)).map((f) => f.id)
+    if (!closes.length) return []
+    const gained = capabilities(next, catalog)
+    return [{ p, closes, gains: [...measured(c, after), ...p.gains], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
+  })
+  // What settles the most serious point comes first, then what can be done soonest, then what settles most.
+  const worst = (x: { closes: string[] }) => Math.min(...x.closes.map((id) => SEVERITIES.indexOf(open.find((f) => f.id === id)!.severity)))
+  made.sort((a, b) => worst(a) - worst(b) || EFFORT.indexOf(a.p.effort) - EFFORT.indexOf(b.p.effort) || b.closes.length - a.closes.length)
+  const offered = new Set(made.map((x) => x.p.id))
+  return made.map(({ p: { build: _, alternatives, ...p }, closes, gains, adds }): Option => ({
+    ...p, closes, gains, adds,
+    alternatives: [...new Set(alternatives.flatMap((a) => (typeof a === 'string' ? [a] : offered.has(a.id) ? [a.id] : a.otherwise ? [a.otherwise] : [])))].filter((x) => x !== p.id),
+    apply: (e) => run({ ...p, alternatives, build: _ }, e, catalog, today),
+  }))
+}
+export type { Option } from './types'
