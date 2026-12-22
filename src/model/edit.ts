@@ -36,16 +36,41 @@ export function remove(env: Environment, kind: Kind, id: string): Environment {
   }
 }
 
-/** Replaces one item. What the user sets by hand is no longer an assumption. */
+/** The names an assumption about a field goes by: `toDeviceId` is recorded as "to", `speedGb` as "speed". */
+const ALSO: Record<string, string> = { a: 'from', b: 'to', label: 'product', osVersion: 'version', deviceId: 'host' }
+const namesOf = (f: string) => {
+  const short = f.replace(/(Id|Gb|GB|TB|Km|Ms|Min|Days)$/, '')
+  return [f, short, short.replace(/^(to|from)Device$/, '$1'), ALSO[f] ?? f].map((x) => x.toLowerCase())
+}
+
+/** Replaces one item. What the user sets by hand is no longer an assumption; everything else that was guessed still is. */
 export function patch(env: Environment, kind: Kind, id: string, change: object): Environment {
-  const fields = Object.keys(change)
-  const list = (env[kind] as { id: string; assumed: { field: string }[] }[]).map((x) => (x.id === id ? { ...x, ...change, assumed: x.assumed.filter((a) => !fields.some((f) => a.field.toLowerCase().includes(f.toLowerCase().replace(/id$/, '')))) } : x))
+  const list = (env[kind] as { id: string; assumed: { field: string }[]; config?: Record<string, unknown> }[]).map((x) => {
+    if (x.id !== id) return x
+    const config = 'config' in change ? (change.config as Record<string, unknown>) : undefined
+    const set = new Set([...Object.keys(change), ...Object.keys(config ?? {}).filter((k) => config![k] !== x.config?.[k])].flatMap(namesOf))
+    return { ...x, ...change, assumed: x.assumed.filter((a) => !set.has(a.field.toLowerCase())) }
+  })
   const next = { ...env, [kind]: list } as Environment
   if (kind === 'devices' && 'siteId' in change) { // moving to another site means leaving the rack
     const d = next.devices.find((x) => x.id === id)!
     if (d.rackId && next.racks.find((r) => r.id === d.rackId)?.siteId !== d.siteId) return patch(next, 'devices', id, { rackId: undefined, u: undefined })
   }
   return next
+}
+
+const SHAPE = { sites: Site, devices: Device, partitions: Partition, workloads: Workload, links: Link, protections: Protection }
+/** Amounts the schema leaves open, that still cannot be less than nothing. */
+const AMOUNTS = ['cores', 'virtualProcessors', 'memoryGB', 'usableTB', 'coresInstalled', 'coresActive', 'usedTB', 'effectiveTB']
+/** Why an item cannot be kept as it stands, said to the person who typed it. Null when it is fine. */
+export function problem(kind: Kind, item: object): string | null {
+  const amounts = [item, (item as { config?: object }).config ?? {}, ...((item as { storage?: object[] }).storage ?? [])] as Record<string, unknown>[]
+  if (amounts.some((o) => AMOUNTS.some((k) => typeof o[k] === 'number' && o[k] < 0))) return 'Has to be 0 or more.'
+  const issues = SHAPE[kind].safeParse(item).error?.issues
+  if (!issues?.length) return null
+  if (issues.some((i) => i.code === 'invalid_type')) return issues.some((i) => 'format' in i && i.format === 'safeint') || issues.some((i) => 'expected' in i && i.expected === 'int') ? 'Has to be a whole number.' : 'That does not fit here.'
+  const i = issues[0]!
+  return i.code === 'too_small' ? (i.inclusive ? `Has to be ${i.minimum} or more.` : `Has to be more than ${i.minimum}.`) : i.code === 'too_big' ? `Has to be ${i.maximum} or less.` : 'That does not fit here.'
 }
 
 const blank: Record<Kind, (env: Environment, id: string) => object | null> = {

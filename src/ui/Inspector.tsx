@@ -4,6 +4,8 @@ import { Assumed, Points, Section, kilos, span, when } from './bits'
 import { AddOns, ComponentCard, Lifecycle, PhysicalFacts, Ref, Status, Versions } from './ProductPage'
 import { facilitiesOf, findingsOf, weakPointsOf } from './derive'
 import { useStore, type Selection } from './store'
+import { versionOf } from '@/engine/findings/lifecycle'
+import { distance } from './units'
 
 const PROTECTION: Record<string, string> = {
   'active-active': 'Both arrays live', 'sync-mirror': 'Synchronous mirror', 'async-mirror': 'Asynchronous mirror', 'logical-replication': 'Logical replication',
@@ -63,7 +65,7 @@ function PartitionView({ env, id }: { env: Environment; id: string }) {
   const { select, go, setJourney } = useStore.getState()
   const p = env.partitions.find((x) => x.id === id)
   if (!p) return null
-  const os = catalog.product(p.osId), level = os?.versions.find((v) => p.osVersion === v.version || p.osVersion?.startsWith(`${v.version}.`) || p.osVersion?.startsWith(`${v.version} `))
+  const os = catalog.product(p.osId), known = versionOf(os, p.osVersion), level = known?.v
   const host = env.devices.find((d) => d.id === p.deviceId)
   const work = env.workloads.filter((w) => w.members.some((m) => m.partitionId === id))
   const guard = env.protections.filter((x) => x.scope.partitionIds.includes(id) || p.storage.some((s) => x.scope.deviceIds.includes(s.deviceId)))
@@ -72,13 +74,13 @@ function PartitionView({ env, id }: { env: Environment; id: string }) {
     <Findings env={env} ids={[p.id]} />
     <Section title="Set up as"><dl className="facts">
       <dt>Operating system</dt><dd>{p.osId ? <Ref id={p.osId} /> : 'Not stated'} {p.osVersion}</dd>
-      {level && <><dt>Support ends</dt><dd>{when(level.endOfSupport) || 'Not announced'}{level.endOfExtendedSupport && `, paid extension to ${when(level.endOfExtendedSupport)}`}</dd></>}
+      {level && <><dt>Support ends</dt><dd>{when(level.endOfSupport) || 'Not announced'}{!known!.exact && level.endOfSupport && ' at the latest, depending on the level'}{level.endOfExtendedSupport && `, paid extension to ${when(level.endOfExtendedSupport)}`}</dd></>}
       {p.cores != null && <><dt>Processor</dt><dd>{p.cores} {p.cores === 1 ? 'core' : 'cores'}{p.mode && `, ${p.mode}`}{p.virtualProcessors && `, ${p.virtualProcessors} virtual`}</dd></>}
       {p.memoryGB != null && <><dt>Memory</dt><dd>{num(p.memoryGB)} GB</dd></>}
       {p.storage.map((s) => [<dt key={s.deviceId}>Storage</dt>, <dd key={`${s.deviceId}v`}>{s.usableTB ? `${num(s.usableTB)} TB on ` : ''}<button className="linkish" onClick={() => select({ kind: 'device', id: s.deviceId })}>{env.devices.find((d) => d.id === s.deviceId)?.name}</button> {({ npiv: 'through virtual Fibre Channel', vscsi: 'through virtual SCSI', fc: 'over Fibre Channel', iscsi: 'over iSCSI', internal: 'on internal drives' } as Record<string, string>)[s.via] ?? `over ${s.via}`}</dd>])}
     </dl></Section>
     {level && <Section title={`What ${os!.name} ${level.version} gives and lacks`}><Versions p={{ ...os!, versions: [level] }} /></Section>}
-    <Section title="Protected by">{guard.length ? <ul className="points">{guard.map((g) => <li key={g.id}>{g.name}<small>{protectionName(g.kind)}{g.rpoMin != null && `, up to ${span({ min: g.rpoMin, max: g.rpoMin })} behind`}{g.everyMin && `, every ${span({ min: g.everyMin, max: g.everyMin })}`}{g.lastTested === 'never' && ', never tested'}</small></li>)}</ul> : <p>Nothing we were told about.</p>}</Section>
+    <Section title="Protected by">{guard.length ? <ul className="points">{guard.map((g) => <li key={g.id}>{g.name}<small>{protectionName(g.kind)}{g.rpoMin != null && (g.rpoMin ? `, up to ${span({ min: g.rpoMin, max: g.rpoMin })} behind` : ', no data lost')}{g.everyMin && `, every ${span({ min: g.everyMin, max: g.everyMin })}`}{g.lastTested === 'never' && ', never tested'}</small></li>)}</ul> : <p>Nothing we were told about.</p>}</Section>
     {work.length > 0 && <Section title="Part of">{work.map((w) => <div key={w.id} style={{ display: 'flex', gap: 8, alignItems: 'center', justifyContent: 'space-between' }}><button className="linkish" onClick={() => select({ kind: 'workload', id: w.id })}>{w.name}</button><button className="btn compact" onClick={() => { setJourney({ workloadId: w.id, kind: null, hop: 0 }); go('follow') }}>Follow its data</button></div>)}</Section>}
     <Assumed items={p.assumed} />
     {p.origin && <p className="soft small">Read from: “{p.origin}”</p>}
@@ -91,7 +93,7 @@ function SiteView({ env, id }: { env: Environment; id: string }) {
   if (!s) return null
   const weak = weakPointsOf(env).filter((w) => w.kind !== 'site' && (w.id === id || siteOf(env, w.id)?.id === id))
   return <div className="stack">
-    <section><h2>{s.name}</h2><p className="soft">{s.kind === 'cloud' ? `${catalog.nameOf(s.providerId)}${s.region ? `, ${s.region}` : ''}` : s.location ?? { own: 'Client-owned room', colo: 'Colocation space' }[s.kind]}{s.distanceKm ? `, ${us ? `${Math.round(s.distanceKm / 1.609)} miles` : `${s.distanceKm} km`} from production` : ''}</p></section>
+    <section><h2>{s.name}</h2><p className="soft">{s.kind === 'cloud' ? `${catalog.nameOf(s.providerId)}${s.region ? `, ${s.region}` : ''}` : s.location ?? { own: 'Client-owned room', colo: 'Colocation space' }[s.kind]}{s.distanceKm ? `, ${distance(s.distanceKm, us)} from production` : ''}</p></section>
     <Findings env={env} ids={[id]} />
     {f && s.kind !== 'cloud' && <Section title="The room"><dl className="facts">
       <dt>Rack space used</dt><dd className="num">{f.rackUnitsUsed} of {f.rackUnitsTotal}U</dd>
@@ -108,13 +110,13 @@ function SiteView({ env, id }: { env: Environment; id: string }) {
 }
 
 function LinkView({ env, id }: { env: Environment; id: string }) {
-  const { select } = useStore.getState()
+  const { select } = useStore.getState(), us = useStore((s) => s.units === 'us')
   const l = env.links.find((x) => x.id === id)
   if (!l) return null
   const name = (d: string) => <button className="linkish" onClick={() => select({ kind: 'device', id: d })}>{env.devices.find((x) => x.id === d)?.name}</button>
   const about = l.kind === 'fc' ? 'dual-fabric' : l.kind === 'ficon' ? 'ficon-channel-subsystem' : l.purpose === 'replication' ? 'sync-vs-async' : l.kind === 'dark-fibre' ? 'dwdm' : 'link-aggregation-mlag'
   return <div className="stack"><section><h2>{l.fabric ? `Fabric ${l.fabric} connection` : l.purpose === 'replication' ? 'Replication link' : 'Connection'}</h2><p>{name(l.a)} to {name(l.b)}</p></section>
-    <dl className="facts"><dt>Cables</dt><dd>{l.count}</dd><dt>Type</dt><dd>{{ fc: 'Fibre Channel', eth: 'Ethernet', ficon: 'FICON', sas: 'SAS', wan: 'Wide area network', 'dark-fibre': 'Dark fibre', internet: 'Internet', coupling: 'Coupling link' }[l.kind]}</dd>{l.speedGb && <><dt>Speed</dt><dd>{l.speedGb} Gb each</dd></>}{l.distanceKm != null && <><dt>Distance</dt><dd>{l.distanceKm} km</dd></>}{l.rttMs != null && <><dt>Round trip</dt><dd>{l.rttMs} ms</dd></>}<dt>Encrypted</dt><dd>{l.encrypted == null ? 'Not stated' : l.encrypted ? 'Yes' : 'No'}</dd></dl>
+    <dl className="facts"><dt>Cables</dt><dd>{l.count}</dd><dt>Type</dt><dd>{{ fc: 'Fibre Channel', eth: 'Ethernet', ficon: 'FICON', sas: 'SAS', wan: 'Wide area network', 'dark-fibre': 'Dark fibre', internet: 'Internet', coupling: 'Coupling link' }[l.kind]}</dd>{l.speedGb && <><dt>Speed</dt><dd>{l.speedGb} Gb each</dd></>}{l.distanceKm != null && <><dt>Distance</dt><dd>{distance(l.distanceKm, us)}</dd></>}{l.rttMs != null && <><dt>Round trip</dt><dd>{l.rttMs} ms</dd></>}<dt>Encrypted</dt><dd>{l.encrypted == null ? 'Not stated' : l.encrypted ? 'Yes' : 'No'}</dd></dl>
     {catalog.concepts.has(about) && <section><h3>Why it is built this way</h3><p>{catalog.concepts.get(about)!.why}</p><p><Ref id={about}>How it works</Ref></p></section>}
     <Assumed items={l.assumed} /></div>
 }

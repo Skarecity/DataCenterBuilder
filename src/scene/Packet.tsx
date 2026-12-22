@@ -1,9 +1,11 @@
-import { useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Edges } from '@react-three/drei'
 import { Group, Mesh, Vector3 } from 'three'
 import type { Scene, SceneCable, SceneDevice } from '@/engine/scene'
 import { Polyline, roundPath } from './path'
+
+const STILL = matchMedia('(prefers-reduced-motion: reduce)')
 
 /** One stage of a journey: along a cable, or inside a machine. */
 export type Leg = { kind: 'cable'; cableId: string; fromDeviceId: string } | { kind: 'device'; deviceId: string }
@@ -37,6 +39,7 @@ export function Packet({ scene, leg, playing, seconds, color, carrying, follow, 
   }, [scene, leg, device])
   const { invalidate, controls } = useThree()
   const tmp = useMemo(() => new Vector3(), [])
+  useEffect(() => invalidate(), [leg, playing, follow, invalidate])
   useFrame((_, dt) => {
     if (last.current !== leg) { last.current = leg; t.current = 0; done.current = false; moving.current = true } // a step taken by hand still shows its movement
     if (was.current !== playing) { was.current = playing; moving.current = playing }
@@ -44,11 +47,12 @@ export function Packet({ scene, leg, playing, seconds, color, carrying, follow, 
     if (moving.current && t.current < 1) t.current = Math.min(1, t.current + Math.min(dt, 0.1) / seconds)
     if (curve) curve.getPoint(t.current, tmp); else if (device) deviceCentre(device, tmp)
     group.current.position.copy(tmp)
-    group.current.rotation.y += dt * 1.5
+    if (moving.current && !STILL.matches) group.current.rotation.y += dt * 1.5
     if (ring.current && device) { const s = 1 + 0.03 * Math.sin(t.current * Math.PI * 6); ring.current.scale.setScalar(s) }
     if (follow && curve) (controls as unknown as { moveTo?: (x: number, y: number, z: number, smooth: boolean) => void } | null)?.moveTo?.(tmp.x, tmp.y, tmp.z, true)
     if (t.current >= 1 && !done.current && playing) { done.current = true; onDone() }
-    invalidate()
+    if (t.current >= 1 && !playing) moving.current = false
+    if (moving.current || playing) invalidate() // paused, there is nothing to draw again
   })
   if (!leg) return null
   return <>

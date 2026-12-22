@@ -1,9 +1,11 @@
 import { useMemo } from 'react'
+import type { Environment } from '@/model/environment'
 import { CABLES, LENSES } from '@/scene/palette'
 import { Stage, type Focus } from '@/scene/Stage'
 import { Inspector } from '../Inspector'
 import { racked, sceneOf, useView } from '../derive'
-import { useStore } from '../store'
+import { WhichView } from '../WhichView'
+import { useStore, type Selection } from '../store'
 
 function Outline() {
   const env = racked(useView()), { selection, select } = useStore()
@@ -18,9 +20,13 @@ function Outline() {
   })}</ul>
 }
 
+/** What was selected may not exist in the environment now on screen. */
+const here = (env: Environment, s: Selection | null) => (s && { site: env.sites, rack: env.racks, device: env.devices, partition: env.partitions, workload: env.workloads, link: env.links }[s.kind].some((x) => x.id === s.id) ? s : null)
+
 export function Explore() {
   const view = useView(), env = racked(view), scene = sceneOf(view)
-  const { selection, opened, part, side, lens, select, open, set, presenting } = useStore()
+  const { selection: asked, opened: wasOpen, part, side, lens, select, open, set, presenting } = useStore()
+  const selection = here(env, asked), opened = env.devices.some((d) => d.id === wasOpen) ? wasOpen : null
   const focus: Focus = useMemo(() => {
     if (!selection) return { kind: 'all' }
     if (selection.kind === 'partition') { const p = env.partitions.find((x) => x.id === selection.id); return p ? { kind: 'device', id: p.deviceId } : { kind: 'all' } }
@@ -42,6 +48,7 @@ export function Explore() {
           onSite={(id) => select({ kind: 'site', id })} onRack={(id) => select({ kind: 'rack', id })} onDevice={(id) => select({ kind: 'device', id })}
           onCable={(c) => c.linkId && select({ kind: 'link', id: c.linkId })} onPart={(id, component, label) => set({ part: id ? { id, component: component!, label: label! } : null })} onAway={() => set({ part: null })} />
         <div className="over tl">
+          <WhichView />
           <nav className="crumbs" aria-label="Where you are">
             <button aria-current={!site || undefined} onClick={() => select(null)}>All sites</button>
             {site && <><span>/</span><button aria-current={(!rack && !device) || undefined} onClick={() => select({ kind: 'site', id: site.id })}>{site.name}</button></>}

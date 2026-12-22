@@ -44,9 +44,18 @@ export function Section({ title, children, aside }: { title: string; children: R
   return <section><div style={{ display: 'flex', gap: 12, alignItems: 'baseline', justifyContent: 'space-between' }}><h3>{title}</h3>{aside}</div>{children}</section>
 }
 
+const FIELDS: Record<string, string> = {
+  osId: 'operating system', osVersion: 'level', count: 'how many', usableTB: 'usable capacity', usedTB: 'used capacity', memoryGB: 'memory', scope: 'what it protects', members: 'where it runs', to: 'where copies go', toSite: 'site that receives copies',
+  from: 'where copies start', device: 'the machine', kind: 'type', path: 'route', rpoTargetMin: 'data they can afford to lose, in minutes', rtoTargetMin: 'time it can be down, in minutes', rpoMin: 'how far behind, in minutes', everyMin: 'how often, in minutes', offline: 'kept offline',
+  distanceKm: 'distance in km', speedGb: 'speed in Gb', productId: 'product', siteId: 'site', deviceId: 'the machine', toDeviceId: 'where copies go', toSiteId: 'site that receives copies', fromDeviceId: 'where copies start',
+}
+/** A field as the person who has to confirm it would call it. */
+export const fieldName = (f: string) => FIELDS[f] ?? f.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase()
+const sentence = (s: string) => s[0]!.toUpperCase() + s.slice(1)
+
 export function Assumed({ items }: { items: Assumption[] }) {
   if (!items.length) return null
-  return <section><h3>Filled in, not told to us</h3><ul className="points">{items.map((a) => <li key={a.field}>{a.field}: {a.value}<small>{a.why}</small></li>)}</ul></section>
+  return <section><h3>Filled in, not told to us</h3><ul className="points">{items.map((a) => <li key={a.field}>{/^proposed/.test(a.field) ? a.why : <>{sentence(fieldName(a.field))}: {a.value}<small>{a.why}</small></>}</li>)}</ul></section>
 }
 
 /** 95 minutes reads "1 h 35 min". Rounds the way a person would say it. */

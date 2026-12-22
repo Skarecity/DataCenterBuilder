@@ -6,9 +6,12 @@ import { LENSES } from '@/scene/palette'
 import { Stage } from '@/scene/Stage'
 import { duration, span } from '../bits'
 import { racked, sceneOf, useProposal, useView, weakPointsOf } from '../derive'
+import { WhichView } from '../WhichView'
 import { useStore } from '../store'
+import { spoken } from '../units'
 
-const same = (a: Fault, b: Fault) => JSON.stringify(a) === JSON.stringify(b)
+/** One ransomware attack at a time, however long it hid. */
+const same = (a: Fault, b: Fault) => (a.kind === 'ransomware' ? b.kind === 'ransomware' : JSON.stringify(a) === JSON.stringify(b))
 const BASIS = { catalog: 'published figure', physics: 'line rate', typical: 'our typical range' } as const
 /** A fabric or feed fault names one side of one site, 'dallas:A'. */
 const sideOf = (id: string) => ({ site: id.includes(':') ? id.slice(0, id.lastIndexOf(':')) : null, side: id.slice(id.lastIndexOf(':') + 1) })
@@ -16,12 +19,17 @@ const WORD = { unaffected: ['good', 'Keeps running'], degraded: ['medium', 'Runn
 
 export function Break() {
   const view = useView(), env = racked(view), scene = sceneOf(view)
-  const { faults, set, applied, proposed, presenting } = useStore()
+  const { faults: chosen, set, proposed, presenting, units } = useStore()
   const plan = useProposal()
-  const [dwell, setDwell] = useState(21)
-  const result = useMemo(() => (faults.length ? drill(env, catalog, faults) : null), [env, faults])
+  // Something broken in the proposal may not exist today. It comes back when the proposal does.
+  const faults = useMemo(() => {
+    const has = (list: { id: string }[], id: string) => list.some((x) => x.id === id)
+    return chosen.filter((f) => f.kind === 'ransomware' || (f.kind === 'admin-error' ? has(env.partitions, f.partitionId) : f.kind === 'partition' ? has(env.partitions, f.id) : f.kind === 'device' ? has(env.devices, f.id) : f.kind === 'link' ? has(env.links, f.id) : has(env.sites, f.kind === 'site' ? f.id : sideOf(f.id).site ?? env.sites[0]!.id)))
+  }, [chosen, env])
+  const [days, setDays] = useState(21), struck = faults.find((f) => f.kind === 'ransomware'), dwell = struck?.dwellDays ?? days
+  const result = useMemo(() => (faults.length ? spoken(drill(env, catalog, faults), units === 'us') : null), [env, faults, units])
   const device = (id: string) => env.devices.find((d) => d.id === id)
-  const toggle = (f: Fault) => set({ faults: faults.some((x) => same(x, f)) ? faults.filter((x) => !same(x, f)) : [...faults, f] })
+  const toggle = (f: Fault) => set({ faults: faults.some((x) => same(x, f)) ? chosen.filter((x) => !same(x, f)) : [...chosen, f] })
   const has = (f: Fault) => faults.some((x) => same(x, f))
   const nameOf = (f: Fault) => (f.kind === 'ransomware' ? 'Ransomware' : f.kind === 'admin-error' ? `Data deleted on ${env.partitions.find((p) => p.id === f.partitionId)?.name}` : f.kind === 'site' ? `${env.sites.find((s) => s.id === f.id)?.name} is lost` : f.kind === 'fabric' ? `Fabric ${sideOf(f.id).side} is down` : f.kind === 'power-feed' ? 'One power feed is lost' : f.kind === 'partition' ? `${env.partitions.find((p) => p.id === f.id)?.name} stops` : f.kind === 'device' ? `${device(f.id)?.name} fails` : 'A cable is cut')
   const inFabric = (f: Fault, link: { a: string; b: string; fabric?: string } | undefined) => {
@@ -59,17 +67,18 @@ export function Break() {
         <div style={{ display: 'grid', gap: 7 }}>
           {press({ kind: 'site', id: main.id }, `Lose ${main.name}`, 'Fire, flood, or a long power cut')}
           {fabrics.map((x) => press({ kind: 'fabric', id: `${main.id}:${x}` }, `Lose fabric ${x}`, fabrics.length > 1 ? `One half of the storage network in ${main.name}` : `The whole storage network in ${main.name}`))}
-          {press({ kind: 'power-feed', id: `${main.id}:A` }, 'Lose one power feed', `Half the power into ${main.name}`)}
+          {press({ kind: 'power-feed', id: `${main.id}:A` }, main.powerFeeds === 1 ? 'Lose the power feed' : 'Lose one power feed', main.powerFeeds === 1 ? `The only one into ${main.name}` : `Half the power into ${main.name}`)}
           {press({ kind: 'ransomware', dwellDays: dwell }, 'Ransomware', `Hidden for ${dwell} days before it struck`)}
           {env.workloads[0] && press({ kind: 'admin-error', partitionId: (env.workloads[0].members.find((m) => m.tier === 'db') ?? env.workloads[0].members[0]!).partitionId }, 'Someone deletes the wrong library', `On ${env.partitions.find((p) => p.id === (env.workloads[0]!.members.find((m) => m.tier === 'db') ?? env.workloads[0]!.members[0]!).partitionId)?.name}`)}
         </div>
-        <label className="field">Days the attacker was hidden<input type="range" min={1} max={120} value={dwell} onChange={(e) => { const d = Number(e.target.value); setDwell(d); if (faults.some((f) => f.kind === 'ransomware')) set({ faults: [...faults.filter((f) => f.kind !== 'ransomware'), { kind: 'ransomware', dwellDays: d }] }) }} /><span className="num">{dwell} days</span></label>
+        <label className="field">Days the attacker was hidden<input type="range" min={1} max={120} value={dwell} onChange={(e) => { const d = Number(e.target.value); setDays(d); if (struck) set({ faults: chosen.map((f) => (f.kind === 'ransomware' ? { ...f, dwellDays: d } : f)) }) }} /><span className="num">{dwell} days</span></label>
+        <label className="field">Any machine<select value="" onChange={(e) => e.target.value && toggle({ kind: 'device', id: e.target.value })}><option value="">Choose one to break</option>{env.devices.filter((d) => !has({ kind: 'device', id: d.id })).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></label>
         {weak.length > 0 && <section><h3>One failure away</h3><p className="soft small">Each of these, alone, stops an application.</p><div style={{ display: 'grid', gap: 6 }}>{weak.filter((w) => w.kind === 'device').slice(0, 12).map((w) => <button key={w.id} className="rowbtn" aria-current={has({ kind: 'device', id: w.id })} onClick={() => toggle({ kind: 'device', id: w.id })}><b>{device(w.id)?.name}</b><span className="soft small">Stops {w.workloads.map((x) => env.workloads.find((y) => y.id === x)?.name ?? x).join(', ')}</span></button>)}</div></section>}
       </div></aside>}
       <div className="stage">
         <Stage scene={scene} focus={{ kind: 'all' }} side="front" selected={null} opened={null} part={null} kinds={LENSES[0].kinds} darkSites={dark} states={states} deadCables={dead} onDevice={(id) => toggle({ kind: 'device', id })} />
         <div className="over tl">
-          {applied.length > 0 && <div className="seg"><button aria-pressed={!proposed} onClick={() => set({ proposed: false })}>Today</button><button aria-pressed={proposed} onClick={() => set({ proposed: true })}>With {plan.used.length} {plan.used.length === 1 ? 'change' : 'changes'}</button></div>}
+          <WhichView />
           {faults.map((f) => <button key={JSON.stringify(f)} className="btn danger" onClick={() => toggle(f)} title="Put it back">{nameOf(f)}, undo</button>)}
           {faults.length > 1 && <button className="btn" onClick={() => set({ faults: [] })}>Put everything back</button>}
         </div>
@@ -95,7 +104,7 @@ export function Break() {
               {w.repair && <p className="small">{w.repair}</p>}
               {w.ruledOut.length > 0 && <details><summary>Why {w.ruledOut.length === 1 ? 'one other protection does' : `${w.ruledOut.length} other protections do`} not help</summary><ul className="points small">{w.ruledOut.map((x) => <li key={x.protectionId}><b>{x.name}.</b> {x.why}</li>)}</ul></details>}
             </section> })}
-            {applied.length > 0 && !proposed && <button className="btn main" onClick={() => set({ proposed: true })}>Run this again with the proposed changes</button>}
+            {plan.used.length > 0 && !proposed && <button className="btn main" onClick={() => set({ proposed: true })}>Run this again with the proposed changes</button>}
           </div>}
       </aside>
       {result && result.timeline.length > 0 && <div className="strip"><ol className="clockline">{result.timeline.map((t, i) => <li key={i} className={t.tone} style={{ flexGrow: 1 + (Math.log10(1 + t.atMin) / Math.log10(1 + maxAt)) }}><span className="num">{t.atMin === 0 ? 'Now' : `+ ${duration(t.atMin)}`}</span><b>{t.title}</b><small>{t.detail}</small></li>)}</ol></div>}

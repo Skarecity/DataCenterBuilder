@@ -24,7 +24,7 @@ export function worst(r: DrillResult) {
 const say = (r: DrillResult, of: 'rto' | 'rpo') => { const w = worst(r); return !w.stopped ? 'No stop' : w.lost && of === 'rto' ? 'No way back' : w[of] ? span(w[of]) : 'Not known' }
 
 export function DrillTable() {
-  const c = useComparison(), any = useStore((s) => s.applied.length > 0)
+  const c = useComparison(), any = useProposal().used.length > 0
   return <div className="scroll"><table className="table compare"><thead><tr><th>If this happens</th><th>Back in</th>{any && <th>With changes</th>}<th>Work lost</th>{any && <th>With changes</th>}</tr></thead><tbody>{c.drills.map((d) => <tr key={d.label}><td>{d.label}</td><td className="num">{say(d.before, 'rto')}</td>{any && <td className="num now">{say(d.after, 'rto')}</td>}<td className="num">{say(d.before, 'rpo')}</td>{any && <td className="num now">{say(d.after, 'rpo')}</td>}</tr>)}</tbody></table></div>
 }
 
@@ -47,7 +47,9 @@ function OptionCard({ o, on, findings }: { o: Option; on: boolean; findings: Fin
 export function Improve() {
   const env = useStore((s) => s.env)!, view = useView(), scene = sceneOf(view), { finding, applied, proposed, set, select, go, presenting } = useStore()
   const list = findingsOf(env), choices = optionsOf(env), plan = useProposal(), cmp = useComparison()
-  const current = list.find((f) => f.id === finding)
+  const chosen = plan.used.length > 0
+  // A finding can come with the proposal, and then today's list does not have it.
+  const current = list.find((f) => f.id === finding) ?? cmp.findings.added.find((f) => f.id === finding)
   const closed = useMemo(() => new Set(cmp.findings.closed.map((f) => f.id)), [cmp])
   const states = useMemo(() => {
     const m = new Map<string, DeviceState>()
@@ -68,8 +70,8 @@ export function Improve() {
     </div></aside>}
     <div className="stage">
       <Stage scene={scene} focus={focus} side="front" selected={null} opened={null} part={null} kinds={LENSES[0].kinds} states={states} onDevice={(id) => { select({ kind: 'device', id }); go('explore') }} />
-      <div className="over tl"><div className="seg"><button aria-pressed={!proposed} onClick={() => set({ proposed: false })}>Today</button><button aria-pressed={proposed} disabled={!applied.length} onClick={() => set({ proposed: true })}>Proposed</button></div>
-        {applied.length > 0 && <button className="btn" onClick={() => set({ finding: null, proposed: true })}>{plan.used.length} {plan.used.length === 1 ? 'change' : 'changes'} chosen</button>}</div>
+      <div className="over tl"><div className="seg"><button aria-pressed={!proposed} onClick={() => set({ proposed: false })}>Today</button><button aria-pressed={proposed} disabled={!chosen} onClick={() => set({ proposed: true })}>Proposed</button></div>
+        {chosen && <button className="btn" onClick={() => set({ finding: null, proposed: true })}>{plan.used.length} {plan.used.length === 1 ? 'change' : 'changes'} chosen</button>}</div>
     </div>
     <aside className="side right pad" key={finding ?? 'plan'}><div className="stack">
       {current ? <>
@@ -80,13 +82,13 @@ export function Improve() {
         <p className="small">{current.explain && <><Ref id={current.explain}>How this works</Ref>. </>}{current.src.map((s) => <Cite key={s.owner} owner={s.owner} src={s.ids} />)}</p>
         {answers.length > 0 && <Section title={answers.length === 1 ? 'A way to settle it' : `${answers.length} ways to settle it`}>{answers.map((o) => <OptionCard key={o.id} o={o} on={applied.includes(o.id)} findings={list} />)}</Section>}
       </> : <>
-        <section><h2>{applied.length ? 'The proposal so far' : 'Choose a finding'}</h2><p>{applied.length ? 'What changes when everything chosen is in place.' : 'Each one shows what it is based on, what it could cost the business, and the ways to settle it, including the drawbacks.'}</p></section>
+        <section><h2>{chosen ? 'The proposal so far' : 'Choose a finding'}</h2><p>{chosen ? 'What changes when everything chosen is in place.' : 'Each one shows what it is based on, what it could cost the business, and the ways to settle it, including the drawbacks.'}</p></section>
         {plan.used.map((o) => <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><b>{o.title}</b><button className="btn compact" onClick={() => useStore.getState().toggleOption(o.id)}>Take out</button></div>)}
         <Section title="Bad days, compared"><DrillTable /></Section>
-        {applied.length > 0 && <Section title="New abilities"><ul className="points good">{cmp.capabilities.filter((c) => c.after && !c.before).map((c) => <li key={c.id}>{CAPABILITIES[c.id]}</li>)}</ul></Section>}
-        {applied.length > 0 && cmp.findings.added.length > 0 && <Section title="New things to watch"><ul className="points bad">{cmp.findings.added.map((f) => <li key={f.id}>{f.title}<small>{f.consequence}</small></li>)}</ul></Section>}
-        {applied.length > 0 && <Section title="Room and power"><table className="table"><tbody>{cmp.facilities.map((x) => <tr key={x.siteId}><td>{x.name}</td><td className="num">{x.before ? `${(x.before.watts / 1000).toFixed(1)} kW, ${x.before.rackUnits}U` : 'New'}</td><td className="num">{x.after ? `${(x.after.watts / 1000).toFixed(1)} kW, ${x.after.rackUnits}U${x.after.partial ? ', partial' : ''}` : 'Gone'}</td></tr>)}</tbody></table></Section>}
-        {applied.length > 0 && <button className="btn main" onClick={() => go('brief')}>Write the brief</button>}
+        {chosen && <Section title="New abilities"><ul className="points good">{cmp.capabilities.filter((c) => c.after && !c.before).map((c) => <li key={c.id}>{CAPABILITIES[c.id]}</li>)}</ul></Section>}
+        {chosen && cmp.findings.added.length > 0 && <Section title="New things to watch"><ul className="points bad">{cmp.findings.added.map((f) => <li key={f.id}>{f.title}<small>{f.consequence}</small></li>)}</ul></Section>}
+        {chosen && <Section title="Room and power"><table className="table"><tbody>{cmp.facilities.map((x) => <tr key={x.siteId}><td>{x.name}</td><td className="num">{x.before ? `${(x.before.watts / 1000).toFixed(1)} kW, ${x.before.rackUnits}U` : 'New'}</td><td className="num">{x.after ? `${(x.after.watts / 1000).toFixed(1)} kW, ${x.after.rackUnits}U${x.after.partial ? ', partial' : ''}` : 'Gone'}</td></tr>)}</tbody></table></Section>}
+        {chosen && <button className="btn main" onClick={() => go('brief')}>Write the brief</button>}
       </>}
     </div></aside>
   </div>

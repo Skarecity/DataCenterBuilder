@@ -8,7 +8,9 @@ import type { Environment } from '@/model/environment'
 import { human, micros, microsSpan, span } from '../bits'
 import { Ref } from '../ProductPage'
 import { racked, sceneOf, useView } from '../derive'
+import { WhichView } from '../WhichView'
 import { useStore } from '../store'
+import { spoken } from '../units'
 
 const NAMES: Record<FlowKind, [string, string]> = {
   'user-transaction': ['A person presses Enter', 'From the desk to the database and back'],
@@ -38,11 +40,11 @@ function Strip({ f, hop, humanTime, onHop }: { f: Flow; hop: number; humanTime: 
 
 export function Follow() {
   const view = useView(), env = racked(view), scene = sceneOf(view)
-  const { journey: j, setJourney, go, presenting } = useStore()
+  const { journey: j, setJourney, go, presenting, units } = useStore()
   const workload = env.workloads.find((w) => w.id === j.workloadId) ?? env.workloads[0]
   const kinds = useMemo(() => (workload ? flowsFor(env, workload.id) : []), [env, workload])
   const kind = j.kind && kinds.includes(j.kind) ? j.kind : kinds.includes('read-miss') ? 'read-miss' : kinds[0]
-  const f = useMemo(() => (workload && kind ? flow(env, catalog, workload.id, kind) : null), [env, workload, kind])
+  const f = useMemo(() => (workload && kind ? spoken(flow(env, catalog, workload.id, kind), units === 'us') : null), [env, workload, kind, units])
   const hop = Math.max(0, Math.min(j.hop, (f?.hops.length ?? 1) - 1)), h = f?.hops[hop]
   const leg = useMemo(() => (h ? legFor(env, scene, h) : undefined), [h, env, scene])
   const cables = useMemo(() => new Set(f?.hops.flatMap((x) => { const l = legFor(env, scene, x); return l.kind === 'cable' ? [l.cableId] : [] })), [f, env, scene])
@@ -69,6 +71,7 @@ export function Follow() {
       </div></aside>}
       <div className="stage">
         <Stage scene={scene} focus={focus} side="rear" selected={null} opened={null} part={null} kinds={[]} litCables={cables} journey={{ leg, playing: j.playing, color, carrying: /write|backup|restore|snapshot|replication/.test(f.kind) || hop > total / 2, follow: j.follow, onDone: next }} />
+        <div className="over tl"><WhichView /></div>
         <div className="over bl">
           <button className="btn main" onClick={() => setJourney(hop === total - 1 && !j.playing ? { hop: 0, playing: true } : { playing: !j.playing })}>{j.playing ? 'Pause' : hop === total - 1 ? 'Play again' : 'Play'}</button>
           <div className="seg"><button onClick={() => setJourney({ hop: Math.max(0, hop - 1), playing: false })} disabled={hop <= 0}>Back</button><button onClick={() => setJourney({ hop: Math.min(total - 1, hop + 1), playing: false })} disabled={hop >= total - 1}>Next</button></div>
