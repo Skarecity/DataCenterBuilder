@@ -117,7 +117,9 @@ function Rig({ scene, focus, side, opened }: { scene: Scene; focus: Focus; side:
     first.current = false
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key])
-  return <CameraControls ref={ref} makeDefault maxPolarAngle={Math.PI / 2 - 0.03} minDistance={0.35} maxDistance={90} smoothTime={0.32} draggingSmoothTime={0.09} />
+  // far enough back to see all of it, however many sites there are
+  const reach = Math.max(90, 5 * Math.max(...scene.sites.map((s) => Math.hypot(s.origin[0], s.origin[2])), 0))
+  return <CameraControls ref={ref} makeDefault maxPolarAngle={Math.PI / 2 - 0.03} minDistance={0.35} maxDistance={reach} smoothTime={0.32} draggingSmoothTime={0.09} />
 }
 
 function Lights() {
@@ -151,16 +153,17 @@ export function Stage(p: StageProps) {
   const { scene, focus, selected, opened, darkSites = NONE, states } = p
   const nearRack = focus.kind === 'rack' ? focus.id : focus.kind === 'device' ? scene.devices.find((d) => d.deviceId === focus.id)?.rackId : undefined
   const close = focus.kind === 'rack' || focus.kind === 'device'
+  const crowd = focus.kind === 'all' && scene.sites.length > 5 // so many rooms that only their names fit
   const racks = useMemo(() => new Map(scene.racks.map((r) => [r.rackId, r])), [scene])
   return (
-    <Canvas shadows="soft" dpr={[1, 2]} camera={{ fov: 32, near: 0.05, far: 200, position: [6, 5, 9] }} frameloop="demand"
+    <Canvas shadows="soft" dpr={[1, 2]} camera={{ fov: 32, near: 0.05, far: 3000, position: [6, 5, 9] }} frameloop="demand"
       gl={{ antialias: true, toneMapping: NeutralToneMapping, toneMappingExposure: 1.02, powerPreference: 'high-performance' }} onPointerMissed={(e) => { if (e.type === 'click') p.onAway?.() }}>
       <color attach="background" args={['#e6ebeb']} />
       <Lights />
       <Sun scene={scene} />
       <Rig scene={scene} focus={focus} side={p.side} opened={opened} />
-      <Rooms scene={scene} dark={darkSites} walls={p.side === 'front'} showLabels={!close && focus.kind !== 'devices'} onPickSite={p.onSite} />
-      {scene.racks.map((r) => <RackFrame key={r.rackId} r={r} dark={darkSites.has(r.siteId)} selected={selected === r.rackId} glass={focus.kind === 'devices' || !!opened} showName={!opened && focus.kind !== 'device'} rear={p.side === 'rear'} onPick={p.onRack} />)}
+      <Rooms scene={scene} dark={darkSites} walls={p.side === 'front'} showLabels={!close && focus.kind !== 'devices'} brief={crowd} onPickSite={p.onSite} />
+      {scene.racks.map((r) => <RackFrame key={r.rackId} r={r} dark={darkSites.has(r.siteId)} selected={selected === r.rackId} glass={focus.kind === 'devices' || !!opened} showName={!opened && focus.kind !== 'device' && !crowd} rear={p.side === 'rear'} onPick={p.onRack} />)}
       {scene.devices.map((d) => {
         const hidden = opened && opened !== d.deviceId && !!d.rackId && d.rackId === nearRack && racks.has(d.rackId)
         const state = states?.get(d.deviceId) ?? (darkSites.has(d.siteId) ? 'faded' : 'normal')

@@ -56,7 +56,7 @@ function Block({ item }: { item: SceneFurniture }) {
 const CUT = 1.15
 const ROLE: Record<string, string> = { production: 'Production', ha: 'High availability', dr: 'Recovery site', backup: 'Backup site', branch: 'Branch', cloud: 'Cloud' }
 
-function Site({ site, dark, walls, showLabel, onPick }: { site: SceneSite; dark: boolean; walls: boolean; showLabel: boolean; onPick?: () => void }) {
+function Site({ site, dark, walls, showLabel, brief, onPick }: { site: SceneSite; dark: boolean; walls: boolean; showLabel: boolean; brief: boolean; onPick?: () => void }) {
   const [w, h, d] = site.size
   const cut = Math.min(h, CUT)
   const floor = useMemo(() => { const t = tileTexture(dark); t.repeat.set(w / 2.4, d / 2.4); return t }, [dark, w, d])
@@ -82,15 +82,15 @@ function Site({ site, dark, walls, showLabel, onPick }: { site: SceneSite; dark:
           <pointLight position={[w / 2 - 0.6, 1.4, -d / 2 + 0.7]} color="#ff4a3a" intensity={5} distance={6} />
         </>}
       </>}
-      {showLabel && <Label nudge position={walls ? [-w / 2, -0.3, d / 2 + 0.8] : [w / 2, -0.3, -d / 2 - 0.8]} align="left" priority={3} className="site-tag" text={site.name} note={dark ? 'No power' : ROLE[site.role] ?? site.role} />}
+      {showLabel && <Label nudge position={walls ? [-w / 2, -0.3, d / 2 + 0.8] : [w / 2, -0.3, -d / 2 - 0.8]} align="left" priority={3} className={brief ? 'site-tag brief' : 'site-tag'} text={site.name} note={dark ? 'No power' : brief ? undefined : ROLE[site.role] ?? site.role} />}
     </group>
   )
 }
 
 /** Without `walls` we look from behind: the back wall and the generator outside it would hide the racks. */
-export function Rooms({ scene, dark, walls, showLabels, onPickSite }: { scene: Scene; dark: Set<string>; walls: boolean; showLabels: boolean; onPickSite?: (id: string) => void }) {
+export function Rooms({ scene, dark, walls, showLabels, brief, onPickSite }: { scene: Scene; dark: Set<string>; walls: boolean; showLabels: boolean; brief: boolean; onPickSite?: (id: string) => void }) {
   return <>
-    {scene.sites.map((s) => <Site key={s.siteId} site={s} dark={dark.has(s.siteId)} walls={walls} showLabel={showLabels} onPick={onPickSite && (() => onPickSite(s.siteId))} />)}
+    {scene.sites.map((s) => <Site key={s.siteId} site={s} dark={dark.has(s.siteId)} walls={walls} showLabel={showLabels} brief={brief} onPick={onPickSite && (() => onPickSite(s.siteId))} />)}
     {scene.furniture.filter((f) => f.kind !== 'wall' && f.kind !== 'door' && f.kind !== 'cloud-pad' && (walls || f.kind !== 'generator')).map((f) => <Unit key={f.id} item={f} dark={dark.has(f.siteId)} />)}
   </>
 }

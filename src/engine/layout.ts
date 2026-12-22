@@ -13,7 +13,8 @@ export interface SceneOptions { powerCables?: boolean }
 const nominal = nominalManifest()
 
 /**
- * The whole physical picture. Sites stand side by side along X, production first, then by distance.
+ * The whole physical picture. Sites stand side by side along X, production first, then by distance. More than a handful
+ * stand in rows, the first one at the front, because a single line of forty rooms fits on no screen.
  * Racks, devices and furniture with a 3D model (crac, ups, pdu-floor, generator) use the model frame: `position` is the
  * centre of the bottom front edge. Other furniture is a plain box: `position` is the centre of its bottom face and
  * `size` runs along world x, y, z.
@@ -32,15 +33,22 @@ export function buildScene(input: Environment, catalog: Catalog, manifest: Model
 
   // place sites from left to right, then centre the lot on x = 0
   const order = env.sites.map((site, i) => ({ i, km: distance(site) })).sort((a, b) => a.km - b.km || a.i - b.i)
-  const at: number[] = []
-  let edge = 0, last = 0
-  order.forEach(({ i, km }, n) => {
-    const plan = plans[i]!
-    at[i] = edge + (n ? 1.8 + 0.6 * Math.log10(1 + km - last) : 0) - plan.west
-    edge = at[i]! + plan.east
-    last = km
+  const gap = (n: number) => 1.8 + 0.6 * Math.log10(1 + order[n]!.km - order[n - 1]!.km)
+  const line = order.reduce((w, { i }, n) => w + plans[i]!.east - plans[i]!.west + (n ? gap(n) : 0), 0), depth = Math.max(...plans.map((p) => p.site.size[2] + behindOf(p))) + STREET
+  const wanted = plans.length > ONE_ROW ? line / Math.ceil(Math.sqrt(line / (depth * 1.1))) : Infinity
+  const rows: { at: Map<number, number>; edge: number }[] = []
+  order.forEach(({ i }, n) => {
+    const plan = plans[i]!, width = plan.east - plan.west, now = rows.at(-1), from = now ? now.edge + gap(n) : 0
+    if (now && from + width / 2 <= wanted) { now.at.set(i, from - plan.west); now.edge = from + width } else rows.push({ at: new Map([[i, -plan.west]]), edge: width })
   })
-  const moved = plans.map((p, i) => move(p, at[i]! - edge / 2, -p.site.size[2] / 2))
+  const moved: Plan[] = [], fronts = new Map<string, number>()
+  let z = 0 // the middle of the row; the next one stands behind it
+  rows.forEach((row, r) => {
+    const members = [...row.at.keys()].map((i) => plans[i]!), half = Math.max(...members.map((p) => p.site.size[2] / 2))
+    if (r) z -= half + STREET
+    for (const [i, x] of row.at) { moved[i] = move(plans[i]!, x - row.edge / 2, z - plans[i]!.site.size[2] / 2); fronts.set(plans[i]!.site.siteId, z + half + 1.2) }
+    z -= Math.max(...members.map((p) => p.site.size[2] / 2 + behindOf(p)))
+  })
 
   const scene: Scene = {
     version: 1, name: env.name,
@@ -49,12 +57,16 @@ export function buildScene(input: Environment, catalog: Catalog, manifest: Model
   scene.cables = routeCables({
     env, devices: scene.devices, racks: scene.racks,
     routes: new Map(moved.map((p) => [p.site.siteId, p.routes])),
-    frontZ: Math.max(...moved.map((p) => p.site.size[2] / 2)) + 1.2,
+    fronts, sideX: Math.max(0, ...rows.map((r) => r.edge)) / 2 + 1,
     model: (key): ModelInfo => manifest[key] ?? nominal[key]!,
     powerCables: options.powerCables ?? false,
   })
   return scene
 }
+
+const ONE_ROW = 5, STREET = 3 // metres of open ground in front of a row, where the lines between sites run
+/** How far a generator or other plant reaches out behind the room. */
+const behindOf = (p: Plan) => Math.max(0, ...p.furniture.map((f) => p.site.origin[2] - p.site.size[2] / 2 - (f.position[2] - f.size[2])))
 
 /** Kilometres from production, for ordering and spacing only. Unstated distances get a middling guess. */
 const distance = (s: Site) => s.distanceKm ?? (s.role === 'production' ? 0 : isCloud(s) ? 1000 : 20)

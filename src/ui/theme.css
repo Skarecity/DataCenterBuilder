@@ -95,6 +95,7 @@ main { min-height: 0; position: relative; }
 .site-tag { white-space: nowrap; display: flex; gap: 10px; align-items: baseline; font-stretch: 106%; text-shadow: 0 0 3px #e6ebeb, 0 0 3px #e6ebeb, 0 0 6px #e6ebeb; }
 .site-tag b { font-size: 17px; font-weight: 660; }
 .site-tag span { color: var(--soft); font-size: 14px; }
+.site-tag.brief b { font-size: 14px; font-stretch: var(--narrow); }
 .rack-tag { white-space: nowrap; background: #fff; border-radius: 2px; padding: 0 6px; font-size: 12.5px; font-weight: 600; font-stretch: var(--narrow); line-height: 1.55; }
 .name-tag { white-space: nowrap; background: var(--ink); color: #fff; border-radius: 2px; padding: 0 7px; font-size: 13px; font-weight: 600; font-stretch: var(--narrow); line-height: 1.6; }
 .part-tag.quiet { background: rgba(255,255,255,.94); color: var(--ink); box-shadow: 0 0 0 1px var(--line); font-size: 12.5px; padding: 1px 7px; }

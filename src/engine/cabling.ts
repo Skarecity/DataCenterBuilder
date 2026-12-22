@@ -11,7 +11,8 @@ export interface CableInput {
   env: Environment
   devices: SceneDevice[]; racks: SceneRack[]
   routes: Map<string, Routes> // by site
-  frontZ: number // a line in front of every site, where links between sites run
+  fronts: Map<string, number> // for each site, the line in front of its row where links between sites run
+  sideX: number // beside the rows, where a link from one row to another passes
   model: (key: string) => ModelInfo
   powerCables: boolean
 }
@@ -64,7 +65,7 @@ class Ports {
   }
 }
 
-export function routeCables({ env, devices, racks, routes, frontZ, model, powerCables }: CableInput): SceneCable[] {
+export function routeCables({ env, devices, racks, routes, fronts, sideX, model, powerCables }: CableInput): SceneCable[] {
   const byId = new Map(devices.map((d) => [d.deviceId, d])), rackById = new Map(racks.map((r) => [r.rackId, r]))
   const ports = new Ports(model), lanes = new Map<string, number>(), out: SceneCable[] = []
   const lane = (key: string) => { const n = lanes.get(key) ?? 0; lanes.set(key, n + 1); return n }
@@ -92,13 +93,19 @@ export function routeCables({ env, devices, racks, routes, frontZ, model, powerC
       } else {
         const start = toRun(from, lane), finish = toRun(to, lane), n = lane('run')
         points = from.device.siteId === to.device.siteId ? [...start, ...acrossSite(from, start.at(-1)!, to, finish.at(-1)!, n), ...finish.reverse()]
-          : [...start, ...toOutside(from, start.at(-1)!, n, frontZ), ...toOutside(to, finish.at(-1)!, n, frontZ).reverse(), ...finish.reverse()]
+          : [...start, ...between(toOutside(from, start.at(-1)!, n, fronts.get(from.device.siteId)!), toOutside(to, finish.at(-1)!, n, fronts.get(to.device.siteId)!), n), ...finish.reverse()]
       }
       add({ id: `${link.id}:${i + 1}`, linkId: link.id, kind, fromDeviceId: a.deviceId, toDeviceId: b.deviceId, points })
     }
   }
   if (powerCables) for (const d of devices) powerCords(d)
   return out
+
+  /** Joins two ends that have reached the ground in front of their rows. Between two rows it goes round the nearer side. */
+  function between(a: Vec3[], b: Vec3[], n: number): Vec3[] {
+    const p = a.at(-1)!, q = b.at(-1)!, x = Math.sign(p[0] + q[0] || 1) * (sideX + (n % 24) * 0.03)
+    return [...a, ...(p[2] === q[2] ? [] : [[x, GROUND, p[2]], [x, GROUND, q[2]]] as Vec3[]), ...b.reverse()]
+  }
 
   /** Cords to the strips in the rack's channels, or down through the floor for machines that stand on it. */
   function powerCords(d: SceneDevice) {
