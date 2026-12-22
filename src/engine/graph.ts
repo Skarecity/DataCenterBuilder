@@ -22,7 +22,7 @@ export const SAN: readonly Purpose[] = ['san', 'isl']
 const byModel: [RegExp, string][] = [
   [/^(power|x86|blade|gpu|converged)/, 'server'], [/^z-frame/, 'mainframe'], [/^(flash|ds8|array|storage-node)/, 'storage-array'],
   [/^svc/, 'storage-virtualizer'], [/^tape/, 'tape-library'], [/^virtual-tape/, 'virtual-tape'], [/^backup-appliance/, 'backup-appliance'],
-  [/^san-switch/, 'san-switch'], [/^san-director/, 'san-director'], [/^san-extension/, 'san-extension'], [/^lan-switch/, 'lan-switch'],
+  [/^san-switch/, 'san-switch'], [/^san-director/, 'san-director'], [/^san-extension/, 'san-extension'], [/^lan-/, 'lan-switch'],
   [/^router/, 'router'], [/^firewall/, 'firewall'], [/^load-balancer/, 'load-balancer'], [/^optical/, 'wan-optical'],
   [/^hmc/, 'management-console'], [/drawer/, 'expansion'],
 ]

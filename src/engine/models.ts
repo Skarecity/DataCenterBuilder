@@ -87,7 +87,7 @@ const PORTS: [RegExp, Row, number][] = [
   [/^san-director/, [['fc', 16], ['mgmt', 1]], 3],
   [/^san-extension/, [['fc', 8], ['eth', 4], ['mgmt', 1]], 2],
   [/^san-switch/, [['fc', 16], ['mgmt', 1]], 2],
-  [/^lan-switch/, [['eth', 20], ['mgmt', 1]], 2],
+  [/^lan-/, [['eth', 20], ['mgmt', 1]], 2],
   [/^optical/, [['fc', 4], ['eth', 4], ['mgmt', 1]], 2],
   [/^(router|firewall|load-balancer)/, [['eth', 6], ['mgmt', 1]], 2],
   [/^tape/, [['fc', 2], ['sas', 1], ['eth', 1], ['mgmt', 1]], 2],

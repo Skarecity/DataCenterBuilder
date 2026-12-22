@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ComponentKind } from '@/catalog/schema'
-import { MODELS, type ModelKey } from '@/engine/model-keys'
+import { modelKey, MODELS, type ModelKey } from '@/engine/model-keys'
 import type { ModelInfo, ModelManifest, Vec3 } from '@/engine/scene'
 
 const PUBLIC = resolve(import.meta.dirname, '../public')
@@ -115,6 +115,16 @@ describe('hardware models', () => {
       const inlets = manifest[key]!.ports.filter((p) => p.kind === 'power').length
       if (!none.has(key)) expect(inlets, key).toBeGreaterThanOrEqual(single.has(key) ? 1 : 2)
     }
+  })
+
+  it('shows a chassis switch as one, with line cards and supervisors that come out', () => {
+    expect(modelKey('cisco-catalyst-6500')).toBe('lan-chassis-10u')
+    expect(modelKey('cisco-nexus-7000')).toBe('lan-chassis-10u')
+    expect(modelKey('cisco-catalyst-9500')).toBe('lan-switch-36q')
+    const { parts, ports } = manifest['lan-chassis-10u']!
+    const out = (prefix: string) => parts.filter((p) => p.id.startsWith(prefix) && p.explode[2] > 0).length
+    expect([out('line-card-'), out('supervisor-'), out('psu-'), out('fan-tray')]).toEqual([5, 2, 2, 1])
+    expect(ports.filter((p) => p.kind === 'eth').length).toBeGreaterThan(200)
   })
 
   it('tells the layout where equipment mounts in the rack', () => {

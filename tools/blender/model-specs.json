@@ -314,6 +314,15 @@
   ],
   "shows": "1U spine switch, 36 QSFP28 ports"
  },
+ "lan-chassis-10u": {
+  "units": 10,
+  "size": [
+   0.4826,
+   0.4437,
+   0.6
+  ],
+  "shows": "Chassis network switch: horizontal line cards, two supervisors, fan tray, power supplies"
+ },
  "router-1u": {
   "units": 1,
   "size": [

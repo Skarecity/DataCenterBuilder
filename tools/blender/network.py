@@ -246,6 +246,104 @@ def lan_switch_36(m: Model):
                chip='Switching chip', seed=111, fan_w=0.0560, plug='c14')
 
 
+@builds('lan-chassis-10u')
+def lan_chassis(m: Model):
+    """A modular Ethernet switch. Everything is serviced from the port side: seven horizontal slots numbered from the top,
+    supervisors in 5 and 6, an upright fan tray on the left that blows across the cards, two supplies at the bottom."""
+    st, h, d = style('net'), m.h, m.d
+    f, back = Facing(m, False), -(d - REAR_LIP)
+    cx, cw, pitch, top, bay = 0.0220, 0.3900, 0.0412, h - 0.0120, 0.1280  # card centre and width, slots, height of the supply bay
+    slot_y = lambda n: top - pitch * n
+    low = slot_y(7) - 0.0020
+    case = tray(st, h, d, z0=FACE + 0.0008, rail=False)
+    sheet(case, st['body'], (0, 0.0012, FACE), (0.4376, h - 0.0034),
+          [(cx, low - 0.0012, cw + 0.0030, top - low), (-0.1985, low - 0.0012, 0.0370, top - low)] + [(s * 0.1050, 0.0050, 0.2020, 0.1130) for s in (-1, 1)])
+    for n in range(1, 7):  # card guides
+        for s in (-1, 1):
+            case.box(st['body'], (cx + s * (cw / 2 - 0.0030), slot_y(n) - 0.0016, -0.0160), (0.0080, 0.0012, 0.4000), skip='back')
+    case.box(st['body'], (0, bay - 0.0080, -0.0160), (0.4370, 0.0012, d - 0.0290), skip='front back')  # floor of the card cage
+    rear_wall(case, st['body'], back + 0.0010, h - 0.0020, [])
+    for s in (-1, 1):  # supplies breathe out at the rear, the fan tray through the side walls
+        case.panel(st['perf'], (s * 0.1050, 0.0160, back - 0.0004), (0.1700, 0.0900), 'back')
+        case.panel(st['perf'], (s * (BODY_W / 2 + 0.0003), low + 0.0200, -0.2350), (0.3600, 0.2500), 'right' if s > 0 else 'left')
+        case.box('plastic_black', (s * 0.1500, 0.2700, -d + 0.0110), (0.1000, 0.0120, 0.0110), bevel=0.0020, skip='front')  # lifting handles
+        for e in (-1, 1):
+            case.box('plastic_black', (s * 0.1500 + e * 0.0440, 0.2705, back + 0.0005), (0.0100, 0.0110, 0.0060), skip='front back')
+    case.panel('label', (0, 0.3300, back - 0.0004), (0.0900, 0.0360), 'back', fit=True)
+    f.part('chassis', 'chassis', 'Chassis', case)
+    m.part('ears', 'chassis', 'Rack mounting ears', ears(st, h))
+    f.part('cover', 'chassis', 'Top cover', lid(st, h, d, z0=FACE + 0.0008, latch=False), explode=(0, 0.45, 0))
+    f.part('backplane', 'backplane', 'Passive backplane joining every slot', Geo().box('pcb', (cx, bay, 0), (cw, top - bay - 0.0060, 0.0050)), (0, 0, -0.4300), (0, 0, 0), inside=True)
+
+    def card(parts, seed, depth=0.3850, clear=()) -> Geo:
+        g = Geo().box('steel_bright', (0, 0, 0), (cw - 0.0010, pitch - 0.0016, 0.0014), bevel=0.0004)
+        g.add(board(cw - 0.0160, depth, seed=seed, parts=parts, keep_clear=clear), (0, 0.0030, -0.0020))
+        for s in (-1, 1):  # ejector levers
+            g.box(st['touch'], (s * (cw / 2 - 0.0050), 0.0050, 0.0100), (0.0056, 0.0280, 0.0100), bevel=0.0010, skip='back')
+        return g
+
+    def chips(g: Geo, places, size=0.0600, mat='aluminium') -> Geo:
+        for x, z in places:
+            g.add(heatsink(size, 0.0240, size, 12, mat), (x, 0.0052, z))
+        return g
+
+    spots = [(-0.1100, -0.1000), (0.0200, -0.1000), (0.1200, -0.2400)]
+    clear = [(x, z, 0.0750, 0.0750) for x, z in spots]
+    copper = card(12, 131, clear=clear)
+    copper.add(port_block('rj45', 24, 2, port_kind='eth', prefix='eth', group=6, gap=0.0035, pitch=(0.0150, 0.0144)), (0, 0.0044, 0.0030))
+    copper.box('nickel', (0, 0.0042, -0.0016), (0.3700, 0.0282, 0.0160), skip='front').add(lamps(24, 1, 0, 0.0344, 0.0154))
+    chips(copper, spots)
+    fibre = card(12, 132, clear=clear)
+    fibre.add(port_block('sfp', 24, 2, port_kind='eth', prefix='eth', group=6, gap=0.0060, optic='touch_blue'), (0, 0.0070, 0.0030))
+    fibre.box('nickel', (0, 0.0062, -0.0016), (0.3640, 0.0236, 0.0420), skip='front').add(lamps(24, 1, 0, 0.0335, 0.0150))
+    chips(fibre, spots)
+    uplink = card(12, 133, clear=clear)
+    uplink.add(port_block('qsfp', 8, 2, port_kind='eth', prefix='eth', group=2, gap=0.0200, optic='cable_aqua'), (0, 0.0070, 0.0030))
+    uplink.box('nickel', (0, 0.0062, -0.0016), (0.2140, 0.0236, 0.0420), skip='front').add(lamps(8, 1, 0, 0.0335, 0.0260))
+    chips(uplink, spots, 0.0700)
+
+    brain = [(-0.0600, -0.1100), (0.0600, -0.2500)]
+    supervisor = card(20, 134, clear=[(x, z, 0.0900, 0.0900) for x, z in brain] + [(0.0500, -0.1050, 0.0700, 0.1500)])
+    supervisor.add(cage('serial'), (-0.1550, 0.0130, 0.0030)).add(cage('rj45'), (-0.1300, 0.0110, 0.0030)).add(cage('usb'), (-0.1060, 0.0150, 0.0030)).port('mgmt0', 'mgmt', (-0.1300, 0.0177, 0.0030))
+    supervisor.add(port_block('sfp', 2, 1, port_kind='eth', prefix='eth', optic='touch_blue', pitch=(0.0240, 0.0114)), (-0.0550, 0.0130, 0.0030))
+    supervisor.box('nickel', (-0.0550, 0.0124, -0.0016), (0.0400, 0.0112, 0.0420), skip='front')
+    supervisor.box('plastic_black', (0.0150, 0.0100, 0.0030), (0.0480, 0.0200, 0.0020), bevel=0.0005, skip='back').panel('void', (0.0150, 0.0170, 0.0032), (0.0420, 0.0044))  # memory card slot
+    supervisor.panel('perf_steel', (0.1130, 0.0070, 0.0003), (0.1200, 0.0240)).add(lamps(5, 1, -0.1450, 0.0290, 0.0070)).panel('led_blue', (-0.0900, 0.0290, 0.0003), (0.0024, 0.0016))
+    chips(supervisor, brain, 0.0800, 'copper')
+    supervisor.add(dimm_bank(4, 0.0085, st, h=0.0290, length=0.1330), (0.0500, 0.0052, -0.0400))
+
+    line_cards = {1: (copper, '48 copper ports, 1 Gb'), 2: (copper, '48 copper ports, 1 Gb'), 3: (copper, '48 copper ports, 1 Gb'),
+                  4: (fibre, '48 optical ports, 1 or 10 Gb'), 7: (uplink, '16 uplink ports, 40 Gb')}
+    out = {1: 0.30, 2: 0.52, 3: 0.30, 4: 0.52, 5: 0.40, 6: 0.62, 7: 0.30}  # staggered, so each card can be seen
+    for n in range(1, 8):
+        geo, what = line_cards.get(n, (supervisor, ''))
+        spare = 'active' if n == 5 else 'standby'
+        f.part(f'supervisor-{n - 4}' if n in (5, 6) else f'line-card-{n}', 'management' if n in (5, 6) else 'adapter',
+               f'Slot {n}: supervisor card, {spare}' if n in (5, 6) else f'Slot {n}: line card, {what}', geo,
+               (cx, slot_y(n), FACE + 0.0016), (0, 0, out[n]), ports=f's{n}-')
+
+    tall = top - low - 0.0030  # the fan tray slides out like a book from a shelf
+    fans = Geo().box('steel_bright', (0, 0, 0), (0.0360, tall, 0.0014), bevel=0.0004)
+    fans.box('steel_galv', (0, 0.0020, -0.0014), (0.0340, 0.0020, 0.4000), skip='front').box('steel_galv', (0, tall - 0.0040, -0.0014), (0.0340, 0.0020, 0.4000), skip='front')
+    fans.box('steel_galv', (0, 0.0040, -0.3994), (0.0340, tall - 0.0080, 0.0020))
+    for k in range(3):
+        for r in range(2):
+            fans.add(fan(0.1300, 0.1380, 0.0300, st, seg=18, frame='plastic_dark', tab=False, lite=True), (-0.0150, 0.0060 + r * 0.1390, -0.0680 - k * 0.1310), turn=-90)
+    fans.box('plastic_black', (0, tall * 0.36, 0.0122), (0.0100, tall * 0.28, 0.0040), bevel=0.0012)
+    for e in (0.36, 0.60):
+        fans.box('plastic_black', (0, tall * e + 0.0020, 0.0092), (0.0080, 0.0080, 0.0092), skip='front back')
+    for y in (0.0140, tall - 0.0140):
+        fans.cylinder('steel_bright', (0, y, 0.0060), 0.0050, 0.0060, seg=12, caps='near')
+    fans.panel('led_green', (0, tall * 0.72, 0.0003), (0.0030, 0.0030)).box(st['hot'], (0, tall * 0.80, 0.0020), (0.0140, 0.0200, 0.0020), bevel=0.0006, skip='back')
+    f.part('fan-tray', 'fan', 'Fan tray, six fans blowing across the cards', fans, (-0.1985, low + 0.0010, FACE + 0.0016), (-0.32, 0, 0.44))
+    guide = Geo().box('plastic_black', (0.2305, low, -0.0124), (0.0060, top - low, 0.0050), bevel=0.0010)
+    for k in range(15):  # two fingers a slot carry the patch cords out to the side
+        guide.box('plastic_black', (0.2305, low + 0.0060 + k * 0.0195, 0), (0.0140, 0.0040, 0.0124), skip='back')
+    f.part('cable-guide', 'chassis', 'Cable guide', guide, explode=(0.10, 0, 0.12))
+    for k, s in enumerate((-1, 1), 1):
+        f.part(f'psu-{k}', 'psu', f'Power supply {k} of 2', psu(0.2000, 0.1110, 0.4200, st, 'c20'), (s * 0.1050, 0.0060, 0), (0, 0, 0.46), ports=f'psu{k}-')
+
+
 # ---------------------------------------------------------------- routers and appliances: ports to the front, power to the rear
 
 @builds('router-1u')

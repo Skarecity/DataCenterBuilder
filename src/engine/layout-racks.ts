@@ -129,7 +129,7 @@ function float(bay: Bay, item: Item): boolean {
   return true
 }
 
-const TOP: [RegExp, number][] = [[/^patch/, 0], [/^optical/, 1], [/^router/, 2], [/^firewall/, 3], [/^load/, 4], [/^lan-switch/, 5], [/^san-(switch|extension)/, 6]]
+const TOP: [RegExp, number][] = [[/^patch/, 0], [/^optical/, 1], [/^router/, 2], [/^firewall/, 3], [/^load/, 4], [/^lan-/, 5], [/^san-(switch|extension)/, 6]]
 const STORAGE = /^(flash|array|svc|storage-node|tape|backup|virtual-tape|nvme|pcie|sas)/
 const SERVER = /^(power|x86|blade|gpu)/
 

@@ -35,7 +35,7 @@ function portKinds(l: Link, model: string): ModelPort['kind'][] {
   if (l.kind === 'sas') return ['sas', 'fc']
   if (l.kind === 'fc' || (l.kind === 'dark-fibre' && l.purpose !== 'wan' && l.purpose !== 'lan')) return ['fc', 'ficon', 'eth']
   // a LAN switch carries management traffic on its ordinary ports; its own management port is for managing it
-  if (l.purpose === 'mgmt' && !model.startsWith('lan-switch')) return ['mgmt', 'eth']
+  if (l.purpose === 'mgmt' && !/^lan-/.test(model)) return ['mgmt', 'eth']
   return ['eth', 'mgmt']
 }
 
