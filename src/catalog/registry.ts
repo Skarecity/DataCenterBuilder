@@ -241,6 +241,20 @@ export const SCOPES: Scope[] = [
     focus: 'Same schema depth as IBM servers, including current generation successors in 2026. Be fair: strengths and limits the vendors and independent sources would recognise. x86-vs-power must be honest about where x86 is the better answer.',
   },
   {
+    id: 'x86-installed-base',
+    title: 'Older x86 servers and blades still in use',
+    products: ['dell-poweredge-r740', 'dell-poweredge-r640', 'dell-poweredge-r750', 'dell-poweredge-r650', 'dell-poweredge-r730', 'dell-poweredge-mx7000', 'hpe-proliant-dl380-gen10', 'hpe-proliant-dl360-gen10', 'hpe-proliant-dl380-gen10-plus', 'hpe-proliant-dl380-gen9', 'hpe-synergy-12000', 'hpe-bladesystem-c7000', 'lenovo-sr650', 'lenovo-sr650-v2', 'cisco-ucs-5108', 'cisco-ucs-c240-m5', 'cisco-ucs-c220-m5', 'cisco-hyperflex'],
+    concepts: [],
+    focus: 'What clients own today rather than what vendors sell. End of sale, end of support and which operating system and hypervisor levels each can still run (VMware ESXi 7, 8 and 9 and Windows Server 2025 support decide most refresh talks). Processor generation, slots, drives, dimensions, weight and power. Short product notes are fine; dates and compatibility matter most.',
+  },
+  {
+    id: 'network-installed-base',
+    title: 'Common network and firewall equipment still in use',
+    products: ['cisco-catalyst-9300', 'cisco-catalyst-3850', 'cisco-catalyst-2960x', 'cisco-catalyst-6500', 'cisco-nexus-5600', 'cisco-nexus-7000', 'cisco-isr-4000', 'cisco-asa-5500-x', 'cisco-firepower-2100', 'cisco-meraki-mx', 'fortinet-fortigate-100f', 'fortinet-fortigate-200f', 'palo-alto-pa-3200', 'hpe-aruba-cx-8325', 'dell-powerswitch-s4100'],
+    concepts: [],
+    focus: 'The switches, routers and firewalls found in mid-size client rooms. Port counts and speeds, single points of failure (one supervisor, one supply), end of sale and end of support, successor. Dimensions for the 3D models. Short product notes are fine; dates and ports matter most.',
+  },
+  {
     id: 'other-storage',
     title: 'Non-IBM storage',
     products: ['pure-flasharray-x', 'pure-flasharray-c', 'pure-flashblade-s', 'dell-powerstore', 'dell-powermax', 'dell-unity-xt', 'dell-powerscale', 'netapp-aff-a', 'netapp-fas', 'hpe-alletra-mp', 'hpe-primera', 'hitachi-vsp-one', 'hitachi-vsp-5000'],
