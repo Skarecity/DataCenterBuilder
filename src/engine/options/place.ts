@@ -111,9 +111,9 @@ export function replaceArray(b: Build, id: string, productId: string) {
   const d = b.device(id)!, used = d.config.usedTB ?? dataOf(b.c.usersOf(id)), size = roundTB(Math.max(d.config.usableTB ?? 0, used / 0.6))
   b.change('devices', id, { productId, name: renamed(b.catalog, d.name, b.c.product(d)?.id ?? d.productId, productId), label: undefined, u: undefined, config: { usableTB: size, ...(used ? { usedTB: used } : {}), ...(d.config.powerFeeds ? { powerFeeds: d.config.powerFeeds } : {}), ...(able(b.c, productId, 'encryption-at-rest') ? { encrypted: true } : d.config.encrypted !== undefined ? { encrypted: d.config.encrypted } : {}) } }, { productId: `Takes the place of ${b.c.model(d)}.`, usableTB: 'Leaves about a third free for growth and locked copies, before any compression.' })
   dropContract(b, id)
-  // Some new arrays mirror without data loss by another method than the one they replace.
+  // Some new arrays mirror without data loss by another method than the one they replace. The last test proved the old one.
   if (!able(b.c, productId, 'active-active-storage') || limitOf(b.catalog, productId, /metro mirror.*not available/i).length === 0) return
-  for (const x of b.env.protections.filter((p) => p.kind === 'sync-mirror' && (p.fromDeviceId === id || p.toDeviceId === id))) b.change('protections', x.id, { kind: 'active-active', name: x.name.replace(/metro mirror/i, 'Policy-based high availability') }, { kind: `${b.catalog.nameOf(productId)} no longer offers the old way of mirroring.` })
+  for (const x of b.env.protections.filter((p) => p.kind === 'sync-mirror' && (p.fromDeviceId === id || p.toDeviceId === id))) b.change('protections', x.id, { kind: 'active-active', name: x.name.replace(/metro mirror/i, 'Policy-based high availability'), lastTested: undefined, testTookMin: undefined }, { kind: `${b.catalog.nameOf(productId)} no longer offers the old way of mirroring.` })
 }
 /** Extended support on a machine that has left is money wasted. */
 function dropContract(b: Build, id: string) { if (b.c.onExtension(id)) b.replaceWith({ ...b.env, software: b.env.software.filter((s) => !(s.on.id === id && s.label === EXTENDED_SUPPORT)) }) }

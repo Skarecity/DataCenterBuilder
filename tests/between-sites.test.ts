@@ -3,6 +3,7 @@ import type { Catalog } from '@/catalog/load'
 import { loadCatalog } from '@/catalog/node'
 import { options } from '@/engine/advice'
 import { drill } from '@/engine/drills'
+import { minutes } from '@/engine/flows-text'
 import { renamed } from '@/engine/options/landing'
 import { importText } from '@/import'
 import type { Environment } from '@/model/environment'
@@ -54,4 +55,13 @@ describe('what a proposal asks a client to buy', () => {
       if (p?.status === 'withdrawn') expect(o.tradeoffs.join(' ')).toContain(`${p.name} is no longer sold new`)
     } }
   })
+})
+
+describe('a new way of copying', () => {
+  it('does not inherit the test of the old one', () => {
+    const e = sample('hospital'), after = options(e, c, today).find((o) => o.id === 'replace-storage:ibm-flashsystem-7200')!.apply(e), was = e.protections.find((p) => p.kind === 'sync-mirror')!, is = after.protections.find((p) => p.id === was.id)!
+    expect(was.testTookMin).toBe(540)
+    expect([is.kind, is.testTookMin, is.lastTested]).toEqual(['active-active', undefined, undefined])
+  })
+  it('counts long losses in days', () => { expect(minutes({ min: 510 * 60, max: 510 * 60 })).toBe('21 days') })
 })

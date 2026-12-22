@@ -21,7 +21,7 @@ export function minutes({ min, max }: Range): string {
   if (max === 0) return 'no time'
   const size = (m: number) => (m < (max < 120 ? 120 : 60) ? 0 : m < 72 * 60 ? 1 : 2), unit = [['minutes', 'minute', 1], ['hours', 'hour', 60], ['days', 'day', day]] as const
   const say = (m: number, u: number) => span(m / unit[u]![2], m / unit[u]![2], unit[u]![0], unit[u]![1])
-  if (min === max) return say(max, max % day === 0 ? 2 : max % 60 === 0 ? 1 : size(max))
+  if (min === max) return say(max, max % day === 0 ? 2 : max % 60 === 0 && size(max) < 2 ? 1 : size(max))
   if (min < 1) return `up to ${say(max, size(max))}`
   const lo = size(max) === 2 && min >= day ? 2 : size(min), hi = size(max)
   return lo === hi ? span(min / unit[hi]![2], max / unit[hi]![2], unit[hi]![0], unit[hi]![1]) : `${say(min, lo)} to ${say(max, hi)}`

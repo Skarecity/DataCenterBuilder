@@ -57,7 +57,9 @@ export function keepsItsWord(name: string, env: Environment, catalog: Catalog) {
       const { drills } = compare(env, o.apply(env), catalog, TODAY)
       // Putting everything on one box makes losing that box worse. That is allowed only when the client is told so.
       const owned = o.tradeoffs.some((t) => /^Losing it would stop everything/.test(t))
-      for (const d of drills) if (!(owned && d.fault.kind === 'device')) expect(total(d.after), `${o.id}: ${d.label}`).toBeLessThanOrEqual(total(d.before) * 1.05 + 1)
+      // A new method of copying has not been tested yet, so its time is less certain. The client is told that too.
+      const slack = o.tradeoffs.some((t) => /Test the move again before you rely on it/.test(t)) ? 1.5 : 1.05
+      for (const d of drills) if (!(owned && d.fault.kind === 'device')) expect(total(d.after), `${o.id}: ${d.label}`).toBeLessThanOrEqual(total(d.before) * slack + 1)
       for (const id of o.closes) {
         const day = DAY[before.find((f) => f.id === id)!.ruleId.split(':')[0]!]
         if (!day || drills.some((d) => day(d.fault) && total(d.after) < total(d.before))) continue
