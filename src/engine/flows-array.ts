@@ -1,8 +1,9 @@
 import type { Partition, StorageAttach } from '@/model/environment'
+import { backEnd } from './back-end'
 import type { Ctx } from './flows-context'
 import { hostSide, thinking } from './flows-host'
 import type { Hop } from './flows-types'
-import { categoryOf, isStorage, SAN } from './graph'
+import { categoryOf } from './graph'
 
 /** The storage half of a request: controllers, their protected cache, and the flash behind them. */
 
@@ -21,13 +22,6 @@ function warnDisk(ctx: Ctx, id: string) {
   if (mayHaveDisk(ctx, id)) ctx.caveats.add(`Assumes the data in ${ctx.name(id)} is on flash. If it is on spinning disk, a read that misses the cache takes about 3 to 10 milliseconds.`)
 }
 
-/** Arrays that could sit behind a virtualizer: on its SAN, and used by no partition directly. */
-function backEnd(ctx: Ctx, id: string): string | undefined {
-  const used = new Set(ctx.env.partitions.flatMap((p) => p.storage.map((s) => s.deviceId)))
-  const found = ctx.env.devices.filter((d) => d.id !== id && isStorage(d, ctx.catalog) && !used.has(d.id) && d.siteId === ctx.dev(id)?.siteId && ctx.g.path(id, d.id, SAN))
-  return found.length === 1 ? found[0]!.id : undefined
-}
-
 function arrayRead(ctx: Ctx, id: string, attach: StorageAttach, hit: boolean): Hop[] {
   const name = ctx.name(id), ctl = controllerWord(ctx, id), at = { deviceId: id, waiting: true }
   if (attach.via === 'cloud') {
@@ -42,7 +36,7 @@ function arrayRead(ctx: Ctx, id: string, attach: StorageAttach, hit: boolean): H
   const miss = ctx.time('latency-flash-miss-us', { min: 100, max: 400 })
   const first: Hop = { ...at, component: 'controller', title: 'Array cache is checked', what: `${look} The data is not there.`, why: 'Cache holds a small part of what the array stores, so reads scattered across a large database often miss. The time is counted in the next step.', basis: 'typical' }
   if (categoryOf(ctx.dev(id)!, ctx.catalog) === 'storage-virtualizer') {
-    const behind = backEnd(ctx, id)
+    const behind = backEnd(ctx.env, ctx.catalog, ctx.g, id)
     if (behind) ctx.caveats.add(`${ctx.name(behind)} is taken to be the array behind ${name}, because no server uses it directly.`)
     else ctx.caveats.add(`${name} holds no data itself. Which array stands behind it is not recorded.`)
     return [first, { deviceId: behind ?? id, waiting: true, component: 'drive', title: 'Array behind it answers', what: `${name} fetches the data from ${behind ? ctx.name(behind) : 'the array behind it'} across the SAN.`, why: 'A virtualizer puts one face on several arrays, so data can move between them while in use. The price is a second trip on a miss.', us: { min: miss.us.min, max: Math.max(miss.us.max, miss.us.min * 2) }, basis: 'typical' }]
