@@ -8,7 +8,7 @@ export interface Group { names: string[]; start: number; end: number; body: [num
 const NOT_NAMES = new Set(`IBM AIX LPAR LPARS VIOS HMC VHMC SAN LAN WAN RPO RTO ERP MPLS HADR NPIV SMTP VLAN VLANS RAID SSD SSDS NVME FICON LUNS LUN JBOD DWDM ASAP HIPAA PCI DORA SOX MFA SIEM TSM VTL VTLS CICS EDI SQL
 RACF JCL TCP HTTP HTTPS SFTP FTP DHCP DNS LDAP CPU CPUS CPW RPERF RAM DIMM DIMMS FCM FCMS SAS SATA HBA HBAS WWPN WWPNS SFP QSFP MDS NOTE NOTES TODO TBD TBC FYI ETA CIO CTO CFO CISO COO CEO MSP ISV KVM PDU UPS CRAC HVAC GDPS SRDF SVC
 ISL ISLS QSYS IASP ASP PTF PTFS TR SP TL CUM GROUP SITE DATA CENTER CENTRE STORAGE SERVER SERVERS NETWORK BACKUP TAPE POWER CLOUD NONE ONLY EVERY WITH FROM THIS THAT WHAT WHEN HAVE THEY YES ALL AND THE FOR NOT ARE HAS PROD PRODUCTION TEST DEV DEVELOPMENT QA UAT
-PRIMARY SECONDARY MAIN LINUX WINDOWS RHEL SLES VMWARE ESX ESXI RVTOOLS HANA SRM HSR RAC ADG CDC DRAAS SAAS IAAS NFS SMB ISCSI IPSEC VPN SDWAN OSPF BGP LACP PACS LTO WORM GDPR SLA SLAS KPI ROI TCO USA`.split(/\s+/))
+PRIMARY SECONDARY MAIN LINUX WINDOWS RHEL SLES VMWARE ESX ESXI RVTOOLS HANA EASE SRM HSR RAC ADG CDC DRAAS SAAS IAAS NFS SMB ISCSI IPSEC VPN SDWAN OSPF BGP LACP PACS LTO WORM GDPR SLA SLAS KPI ROI TCO USA`.split(/\s+/))
 const LIST_NOUN = String.raw`(?:LPARs?|lpars?|[Pp]artitions?|VMs?|[Vv]irtual [Mm]achines?|[Gg]uests?|[Ii]nstances?|[Nn]odes?)`
 const TOKEN = String.raw`[A-Za-z][A-Za-z0-9_-]{1,22}`
 const ENGLISH = /^(?:and|or|the|a|an|are|is|on|in|with|for|of|to|all|each|both|running|runs|run|have|has|were|was|under|across|per|at|that|which|from|plus|but|so|no|not|one|two|three|four|five|six|only|about|some|most|over|called|named|there|they|we|it|hosted|spread|total)$/i
@@ -34,7 +34,7 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
     const after = text.slice(at + t.length), before = text.slice(0, at)
     // a bare capitalised word is only a name when the words around it treat it as one
     const listed = at === 0 && /^\s+[-\u2013\u2014]\s/.test(after)
-    if (listed || /^\s*(?:\(|:|=|,?\s*(?:is|runs?|hosts?|holds?|has|does|serves)\b|,\s*(?:and\s+)?[A-Z][A-Z0-9_-]{3,}|\s*(?:and|&|\/)\s*[A-Za-z][\w-]*\d)/.test(after) || /\b(?:on|called|named|lpars?|partitions?|vms?|server|from|to|between|and|,|&|\/|:)\s*$/i.test(before) || /^\s*(?:lpars?|partitions?|vms?|server)\b/i.test(after)) if (/\d|PRD|PROD|DEV|TST|TEST|QA|DB|APP|WEB|SQL|SAP|ERP/i.test(t) || listed || new RegExp(LIST_NOUN).test(text) || /^\s*\(/.test(after)) add(t, at)
+    if (listed || /^\s*(?:\(|:|=|,?\s*(?:is|runs?|hosts?|holds?|has|does|serves)\b|,\s*(?:and\s+)?[A-Z][A-Z0-9_-]{3,}|\s*(?:and|&|\/)\s*[A-Za-z][\w-]*\d)/.test(after) || (at === 0 && /^\s+(?:is |runs |lives |sits )?on\s+(?:an?|the|our|one)\s/i.test(after)) || (/\bwith\s*$/i.test(before) && /^\s+on\s+(?:IBM i|AIX|Linux|RHEL|SLES|Windows|z\/OS)\b/i.test(after)) || /\b(?:on|called|named|lpars?|partitions?|vms?|server|from|to|between|and|,|&|\/|:)\s*$/i.test(before) || /^\s*(?:lpars?|partitions?|vms?|server)\b/i.test(after)) if (/\d|PRD|PROD|DEV|TST|TEST|QA|DB|APP|WEB|SQL|SAP|ERP/i.test(t) || listed || new RegExp(LIST_NOUN).test(text) || /^\s*\(/.test(after)) add(t, at)
   }
   // "LPARs: PROD, DEV and TEST" and "PROD, DEV and TEST LPARs": here even plain words are names
   const item = String.raw`(?:the\s+)?(${TOKEN})(?:\s*\([^)]*\))?`

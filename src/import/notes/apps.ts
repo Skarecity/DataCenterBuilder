@@ -2,6 +2,7 @@ import type { Product } from '@/catalog/schema'
 import type { Draft } from '../draft'
 import type { Hit } from '../matcher'
 import { osLevel } from '../formats/format'
+import { squash } from '../text'
 import type { DDevice, DPartition, DWorkload, Line, Tier } from '../types'
 import { stanceOf, type Stance } from './stance'
 
@@ -26,6 +27,21 @@ export interface AppMention { start: number; end: number; text: string; product?
 
 /** A name for the screen: the product without its version or bracketed history. */
 export const appName = (p: Product) => p.name.replace(/\([^)]*\)/g, ' ').trim().replace(/\s+v?\d+(?:\.\d+)+[a-z]?\b.*$/i, '').replace(/\s+A\d\.\d$/, '').replace(/ platform$/, '').replace(/ on IBM i$/, '').replace(/^IBM (?=MQ|WebSphere)/, '').replace(/\s+/g, ' ').trim()
+
+/** A shorter name that still says which product it is: "JD Edwards" will do for EnterpriseOne, "Jack Henry" will not do for Symitar, because that is only who makes it. */
+export function briefName(d: Draft, a: Pick<AppMention, 'product' | 'name' | 'text'>): string {
+  const p = a.product
+  if (!p) return a.name
+  const words = appName(p).replace(/^SAP /, '').split(' '), own = new Set(a.text.toLowerCase().split(/[\s/]+/)), maker = p.vendor.toLowerCase()
+  if (p.aliases.includes(words[0]!) && d.matcher.scan(words[0]!)[0]?.product === p) return words[0]!
+  for (let n = 2; n < words.length; n++) {
+    const said = words.slice(0, n).join(' ')
+    if (maker.startsWith(said.toLowerCase()) || /^\d/.test(words[n]!) || words.slice(n).some((w) => own.has(w.toLowerCase()))) continue
+    // the short form has to be a name people use, or the name of the whole line, which the library opens with its main product
+    if (d.matcher.scan(said).some((h) => h.end === said.length && (h.products.length > 1 ? h.products[0] === p : h.product === p && p.aliases.some((x) => squash(x) === squash(h.text))))) return said
+  }
+  return words.join(' ')
+}
 
 /** Which tier: "JDE web tier", "Oracle database on ORA1", "app servers". */
 export function tierNear(text: string, start: number, end: number): Tier {
@@ -86,7 +102,13 @@ function fitsOs(d: Draft, product: Product, p: DPartition): boolean {
   if (/\bIBM i\b/.test(product.name)) return /\bIBM i\b/.test(os)
   return !(/\bz\/(?:OS|VM|VSE)\b/.test(os) && (list.length > 0 || /\b(?:Windows|UNIX|LUW)\b/.test(product.name)))
 }
-export const fitted = (d: Draft, a: AppMention, parts: DPartition[]): AppMention => (a.product && parts.some((p) => !fitsOs(d, a.product!, p)) ? { ...a, product: undefined, name: a.kind === 'app' ? a.name : a.text } : a)
+export function fitted(d: Draft, a: AppMention, parts: DPartition[]): AppMention {
+  if (!a.product || parts.every((p) => fitsOs(d, a.product!, p))) return a
+  // "Db2" on a z/OS partition is the product called Db2 for z/OS, when the library has one
+  const systems = [...new Set(parts.map((p) => (p.osId ? d.catalog.nameOf(p.osId).replace(/^IBM\s+/, '') : '')))], own = systems.length === 1 && systems[0] ? d.matcher.scan(`${a.text} for ${systems[0]}`)[0]?.product : undefined
+  if (own && own !== a.product && own.category === a.product.category && parts.every((p) => fitsOs(d, own, p))) return { ...a, product: own, name: appName(own) }
+  return { ...a, product: undefined, name: a.kind === 'app' ? a.name : a.text }
+}
 /** Records one application on the partitions that run it. Databases and middleware count as software until nothing else claims the partition. */
 export function placeApp(d: Draft, a: AppMention, parts: DPartition[], line: Line, origin: string): DWorkload | undefined {
   a = fitted(d, a, parts)

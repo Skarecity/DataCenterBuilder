@@ -3,7 +3,7 @@ import type { Hit } from '../matcher'
 import { cap, plural, tally, toCount, COUNT_WORD } from '../text'
 import { osLevel, purposeOf } from '../formats/format'
 import type { DDevice, DPartition, DSite, Line } from '../types'
-import { appName, appsIn, jobAfter, fitted, placeApp, tierOf, tiersAfter, type AppMention } from './apps'
+import { appsIn, briefName, jobAfter, fitted, placeApp, tierOf, tiersAfter, type AppMention } from './apps'
 import { coresIn, memoryIn } from './figures'
 import { another, CHANGED, tell, type Owner } from './later'
 import { groupFor, namesIn, type Group } from './names'
@@ -23,12 +23,19 @@ const purposeIn = (text: string) => PURPOSE.find(([re]) => re.test(text))?.[1]
 const PEOPLE = /^\s*(?:7\.\d )?(?:admin\w*|teams?|guys?|skills?|expertise|persons?|people|developers?|programmers?|consultants?|specialists?|leads?|side of the house|licen[cs]\w*|shop|knowledge|background|experience|support contract)\b/i
 const LPAR = /\b(?:lpars?|partitions?|vms?|virtual machines?|guests?|instances?)\b/i
 
-export const versionAfter = (text: string, h: Hit): string | undefined => {
-  const near = `${h.text} ${text.slice(h.end, h.end + 34)}`.split(/[,;()]| and | on | with /)[0]!
+/** The release said with a product. It never reaches past the next product: "the VMware side is protected by Zerto 10" says nothing about VMware's. */
+export const versionAfter = (all: string, h: Hit, hits: Hit[] = []): string | undefined => {
+  const text = all.slice(0, hits.find((x) => x.start >= h.end)?.start)
+  const near = `${h.text}${/^\.\d/.test(text.slice(h.end)) ? '' : ' '}${text.slice(h.end, h.end + 34)}`.split(/[,;()]|\.\s| and | on | with | for | (?:runs?|running|hosts?|hosting|using) (?=[a-z])/i)[0]!
   const m = /(?:\bV\dR\d(?:M\d)?\b|\b\d{4}-\d\d(?:-\d\d(?:-\d{4})?)?|\b\d+(?:\.\d+)+\b)(?:\s*(?:TL|TR|SP|U)\s?\d+)*/i.exec(near)
   if (m) return osLevel(m[0]) + (/\bU\s?(\d)/.exec(m[0]) ? ` U${/\bU\s?(\d)/.exec(m[0])![1]}` : '')
-  return /\b(20\d\d(?: ?R2)?)\b/.exec(near)?.[1] ?? /(?:^|[a-z\s])((?:1[0-6]|[6-9])\s*SP\s?\d+(?!\d)|(?:1[0-6]|[6-9])\b(?!\s*SP\s?\d)(?!\s*(?:x|cores?|c|TB|GB|LPARs?|partitions?|VMs?|servers?|users?|nodes?|years?|days?|hours?|%)))/i.exec(near.slice(2))?.[1]?.replace(/\s*SP\s?/i, ' SP')
+  // "Rocky Linux 9 VMs": the library knows a release 9, so the number is not how many there are
+  const inside = /(?<=[a-z\s])\d{1,2}$/i.exec(h.text)?.[0] ?? '', next = /^\s*(?:v|version |release )?(\d{1,2}(?:\s*SP\s?\d+)?)(?=\s+(?:LPARs?|partitions?|VMs?|virtual|guests?|servers?|instances?|machines?|hosts?|nodes?)\b)/i.exec(inside + text.slice(h.end))?.[1]
+  if (next && h.product?.versions.some((v) => /^\D*(\d+)/.exec(v.version)?.[1] === /^\d+/.exec(next)![0])) return next.replace(/\s*SP\s?/i, ' SP')
+  return /\b(20\d\d(?: ?R2|E\b)?)(?!\w)/.exec(near)?.[1] ?? /(?:^|[a-z\s])((?:1[0-6]|[6-9])\s*SP\s?\d+(?!\d)|(?:1[0-6]|[6-9])\b(?!\s*SP\s?\d)(?!\s*(?:x|cores?|c|TB|GB|LPARs?|partitions?|VMs?|servers?|users?|nodes?|years?|days?|hours?|%)))/i.exec(near.slice(2))?.[1]?.replace(/\s*SP\s?/i, ' SP')
 }
+/** "Oracle Linux 8 and Rocky Linux 9 VMs": the 8 belongs to the name before it. */
+const versionOfAnother = (hits: Hit[], h: Hit, text: string, at: number) => /^\d/.test(text.slice(at)) && hits.some((x) => x !== h && x.start < at && /^\s*$/.test(text.slice(x.end, at)) && x.products.every((p) => !/server|mainframe|storage-array|tape|switch/.test(p.category)))
 const archFor = (name: string): OsMention['arch'] => (/IBM i\b|\bAIX\b/.test(name) ? 'power' : /z\/|\bz(?:OS|VM|VSE)/.test(name) ? 'z' : /Windows/.test(name) ? 'x86' : undefined)
 
 export interface Reading { groups: Group[]; apps: AppMention[]; os: OsMention[]; vios?: { count: number; stance: Stance; version?: string }; ownsFigures: boolean; pointed?: Owner[] }
@@ -41,12 +48,14 @@ export function survey(d: Draft, text: string, hits: Hit[], base: Stance, taken:
   for (const h of hits) {
     const p = h.product
     if (!p || h.name || PEOPLE.test(text.slice(h.end))) continue
-    const lead = new RegExp(String.raw`\b(\d{1,2}|${COUNT_WORD}|a pair of|pair of|an?)\s*x?\s+(?!cores?\b|TB\b|GB\b|%)(?:(?!running\b|cores?\b|with\b|on\b)[A-Za-z][\w-]*\s+){0,2}$`, 'i').exec(text.slice(0, h.start)), n = lead ? toCount(lead[1]!) : undefined, stance = stanceOf(text, h.start, h.end, base)
+    const lead = new RegExp(String.raw`\b(\d{1,2}|${COUNT_WORD}|a pair of|pair of|an?)\s*x?\s+(?!cores?\b|TB\b|GB\b|%)(?:(?!running\b|cores?\b|with\b|on\b)[A-Za-z][\w-]*\s+){0,2}$`, 'i').exec(text.slice(0, h.start)), n = lead && !versionOfAnother(hits, h, text, lead.index) ? toCount(lead[1]!) : undefined, stance = stanceOf(text, h.start, h.end, base)
+    // "AIX: 6 LPARs", "IBM i 7.4 (3 partitions)"
+    const behind = lead || groups.length ? undefined : /^(?:\s*(?:v|version |release )?\d[\w.]*(?:\s*(?:TL|TR|SP|U)\s?\d+)*)?\s*[:=(,\u2013-]\s*(\d{1,2})\s*x?\s*(?:LPARs?|partitions?|VMs?|virtual machines?|guests?)\b(?!\s*:)/i.exec(text.slice(h.end))?.[1]
     if (isVios(h)) {
       const pair = /\b(?:dual|redundant|two|both|2\s*x?|pair of)\s+(?:[\w-]+\s+)?$/i.test(text.slice(0, h.start)) || /^\s*(?:pairs?|x ?2|s? \(2\))\b/i.test(text.slice(h.end)) || (h.plural && !n)
       const each = pair ? 2 : n ?? 1
-      if (!vios || stance === 'is') vios = { count: Math.max(each, stance === 'is' ? vios?.stance === 'is' ? vios.count : 0 : 0), stance, version: versionAfter(text, h) ?? vios?.version }
-    } else if (p.category === 'os') os.push({ start: h.start, end: h.end, osId: p.id, label: p.name, version: versionAfter(text, h), stance, arch: archFor(p.name), count: Math.min(n ?? 1, 48), counted: !!n && !/^an?$/i.test(lead![1]!) })
+      if (!vios || stance === 'is') vios = { count: Math.max(each, stance === 'is' ? vios?.stance === 'is' ? vios.count : 0 : 0), stance, version: versionAfter(text, h, hits) ?? vios?.version }
+    } else if (p.category === 'os') os.push({ start: h.start, end: h.end, osId: p.id, label: p.name, version: versionAfter(text, h, hits), stance, arch: archFor(p.name), count: Math.min(n ?? (+(behind ?? 0) || 1), 48), counted: (!!n && !/^an?$/i.test(lead![1]!)) || !!behind })
   }
   if (!vios && /\bVIOS\b|\bvirtual i\/o servers?\b/i.test(text) && !hits.some(isVios)) { const m = /\b(?:VIOS|virtual i\/o servers?)\b/i.exec(text)!, pair = /\b(?:dual|redundant|two|both|2\s*x?|pair of)\s+(?:[\w-]+\s+)?$/i.test(text.slice(0, m.index)); vios = { count: pair ? 2 : 1, stance: stanceOf(text, m.index, m.index + m[0].length, base) } }
   const firstOs = os[0]?.start ?? Infinity
@@ -141,9 +150,9 @@ export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server
     const same = d.partitions.filter((p) => p.osId === o.osId && (!want.purpose || p.purpose === want.purpose) && (!where || p.device?.site === where || !refs.length))
     if (same.length > 1 && !o.version && !o.counted && want.cores === undefined && (!s.devices.some((x) => d.archOf(x) === d.archOf(host)) || same.some((p) => p.device === host))) { say(s, `${o.label}: ${same.slice(0, 4).map((p) => p.name).join(', ')}${same.length > 4 ? ' and others' : ''}`); return }
     const pool = d.partitions.filter((p) => p.device === host || (!s.devices.length && (!where || p.device?.site === where))), known = o.counted ? undefined : best(d, pool, want)
-    const all = o.counted && LPAR.test(text.slice(o.end, o.end + 30)) ? Math.max(1, o.count) : 1
+    const all = o.counted && (LPAR.test(text.slice(o.end, o.end + 30)) || /^[^.;]*?\bservers?\b[^.;]*\bas (?:lpars|partitions|vms|virtual machines|guests)\b/i.test(text.slice(o.end))) ? Math.max(1, o.count) : 1
     const parts = known ? [known] : Array.from({ length: all }, (_, k) => {
-      const app = nearApps[0], base = app ? `${app.product ? appName(app.product).replace(/^SAP /, '').split(' ').slice(0, 2).join(' ') : app.name}${app.tier !== 'all' ? ` ${app.tier}` : ''}` : `${want.purpose && want.purpose !== 'production' ? cap(want.purpose) : host.site?.role === 'dr' ? 'DR' : 'Production'} ${o.label.replace(/^(?:IBM (?=AIX)|Microsoft |Red Hat )/, '').replace(/\s*\(.*\)/, '')}`
+      const app = nearApps[0], base = app ? `${briefName(d, app)}${app.tier !== 'all' ? ` ${app.tier}` : ''}` : `${want.purpose && want.purpose !== 'production' ? cap(want.purpose) : host.site?.role === 'dr' ? 'DR' : 'Production'} ${o.label.replace(/^(?:IBM (?=AIX)|Microsoft |Red Hat )/, '').replace(/\s*\(.*\)/, '')}`
       const p = d.partition({ said: all > 1 ? `${base} ${k + 1}` : base, device: host, kind: d.archOf(host) === 'x86' ? (LPAR.test(text) || d.hypervised.has(host) ? 'vm' : 'bare-metal') : d.is(host, 'cloud-compute') ? 'cloud-instance' : 'lpar', origin, line: line.n })
       d.assume(p, 'name', p.name, `nobody named the ${o.label.replace(/^(?:Microsoft|Red Hat) /, '')} partition on ${host.name}`)
       return p
@@ -217,7 +226,7 @@ function placeApps(d: Draft, s: Sentence, r: Reading, byGroup: Map<Group, DParti
     const g = groupFor(r.groups, s.text, a.start, a.end), tiers = g ? [] : tiersAfter(s.text, a.end), x86 = s.devices.filter((x) => d.archOf(x) === 'x86')
     if (tiers.length && x86.length && a.kind === 'app') { // "two ESXi hosts for the JDE web and logic servers"
       const made = tiers.map((t, k) => {
-        const host = x86[k % x86.length]!, p = d.partition({ said: `${a.name.split(' ').slice(0, 2).join(' ')} ${t.word}`, device: host, kind: d.hypervised.has(host) || /\b(?:esx|vmware|vms?|virtual|hyper-v)/i.test(s.text) ? 'vm' : 'bare-metal', origin: s.text, line: s.line.n })
+        const host = x86[k % x86.length]!, p = d.partition({ said: `${briefName(d, a)} ${t.word}`, device: host, kind: d.hypervised.has(host) || /\b(?:esx|vmware|vms?|virtual|hyper-v)/i.test(s.text) ? 'vm' : 'bare-metal', origin: s.text, line: s.line.n })
         p.purpose = 'production'
         d.assume(p, 'name', p.name, 'the notes mention these servers without naming them')
         const w = placeApp(d, { ...a, tier: t.tier, version: undefined }, [p], s.line, s.text)
@@ -235,7 +244,7 @@ function placeApps(d: Draft, s: Sentence, r: Reading, byGroup: Map<Group, DParti
     if (!parts.length && servers.length) { d.unplaced.push({ app: a, on: servers.length === 1 ? servers[0] : undefined, line: s.line, origin: s.text }); say(s, `${a.name} on ${servers[0]!.name}`); if (a.kind === 'app') touch(d, a, s); continue }
     const job = a.kind !== 'app' && parts.length ? jobAfter(d, s.text, a.end) : undefined
     if (job) { const w = d.workload(job); w.origin ??= s.text; w.line ??= s.line.n; for (const p of parts) d.join(w, p, a.kind === 'database' ? 'db' : a.tier); say(s, `Application: ${job}, on ${parts.map((p) => p.name).join(', ')}`, w) }
-    if (parts.length) { const w = placeApp(d, a, parts, s.line, s.text), seen = fitted(d, a, parts); say(s, `${seen.name}${a.version ? ` ${a.version}` : ''} on ${parts.map((p) => p.name).join(', ')}`, w, ...(w ? [] : parts)) } else if (a.product || a.candidates || a.name === 'SAP') { touch(d, a, s); d.unplaced.push({ app: a, line: s.line, origin: s.text }); say(s, `Application: ${a.name}`) } else if (/\b(?:runs?|uses?|have|has|on)\b/i.test(s.text)) { d.unplaced.push({ app: a, line: s.line, origin: s.text }); if (a.kind === 'app') touch(d, a, s); say(s, `Application: ${a.name}`) }
+    if (parts.length) { const w = placeApp(d, a, parts, s.line, s.text), seen = fitted(d, a, parts); say(s, `${seen.name}${a.version ? ` ${a.version}` : ''}${parts.length === 1 && parts[0]!.name === seen.name ? `, in a partition named after it${parts[0]!.device ? ` on ${parts[0]!.device.name}` : ''}` : ` on ${parts.map((p) => p.name).join(', ')}`}`, w, ...(w ? [] : parts)) } else if (a.product || a.candidates || a.name === 'SAP') { touch(d, a, s); d.unplaced.push({ app: a, line: s.line, origin: s.text }); say(s, `Application: ${a.name}`) } else if (/\b(?:runs?|uses?|have|has|on)\b/i.test(s.text)) { d.unplaced.push({ app: a, line: s.line, origin: s.text }); if (a.kind === 'app') touch(d, a, s); say(s, `Application: ${a.name}`) }
     const w = d.workloads.find((x) => x.name === a.name)
     if (w && /\b(?:mission[- ]critical|business[- ]critical|tier[- ]?(?:1|one)|most important|whole (?:business|company)|entire business|everything stops|lifeblood|can(?:no|')t (?:be down|run without))\b/i.test(s.text)) w.criticality = 'mission'
   }

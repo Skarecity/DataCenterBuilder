@@ -6,6 +6,7 @@ import type { DSite, Line } from '../types'
 import { distanceIn } from './figures'
 import { say, type Heading, type Sentence } from './sentences'
 import { stanceOf, type Stance } from './stance'
+import { copiesIn } from './techniques'
 
 /** Where things are: "Production - Columbus", "a colo at Quay Street about 40 km away", "DR in PowerVS Dallas". */
 
@@ -56,6 +57,8 @@ const PATTERNS: [RegExp, (m: RegExpExecArray) => { role?: string; at?: string }]
   [new RegExp(String.raw`\b(${CAPS})(?:,\s*[A-Z]{2})?\s+(?:(?:is\s+)?(?:the|our|their)\s+)?(${ROLE_WORD})\s+(?:${NOUN})\b`, 'g'), (m) => ({ role: m[2], at: m[1] })],
   // "Single site in Boulder", "space at a colo in OKC"
   [new RegExp(String.raw`\b(?:${anyCase('data ?cent(?:er|re)s?|sites?|colos?|co-?location(?: (?:site|facility|cage))?|dcs?|campus|headquarters')})\s+(?:(?:is|are|sits|based|located)\s+)?(?:in|at|near|outside)\s+(?:downtown\s+)?(${CAPS})`, 'g'), (m) => ({ at: m[1] })],
+  // "Site: Tulsa"
+  [new RegExp(String.raw`\b(?:${anyCase('site|location|data ?cent(?:er|re)|dc|colo')})\s*[:=]\s*(${CAPS})`, 'g'), (m) => ({ at: m[1] })],
   // "the Columbus data center", "Harbour DC"
   [new RegExp(String.raw`\b(${CAPS})\s+(${NOUN})\b`, 'g'), (m) => ({ at: /^(?:warehouse|plant|office)$/.test(m[2]!) ? `${m[1]} ${m[2]}` : m[1] })],
 ]
@@ -100,6 +103,7 @@ export function placesIn(d: Draft, text: string, line: Line, hits: Hit[], base: 
     if (m[1]) { if (stanceOf(text, h.start, h.end, base) === 'is') { const s = d.sites.find((x) => x.role === 'dr' && x.roleSaid) ?? d.site({ role: 'dr', origin: text, line: line.n }); if (!s.name) { s.name = 'DR site'; s.named = false } found.push({ site: s, start: at, end: at + 2 }) } } else make(m[2], role, at, at + m[2]!.length)
   }
   cloudsIn(d, text, line, hits, base, found)
+  for (const x of sentTo(d, text, line, base)) if (!overlaps(x.start, x.end)) found.push(x)
   for (const m of text.matchAll(LONE)) { // "the DR site has an old S814": a site with no name yet
     const role = roleOf(m[1]!), start = m.index, end = start + m[0].length
     if (!role || overlaps(start, end)) continue
@@ -114,6 +118,31 @@ export function placesIn(d: Draft, text: string, line: Line, hits: Hit[], base: 
     found.push({ site: s, start, end })
   }
   return found
+}
+
+const SENT = new RegExp(String.raw`\b(${anyCase('(?:replicat(?:e|es|ed|ing|ion)|mirror(?:s|ed|ing)?|cop(?:y|ies|ied|ying)|fail(?:s|ed|ing)?[ -]?over)')})\b((?:(?!\b(?:from|but|while|because|goes|go|went)\b)(?:[^.;:]|\.(?=\d))){0,60}?)\s(?:to|into)\s+(?:(?:an?|the|our|their|another)\s+(?:[\w-]+\s+){1,3}(?:in|at)\s+)?(${CAPS})(?![\w'&])`, 'g')
+/** Where copies go that is not a place: media, services, tools, firms that collect tapes, and departments that are sent a report. */
+const NOT_A_SITE = /^(?:(?:the )?(?:disks?|tapes?|lto|rdx|usb|nas|cifs|smb|nfs|vaults?|object|blob|glacier|wasabi|backblaze|datto|dropbox|box|google|gcp|microsoft|amazon|oracle|sharepoint|onedrive|teams|excel|outlook|github|gitlab|splunk|always|availability|iron mountain|recall|finance|operations|ops|accounting|accounts|legal|audit\w*|marketing|sales|management|engineering|support|payroll|compliance|corporate|personnel|purchasing|procurement|shipping|quality|research)\b|(?:data ?domain|active directory))/i
+const A_THING = /^\s+(?:replicas?|nodes?|clusters?|groups?|databases?|instances?|lpars?|partitions?|vms?|libraries|library|cop(?:y|ies)|images?|queues?|tables?|buckets?|shares?|folders?|drives?|appliances?|team|department|dept)\b/i
+const IS_DATA = /\b(?:back-?ups?|data(?:bases?)?|disks?|volumes?|luns?|vms?|virtual|machines?|servers?|partitions?|lpars?|everything|images?|saves?|tapes?|cartridges?|files?|journals?|snapshots?|production|storage|systems?|arrays?)\b/i
+/** "PRODI replicates to Dayton": nobody calls Dayton a site, but whatever receives the copies has to stand somewhere. */
+function sentTo(d: Draft, text: string, line: Line, base: Stance): Found[] {
+  const out: Found[] = []
+  for (const m of text.matchAll(SENT)) {
+    const end = m.index + m[0].length, start = end - m[3]!.length, p = place(d, m[3]), verb = m.index + m[1]!.length, known = p && d.findSite(p.name)
+    if (known) { if (known.origin === text) out.push({ site: known, start, end }); continue } // made from this sentence on the first look
+    if (!p || NOT_A_SITE.test(p.name) || A_THING.test(text.slice(end)) || (/^[A-Z\d]+$/.test(p.name) && !p.state) || d.runs.has(squash(p.name)) || d.findPartition(p.name) || d.named(p.name) || copiesIn(d, p.name, [], 'is').length) continue
+    if (stanceOf(text, start, end, base) !== 'is' || stanceOf(text, m.index, verb, base) !== 'is' || /\b(?:could|should|might|may|would|will)\s+(?:\w+\s+)?$/i.test(text.slice(0, m.index)) && !/^fail/i.test(m[1]!)) continue
+    const from = Math.max(0, ...[...text.slice(0, m.index).matchAll(/[;:.]\s/g)].map((x) => x.index)), what = text.slice(from, start), saves = /\b(?:back(?:ed|s)?[- ]?ups?|tapes?|cartridges?|saves)\b/i.test(what) || (d.matcher.scan(what).some((h) => /^(?:backup|backup-appliance|virtual-tape)$/.test(h.product?.category ?? '')) && !/\b(?:vms?|virtual|servers?|machines?|partitions?|lpars?)\b/i.test(m[2]!) && !/\b(?:vms?|servers?|machines?|partitions?|lpars?)\s+(?:(?:is|are|gets?)\s+)?$/i.test(text.slice(0, m.index)))
+    if (/^cop/i.test(m[1]!) && !IS_DATA.test(what) && !d.matcher.scan(what).length && ![...d.runs].some((r) => squash(what).includes(r))) continue // "the report is copied to Dana"
+    if (/'s$/.test(p.name)) p.name += /^\s+[a-z]+/.exec(text.slice(end))?.[0].replace(/\s+/, ' ') ?? '' // "Dana's house"
+    const site = d.site({ name: p.name, role: saves ? 'backup' : 'dr', origin: text, line: line.n })
+    site.location ??= p.state ? `${p.name}, ${p.state}` : undefined
+    d.assume(site, 'role', saves ? 'backup site' : 'recovery site', saves ? 'backups are copied there, and nothing is said to be able to run there' : /^fail/i.test(m[1]!) ? 'the text says work moves there after a failure' : 'copies are sent there, and the text does not say what else is there')
+    d.ask(2, saves ? `Is there anything at ${p.name} that could run production, or only the copies of the backups?` : `What is at ${p.name}: is there equipment that could run production if the main site were lost?`)
+    out.push({ site, start, end })
+  }
+  return out
 }
 
 const REGION = String.raw`(?:\s*(?:in|at|,|\(|-)?\s*(?:the\s+)?((?:us|eu|ap|ca|uk|br|jp|au|af|me|sa)-[a-z]+(?:-?\d+)?|(?:dal|wdc|sao|tor|mon|lon|fra|syd|tok|osa|che|mad)\d{2}|(?:East|West|North|South|Central) (?:US|Europe|Asia)(?: \d)?|(?:US|UK|EU) (?:East|West|South|North)(?: \d)?|(?!(?:DR|HA|IBM|AWS)\b)[A-Z][a-z]+(?:\s[A-Z][a-z]+)?(?: \d{1,2}\b)?))?`
@@ -164,6 +193,8 @@ export function siteAt(d: Draft, refs: Found[], text: string, start: number, end
     if (r.start >= end && /\bto\s+(?:the\s+)?[A-Z][\w-]*\s+(?:at|in|on)\b/.test(between)) continue // "ORAPRD, Data Guard to ORADR at the second site"
     // "Metro Mirror to a second DS8910F in Hartford": the first one is not in Hartford
     if (r.start >= end && /\b(?:replicat\w*|mirror\w*|cop(?:y|ies|ied)|hyperswap|to|with)\b[^.;]*\b(?:to|with)\s+(?:an?|the|its|another|one)\s+(?:second|other|another|identical|matching|smaller|older|twin|similar)\b|\b(?:to|with)\s+(?:a second|another|its twin)\b/i.test(between)) continue
+    // "the S1022 replicates to Dayton" says where the copy is, not where the S1022 is
+    if (r.start >= end && /\b(?:replicat\w*|mirror\w*|cop(?:y|ies|ied)|fail\w*[ -]?over)\b[^.;]*\b(?:to|into)\s+$/i.test(between)) continue
     let c = between.length + (r.start >= end ? 0 : 4)
     if (/[;.]|, (?:and |but )?(?:the|they|we|there|two|a|an)\b| and (?:a|an|the|two|\d)\b|\bfrom\b|\bto\b/i.test(between)) c += 60
     if (r.start >= end && /^\s*(?:\([^)]*\)\s*)?(?:[\w-]+\s+)?(?:in|at|over in|out of)\s+(?:the\s+)?$/.test(between)) c -= 20

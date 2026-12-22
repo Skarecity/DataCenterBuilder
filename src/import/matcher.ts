@@ -15,7 +15,7 @@ export interface Hit {
 }
 
 // Aliases that are also everyday words match only in the exact letter case the catalog uses.
-const EVERYDAY = new Set(`a able access air all an and any app are as at available back backup base bay be big blade box bridge by can canonical case cloud cluster code complete concert
+const EVERYDAY = new Set(`a able access ad air all an and any app are as at available back backup base bay be big blade box bridge by can canonical case cloud cluster code complete concert
 console control core cores data database defender director disk do door drive east edge enterprise epic express fabric fan flash floor flow for form frame free fusion gateway general go green
 grid ground group has high home horizon host hub in insights instance is it kube lake large ledger light line link local logic main manager managed master max micro mini mirror mobile model net network
 new next no node north not object of off on one open operator operators or oracle out pack park point pool power prism private pro protect public quantum rack ranger red rise robot room row safe
@@ -149,9 +149,16 @@ export class Matcher {
           found = hit(text, toks[i]!.start, end, [...f], tailS || !this.family.has(key)); last = tailS ? j + 1 : j
         }
       }
+      if (found && this.anotherOf(found, text)) { i = last; continue }
       if (found) { const h = this.settle(found, text); if (h.products.length) out.push(h); i = last }
     }
     return joinParts(out, text)
+  }
+
+  /** "Veritas" made NetBackup, and "Veritas Cluster Server" is something else: a former maker's name says nothing once another name follows it. */
+  private anotherOf(h: Hit, text: string): boolean {
+    const word = h.text.toLowerCase()
+    return !!h.product && /^[a-z]+$/.test(word) && !this.full.has(keyOf(word)) && !plain(h.product.name).toLowerCase().split(/\W+/).includes(word) && /^\s+[A-Z][A-Za-z]/.test(text.slice(h.end))
   }
 
   /** "S1022s" is a model of its own and also the plural of S1022. Only the words around it can tell. */
@@ -183,6 +190,8 @@ export class Matcher {
     const exact = spellings.has(raw)
     const lower = raw.toLowerCase()
     if (/^[a-z ]+$/.test(raw) && /\d\s*[- ]$/.test(text.slice(Math.max(0, at - 3), at)) && raw.includes(' ')) return false // "8 core processor"
+    // "AD server" is Active Directory, "the ad server" shows advertisements
+    if (raw.split(/[\s/-]+/).some((w) => /^[A-Z]?[a-z]+$/.test(w) && w.length <= 3 && EVERYDAY.has(w.toLowerCase()) && [...spellings].every((s) => s.split(/[\s/-]+/).includes(w.toUpperCase())))) return false
     const single = /^[a-z]+$/i.test(raw)
     if (single && EVERYDAY.has(lower)) return exact && !shouting && !(opensSentence(text, at) && /^[A-Z][a-z]/.test(raw) && !/^(Windows|Oracle|Epic|Splunk)$/.test(raw))
     if (single && raw.length <= 3) return exact || (raw === lower && [...spellings].some((s) => s.toLowerCase() === lower && s === s.toUpperCase()) && !EVERYDAY.has(lower))

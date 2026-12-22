@@ -34,6 +34,9 @@ export function leftovers(d: Draft, s: Sentence): string[] {
   const cuts = [...t.matchAll(CUT)].map((m) => [m.index, m.index + m[0].length] as const), parts: { from: number; to: number; open: boolean }[] = []
   let from = 0
   for (const [a, b] of [...cuts, [t.length, t.length] as const]) { if (/\w/.test(t.slice(from, a))) parts.push({ from, to: a, open: specific(rest.slice(from, a), from === 0 || /^\W*$/.test(t.slice(0, from)), said) }); from = b }
+  // "replicates to spokane", typed without capitals
+  const to = t === t.toLowerCase() ? /\b(?:replicat|mirror)\w*\b[^.;,]{0,30}?\bto\s+([a-z]{4,})\b/.exec(t) : null, place = to ? to.index + to[0].length - to[1]!.length : 0
+  if (to && rest.slice(place, place + 4).trim() && !KNOWN.has(to[1]!) && !said.includes(to[1]!) && !/^(?:an?other|remote|offsite|their|same|each|keep|protect|make|them|that|this)$/.test(to[1]!)) for (const p of parts) if (p.from <= place && p.to >= place + to[1]!.length) p.open = true
   // neighbours read better as one piece: "Office 365 and some web apps"
   const out: { from: number; to: number }[] = []
   for (const p of parts) if (p.open && stanceOf(t, p.from + /^\W*/.exec(t.slice(p.from, p.to))![0].length, p.to, s.base) === 'is') { const last = out.at(-1); if (last && /^\s*(?:,|and|or|,\s*and)?\s*$/i.test(t.slice(last.to, p.from))) last.to = p.to; else out.push({ from: p.from, to: p.to }) }
@@ -56,10 +59,10 @@ function specific(part: string, opens: boolean, said: string): boolean {
     const k = w.toLowerCase().replace(/'s$/, '')
     if (KNOWN.has(k) || KNOWN.has(k.replace(/s$/, '')) || said.includes(k)) return false
     if (/^\d+$/.test(w)) return w.length > 1 && !!words[i + 1] // "200 users"
-    return /^[A-Z]/.test(w) && w.length > 1 && !(opens && i === 0)
+    return /^[A-Z]/.test(w) && w.length > 1 && !(opens && i === 0 && !/^[A-Z][a-z]/.test(words[1] ?? '') && !(/^[A-Z][A-Z\d_-]{3,}$/.test(w) && /[a-z]/.test(part))) // a sentence opens with a capital, a name goes on with one
   })
 }
-const drawn = (d: Draft, id: string) => d.devices.some((x) => x.productId === id || x.candidates?.includes(id)) || d.software.some((x) => x.productId === id) || d.workloads.some((x) => x.productId === id) || d.partitions.some((x) => x.osId === id) || d.protections.some((x) => x.productId === id) || d.sites.some((x) => x.providerId === id)
+const drawn = (d: Draft, id: string) => d.devices.some((x) => x.productId === id || x.candidates?.includes(id)) || d.software.some((x) => x.productId === id) || d.workloads.some((x) => x.productId === id) || d.partitions.some((x) => x.osId === id) || d.protections.some((x) => x.productId === id) || d.sites.some((x) => x.providerId === id) || d.unplaced.some((x) => x.app.product?.id === id)
 const remarked = (d: Draft, s: Sentence, words: string) => d.remarks.some((r) => r.line === s.line.n && r.text.includes(words))
 function namesKnown(d: Draft, s: Sentence): string[] {
   const out = [d.clientName, ...d.sites.flatMap((x) => [x.name, x.location, ...x.aka]), ...d.partitions.map((x) => x.name), ...d.devices.flatMap((x) => [x.name, x.label]), ...d.workloads.map((x) => x.name), ...d.software.map((x) => x.label), ...d.protections.map((x) => x.name), s.label]

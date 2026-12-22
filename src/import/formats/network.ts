@@ -32,7 +32,7 @@ export const switchShow: Format = {
     const speeds = online.map((l) => +(/\bN?(\d+)G?\b(?=\s+Online)/.exec(l.text)?.[1] ?? 0)).filter(Boolean)
     if (speeds.length) d.switchSpeed.set(sw, Math.max(...speeds))
     const zoning = /\((.+)\)/.exec(get('zoning') ?? '')?.[1]
-    d.read(lines[0]!.n, lines[0]!.text, `SAN switch ${sw.name}, ${p?.name ?? model ?? 'model not recognised'}${ports.length ? `, ${online.length} ports in use` : ''}${zoning ? `, zoning ${zoning}` : ''}`, sw)
+    d.read(lines[0]!.n, lines[0]!.text, `SAN switch ${sw.name}, ${p?.name ?? model ?? 'model not recognized'}${ports.length ? `, ${online.length} ports in use` : ''}${zoning ? `, zoning ${zoning}` : ''}`, sw)
     if (/off|no effective/i.test(get('zoning') ?? '')) d.ask(4, `${sw.name} shows no active zoning, so every server can see every disk. Is that intended?`)
     for (const l of online) {
       if (/NPIV/.test(l.text)) { d.npivSeen = true; d.read(l.n, l.text, `A port with several virtual logins: a Virtual I/O Server or a FlashSystem`, sw) } else if (/E-Port/.test(l.text)) {

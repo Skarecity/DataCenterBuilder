@@ -146,7 +146,7 @@ export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, st
 }
 const COMMON = /^(?:The|A|An|Our|Their|Its|This|That|Old|New|One|Two|Production|Prod|Primary|Secondary|Main|Second|Backup|Dr|Test|Dev|Core|Edge|Storage|San|Lan|Network|Fibre|Fiber|Channel|Disk|Tape|Virtual|Physical|External|Internal|Central|Shared|Existing|Current|Big|Small|Both|All|Each|And|With|Flash|Hybrid|Server|Data|Power|Local|Remote|Another|There|Then|Also|Plus|No|Single|Dual|Same|Other|Any|Their|My|Your|Database|Application|Web|Windows|Linux|Entry|Midrange|Enterprise|Total|Every|Spare|Separate|Ageing|Aging|Legacy)$/i
 const isVirtual = (text: string, start: number, end: number) => /\bvirtual(?! i\/o)\b|\bvhmc\b/i.test(text.slice(Math.max(0, start - 24), end + 24))
-const tidyLabel = (said: string, label: string) => { const own = /^(?:i\s?series|as\/?400|p\s?series)\b/i.exec(said)?.[0]; if (own) return /^i/i.test(own) ? 'iSeries' : /^p/i.test(own) ? 'pSeries' : 'AS/400'; const t = said.replace(/(?<=switch|director|box)es$|(?<!i|p|e)s$/i, '').replace(/ies$/, 'y'); return /^[a-z]/.test(t) && !/\d/.test(t) ? label : t }
+const tidyLabel = (said: string, label: string) => { const own = /^(?:i\s?series|as\/?400|p\s?series)\b/i.exec(said)?.[0]; if (own) return /^i/i.test(own) ? 'iSeries' : /^p/i.test(own) ? 'pSeries' : 'AS/400'; const t = said.replace(/(?<=switch|director|box)es$|(?<!i|p|e|\bna)s$/i, '').replace(/ies$/, 'y'); return /^[a-z]/.test(t) && !/\d/.test(t) ? label : t }
 
 const near = (d: Draft, cat: string) => (x: DDevice) => {
   const c = d.categoryOf(x) ?? ''

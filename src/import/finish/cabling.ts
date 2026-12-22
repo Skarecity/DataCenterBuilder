@@ -155,7 +155,7 @@ function ends(d: Draft, c: Circuit, a: DSite, b: DSite): [DDevice, DDevice, ('A'
     const left = fabrics(at(d, a, ...SAN)), right = fabrics(at(d, b, ...SAN)), pairs: [DDevice, DDevice, 'A' | 'B'][] = []
     for (const f of ['A', 'B'] as const) { const x = [...left].find(([, v]) => v === f)?.[0], y = [...right].find(([, v]) => v === f)?.[0]; if (x && y) pairs.push([x, y, f]) }
     if (pairs.length && (c.count ?? 1) > 1) return pairs
-    if (pairs[0]) { d.ask(4, `Is there one fibre between ${a.name} and ${b.name}, or two that take separate routes? One is shown.`); return pairs.slice(0, 1) }
+    if (pairs[0]) { d.ask(4, `Is there one fiber between ${a.name} and ${b.name}, or two that take separate routes? One is shown.`); return pairs.slice(0, 1) }
   }
   const edge = (s: DSite) => at(d, s, 'wan-optical', 'router')[0] ?? needCore(d, s)[0]!
   return [[edge(a), edge(b)]]

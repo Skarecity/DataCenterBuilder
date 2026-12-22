@@ -23,7 +23,8 @@ export function readSoftware(d: Draft, s: Sentence, hits: Hit[]) {
     if (hmc && /hmc/i.test(h.text)) continue
     if (h.name || (p ? HANDLED.test(p.category) || isMachine(p) || isApp(p) || /virtual i\/o server/i.test(p.name) : !h.products.every((x) => !HANDLED.test(x.category) && !isMachine(x) && !isApp(x)))) continue
     if (/^\s*(?:admin\w*|teams?|guys?|skills?|people|person|expertise|licen[cs]es? expire)/i.test(t.slice(h.end))) continue
-    if (/^vmware$/i.test(h.text) && /^\s*(?:site recovery|srm|side|admin)/i.test(t.slice(h.end))) continue
+    if (/^vmware$/i.test(h.text) && /^\s*(?:site recovery|srm|admin)/i.test(t.slice(h.end))) continue
+    if (p?.category === 'hypervisor' && d.hypervised.size && /^\s+side\b/i.test(t.slice(h.end))) continue // "tested the VMware side in May" is about hosts already read
     const name = p?.name ?? h.text, stance = stanceOf(t, h.start, h.end, s.base)
     if (stance !== 'is') { d.remarks.push({ topic: name, stance, text: t, line: s.line.n }); say(s, `${{ no: 'Not in place, so not drawn', plan: 'Only being considered, so not drawn', was: 'No longer used, so not drawn', maybe: 'In doubt, so not drawn' }[stance]}: ${name}`); continue }
     const servers = s.devices.filter((x) => d.is(x, 'server', 'mainframe', 'cloud-compute')), site = siteAt(d, refs, t, h.start, h.end, s), hyper = p?.category === 'hypervisor'
@@ -31,10 +32,23 @@ export function readSoftware(d: Draft, s: Sentence, hits: Hit[]) {
     const hosts: DDevice[] = hyper ? (servers.filter((x) => (d.archOf(x) ?? arch) === arch).length ? servers.filter((x) => (d.archOf(x) ?? arch) === arch) : d.devices.filter((x) => d.is(x, 'server') && d.archOf(x) === arch && (!site || !x.site || x.site === site || refs.length === 0))) : servers.length === 1 || p?.category === 'container-platform' ? servers : []
     if (hyper && arch === 'x86') hosts.forEach((x) => d.hypervised.add(x))
     if (hosts.length) hosts.forEach((at) => on.push({ kind: 'device', at })); else on.push(refs.length && site ? { kind: 'site', at: site } : { kind: 'environment' })
-    const made = on.map((o) => d.install({ productId: p?.id, label: p ? undefined : h.text, version: versionAfter(t, h), on: o, origin: t, line: s.line.n }))
+    const made = on.map((o) => d.install({ productId: p?.id, label: p ? undefined : h.text, version: versionAfter(t, h, hits), on: o, origin: t, line: s.line.n }))
     say(s, `Software: ${name}${made[0]?.version ? ` ${made[0].version}` : ''}${hosts.length ? ` on ${tally(hosts.map((x) => x.name))}` : ''}`, ...made)
   }
   namedTools(d, s, hits)
+}
+
+/** "SRM protects the VMware side. 3 Dell R740": VMware was named before the servers were, and they are the only ones it can run on. */
+export function settleHypervisor(d: Draft) {
+  for (const x of d.software.filter((y) => y.on.kind === 'environment' || y.on.kind === 'site')) {
+    const p = d.catalog.product(x.productId), at = 'at' in x.on ? x.on.at : undefined
+    if (p?.category !== 'hypervisor' || /power|\bz\//i.test(p.name) || d.hypervised.size) continue
+    const hosts = d.devices.filter((y) => d.is(y, 'server') && d.archOf(y) === 'x86' && (!at || !y.site || y.site === at) && !d.partitions.some((q) => q.device === y && q.kind === 'bare-metal' && q.osId))
+    if (!hosts.length) continue
+    if (new Set(hosts.map((y) => y.productId ?? y.label)).size > 1) { d.ask(4, `Which servers run ${p.name.replace(/\s*\(.*\)/, '')}?`); continue }
+    d.software.splice(d.software.indexOf(x), 1)
+    for (const y of hosts) { const made = d.install({ ...x, on: { kind: 'device', at: y } }); d.assume(made, 'on', y.name, 'the text names VMware without saying where it runs, and these are the only servers it could be on'); d.hypervised.add(y) }
+  }
 }
 
 /** Tools and subsystems worth keeping by name even when the library has no entry for them. */

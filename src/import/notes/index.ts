@@ -11,11 +11,11 @@ import { readTargets, readTests } from './goals'
 import { readMachines, machinesIn, isMachine, type Last } from './machines'
 import { isNoise, isSignOff } from './noise'
 import { namesIn } from './names'
-import { readPartitions, survey } from './partitions'
+import { readPartitions, survey, versionAfter } from './partitions'
 import { outline, receivingEnd } from './outline'
 import { headingPlace, placesIn, readPlaces } from './places'
 import { isGeneral, say, toPieces, type Heading, type Sentence } from './sentences'
-import { readRoom, readSoftware } from './software'
+import { readRoom, readSoftware, settleHypervisor } from './software'
 import { labelStance, stanceOf, type Stance } from './stance'
 import { copiesIn } from './techniques'
 
@@ -25,7 +25,7 @@ import { copiesIn } from './techniques'
  */
 const TITLE = /^(?:client|customer|company|account|organi[sz]ation|prepared for)\s*(?:name)?\s*(?:[:=-]|is(?=\s+[A-Z]))\s*(.+)$/i
 const TITLE_TAIL = /^(.{3,60}?)\s*(?:[-\u2013\u2014:|,]\s*)(?:(?:asset|register|inventory|equipment|hardware|server|discovery|call|meeting|site visit|visit|kick-?off|account|infrastructure|environment|assessment|notes?|summary|overview|it(?=\s+(?:environment|infrastructure|overview|assessment|estate|review|landscape|notes|inventory)\b)|data cent(?:er|re)|current)\s*)+(?:notes?|summary|review|overview|call|meeting|inventory|assessment|environment|visit|list|register|export|extract)?\b.*$/i
-const TITLE_LEAD = /^(?:[Dd]iscovery |[Cc]all |[Mm]eeting |[Ss]ite [Vv]isit |[Ii]nfrastructure |[Aa]ccount |[Dd]ata [Cc]ent(?:er|re) )*(?:[Nn]otes?|[Ss]ummary|[Oo]verview|[Rr]eview|[Aa]ssessment|[Ii]nventory|[Aa]sset list|[Vv]isit)\s*(?:\(?\d[\d/.-]*\)?\s*)?(?:for|with|from|at|on|:|-|\u2013|\u2014)\s*(?:the )?([A-Z][\w&'.-]*(?:\s+(?:[A-Z&][\w&'.-]*|of|and|the)){0,6})/
+const TITLE_LEAD = /^(?:[Dd]iscovery |[Cc]all |[Mm]eeting |[Ss]ite [Vv]isit |[Ii]nfrastructure |[Aa]ccount |[Dd]ata [Cc]ent(?:er|re) )*(?:[Nn]otes?|[Ss]ummary|[Oo]verview|[Rr]eview|[Aa]ssessment|[Ii]nventory|[Aa]sset list|[Vv]isit)\s*(?:\(?\d[\d/.-]*\)?\s*)?(?:for|with|from|at|on|:|-|\u2013|\u2014|,(?=\s+(?!(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec))[A-Z][\w&'.-]*\s+[A-Z&]))\s*(?:the )?([A-Z][\w&'.-]*(?:\s+(?:[A-Z&][\w&'.-]*|of|and|the)){0,6})/
 
 /** "Call w/ Brightwater Municipal Utility". A name of one or two words could be a person's, so it has to sound like an organisation. */
 const TITLE_CALL = /^(?:[\w-]+ ){0,2}(?:[Cc]all|[Mm]eeting|[Mm]et|[Ss]poke)\s+(?:with|w\/)\s*(?:the )?([A-Z][\w&'.-]*(?:\s+(?:[A-Z&][\w&'.-]*|of|and|the)){1,6})/
@@ -110,6 +110,7 @@ export function readNotes(d: Draft, pieces: ReturnType<typeof toPieces>, lines: 
   for (const s of all) placesIn(d, s.text, s.line, d.matcher.scan(s.text), s.base)
   receivingEnd(d, all)
   for (const s of all) firstPass(d, s, last)
+  settleHypervisor(d)
   const copy: { copy?: DProtection } = {}
   for (const s of all) secondPass(d, s, copy)
   // one entry per line, because that is how people check what was missed
@@ -178,7 +179,8 @@ function figuresFor(d: Draft, s: Sentence, last: Last) {
 
 /** "About 110 VMs" is a fact worth keeping, but 110 machines nobody named are not worth drawing. */
 function readCounts(d: Draft, s: Sentence) {
-  const m = new RegExp(String.raw`(?<![\d.]|\b(?:windows|server|rhel|sles|aix|linux|ibm i|red hat|vmware|esxi?|vsphere|power|oracle)\s)\b(\d{1,3}(?:,\d{3})+|\d+|${COUNT_WORD})\s*(?:\+|or so|odd)?\s*(?:\w+\s+){0,2}?(VMs?|virtual machines|virtual servers|LPARs?|partitions|guests)\b`, 'i').exec(s.text), n = m ? toCount(m[1]!.replace(/,/g, '')) ?? 0 : 0
+  const release = d.matcher.scan(s.text).filter((h) => h.product?.category === 'os' && versionAfter(s.text, h)) // "Ubuntu 22 VMs": a release, not a number of machines
+  const m = [...s.text.matchAll(new RegExp(String.raw`(?<![\d.]|\b(?:windows|server|rhel|sles|suse|aix|linux|ibm i|red hat|centos|debian|fedora|solaris|vmware|esxi?|vsphere|power|oracle)\s)\b(\d{1,3}(?:,\d{3})+|\d+|${COUNT_WORD})\s*(?:\+|or so|odd)?\s*(?:\w+\s+){0,2}?(VMs?|virtual machines|virtual servers|LPARs?|partitions|guests)\b`, 'gi'))].find((x) => !release.some((h) => h.start < x.index && /^\s*$/.test(s.text.slice(h.end, x.index)))), n = m ? toCount(m[1]!.replace(/,/g, '')) ?? 0 : 0
   if (!m || s.base !== 'is' || n < 2 || s.partitions.length >= 2 || stanceOf(s.text, m.index, m.index + m[0].length, s.base) !== 'is') return
   const what = /vm|virtual|guest/i.test(m[2]!) ? 'virtual machines' : 'partitions'
   if (/:\s*$/.test(s.text)) { say(s, `${m[1]} ${what}, listed below`); return }

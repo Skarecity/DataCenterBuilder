@@ -56,7 +56,7 @@ export function followUp(d: Draft, s: Sentence, last: { copy?: DProtection }): b
   const away = AWAY.exec(t), about = /\btapes?\b|\bcartridges?\b|\bmedia\b/i.test(t) ? tape.at(-1) ?? (last.copy && /^backup/.test(last.copy.kind) ? last.copy : backups.at(-1)) : last.copy
   if (away && about && (about.kind === 'backup-tape' || /\btapes?\b/i.test(t))) {
     const st = stanceOf(t, away.index, away.index + away[0].length, s.base), stays = /\b(?:stay|remain|sit|left|live|kept) (?:in|on|there|at)\b/i.test(t) && /\blibrary\b/i.test(t)
-    if (st === 'is' && !stays) { for (const p of about.kind === 'backup-tape' ? tape.filter((x) => x.to === about.to) : [about]) { p.offline ??= true; p.offsiteEveryMin ??= awayEvery(t) } toWhom(d, about, t); say(s, `Tapes leave the building${about.offsiteEveryMin ? ` ${often(about.offsiteEveryMin)}` : ''}, so that copy is out of reach of an attacker`, about); used = true } else if (st === 'no') { about.offline = false; d.remarks.push({ topic: 'offline', stance: 'no', text: t, line: s.line.n }); say(s, 'Tapes do not leave the building', about); used = true }
+    if (st === 'is' && !stays) { for (const p of about.kind === 'backup-tape' ? tape.filter((x) => x.to === about.to) : [about]) { p.offline ??= true; p.offsiteEveryMin ??= awayEvery(t) } toWhom(d, about, t); say(s, `Tapes leave the building${about.offsiteEveryMin ? ` ${often(about.offsiteEveryMin)}` : ''}, so that copy is out of reach of an attacker${about.keeper && /^[A-Z]/.test(about.keeper) ? `. ${about.keeper} keeps them` : ''}`, about); used = true } else if (st === 'no') { about.offline = false; d.remarks.push({ topic: 'offline', stance: 'no', text: t, line: s.line.n }); say(s, 'Tapes do not leave the building', about); used = true }
   }
   if (!used && tape.length && /\b(?:tapes?|cartridges?|they|it)\b[^.]{0,20}\b(?:stay|remain|sit|live|kept|left|never leave)\b[^.]{0,24}\b(?:library|site|building|room|there)\b/i.test(t) && s.base === 'is') { tape.at(-1)!.offline = false; d.remarks.push({ topic: 'offline', stance: 'no', text: t, line: s.line.n }); say(s, /\blibrary\b/i.test(t) ? 'Tapes stay in the library, within reach of an attacker' : 'Tapes stay in the building, so what destroys the building takes them too', tape.at(-1)); used = true }
   const change = CHANGED.exec(t)
@@ -94,6 +94,7 @@ function changedBySomeone(d: Draft, s: Sentence, known: DProtection | undefined)
 function toWhom(d: Draft, p: DProtection, t: string) {
   if (/\bhome\b/i.test(t)) { p.keeper = 'home'; if (p.to) d.configure(p.to, { notes: 'Tapes are taken home' }) } else if (/\b(?:bank|safe)\b/i.test(t)) p.keeper = 'safe'
   const who = /\b(?:to|with|by)\s+(?:a\s+|the\s+)?((?:[A-Z][\w&']+\s?){1,3})(?=\s|[.,;]|$)/.exec(t.slice(Math.max(0, t.search(AWAY) - 12)))?.[1]?.trim()
+  if (who && !p.to && AWAY.test(who)) p.keeper = who
   if (who && p.to && !d.findSite(who) && !d.matcher.scan(who).length && !/^(?:LTO|Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)/.test(who)) { p.keeper = who; d.configure(p.to, { notes: `Tapes go off site to ${who}` }) }
 }
 
@@ -113,7 +114,7 @@ export function readCopies(d: Draft, s: Sentence, hits: Hit[], last: { copy?: DP
     return sep ? m.end + sep.index : next.start
   })
   let made = 0
-  const conductors: string[] = [], drawn: DProtection[] = []
+  const conductors: { name: string; version?: string }[] = [], drawn: DProtection[] = []
   found.forEach((m, i) => {
     const from = i ? cuts[i - 1]! : 0, own = text.slice(from, cuts[i])
     const topic = m.generic ? (m.layer === 'backup' ? 'backup' : 'replication') : m.name
@@ -125,22 +126,27 @@ export function readCopies(d: Draft, s: Sentence, hits: Hit[], last: { copy?: DP
       say(s, m.generic && m.stance === 'no' ? (m.layer === 'backup' ? 'Not backed up, so no backup is drawn' : 'No replication, so none is drawn') : `${{ no: 'Not in place, so not drawn', plan: 'Only being considered, so not drawn', was: 'No longer used, so not drawn', maybe: 'In doubt, so not drawn' }[m.stance]}: ${m.name}`)
       return
     }
-    const kept = drawn.findLast((p) => /^backup-(?:disk|vtl|tape)$/.test(p.kind)), there = m.generic && m.layer === 'array' && kept && !/[.;]/.test(text.slice(found[i - 1]?.end ?? 0, m.start)) ? siteRefs(d, text).find((r) => r.start > m.start && r.site !== kept.from?.site && r.site !== kept.to?.site)?.site : undefined
+    // "the Data Domain replicates": what it holds is the backups, whichever sentence said so
+    const box = m.generic && m.layer === 'array' ? hits.findLast((h) => h.end <= m.start && /^\s*(?:(?:also|then|itself|is|are|gets?|and)\s+)*$/.test(text.slice(h.end, m.start)) && /^backup(?:-appliance)?$/.test(h.product?.category ?? ''))?.product : undefined
+    const kept = drawn.findLast((p) => /^backup-(?:disk|vtl|tape)$/.test(p.kind)) ?? (box ? d.protections.findLast((p) => /^backup-(?:disk|vtl|tape)$/.test(p.kind) && (p.productId === box.id || p.to?.productId === box.id)) : undefined), there = m.generic && m.layer === 'array' && kept && (box || !/;|\.\s/.test(text.slice(found[i - 1]?.end ?? 0, m.start))) ? siteRefs(d, text).find((r) => r.start > m.start && r.site !== kept.from?.site && r.site !== kept.to?.site)?.site : undefined
     if (there && kept) { // "Cohesity, 35 days, replicates to Hartford": the backups are copied, not the servers
       const q = d.protect({ name: `${kept.name} copy at ${there.name}`, kind: there.kind === 'cloud' ? 'backup-cloud' : kept.kind === 'backup-tape' ? 'backup-disk' : kept.kind, productId: kept.productId, reach: d.reach({ ...kept.reach }), from: kept.from, toSite: there, origin: text, line: s.line.n }, true)
       say(s, `A second copy of the backups at ${there.name}`, q)
       return
     }
+    if (box) { d.ask(2, `${box.name} copies the backups somewhere else. Where, and could an administrator delete that copy too?`); say(s, `${box.name} copies the backups to a second place, but the text does not say where, so that copy is not drawn`); return }
     if (m.generic && m.layer === 'array' && !worthDrawing(d, s, own)) return
-    if (RUNS_THE_FAILOVER.test(m.text) && (found.some((x) => x !== m && x.stance === 'is' && /array|server/.test(x.layer)) || crossingNow(d).length)) { conductors.push(/gdps/i.test(m.text) ? 'GDPS' : 'VMware Site Recovery Manager'); return }
+    if (RUNS_THE_FAILOVER.test(m.text) && (found.some((x) => x !== m && x.stance === 'is' && /array|server/.test(x.layer)) || crossingNow(d).length)) { conductors.push({ name: /gdps/i.test(m.text) ? 'GDPS' : 'VMware Site Recovery Manager', version: versionBeside(d, text, m) }); return }
     const p = draw(d, s, m, own, found.length === 1)
     if (p) { last.copy = p; made++; drawn.push(p) }
+    const version = m.productId && /^(?:backup|ha-dr)$/.test(d.catalog.product(m.productId)?.category ?? '') ? versionBeside(d, text, m) : undefined
+    if (version) say(s, `${m.name} is at ${version}`, d.install({ productId: m.productId, version, on: { kind: 'environment' }, origin: text, line: s.line.n }))
   })
-  for (const name of conductors) { // it starts the recovery; something else moves the data
+  for (const { name, version } of conductors) { // it starts the recovery; something else moves the data
     const run = crossingNow(d).filter((p) => p.line === s.line.n), on = run.length ? run : crossingNow(d).slice(-1)
     for (const p of on) p.automated ??= true
-    d.install({ label: name, on: { kind: 'environment' }, origin: text, line: s.line.n })
-    say(s, `${name} runs the failover`, ...on)
+    d.install({ ...known(d, name), version, on: { kind: 'environment' }, origin: text, line: s.line.n })
+    say(s, `${name}${version ? ` ${version}` : ''} runs the failover`, ...on)
   }
   followUp(d, s, made ? last : { copy: last.copy })
   return made
@@ -152,11 +158,21 @@ function notCovered(d: Draft, s: Sentence, m: CopyMention) {
   const devices = s.devices.filter((x) => d.is(x, 'server', 'mainframe'))
   if (partitions.length || devices.length) d.uncovered.push({ backup: m.layer === 'backup', partitions, devices })
 }
+const known = (d: Draft, name: string) => { const id = d.matcher.best(name)?.product?.id; return id ? { productId: id } : { label: name } }
+/** "Veritas NetBackup 10.4", "Zerto 9.7": the release that was named with the product, which decides whether it is still supported. */
+function versionBeside(d: Draft, text: string, m: CopyMention): string | undefined {
+  const h = d.matcher.scan(text).find((x) => x.start < m.end && x.end > m.start && x.product), p = h?.product
+  if (!h || !p) return undefined
+  const v = /^\s*(?:v|ver\.?|version|release|rel\.?|r)?\s*(\d{1,2}(?:\.\d+)+[a-z]?|20\d\d[A-Z]?|\d{1,2})(?![\w%]|\.\d|\s*(?:x|[TGMP]B|cores?|VMs?|virtual|LPARs?|partitions?|servers?|hosts?|users?|sites?|nodes?|jobs?|years?|days?|weeks?|months?|hours?|hrs?|min\w*|restore|copies|tapes?|drives?)\b)/i.exec(`${/(?<=[a-z\s])v?\d[\d.]*[A-Z]?$/i.exec(h.text)?.[0] ?? ''}${text.slice(h.end)}`)?.[1]
+  if (!v || /[.a-z]/i.test(v)) return v
+  if (!p.versions.length) return new RegExp(`${v}\\s*(?:$|[.,;)]|(?:backs?|does|is|runs?|for|to|on|with|and|protects?|handles?|covers?|copies|replicates?)\\b)`, 'i').test(text.slice(h.start, h.end + 24)) ? v : undefined // the library lists no releases to check against
+  return [...p.versions.map((x) => x.version), ...p.aliases].some((x) => new RegExp(`(?:^|\\D)${v}(?:\\D|$)`).test(x)) ? v : undefined // "Veeam 14 restore points"
+}
 /** Products that run a failover for copies something else makes. */
 const RUNS_THE_FAILOVER = /^(?:GDPS|(?:VMware )?SRM|(?:VMware )?Site Recovery Manager)$/i
 const crossingNow = (d: Draft) => d.protections.filter((p) => /^(?:active-active|sync-mirror|async-mirror|logical-replication)$/.test(p.kind))
 /** "Replication" alone, as a topic, is not a statement that something replicates. */
-const worthDrawing = (d: Draft, s: Sentence, own: string) => /\b(?:to|between|across|from|with|over)\b/i.test(own) && (d.sites.length > 1 || /\b(?:sites?|dr|data ?cent(?:er|re)s?|arrays?|boxes)\b/i.test(own) || s.devices.length > 1)
+const worthDrawing = (d: Draft, s: Sentence, own: string) => /\b(?:to|between|across|from|with|over)\b/i.test(own) && (d.sites.length > 1 || d.sites.some((x) => x.roleSaid && x.role === 'dr') || /\b(?:sites?|dr|data ?cent(?:er|re)s?|arrays?|boxes)\b/i.test(own) || s.devices.length > 1)
 
 function draw(d: Draft, s: Sentence, m: CopyMention, own: string, only: boolean): DProtection | undefined {
   const text = s.text, refs = siteRefs(d, text).filter((r) => only || (r.start >= text.indexOf(own) && r.end <= text.indexOf(own) + own.length))
@@ -184,6 +200,7 @@ function draw(d: Draft, s: Sentence, m: CopyMention, own: string, only: boolean)
   if (pair && (!pair[1].device || pair[1].device === pair[0].device)) d.ask(2, `Which machine does ${pair[1].name} run on, and is it in a different building from ${pair[0].name}?`)
   const p = d.protect({
     ...base, name: m.name, kind, app: m.app, standIn: m.vms && RUNS_THE_FAILOVER.test(m.text) ? true : undefined, from: pair ? pair[0].device : dir[0], to: pair ? pair[1].device : dir[1], toSite: m.local || pair ? undefined : to, automated: m.automated,
+    everyMin: kind === 'async-mirror' && !/\b(?:test|drill|exercise|check|review|report|fail)\w*/i.test(own) ? intervalIn(own) : undefined, // "replicated every 15 minutes"
     rpoMin: rpo && !target ? toMinutes(rpo[1]!, rpo[2]!) : behind ? toMinutes(behind[1]!, behind[2]!) : sync ? 0 : undefined,
   })
   if (pair) { p.from = pair[0].device; p.to = pair[1].device; p.reach = { ...reach, partitions: [pair[0]], os: new Set(), workloads: [], vms: false, said: true } }
@@ -195,10 +212,10 @@ function draw(d: Draft, s: Sentence, m: CopyMention, own: string, only: boolean)
   }
   if (m.vms && RUNS_THE_FAILOVER.test(m.text)) { // it starts the machines at the other end; something else has to copy them there
     d.assume(p, 'kind', 'a delayed copy of the virtual machines\' disks', 'Site Recovery Manager only starts the recovery, and the text does not say what copies the data')
-    d.install({ label: 'VMware Site Recovery Manager', on: { kind: 'environment' }, origin: text, line: s.line.n })
+    d.install({ ...known(d, 'VMware Site Recovery Manager'), version: versionBeside(d, text, m), on: { kind: 'environment' }, origin: text, line: s.line.n })
   } else if (m.vms) d.assume(p, 'kind', 'a delayed copy of the virtual machines\' disks', `${m.name} sends changed disk blocks, and the copies stay switched off until they are needed`)
   if (/metro\/global/i.test(m.name)) say(s, 'A synchronous copy nearby and a delayed copy further away', p)
-  say(s, `${m.name}${to && !m.local ? ` to ${to.name || 'the second site'}` : ''}${describeReach(reach)}`, p)
+  say(s, `${m.name}${to && !m.local ? ` to ${to.name || 'the second site'}` : ''}${p.everyMin ? `, ${often(p.everyMin)}` : ''}${describeReach(reach)}`, p)
   return p
 }
 

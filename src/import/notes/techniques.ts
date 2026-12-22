@@ -44,6 +44,8 @@ const BACKUP = /\b(?:back(?:s|ed|ing)?[- ]?(?:it |them |everything |that |this |
 const RHYTHM = /\b(?:nightly|daily|weekly|monthly)\s+(?:fulls?|incrementals?|saves?|dumps?)\b(?=[^.;]*\b(?:tapes?|disk|lto|cloud|ts\d{4})\b)|^\W*tapes?\s*[:-]\s*(?:nightly|daily|weekly|monthly|every)\b/gi // "Weekly full to LTO-8 tape", "Tapes: nightly"
 const REPLICATE = /\b(?:replicat(?:es?|ed|ing|ion)|mirror(?:s|ed|ing)?)\b(?!\s+(?:pair|of the))/gi
 
+const BACKED = /\b(?:back(?:ed|s)?[- ]?ups?|saves?|saved|tapes?|cartridges?)\b/i
+
 /** Every protection a sentence mentions, with where the words are, so the right schedule and target go to each. */
 export function copiesIn(d: Draft, text: string, hits: Hit[], base: Stance): CopyMention[] {
   const out: CopyMention[] = [], free = (s: number, e: number) => !out.some((m) => s < m.end && e > m.start)
@@ -63,6 +65,9 @@ export function copiesIn(d: Draft, text: string, hits: Hit[], base: Stance): Cop
     if (!free(start, end) || out.some((x) => x.layer !== 'backup' && x.layer !== 'copy' && !(x.stance === 'is' ? /[.;]/ : /[.;,]|\b(?:but|and|now|so)\b/).test(text.slice(Math.min(x.end, end), Math.max(x.start, start))))) continue
     out.push({ ...T('async-mirror', 'array', 'Replication'), text: m[0], start, end, stance: stanceOf(text, start, end, base), generic: true })
   }
+  // "the virtual machines get copied across to Dayton": copying to a known place is replication, unless it is the backups that are copied
+  const sent = out.length || BACKED.test(text) ? null : /\bcop(?:ies|ied)\b[^.;,]{0,30}?\bto\s+(?:the\s+|our\s+|their\s+)?(?=([\w. '-]+))/i.exec(text), to = sent?.[1]!.toLowerCase().split(/[^a-z\d]+/).slice(0, 3) ?? []
+  if (sent && d.sites.some((x) => x.kind !== 'cloud' && to.some((w) => w.length > 2 && x.aka.has(w)))) out.push({ ...T('async-mirror', 'array', 'Replication'), text: sent[0], start: sent.index, end: sent.index + 6, stance: stanceOf(text, sent.index, sent.index + 6, base), generic: true })
   for (const m of text.matchAll(BACKUP)) {
     const start = m.index, end = start + m[0].length
     if (!free(start, end) || /\b(?:backup|dr)\s+(?:site|data ?cent(?:er|re)|lpar|server|generator|plan|window|link|line|circuit|power)\b/i.test(text.slice(start, end + 14)) || /^(?:back(?:ed)? up)$/i.test(m[0]) && /\b(?:come|came|get|be|bring|is|was) $/i.test(text.slice(0, start)) && !/\b(?:to|with|by|nightly|daily)\b/i.test(text.slice(end))) continue

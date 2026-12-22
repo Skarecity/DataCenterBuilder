@@ -28,7 +28,15 @@ const COPIES = String.raw`\b(?:replicat\w*|mirror\w*|cop(?:y|ies|ied)|hyperswap|
 /** "Metro Mirror to a second DS8910F in Hartford": nobody said which site is the main one, but Hartford receives. */
 export function receivingEnd(d: Draft, all: Sentence[]) {
   const open = d.sites.filter((x) => x.kind !== 'cloud')
-  if (open.length < 2 || open.some((x) => x.roleSaid)) return
+  if (!open.length || open.some((x) => x.roleSaid)) return
+  if (open.length === 1) { // "vSphere Replication to the colo in Akron" is all that is said about places, so Akron is where the copies are
+    const site = open[0]!, sent = all.find((s) => [...site.aka].some((w) => w.length > 2 && new RegExp(String.raw`${COPIES}[^.;,]{0,30}?\b(?:to|into)\s+(?:(?:an?|the|our|their|another)\s+)?(?:(?:second|other|remote)\s+)?(?:(?:colo\w*|data ?cent(?:er|re)|site|facility|location|building|room)\s+(?:in|at)\s+)?${w.replace(/[^\p{L}\p{N}]/gu, '')}\b`, 'iu').test(s.text) && stanceOf(s.text, s.text.toLowerCase().indexOf(w), s.text.length, s.base) === 'is'))
+    if (!sent) return
+    site.role = 'dr'; site.roleSaid = true
+    d.assume(site, 'role', 'recovery site', 'copies are sent there, and the text does not say what else is there')
+    d.ask(2, `What is at ${site.name}: is there equipment that could run production if the main site were lost?`)
+    return
+  }
   const gets = open.filter((site) => all.some((s) => [...site.aka].filter((w) => w.length > 2).some((w) => {
     const m = new RegExp(String.raw`${COPIES}(?:(?!\bfrom\b)[^.;]){0,50}?\b(?:to|into|over to)\s+(?:(?!\bfrom\b)[^.;,]){0,40}?\b${w.replace(/[^\p{L}\p{N}]/gu, '')}\b`, 'iu').exec(s.text)
     return !!m && stanceOf(s.text, m.index, m.index + m[0].length, s.base) === 'is'
