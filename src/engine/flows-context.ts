@@ -2,12 +2,17 @@ import type { Catalog } from '@/catalog/load'
 import type { LimitId } from '@/catalog/registry'
 import type { Device, Environment, Link, Partition, Protection, StorageAttach, Workload } from '@/model/environment'
 import type { Basis, Hop, Range } from './flows-types'
+import { holdsDatabase } from './flows-technique'
 import { categoryOf, crossing, graph, LAN, SAN, type Graph, type Purpose } from './graph'
+
+const IP_KINDS = new Set(['eth', 'wan', 'internet']), FC_KINDS = new Set(['fc', 'ficon', 'sas', 'coupling'])
+const SAN_BOXES = ['san-switch', 'san-director', 'san-extension']
 
 /** What every flow builder needs: names, times, and a way to move data along the recorded links. */
 export class Ctx {
   readonly caveats = new Set<string>()
   readonly g: Graph
+  private ipGraph: Graph | undefined
   private readonly devices: Map<string, Device>
   private readonly parts: Map<string, Partition>
 
@@ -23,9 +28,15 @@ export class Ctx {
   siteName(deviceId: string) { return this.env.sites.find((s) => s.id === this.dev(deviceId)?.siteId)?.name ?? 'the site' }
   is(id: string, ...categories: string[]) { const d = this.dev(id); return !!d && categories.includes(categoryOf(d, this.catalog) ?? '') }
 
-  /** A sourced figure when the catalog has one, otherwise the textbook range. */
-  time(id: LimitId, typical: Range, perUnit = 1): { us: Range; basis: Basis } {
-    const known = this.catalog.limits.get(id)
+  /** Ethernet only. Servers copy to each other over the network, never over the Fibre Channel SAN. */
+  get ip(): Graph {
+    const san = this.env.devices.filter((d) => this.is(d.id, ...SAN_BOXES)).map((d) => d.id)
+    return this.ipGraph ??= graph(this.env, new Set([...san, ...this.env.links.filter((l) => FC_KINDS.has(l.kind)).map((l) => l.id)]), this.catalog)
+  }
+
+  /** A sourced figure when the catalog has one for this very product, otherwise the textbook range. `whose`: a product id, or the kind of box the figure names. */
+  time(id: LimitId, typical: Range, whose: string | undefined, perUnit = 1): { us: Range; basis: Basis } {
+    const limit = this.catalog.limits.get(id), known = limit && (!limit.appliesTo.length || limit.appliesTo.includes(whose ?? '')) ? limit : undefined
     if (known) this.caveats.add('Published figures are for a system that is not busy. Queues on a loaded system add to them.')
     return known ? { us: { min: known.value * perUnit, max: known.value * perUnit }, basis: 'catalog' } : { us: typical, basis: 'typical' }
   }
@@ -39,6 +50,7 @@ export class Ctx {
     const all = [...of(['db']), ...of(['all']), ...of(['app']), ...of(['web'])]
     return all.find((p) => this.attach(p)) ?? all[0]
   }
+  hasDatabase(part: Partition) { return holdsDatabase(this.env, this.workload, part) }
   attach(part: Partition): StorageAttach | undefined { return part.storage.find((s) => this.devices.has(s.deviceId)) }
 
   /** The first matching protection, looking at the data tier before the others. */
@@ -66,7 +78,6 @@ export function storagePath(ctx: Ctx, a: string, b: string, attach: StorageAttac
   return null
 }
 
-const IP_KINDS = new Set(['eth', 'wan', 'internet'])
 
 export interface Travel {
   waiting: boolean
@@ -94,7 +105,7 @@ export function travel(ctx: Ctx, from: string, to: string, path: Link[] | null, 
     const far = crossing(ctx.env, l)
     const sender: Hop = i === 0
       ? { basis: 'typical', ...t.first, deviceId: from, waiting: t.waiting }
-      : { ...forwarder(ctx, at, next, l, t), deviceId: at, waiting: t.waiting }
+      : { ...forwarder(ctx, at, next, [path[i - 1]!, l], t), deviceId: at, waiting: t.waiting }
     const rate = t.rate?.(l)
     if (t.rate) delete sender.us
     if (far && !t.rate) hops.push(sender, light(ctx, at, next, l, far, t))
@@ -124,18 +135,27 @@ function light(ctx: Ctx, from: string, to: string, l: Link, far: NonNullable<Ret
   return { ...base, title: 'Light covers the distance', what: `The signal crosses ${far.km} km of fibre from ${a} to ${b}.`, why, us: { min: us, max: us } }
 }
 
-/** What a switch, router or firewall does with traffic passing through it. */
-function forwarder(ctx: Ctx, at: string, next: string, l: Link, t: Travel): Omit<Hop, 'deviceId' | 'waiting'> {
+/** What a switch, router or firewall does with traffic passing through it. The box decides the words, not the cable: a network switch can feed dark fibre. */
+function forwarder(ctx: Ctx, at: string, next: string, links: [Link, Link], t: Travel): Omit<Hop, 'deviceId' | 'waiting'> {
   const [me, to] = [ctx.name(at), ctx.name(next)]
-  const ip = ctx.time('latency-lan-hop-us', { min: 1, max: 10 }), san = ctx.time('latency-san-hop-us', { min: 0.5, max: 3 })
   if (ctx.is(at, 'firewall')) return { component: 'processor', title: 'Firewall checks the traffic', what: `${me} checks the connection against its rules and passes ${t.cargo} to ${to}.`, why: 'Only traffic the rules allow gets through, so a machine outside cannot simply open a connection to a server.', us: { min: 10, max: 100 }, basis: 'typical' }
   if (ctx.is(at, 'load-balancer')) return { component: 'processor', title: 'Load balancer picks a server', what: `${me} sends ${t.cargo} to ${to}, one of the servers that can handle it.`, why: 'Spreading work lets a server fail or be patched without users noticing.', us: { min: 20, max: 200 }, basis: 'typical' }
   if (ctx.is(at, 'router')) return { component: 'processor', title: 'Router picks the way', what: `${me} reads the destination network and passes ${t.cargo} on towards ${to}.`, why: 'Networks at different sites are separate. A router is what joins them.', us: { min: 10, max: 100 }, basis: 'typical' }
   if (ctx.is(at, 'san-extension')) return { component: 'asic', title: 'Extension carries the SAN', what: `${me} wraps Fibre Channel frames for the long link and sends ${t.cargo} to ${to}.`, why: 'Fibre Channel expects a short, lossless cable. Extension equipment keeps it lossless over distance.', us: { min: 10, max: 100 }, basis: 'typical' }
+  if (ctx.is(at, 'wan-optical')) return { component: 'optics', title: 'Optical equipment passes it', what: `${me} puts ${t.cargo} on its own colour of light and sends it to ${to}.`, why: 'Several connections share one pair of fibres this way, each on a colour of its own.', us: { min: 1, max: 20 }, basis: 'typical' }
   if (t.rate) return { component: 'asic', title: 'Switch passes it on', what: `${me} passes ${t.cargo} on to ${to}.`, why: 'Every link and device on the route has to carry all of the data, so the slowest one sets the pace for the whole copy.', basis: 'typical' }
-  if (IP_KINDS.has(l.kind)) return { component: 'asic', title: t.back ? 'Switch passes it back' : 'Network switch forwards it', what: `${me} looks up which port leads to ${to} and sends ${t.cargo} there.`, why: 'Each switch knows which port leads to which address, so traffic goes only towards the device it is meant for.', ...ip }
-  if (l.kind === 'ficon') return { component: 'asic', title: t.back ? 'Director carries it back' : 'Director forwards the frames', what: `${me} connects the channel to ${to} and passes ${t.cargo} across.`, why: 'A FICON director lets many channels share the ports on the storage, and gives each device several ways in.', ...san }
+  const known = categoryOf(ctx.dev(at)!, ctx.catalog), san = SAN_BOXES.includes(known ?? '') || (known !== 'lan-switch' && known !== 'cloud-network' && links.some((l) => FC_KINDS.has(l.kind)))
+  if (!san && (known === 'lan-switch' || known === 'cloud-network' || links.some((l) => IP_KINDS.has(l.kind)))) return { component: 'asic', title: t.back ? 'Switch passes it back' : 'Network switch forwards it', what: `${me} looks up which port leads to ${to} and sends ${t.cargo} there.`, why: 'Each switch knows which port leads to which address, so traffic goes only towards the device it is meant for.', ...ctx.time('latency-lan-hop-us', { min: 1, max: 10 }, ctx.dev(at)?.productId) }
+  const time = ctx.time('latency-san-hop-us', { min: 0.5, max: 3 }, known === 'san-switch' ? 'Fixed switches' : undefined)
+  if (links.some((l) => l.kind === 'ficon')) return { component: 'asic', title: t.back ? 'Director carries it back' : 'Director forwards the frames', what: `${me} connects the channel to ${to} and passes ${t.cargo} across.`, why: 'A FICON director lets many channels share the ports on the storage, and gives each device several ways in.', ...time }
   return t.back
-    ? { component: 'asic', title: 'Switch carries it back', what: `${me} passes ${t.cargo} to ${to}, along the same path the request took.`, why: 'A reply keeps to the path of its request. If the path breaks, the missing reply is what tells the server to try another.', ...san }
-    : { component: 'asic', title: 'Switch forwards the frames', what: `${me} reads the destination address in each frame and sends ${t.cargo} to ${to}.`, why: 'Zones set on the switch decide which server may see which storage. Anything outside its zone is refused here.', ...san }
+    ? { component: 'asic', title: 'Switch carries it back', what: `${me} passes ${t.cargo} to ${to}, along the same path the request took.`, why: 'A reply keeps to the path of its request. If the path breaks, the missing reply is what tells the sender to try another.', ...time }
+    : { component: 'asic', title: 'Switch forwards the frames', what: `${me} reads the destination address in each frame and sends ${t.cargo} to ${to}.`, why: 'Zones set on the switch decide which devices may reach each other. Anything outside its zone is refused here.', ...time }
+}
+
+/** How long the application waits. Of two copies written at the same time, only the slower counts. */
+export function waitOf(hops: Hop[]): Range {
+  const sum = (k: 'min' | 'max', branch?: Hop['branch']) => hops.reduce((n, h) => n + (h.waiting && h.us && h.branch === branch ? h.us[k] : 0), 0)
+  const total = (k: 'min' | 'max') => sum(k) + Math.max(sum(k, 'near'), sum(k, 'far'))
+  return { min: total('min'), max: total('max') }
 }

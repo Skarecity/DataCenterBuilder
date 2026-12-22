@@ -28,6 +28,8 @@ export function minutes({ min, max }: Range): string {
 }
 /** "about 3 hours", but never "about up to 3 hours". */
 export const about = (r: Range) => { const s = minutes(r); return s.startsWith('up to') ? s : `about ${s}` }
+/** "every 4 hours", "every day", "every week". */
+export const every = (min: number) => (min === 7 * day ? 'every week' : `every ${minutes({ min, max: min }).replace(/^1 /, '')}`)
 
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
 export const count = (n: number) => COUNT[n] ?? String(n)

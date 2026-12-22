@@ -1,12 +1,12 @@
 import type { Catalog } from '@/catalog/load'
 import type { CapabilityId } from '@/catalog/registry'
 import type { Product } from '@/catalog/schema'
-import type { Device, Environment, Partition, Protection, Site, Workload } from '@/model/environment'
+import type { Device, Environment, Link, Partition, Protection, Site, Workload } from '@/model/environment'
 import { drill, type DrillResult, type Fault } from '../drills'
 import { covers, isBackup, isContinuous, isProtectedFromAdmin, targetOf } from '../drills-protection'
 import { productOf } from './lifecycle'
 import { brief } from './text'
-import { archOf, categoryOf, graph, isServer, isStorage, type Graph } from '../graph'
+import { archOf, categoryOf, graph, isServer, isStorage, LAN, SAN, type Graph } from '../graph'
 import type { Evidence, EvidenceKind, Finding } from './types'
 
 export const WEIGHT = { mission: 3, business: 2, support: 1 } as const
@@ -24,6 +24,16 @@ export const PROPOSED = 'proposed', CHANGED = 'proposed change'
 /** Not something the client has: a proposal put it there. */
 export const isProposed = (x: { assumed: { field: string }[] }) => x.assumed.some((a) => a.field === PROPOSED)
 
+const isData = (m: Workload['members'][number]) => m.tier === 'db' || m.tier === 'all'
+/** Does this member keep data for the application? With no database on the list, any of them may. */
+const holds = (w: Workload, id: string) => w.members.some((m) => m.partitionId === id && isData(m)) || !w.members.some(isData)
+/** The members of an application that keep its data. */
+export const dataOf = (w: Workload) => w.members.filter((m) => holds(w, m.partitionId)).map((m) => m.partitionId)
+
+const DETAIL = new Set(['speedGb', 'rttMs', 'distanceKm', 'encrypted', PROPOSED, CHANGED])
+/** A cable nobody described. A stated cable whose speed was filled in is still a stated cable, and one we proposed is no guess. */
+export const isGuess = (l: Link) => !isProposed(l) && l.assumed.some((a) => !DETAIL.has(a.field))
+
 /** One reading of an environment, shared by every rule so that nothing is worked out twice. */
 export class Ctx {
   readonly devices: Map<string, Device>
@@ -40,6 +50,7 @@ export class Ctx {
   private readonly arches = new Map<string, ReturnType<typeof archOf>>()
   private readonly scopes = new Map<string, Partition[]>()
   private readonly drills = new Map<string, DrillResult>()
+  private readonly ways = new Map<string, Link[][]>()
   private net?: Graph
   private readonly bar: number
 
@@ -58,6 +69,12 @@ export class Ctx {
   }
 
   get graph() { return (this.net ??= graph(this.env, undefined, this.catalog)) }
+  /** Separate ways from a server to its storage, over Ethernet as well when the storage is reached that way. */
+  storageRoutes(host: string, array: string, ethernet = false): Link[][] {
+    const key = `${host}|${array}|${ethernet}`, hit = this.ways.get(key) ?? this.graph.routes(host, array, ethernet ? [...SAN, ...LAN] : SAN)
+    this.ways.set(key, hit)
+    return hit
+  }
   category(d: Device | undefined) {
     if (!d) return undefined
     if (!this.cats.has(d.id)) this.cats.set(d.id, categoryOf(d, this.catalog))
@@ -99,8 +116,16 @@ export class Ctx {
    * targets. Where nobody gave us either, all business work counts, because something has to come first.
    */
   isVital(ws: Workload[]) { return ws.some((w) => weightOf(w) >= this.bar) }
-  /** Of these, the ones that hold the data of vital work. A web server can be built again. A database cannot. */
-  vitalData(parts: Partition[]) { return parts.filter((p) => this.workloadsOf([p]).some((w) => this.isVital([w]) && (w.members.some((m) => m.partitionId === p.id && (m.tier === 'db' || m.tier === 'all')) || !w.members.some((m) => m.tier === 'db' || m.tier === 'all')))) }
+  /** A web or application server beside a database holds no data of its own, and can be built again. */
+  holdsData(p: Partition) { const ws = this.workloadsOf([p]); return !ws.length || ws.some((w) => holds(w, p.id)) }
+  /** Of these, the ones that hold the data of vital work. */
+  vitalData(parts: Partition[]) { return parts.filter((p) => this.workloadsOf([p]).some((w) => this.isVital([w]) && holds(w, p.id))) }
+  /** Two copies can carry one name. Then the place it goes to tells them apart. */
+  copyName(x: Protection) {
+    if (!this.env.protections.some((y) => y !== x && y.name === x.name)) return x.name
+    const to = this.sites.get(x.toSiteId ?? '')?.name ?? this.devices.get(x.toDeviceId ?? '')?.name
+    return to ? `${x.name} to ${to}` : x.name
+  }
   ids(ws: Workload[]) { return ws.map((w) => w.id) }
 
   protections(p: Partition): Protection[] {

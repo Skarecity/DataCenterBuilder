@@ -17,6 +17,7 @@ export interface Recovery {
   via: string
   protectionId?: string // absent when nothing on record is used: a repair or a restart
   targetDeviceId?: string // where the workload runs afterwards
+  atLeast?: true // rtoMin leaves out something that could not be counted, such as a line of unknown speed: say "or longer"
   steps: RecoveryStep[] // add up to rtoMin when that is known
   rpoMin: Range | null
   rtoMin: Range | null
@@ -26,6 +27,8 @@ export interface Recovery {
   gaps: string[] // what stands in the way
   needs: string[] // what has to be known before a figure can be given
   assumptions: string[]
+  tested?: { protectionId: string; name: string; minutes: number; missesTarget?: boolean } // what the client's own last test took; missesTarget is absent when there is no target
+  quicker?: { via: string; rtoMin: Range; rpoMin: Range; when: string } // what happens instead if something the notes do not say is true
   also: { partitionId: string; via: string; protectionId?: string; rtoMin: Range | null }[] // other parts, recovered alongside
 }
 export interface WorkloadResult {
@@ -39,6 +42,8 @@ export interface WorkloadResult {
   meetsRto?: boolean
   stopped: string[] // partitions that are needed and not working
   usersCutOff?: 'remote' | 'all'
+  mayStop?: string // set when it runs on as far as we know, but a fact nobody recorded could mean that it stops
+  cablingAssumed?: true // the stop follows from cables that the importer assumed
   ruledOut: { protectionId: string; name: string; why: string }[] // protections that do not help here
   repair?: string // set when the data survives and mending the fault would lose nothing
 }

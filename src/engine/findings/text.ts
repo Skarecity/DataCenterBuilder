@@ -37,6 +37,12 @@ export function minutes(n: number): string {
   const d = h / 24, r = d < 10 ? Math.round(d * 2) / 2 : Math.round(d)
   return `${r} days`
 }
+/** A time that somebody measured, to the minute: 95 → "95 minutes", 180 → "3 hours", 200 → "3 hours 20 minutes". */
+export function exact(n: number): string {
+  const h = Math.floor(n / 60), m = Math.round(n % 60)
+  return n < 60 || (m && h < 2) ? minutesOnly(Math.round(n)) : `${h} hour${h === 1 ? '' : 's'}${m ? ` ${minutesOnly(m)}` : ''}`
+}
+const minutesOnly = (n: number) => `${n} minute${n === 1 ? '' : 's'}`
 /** "4 to 9 hours", "2 hours to 3 days". */
 export function span(r: { min: number; max: number }): string {
   const a = minutes(r.min), b = minutes(r.max)

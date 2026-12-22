@@ -1,3 +1,5 @@
+import type { Link } from '@/model/environment'
+
 export type Severity = 'critical' | 'high' | 'medium' | 'low' | 'strength'
 export type Area = 'recovery' | 'cyber' | 'availability' | 'support' | 'capacity' | 'network' | 'operations' | 'facility'
 export type EvidenceKind = 'site' | 'rack' | 'device' | 'partition' | 'workload' | 'link' | 'protection'
@@ -25,7 +27,9 @@ export interface Finding {
 /** What a rule writes. The engine adds the rule id, the source list and the options that settle it. */
 export interface Draft extends Omit<Finding, 'ruleId' | 'closes' | 'src'> {
   src?: Finding['src']
+  /** Cables that the claim stands or falls with, and that nobody described. The engine then says so and asks. */
+  guessed?: Link[]
   /** Workload ids it touches, which decide its place in the list. */
   impact: string[]
 }
-export interface Raised extends Finding { breadth: number }
+export interface Raised extends Finding { breadth: number; guess: boolean }

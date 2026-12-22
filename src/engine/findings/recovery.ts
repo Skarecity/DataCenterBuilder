@@ -2,8 +2,9 @@ import type { Device, Partition, Protection, Site, Workload } from '@/model/envi
 import type { DrillResult, Fault } from '../drills'
 import { isBackup, isContinuous, isSnapshot } from '../drills-protection'
 import { backupsAtHome, isLoose, noBackupRecord, untested } from './backups'
-import { carries, weightOf, type Ctx } from './context'
-import { brief, either, list, minutes, num, span, verb } from './text'
+import { carries, dataOf, weightOf, type Ctx } from './context'
+import { automationTools } from './surroundings'
+import { brief, either, exact, list, minutes, num, onDay, span, verb } from './text'
 import type { Draft } from './types'
 
 /** Can the business come back, how far back in time, and has anyone tried? */
@@ -21,59 +22,65 @@ export function uncovered(c: Ctx, siteId: string): Partition[] {
 
 export function siteLoss(c: Ctx): Draft[] {
   return c.homeSites.flatMap((site) => {
-    const bare = uncovered(c, site.id)
-    if (!bare.length) return []
-    const ws = c.workloadsOf(bare), names = ws.length ? ws.map((w) => w.name) : bare.map((p) => p.name), mission = c.isVital(ws)
-    const others = c.env.sites.filter((s) => s.id !== site.id && s.role !== 'branch'), other = others.find((s) => s.role === 'dr' || s.role === 'ha') ?? others[0]
-    if (halfAway(c, bare)) return halfThere(c, site, bare)
-    const described = bare.some((p) => c.protections(p).length), backedUpAway = bare.every((p) => c.outside(p).length)
-    const local = c.env.protections.filter((x) => isBackup(x) && bare.some((p) => c.protections(p).includes(x) && !c.outside(p).includes(x)))
-    const silent = bare.filter((p) => !c.backups(p).length && !c.protections(p).some(isSnapshot))
-    const there = other ? c.env.devices.filter((d) => d.siteId === other.id && (c.isServer(d) || c.isStorage(d))) : []
-
-    const say: string[] = []
-    if (other) say.push(there.length ? `${other.name} has ${list(there.map((d) => d.name))}, but we see nothing that keeps a current copy of the data there.` : `${other.name} is on the list of sites, but we see no server or copy of the data there.`)
-    else say.push('We see no second site and no copy in a cloud.')
-    const loose = local.filter(isLoose), fixed = local.filter((x) => !loose.includes(x)), kept = [...fixed, ...loose]
-    if (fixed.length) say.push(`${list(fixed.map((x) => x.name))} ${verb(fixed.map((x) => x.id), 'is', 'are')} kept at ${site.name} itself, so whatever takes the systems takes ${fixed.length > 1 ? 'those copies' : 'that copy'} too.`)
-    if (loose.length) say.push(`The tapes from ${list(loose.map((x) => x.name))} help only if they were out of the building that day, and we have not been told that they are.`)
-    if (!local.length && backedUpAway) say.push('Only backups are kept elsewhere, so the systems have to be rebuilt on other equipment before anything can be restored.')
-    if (silent.length && described) say.push(`We have no record of any copy of ${either(silent.map((p) => p.name))}.`)
-    const worst = ws.map((w) => outcome(c.drill({ kind: 'site', id: site.id }), w)).filter((o) => o?.recovery).sort((a, b) => (b!.recovery!.rtoMin?.max ?? 0) - (a!.recovery!.rtoMin?.max ?? 0))[0]
-    if (worst?.recovery?.rtoMin) say.push(`We estimate ${span(worst.recovery.rtoMin)} before ${ws.find((w) => w.id === worst.workloadId)!.name} is back${worst.recovery.rpoMin ? `, with up to ${minutes(worst.recovery.rpoMin.max)} of work lost` : ''}.`)
-    else if (!backedUpAway) say.push(`After a fire or flood, ${list(names)} would stay down until equipment is replaced and data is found.`)
-    return [{
-      id: `site-loss:${site.id}`, area: 'recovery', explain: 'ha-vs-dr-vs-backup', impact: c.ids(ws),
-      title: other ? `If ${site.name} is lost, ${c.called(bare)} ${verb(names, 'has', 'have')} no current copy at ${other.name}` : `If ${site.name} is lost, ${c.called(bare)} ${verb(names, 'has', 'have')} nowhere to run`,
-      // Critical is kept for one case: data that matters, whose every known copy is in the building with it.
-      severity: !mission || backedUpAway ? 'medium' : c.vitalData(bare).some((p) => { const l = c.protections(p).filter((x) => isBackup(x) || isSnapshot(x)); return l.length > 0 && l.every((x) => !isLoose(x) && !c.outside(p).includes(x)) }) ? 'critical' : 'high',
-      confidence: described ? 'likely' : 'ask',
-      question: `If ${site.name} could not be used for a week, where would ${list(names)} run, and from which copy of the data?`,
-      consequence: say.join(' '),
-      evidence: [
-        c.ev('site', site.id, `${site.name} runs ${list(bare.map((p) => p.name))}`),
-        ...(other ? [c.ev('site', other.id, `${other.name}${other.distanceKm ? ` is ${num(other.distanceKm)} km away and` : ''} receives no replicated data that we know of`)] : []),
-        ...kept.map((x) => c.ev('protection', x.id, `${x.name} keeps its copies at ${site.name}`)),
-        ...ws.map((w) => c.ev('workload', w.id, `${w.name} depends on ${site.name}`)),
-      ],
-    }]
+    const all = uncovered(c, site.id), rest = all.filter((p) => dataAway(c, p)), bare = all.filter((p) => !rest.includes(p))
+    return [...noCopy(c, site, bare), ...serversMissing(c, site, rest)]
   })
 }
+function noCopy(c: Ctx, site: Site, bare: Partition[]): Draft[] {
+  if (!bare.length) return []
+  // Where part of an application does have a copy elsewhere, saying that the application has none would be wrong.
+  const ws = c.workloadsOf(bare), part = ws.some((w) => dataOf(w).some((id) => { const p = c.partitions.get(id); return !!p && c.liveAway(p).length > 0 }))
+  const names = ws.length && !part ? ws.map((w) => w.name) : bare.map((p) => p.name), called = part ? brief(names, 'systems') : c.called(bare), mission = c.isVital(ws)
+  const others = c.env.sites.filter((s) => s.id !== site.id && s.role !== 'branch'), other = others.find((s) => s.role === 'dr' || s.role === 'ha') ?? others[0]
+  const described = bare.some((p) => c.protections(p).length), backedUpAway = bare.every((p) => c.outside(p).length)
+  const local = c.env.protections.filter((x) => isBackup(x) && bare.some((p) => c.protections(p).includes(x) && !c.outside(p).includes(x)))
+  const silent = bare.filter((p) => !c.backups(p).length && !c.protections(p).some(isSnapshot))
+  const receives = !!other && c.important.some((p) => c.siteOf(p)?.id === site.id && c.liveAway(p).some((x) => c.targetSite(x, p)?.id === other.id))
+  const there = other ? c.env.devices.filter((d) => d.siteId === other.id && (c.isServer(d) || c.isStorage(d))) : []
 
-/** Only web or application servers have no copy elsewhere, and the data they work on does. */
-function halfAway(c: Ctx, bare: Partition[]): { x: Protection; p: Partition } | undefined {
-  const ws = c.workloadsOf(bare), seats = ws.flatMap((w) => w.members), holds = new Set(seats.filter((m) => m.tier === 'db' || m.tier === 'all').map((m) => m.partitionId))
-  if (!ws.length || bare.some((p) => holds.has(p.id))) return undefined
-  const live = ws.map((w) => w.members.map((m) => c.partitions.get(m.partitionId)).flatMap((p) => (p && holds.has(p.id) ? c.liveAway(p).map((x) => ({ x, p })) : []))[0])
-  return live.every(Boolean) ? live[0] : undefined
-}
-function halfThere(c: Ctx, site: Site, bare: Partition[]): Draft[] {
-  const { x, p } = halfAway(c, bare)!, there = c.targetSite(x, p)!, ws = c.workloadsOf(bare), names = bare.map((b) => b.name), saved = bare.every((b) => c.outside(b).length)
+  const say: string[] = []
+  if (other) say.push(there.length ? `${other.name} has ${list(there.map((d) => d.name))}, but we see nothing that keeps a current copy of ${receives || part ? list(names) : 'the data'} there.` : `${other.name} is on the list of sites, but we see no server or copy of the data there.`)
+  else say.push('We see no second site and no copy in a cloud.')
+  const loose = local.filter(isLoose), fixed = local.filter((x) => !loose.includes(x)), kept = [...fixed, ...loose]
+  if (fixed.length) say.push(`${list(fixed.map((x) => x.name))} ${verb(fixed.map((x) => x.id), 'is', 'are')} kept at ${site.name} itself, so whatever takes the systems takes ${fixed.length > 1 ? 'those copies' : 'that copy'} too.`)
+  if (loose.length) say.push(`The tapes from ${list(loose.map((x) => x.name))} help only if they were out of the building that day, and we have not been told that they are.`)
+  if (!local.length && backedUpAway) say.push('Only backups are kept elsewhere, so the systems have to be rebuilt on other equipment before anything can be restored.')
+  if (silent.length && described) say.push(`We have no record of any copy of ${either(silent.map((p) => p.name))}.`)
+  const worst = ws.map((w) => outcome(c.drill({ kind: 'site', id: site.id }), w)).filter((o) => o?.recovery).sort((a, b) => (b!.recovery!.rtoMin?.max ?? 0) - (a!.recovery!.rtoMin?.max ?? 0))[0]
+  if (worst?.recovery?.rtoMin) say.push(`We estimate ${span(worst.recovery.rtoMin)} before ${ws.find((w) => w.id === worst.workloadId)!.name} is back${worst.recovery.rpoMin ? `, with up to ${minutes(worst.recovery.rpoMin.max)} of work lost` : ''}.`)
+  else if (!backedUpAway) say.push(`After a fire or flood, ${list(names)} would stay down until equipment is replaced and data is found.`)
   return [{
-    id: `site-loss:${site.id}`, area: 'recovery', explain: 'ha-vs-dr-vs-backup', impact: c.ids(ws), severity: 'medium', confidence: 'likely',
+    id: `site-loss:${site.id}`, area: 'recovery', explain: 'ha-vs-dr-vs-backup', impact: c.ids(ws),
+    title: other ? `If ${site.name} is lost, ${called} ${verb(names, 'has', 'have')} no current copy at ${other.name}` : `If ${site.name} is lost, ${called} ${verb(names, 'has', 'have')} nowhere to run`,
+    // Critical is kept for one case: data that matters, whose every known copy is in the building with it.
+    severity: !mission || backedUpAway ? 'medium' : c.vitalData(bare).some((p) => { const l = c.protections(p).filter((x) => isBackup(x) || isSnapshot(x)); return l.length > 0 && l.every((x) => !isLoose(x) && !c.outside(p).includes(x)) }) ? 'critical' : 'high',
+    confidence: described ? 'likely' : 'ask',
+    question: `If ${site.name} could not be used for a week, where would ${list(names)} run, and from which copy of the data?`,
+    consequence: say.join(' '),
+    evidence: [
+      c.ev('site', site.id, `${site.name} runs ${list(bare.map((p) => p.name))}`),
+      ...(other ? [c.ev('site', other.id, `${other.name}${other.distanceKm ? ` is ${num(other.distanceKm)} km away and` : ''} receives no ${receives || part ? `current copy of ${list(names)}` : 'replicated data'} that we know of`)] : []),
+      ...kept.map((x) => c.ev('protection', x.id, `${x.name} keeps its copies at ${site.name}`)),
+      ...ws.map((w) => c.ev('workload', w.id, `${w.name} depends on ${site.name}`)),
+    ],
+  }]
+}
+
+/** The copy that keeps the data of this web or application server elsewhere, when only the server itself has none. */
+function dataAway(c: Ctx, p: Partition): { x: Protection; p: Partition } | undefined {
+  if (c.holdsData(p)) return undefined
+  const live = c.workloadsOf([p]).map((w) => dataOf(w).map((id) => c.partitions.get(id)).map((q) => (q && c.liveAway(q)[0] ? { x: c.liveAway(q)[0]!, p: q } : undefined)))
+  return live.every((l) => l.every(Boolean)) ? live[0]?.[0] : undefined
+}
+/** The data is safe and the servers around it are missing. Nothing is lost, but nobody can work until they are there. */
+function serversMissing(c: Ctx, site: Site, bare: Partition[]): Draft[] {
+  if (!bare.length) return []
+  const { x, p } = dataAway(c, bare[0]!)!, there = c.targetSite(x, p)!, ws = c.workloadsOf(bare), names = bare.map((b) => b.name), saved = bare.every((b) => c.outside(b).length), tools = automationTools(c)
+  return [{
+    id: `site-loss:${site.id}:servers`, area: 'recovery', explain: 'ha-vs-dr-vs-backup', impact: c.ids(ws), severity: 'medium', confidence: 'likely',
     title: `If ${site.name} is lost, the data of ${brief(ws.map((w) => w.name), 'applications')} is safe at ${there.name}, but ${brief(names, 'systems')} ${verb(names, 'is', 'are')} not there to use it`,
-    question: `What would run ${list(names)} at ${there.name}, and how would ${verb(names, 'it', 'they')} get there?`,
-    consequence: `The database copy alone serves nobody. ${list(names)} would have to be ${saved ? 'restored from a backup' : 'built again'} at ${there.name} first, and that takes far longer than starting the database.`,
+    question: `What would run ${list(names)} at ${there.name}, and how would ${verb(names, 'it', 'they')} get there?${tools.length ? ` ${list(tools)} ${verb(tools, 'is', 'are')} in use here: ${verb(tools, 'does it', 'do they')} cover ${verb(names, 'this server', 'these servers')} as well?` : ''}`,
+    consequence: `${list(names)} ${verb(names, 'holds', 'hold')} no data of ${verb(names, 'its', 'their')} own, so no work is lost with ${verb(names, 'it', 'them')}, and ${verb(names, 'it', 'they')} can be ${saved ? 'restored from a backup or built again' : 'built again'} at ${there.name}. Until that is done the database there serves nobody, and it usually takes longer than starting the database does.`,
     evidence: [c.ev('site', site.id, `${site.name} runs ${list(names)}`), c.ev('protection', x.id, `${x.name} keeps the data of ${p.name} at ${there.name}`), ...bare.map((b) => c.ev('partition', b.id, `No current copy of ${b.name} is recorded elsewhere`))],
   }]
 }
@@ -152,14 +159,39 @@ export function recoveryOrder(c: Ctx): Draft[] {
   }))
 }
 
+/** How long the way back took when the client tried it. Their own time beats any estimate of ours. */
+function testedTime(c: Ctx, w: Workload, day: { fault: Fault; what: string }): { min: number; x: Protection } | undefined {
+  const o = outcome(c.drill(day.fault), w), used = new Set([o?.recovery?.protectionId, ...(o?.recovery?.also ?? []).map((a) => a.protectionId)])
+  const parts = w.members.map((m) => c.partitions.get(m.partitionId)).filter((p): p is Partition => !!p), away = new Set(parts.flatMap((p) => c.liveAway(p)))
+  // A test of the move to the other site says nothing about a takeover inside the building.
+  const tested = c.env.protections.filter((x) => x.testTookMin !== undefined && x.lastTested !== 'never' && (away.has(x) ? used.has(x.id) || day.what === 'site' : isBackup(x) && used.has(x.id)))
+  return tested.map((x) => ({ min: x.testTookMin!, x })).sort((a, b) => b.min - a.min)[0]
+}
+export function testTooSlow(c: Ctx): Draft[] {
+  const slow = c.env.workloads.filter((w) => w.rtoTargetMin !== undefined).flatMap((w) => {
+    const worst = hardDays(c, w).filter((d) => stopped(outcome(c.drill(d.fault), w))).flatMap((d) => testedTime(c, w, d) ?? []).sort((a, b) => b.min - a.min)[0]
+    return worst && worst.min > w.rtoTargetMin! ? [{ w, ...worst }] : []
+  }).sort((a, b) => weightOf(b.w) - weightOf(a.w))
+  const first = slow[0]
+  if (!first) return []
+  const ws = slow.map((s) => s.w), site = hardDays(c, first.w).find((d) => d.what === 'site'), guess = site && outcome(c.drill(site.fault), first.w)?.recovery?.rtoMin
+  return [{
+    id: 'test-too-slow', area: 'recovery', explain: 'rpo-rto', impact: c.ids(ws), confidence: 'certain', severity: c.isVital(ws) ? 'high' : 'medium',
+    title: slow.length > 1 ? `${brief(ws.map((w) => w.name), 'applications')} took longer to recover in the last test than you allow` : `${first.w.name} took ${exact(first.min)} to recover in the last test, and you allow ${exact(first.w.rtoTargetMin!)}`,
+    question: 'Where did the time go in that test: deciding to switch, the switch itself, or the checks afterwards?',
+    consequence: `The test ${first.x.lastTested ? `${onDay(first.x.lastTested)} ` : ''}took ${exact(first.min)}, on a day people had prepared for. A real failure comes unannounced, and rarely goes faster.${guess && guess.max < first.min ? ` The steps on record add up to ${span(guess)}, so part of the time seems to have gone into something that is not written down.` : ''}`,
+    evidence: [...slow.map((s) => c.ev('workload', s.w.id, `${s.w.name} may be down for ${exact(s.w.rtoTargetMin!)}`)), ...[...new Set(slow.map((s) => s.x))].map((x) => c.ev('protection', x.id, `${x.name}: the last test took ${exact(x.testTookMin!)}`))],
+  }]
+}
+
 export function targetsMissed(c: Ctx): Draft[] {
   const missed = c.env.workloads.filter((w) => w.rpoTargetMin !== undefined || w.rtoTargetMin !== undefined).flatMap((w) => {
     const days = hardDays(c, w).flatMap((d) => {
       const o = outcome(c.drill(d.fault), w)
       if (!stopped(o)) return []
-      const time = w.rtoTargetMin !== undefined && (!o!.recovery || o!.meetsRto === false) && !crowded(c, w, d.fault), data = w.rpoTargetMin !== undefined && (!o!.recovery || o!.meetsRpo === false)
+      const tried = testedTime(c, w, d), time = !tried && w.rtoTargetMin !== undefined && (!o!.recovery || o!.meetsRto === false) && !crowded(c, w, d.fault), data = w.rpoTargetMin !== undefined && (!o!.recovery || o!.meetsRpo === false)
       const r = o!.recovery, close = !data && !!r?.rtoMin && r.complete && r.fits !== false && r.rtoMin.min <= w.rtoTargetMin!
-      return time || data ? [{ ...d, o: o!, time, data, close }] : []
+      return time || data ? [{ ...d, o: o!, time, data, close, tried }] : []
     })
     return days.length ? [{ w, days }] : []
   })
@@ -170,7 +202,7 @@ export function targetsMissed(c: Ctx): Draft[] {
     const r = d.o.recovery
     if (!r) return 'leaves no recorded way back'
     const small = r.fits === false && r.targetDeviceId ? `, and then only on ${c.devices.get(r.targetDeviceId)?.name ?? 'a server'}, which is too small to carry it` : ''
-    return `${r.rtoMin ? `means about ${span(r.rtoMin)} before it is back` : 'means a stop we cannot put a time on'}${r.rpoMin?.max ? `, with up to ${minutes(r.rpoMin.max)} of work gone` : ''}${small}`
+    return `${d.tried ? `means ${exact(d.tried.min)} before it is back, going by your last test` : r.rtoMin ? `means about ${span(r.rtoMin)} before it is back` : 'means a stop we cannot put a time on'}${r.rpoMin?.max ? `, with up to ${minutes(r.rpoMin.max)} of work gone` : ''}${small}`
   }
   const same = new Map<string, string[]>()
   for (const d of first.days) same.set(tell(d), [...(same.get(tell(d)) ?? []), d.name])
@@ -216,4 +248,4 @@ export function manualFailover(c: Ctx): Draft[] {
   }]
 }
 
-export const recovery = { siteLoss, targetsMissed, recoveryOrder, noBackupRecord, untested, backupsAtHome, recoveryServer, manualFailover, noTargets }
+export const recovery = { siteLoss, targetsMissed, testTooSlow, recoveryOrder, noBackupRecord, untested, backupsAtHome, recoveryServer, manualFailover, noTargets }

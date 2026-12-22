@@ -6,7 +6,7 @@ import { list, num, verb } from '../findings/text'
 import type { Raised } from '../findings/types'
 import type { Build } from './build'
 import { arrayModel, keepable, limitOf } from './landing'
-import { archOfPart, byArch, dataOf, ensureArray, ensureCloudSite, ensureRecoverySite, ensureServer, ensureStandby, goodServer, recoverySiteOf, replaceArray, serverFor, sleeper } from './place'
+import { archOfPart, byArch, dataOf, ensureArray, ensureCloudSite, ensureRecoverySite, ensureServer, ensureStandby, goodServer, recoverySiteOf, replaceArray, serverFor, sized, sleeper } from './place'
 import type { Prerequisite, Proposal } from './types'
 import { an, are, few, gapOf, levelsFirst, model, names, what } from './words'
 
@@ -29,18 +29,19 @@ export function copyMachines(b: Build, vmIds: string[], siteId: string, targetId
 const crossing = (b: Build, siteId: string) => { const km = b.site(siteId)?.distanceKm; return km ? { distanceKm: km } : {} }
 const small = (d: Device | undefined, c: Ctx) => (d ? `${d.name} is ${c.product(d) && c.product(d)!.status !== 'current' ? 'too old or too small' : 'too small'} for this and is replaced.` : undefined)
 
-interface Plan { c: Ctx; home: { id: string; name: string }; parts: Partition[]; there: { id?: string; name: string; km?: number }; targets: string[] }
+interface Plan { c: Ctx; home: { id: string; name: string }; parts: Partition[]; there: { id?: string; name: string; km?: number } }
 function plans(c: Ctx, found: Raised[]): Plan[] {
-  return found.filter((f) => f.ruleId === 'site-loss').flatMap((f) => {
-    const home = c.sites.get(f.id.slice('site-loss:'.length)), parts = home ? uncovered(c, home.id) : [], site = home && recoverySiteOf(c, home.id)
-    return home && parts.length ? [{ c, home, parts, there: site ? { id: site.id, name: site.name, ...(site.distanceKm ? { km: site.distanceKm } : {}) } : { name: 'a rented recovery site' }, targets: [f.id] }] : []
+  const lost = [...new Set(found.filter((f) => f.ruleId === 'site-loss').map((f) => f.id.slice('site-loss:'.length).replace(/:servers$/, '')))]
+  return lost.flatMap((id) => {
+    const home = c.sites.get(id), parts = home ? uncovered(c, home.id) : [], site = home && recoverySiteOf(c, home.id)
+    return home && parts.length ? [{ c, home, parts, there: site ? { id: site.id, name: site.name, ...(site.distanceKm ? { km: site.distanceKm } : {}) } : { name: 'a rented recovery site' } }] : []
   })
 }
 /** The servers a plan has to place at the other site, in words. */
 function serversNeeded(p: Plan, images = p.parts): { arch: 'power' | 'x86' | 'z'; parts: Partition[]; text: string; productId: string; have?: Device; old?: Device }[] {
   return [...byArch(p.c, p.parts)].map(([arch, parts]) => {
     const have = p.there.id ? goodServer(p.c, p.there.id, arch, parts, images) ?? sleeper(p.c, p.there.id, arch, parts, images) : undefined, m = serverFor(p.c, arch, parts), old = have ? undefined : p.c.env.devices.find((d) => d.siteId === p.there.id && p.c.isServer(d) && p.c.arch(d) === arch && !p.c.on(d.id).some((x) => x.purpose === 'production'))
-    return { arch, parts, productId: m.productId, ...(have ? { have } : {}), ...(old ? { old } : {}), text: have ? `${have.name} is there already and can carry ${names(parts)}` : `${an(model(p.c, m.productId))} with ${num(m.memoryGB)} GB of memory for ${names(parts)}` }
+    return { arch, parts, productId: m.productId, ...(have ? { have } : {}), ...(old ? { old } : {}), text: have ? `${have.name} is there already and can carry ${names(parts)}` : `${an(model(p.c, m.productId))} ${m.open.length ? '' : `with ${num(m.memoryGB)} GB of memory `}for ${names(parts)}${m.open.length ? ', once its size is known' : ''}` }
   })
 }
 const siteReady = (p: Plan): Prerequisite[] => [p.there.id ? { text: `${p.there.name} has the power, cooling and rack space for the added equipment.`, met: 'unknown' } : { text: 'A room is rented, far enough away that one event does not take both.', met: false }]
@@ -176,7 +177,7 @@ function cloudRecovery(p: Plan, into?: Site): Proposal[] {
     alternatives: [{ id: 'logical-replication' }, { id: 'replicate-async' }, 'A provider that runs Power servers in its own data center works the same way'],
     build(b) {
       const site = into?.id ?? ensureCloudSite(b, 'IBM Cloud', 'ibm-cloud'), group = (ids: Partition[]) => b.parts(ids.map((x) => x.id)), power2 = group(power), vms2 = group(vms)
-      const host = (productId: string, name: string, on: Partition[], arch: 'power' | 'x86') => b.env.devices.find((d) => d.siteId === site && d.productId === productId)?.id ?? (() => { const m = serverFor(b.c, arch, on); return b.addDevice({ name: b.freeName(name), siteId: site, productId, category: 'cloud-compute', role: 'Recovery capacity', config: { coresInstalled: m.coresInstalled, memoryGB: m.memoryGB }, why: { memoryGB: `What ${names(on)} would be raised to on the day. Until then only the small copies are paid for.` } }) })()
+      const host = (productId: string, name: string, on: Partition[], arch: 'power' | 'x86') => b.env.devices.find((d) => d.siteId === site && d.productId === productId)?.id ?? (() => { const m = serverFor(b.c, arch, on); return b.addDevice({ name: b.freeName(name), siteId: site, productId, category: 'cloud-compute', role: 'Recovery capacity', ...sized(m.open, { coresInstalled: m.coresInstalled, memoryGB: m.memoryGB }, { memoryGB: `What ${names(on)} would be raised to on the day. Until then only the small copies are paid for.` }) }) })()
       const link = (id: string) => { const edge = b.networkEdge(home.id); if (edge) b.addLink({ a: edge, b: id, kind: 'wan', purpose: 'cloud', count: 2, speedGb: 1, encrypted: true, why: { speedGb: 'A starting point. The real figure comes from how much data changes in the busiest hour.' } }) }
       if (power2.length) { const id = host(PVS, 'Power Virtual Server', power2, 'power'); link(id); b.liftFor(images.map((x) => x.id), PVS); copyDatabases(b, power2.map((x) => x.id), id, site, 'dr') }
       if (vms2.length) { const id = host(VPC, 'IBM Cloud VPC', vms2, 'x86'); link(id); copyMachines(b, vms2.map((x) => x.id), site, id) }

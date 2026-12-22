@@ -85,8 +85,8 @@ describe('praise and blame from the same facts', () => {
   })
   const half = () => after(meridian, drop('protections', 'pbr'), drop('workloads', 'portal'))
   it('keeps the database and the application servers apart when only the data is copied', () => {
-    expect(about(half(), 'site-loss:m1')!.title).toBe('If Zurich is lost, the data of SAP S/4HANA is safe at Basel, but s4app01 and s4app02 are not there to use it')
-    expect(about(half(), 'site-loss:m1')!.severity).toBe('medium')
+    expect(about(half(), 'site-loss:m1:servers')!.title).toBe('If Zurich is lost, the data of SAP S/4HANA is safe at Basel, but s4app01 and s4app02 are not there to use it')
+    expect(about(half(), 'site-loss:m1:servers')!.severity).toBe('medium')
     expect(about(half(), 'second-site')!.title).toBe('hanap01 has a current copy at Basel')
   })
   it('asks what is on the virtual tape instead of saying there is no backup', () => {

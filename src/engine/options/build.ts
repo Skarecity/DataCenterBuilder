@@ -5,7 +5,9 @@ import { CHANGED, Ctx, PROPOSED } from '../findings/context'
 import { bestLevel, cannotRun, normalVersion } from '../findings/lifecycle'
 import { LAN } from '../graph'
 
-type Input<T extends z.ZodType> = Omit<z.input<T>, 'id' | 'assumed'> & { why?: Record<string, string> }
+/** Why a field has its value. Where the value could not be worked out, what to show in its place, with the reason. */
+export type Reasons = Record<string, string | { value: string; why: string }>
+type Input<T extends z.ZodType> = Omit<z.input<T>, 'id' | 'assumed'> & { why?: Reasons }
 type Kind = 'sites' | 'devices' | 'partitions' | 'links' | 'protections' | 'software'
 type Changes = { [K in Kind]: Partial<Environment[K][number]> }
 
@@ -28,8 +30,10 @@ export class Build {
   parts(ids: string[]) { return ids.map((x) => this.part(x)).filter((p): p is Partition => !!p) }
   site(id: string | undefined) { return this.c.sites.get(id ?? '') }
 
-  private notes(why: Record<string, string> = {}, values: object = {}, field = PROPOSED): Assumption[] {
-    return [{ field, value: this.by.id, why: `Part of the proposal "${this.by.title}".` }, ...Object.entries(why).map(([key, w]) => ({ field: key, value: String((values as Record<string, unknown>)[key] ?? ((values as { config?: Record<string, unknown> }).config ?? {})[key] ?? ''), why: w }))]
+  /** Why each value was picked. Where a size could not be picked, the note says what is missing in place of the value. A reason alone is never written: it would show as an empty line. */
+  private notes(why: Reasons = {}, values: object = {}, field = PROPOSED): Assumption[] {
+    const picked = (key: string) => (values as Record<string, unknown>)[key] ?? ((values as { config?: Record<string, unknown> }).config ?? {})[key]
+    return [{ field, value: this.by.id, why: `Part of the proposal "${this.by.title}".` }, ...Object.entries(why).flatMap(([key, w]) => (typeof w !== 'string' ? [{ field: key, ...w }] : picked(key) === undefined ? [] : [{ field: key, value: String(picked(key)), why: w }]))]
   }
   /** The same ids as newId in model/edit.ts, without reading the whole environment again for each of a thousand items. */
   private newId(name: string): string {
@@ -58,7 +62,7 @@ export class Build {
   }
 
   /** Changes one item in place, so that everything pointing at it still does. */
-  change<K extends Kind>(kind: K, id: string, change: Changes[K], why?: Record<string, string>) {
+  change<K extends Kind>(kind: K, id: string, change: Changes[K], why?: Reasons) {
     const list = this.env[kind] as (Environment[K][number])[]
     if (!list.some((x) => x.id === id)) return
     const fields = new Set([...Object.keys(change), ...Object.keys(why ?? {})])

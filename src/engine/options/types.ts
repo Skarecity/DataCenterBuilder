@@ -32,5 +32,7 @@ export type Alternative = string | { id: string; otherwise?: string }
 export interface Proposal extends Omit<Option, 'closes' | 'apply' | 'alternatives' | 'adds'> {
   alternatives: Alternative[]
   adds?: CapabilityId[]
+  /** Buys time and leaves the cause where it is. Never listed before something that removes it. */
+  stopgap?: boolean
   build(b: Build): void
 }

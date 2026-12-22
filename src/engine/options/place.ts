@@ -4,8 +4,9 @@ import { carries, EXTENDED_SUPPORT, type Ctx } from '../findings/context'
 import { lockedOnline } from '../findings/cyber'
 import { bestLevel, cannotRun } from '../findings/lifecycle'
 import { shortName } from '../findings/text'
-import type { Build } from './build'
+import type { Build, Reasons } from './build'
 import { able, limitOf, needOf, otherModel, powerModel, renamed, roundMemory, roundTB } from './landing'
+import { are, few } from './words'
 
 /** Puts equipment in place: reuses what is there and good enough, replaces what is too small or too old, and adds the rest. */
 
@@ -50,8 +51,15 @@ export function wake(b: Build, id: string, parts: Partition[]) {
 /** The model and size a new server for these partitions should have. */
 export function serverFor(c: Ctx, arch: Arch, parts: Partition[], old?: string) {
   const need = needOf(c, parts, arch === 'power'), like = old ?? c.product(c.hostOf(parts[0]!))?.id
-  if (arch === 'power') { const m = powerModel(c, like, parts, need); return { productId: m.id, coresInstalled: m.coresInstalled, coresActive: need.cores, memoryGB: need.memoryGB, guessed: need.guessed } }
-  return { productId: otherModel(c, arch, like), coresInstalled: need.cores, coresActive: undefined, memoryGB: need.memoryGB, guessed: need.guessed }
+  if (arch === 'power') { const m = powerModel(c, like, parts, need); return { productId: m.id, coresInstalled: m.coresInstalled, coresActive: need.cores, memoryGB: need.memoryGB, guessed: need.guessed, open: need.open } }
+  return { productId: otherModel(c, arch, like), coresInstalled: need.cores, coresActive: undefined, memoryGB: need.memoryGB, guessed: need.guessed, open: need.open }
+}
+type Size = Partial<Pick<Device['config'], 'coresInstalled' | 'coresActive' | 'memoryGB'>>
+/** The size to write down for a new server. Where nobody told us how large its systems are, a number would pass for a plan, so the size stays open and says so. */
+export function sized(open: Partition[], config: Size, why: Reasons): { config: Size; why: Reasons } {
+  if (!open.length) return { config, why }
+  const note = { value: 'still to be sized', why: `We do not know how large ${few(open, 'systems')} ${are(open)}.` }
+  return { config: {}, why: { memoryGB: note, ...(config.coresActive ? { coresActive: note } : {}) } }
 }
 
 /** `images` are the partitions that arrive as they are. The others get a partition of their own there, at any level that suits. */
@@ -62,8 +70,7 @@ export function ensureServer(b: Build, siteId: string, arch: Arch, partIds: stri
   if (asleep) { wake(b, asleep.id, parts); wire(b, asleep.id); return asleep.id }
   const old = weakServer(b.c, siteId, arch), m = serverFor(b.c, arch, parts), site = b.site(siteId)!, names = parts.map((p) => p.name).slice(0, 4).join(', ')
   b.liftFor(imageIds, m.productId)
-  const config = { coresInstalled: m.coresInstalled, ...(m.coresActive ? { coresActive: m.coresActive } : {}), memoryGB: m.memoryGB }
-  const why = { memoryGB: m.guessed ? 'Sized from the machine it stands in for, because the systems on it are not fully described.' : `Enough for ${names} at today's size, with a little over.`, ...(m.coresActive ? { coresActive: 'The cores in use today. Newer cores do more, so a proper sizing may need fewer.' } : {}) }
+  const { config, why } = sized(m.open, { coresInstalled: m.coresInstalled, ...(m.coresActive ? { coresActive: m.coresActive } : {}), memoryGB: m.memoryGB }, { memoryGB: m.guessed ? 'Sized from the machine it stands in for, because the systems on it are not fully described.' : `Enough for ${names} at today's size, with a little over.`, ...(m.coresActive ? { coresActive: 'The cores in use today. Newer cores do more, so a proper sizing may need fewer.' } : {}) })
   let id: string
   if (old) { replaceServer(b, old.id, m.productId, config, why); id = old.id } else id = b.addDevice({ name: b.freeName(name), siteId, productId: m.productId, category: arch === 'z' ? 'mainframe' : 'server', role: site.role === 'production' ? 'Second server' : 'Recovery server', config, why })
   const hosts = new Set(parts.map((p) => p.deviceId)), virtual = arch === 'power' && [...hosts].some((h) => b.c.on(h).some((p) => p.kind === 'vios')) && !b.c.on(id).some((p) => p.kind === 'vios')
@@ -82,9 +89,11 @@ export function addVios(b: Build, deviceId: string, name: string, like?: Partiti
   return b.addPartition({ name: b.freeName(name), deviceId, kind: 'vios', osId: 'ibm-vios', ...(to ? { osVersion: to } : {}), cores: like?.cores ?? 0.5, memoryGB: like?.memoryGB ?? 8, purpose: 'infrastructure', why: { cores: like?.cores ? 'The same size as the first one.' : 'A usual starting size. Heavy network traffic needs more.' } })
 }
 
-export function replaceServer(b: Build, id: string, productId: string, config: Partial<Device['config']>, why: Record<string, string>) {
-  const d = b.device(id)!, { machineType: _m, serial: _s, firmware: _f, coresActive: _c, ...keep } = d.config, on = b.c.on(id)
-  b.change('devices', id, { productId, name: renamed(b.catalog, d.name, b.c.product(d)?.id ?? d.productId, productId), label: undefined, u: undefined, config: { ...keep, ...config } }, { productId: `Takes the place of ${b.c.model(d)}.`, ...why })
+export function replaceServer(b: Build, id: string, productId: string, config: Partial<Device['config']>, why: Reasons) {
+  const d = b.device(id)!, { machineType: _m, serial: _s, firmware: _f, coresActive: _c, coresInstalled, memoryGB, ...keep } = d.config, on = b.c.on(id)
+  // What the old box had says nothing about a new one that is still to be sized.
+  const was = typeof why.memoryGB === 'object' ? {} : { ...(coresInstalled ? { coresInstalled } : {}), ...(memoryGB ? { memoryGB } : {}) }
+  b.change('devices', id, { productId, name: renamed(b.catalog, d.name, b.c.product(d)?.id ?? d.productId, productId), label: undefined, u: undefined, config: { ...keep, ...was, ...config } }, { productId: `Takes the place of ${b.c.model(d)}.`, ...why })
   dropContract(b, id)
   b.liftFor(on.map((p) => p.id), productId)
   // A new server gets a fresh Virtual I/O Server installation, so there is no reason to carry an old level across.
@@ -95,7 +104,7 @@ export function replaceServer(b: Build, id: string, productId: string, config: P
 export function sizeLike(c: Ctx, d: Device, parts: Partition[]) {
   const arch = c.arch(d) ?? 'x86', m = serverFor(c, arch, parts, c.product(d)?.id)
   const active = arch === 'power' ? Math.max(d.config.coresActive ?? 0, m.coresActive ?? 0) : undefined
-  return { productId: m.productId, config: { coresInstalled: Math.max(m.coresInstalled, active ?? d.config.coresInstalled ?? 0), ...(active ? { coresActive: active } : {}), memoryGB: Math.max(m.memoryGB, d.config.memoryGB ? roundMemory(d.config.memoryGB) : 0) } }
+  return { productId: m.productId, open: m.open, config: { coresInstalled: Math.max(m.coresInstalled, active ?? d.config.coresInstalled ?? 0), ...(active ? { coresActive: active } : {}), memoryGB: Math.max(m.memoryGB, d.config.memoryGB ? roundMemory(d.config.memoryGB) : 0) } }
 }
 
 export function replaceArray(b: Build, id: string, productId: string) {
@@ -148,6 +157,6 @@ export function ensureStandby(b: Build, part: Partition, hostId: string, purpose
   return b.addPartition({
     name: b.freeName(`${part.name}-${purpose.toUpperCase()}`), deviceId: hostId, kind: cloud ? 'cloud-instance' : part.kind, ...(part.osId ? { osId: part.osId } : {}), ...(level ? { osVersion: level } : {}),
     cores: part.cores ? Math.max(0.25, Math.round(part.cores) / 4) : undefined, memoryGB: part.memoryGB, purpose, storage: [{ deviceId: hostId, via: cloud ? 'cloud' : 'internal', ...(dataOf([part]) ? { usableTB: dataOf([part]) } : {}) }],
-    why: { ...(stuck && level ? { osVersion: `${b.catalog.nameOf(b.c.product(host)?.id)} does not run ${part.osVersion}.` } : {}), cores: `A quarter of ${part.name}, enough to keep up with changes. It is raised to full size on the day it takes over.` },
+    why: { ...(stuck && level ? { osVersion: `${b.catalog.nameOf(b.c.product(host)?.id)} does not run ${part.osVersion}.` } : {}), cores: part.cores ? `A quarter of ${part.name}, enough to keep up with changes. It is raised to full size on the day it takes over.` : { value: 'still to be sized', why: `We do not know how many cores ${part.name} uses. A quarter of them is usually enough to keep up with changes.` } },
   })
 }

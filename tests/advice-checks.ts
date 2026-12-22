@@ -80,6 +80,20 @@ export function keepsItsWord(name: string, env: Environment, catalog: Catalog) {
       for (const k of lists) for (const x of after[k]) if (!env[k].some((y) => y.id === x.id)) expect(x.assumed.length, `${k} ${x.id} says nothing about where it came from`).toBeGreaterThan(0)
     })
 
+    it.each(each)('%s counts what it replaces', (_, o) => {
+      const text = [o.title, o.pitch, ...o.gains, ...o.tradeoffs].join(' ')
+      expect(text).not.toMatch(/switchs/)
+      if (/^refresh:/.test(o.id) && env.devices.filter((d) => o.apply(env).devices.some((x) => x.id === d.id && x.productId !== d.productId)).length === 1) expect(o.pitch).not.toMatch(/^The new \w+( \w+)?s take over/)
+    })
+
+    it.each(each)('%s gives every value it picks, and why', (_, o) => {
+      const after = o.apply(env), had = new Set(lists.flatMap((k) => env[k].flatMap((x) => x.assumed.map((a) => JSON.stringify([x.id, a])))))
+      for (const k of lists) for (const x of after[k]) for (const a of x.assumed.filter((y) => !had.has(JSON.stringify([x.id, y])))) for (const part of ['field', 'value', 'why'] as const) {
+        expect(a[part].trim(), `${k} ${x.id}: ${part} of ${JSON.stringify(a)}`).not.toBe('')
+        expect(a[part]).not.toMatch(/\[object|undefined|null|NaN/)
+      }
+    })
+
     it('can be combined in any order', () => {
       const turns: Option[][] = [offers, [...offers].reverse(), [...offers].sort((a, b) => a.id.localeCompare(b.id)), [...offers].sort((a, b) => [...a.id].reverse().join('').localeCompare([...b.id].reverse().join('')))]
       for (const turn of turns) {

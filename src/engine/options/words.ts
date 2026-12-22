@@ -13,6 +13,8 @@ export const few = (xs: { name: string }[], noun = 'machines') => brief(xs.map((
 export const names = (xs: { name: string }[]) => list(xs.map((x) => x.name))
 export const model = (c: Ctx, id: string | undefined) => shortName(c.catalog.nameOf(id)).replace(/^IBM (?=Power|Flash|DS8)/, '')
 export const are = (xs: unknown[]) => (xs.length === 1 ? 'is' : 'are')
+/** Said in place of a size that nobody can work out yet. */
+export const unsized = (open: { name: string }[]) => `How large it has to be is still open, because we do not know how large ${few(open, 'systems')} ${are(open)}.`
 /** "a Power S1122", "an E1180". */
 export const an = (s: string) => `${/^[aeio]|^(FS|S|L|E|R|HMC)\d|^HMC|^HPE|^x86/i.test(s) && !/^(one|uni)/i.test(s) && !/^S[a-z]/.test(s) ? 'an' : 'a'} ${s}`
 

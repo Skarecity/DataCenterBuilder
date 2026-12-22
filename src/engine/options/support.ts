@@ -6,14 +6,15 @@ import { day, list, num, onDay, verb } from '../findings/text'
 import type { Raised } from '../findings/types'
 import type { Build } from './build'
 import { current, limitOf } from './landing'
-import { replaceServer, sizeLike } from './place'
+import { replaceServer, sized, sizeLike } from './place'
 import type { Prerequisite, Proposal } from './types'
-import { an, certified, few, levelsFirst, model, names, what } from './words'
+import { an, certified, few, levelsFirst, model, names, unsized, what } from './words'
 
 /** Getting back under the maker's support: new hardware, newer levels, or a paid extension for a while. */
 
 const SERVERS: HardwareClass[] = ['power', 'x86', 'mainframe']
 const CLASS: Record<HardwareClass, string> = { storage: 'array', power: 'Power server', x86: 'server', mainframe: 'mainframe', san: 'storage switch', tape: 'backup device', network: 'network device', console: 'console' }
+const plural = (s: string) => `${s}${/ch$/.test(s) ? 'es' : 's'}`
 const FALLBACK: Partial<Record<HardwareClass, string>> = { san: 'ibm-san64b-7', tape: 'ibm-ts4300', network: 'cisco-nexus-93180yc-fx3', console: 'ibm-hmc-7063-cr2' }
 const target = (c: Ctx, d: Device, cls: HardwareClass) => (SERVERS.includes(cls) ? sizeLike(c, d, c.on(d.id).filter((p) => p.kind !== 'vios')).productId : current(c.catalog, c.product(d)?.id) ?? (c.category(d) === 'firewall' || c.category(d) === 'router' ? undefined : FALLBACK[cls]))
 
@@ -28,8 +29,8 @@ function refresh(c: Ctx, found: Raised[]): Proposal[] {
     const ds = plan.map((x) => x.d), parts = ds.flatMap((d) => c.on(d.id).filter((p) => p.kind !== 'vios')), to = [...new Set(plan.map((x) => x.to))], server = SERVERS.includes(cls), power = cls === 'power', ibmi = power && parts.some((p) => p.osId === 'ibm-i'), size = server ? sizeLike(c, ds[0]!, c.on(ds[0]!.id).filter((p) => p.kind !== 'vios')) : undefined, levels = server ? plan.flatMap((x) => levelsFirst(c, c.on(x.d.id).filter((p) => p.kind !== 'vios'), x.to, false)) : [], alone = server && !recovery && ds.every((d) => !c.env.devices.some((o) => o !== d && o.siteId === d.siteId && c.arch(o) === c.arch(d)))
     const where = recovery ? ` at ${list([...new Set(ds.map((d) => c.siteOf(d)!.name))])}` : ''
     return [{
-      id: `refresh:${id}`, area: 'support', effort: server ? 'months' : 'weeks', vendorNeutral: !to.some((x) => /^ibm-/.test(x)), products: to, title: `Replace ${few(ds)}${where} with ${to.length > 1 ? `current ${CLASS[cls]}s` : ds.length > 1 ? `the ${model(c, to[0])}` : an(model(c, to[0]))}`,
-      pitch: size && ds.length === 1 ? `A ${model(c, to[0])} with ${num(size.config.memoryGB)} GB of memory${size.config.coresActive ? ` and ${num(size.config.coresActive)} active cores` : ''} carries everything ${ds[0]!.name} does today. Newer cores do more work each, so a proper sizing may need fewer.` : `The new ${CLASS[cls]}s take over the same work and the same connections, with support for years ahead.`,
+      id: `refresh:${id}`, area: 'support', effort: server ? 'months' : 'weeks', vendorNeutral: !to.some((x) => /^ibm-/.test(x)), products: to, title: `Replace ${few(ds)}${where} with ${to.length > 1 ? `current ${plural(CLASS[cls])}` : ds.length > 1 ? `the ${model(c, to[0])}` : an(model(c, to[0]))}`,
+      pitch: size?.open.length && ds.length === 1 ? `${an(model(c, to[0])).replace(/^a/, 'A')} takes over the same work and the same connections, with support for years ahead. ${unsized(size.open)}` : size && ds.length === 1 ? `A ${model(c, to[0])} with ${num(size.config.memoryGB)} GB of memory${size.config.coresActive ? ` and ${num(size.config.coresActive)} active cores` : ''} carries everything ${ds[0]!.name} does today. Newer cores do more work each, so a proper sizing may need fewer.` : `The new ${ds.length > 1 ? `${plural(CLASS[cls])} take` : `${CLASS[cls]} takes`} over the same work and the same connections, with support for years ahead.`,
       gains: ['Parts, fixes and someone to call, for years.', ...(server ? ['Newer cores do the same work with fewer of them, which can lower software licences that are counted by core.'] : cls === 'san' ? ['Faster ports, which newer arrays and servers can use.'] : cls === 'network' ? ['Security fixes again, on the devices attackers try first.'] : []), ...(power ? ['It runs the operating system levels of the next years, so upgrades are no longer held up by the machine.'] : [])],
       tradeoffs: ['It is a purchase that shows users nothing new, so it needs a clear reason: here, support and the next upgrades.', ...(ibmi ? ['IBM i is priced by the group the server belongs to. Check the group of the new model, and what your application vendors charge for a change of server.', ...limitOf(c.catalog, to[0], /IBM i/)] : []), ...(cls === 'x86' ? ['Software that is licensed by core may cost more if the new processors have more cores than you need. Choose fewer, faster ones.'] : []), ...(alone ? [`One new server is still one server. ${what(c, parts)} would stop with it.`] : []), ...(cls === 'san' || cls === 'network' ? ['Settings have to be carried over and cleaned up. Old zones and rules are where mistakes hide.'] : [])],
       prerequisites: [...levels, ...(server ? [{ text: 'Adapters, tape drives and other cards that are to move are supported in the new server.', met: 'unknown' as const }] : [{ text: `The new model works with the oldest device that stays connected to it.`, met: 'unknown' as const }])],
@@ -42,7 +43,8 @@ function replaceBox(b: Build, id: string, to: string, server: boolean) {
   const d = b.device(id)
   if (!d || b.c.product(d)?.id === to) return
   const { machineType: _m, serial: _s, firmware: _f, ...config } = d.config, size = server ? sizeLike(b.c, d, b.c.on(id).filter((p) => p.kind !== 'vios')) : undefined
-  replaceServer(b, id, to, size ? size.config : config, size ? { memoryGB: 'At least what the old server has, rounded to a size it is sold with.' } : {})
+  const size2 = size && sized(size.open, size.config, { memoryGB: 'At least what the old server has, rounded to a size it is sold with.' })
+  replaceServer(b, id, to, size2?.config ?? config, size2?.why ?? {})
 }
 
 interface Step { osId: string; parts: Partition[]; to: string; from: string[]; blocked?: string; path: string[] | null }
@@ -110,7 +112,7 @@ function extend(c: Ctx): Proposal[] {
   if (ds.length) {
     const ended = hw.filter((x) => hardwareSupport(x.p, c.today).state === 'ended').map((x) => x.d)
     out.push({
-      id: 'extend-hardware-support', area: 'support', effort: 'days', vendorNeutral: true, products: [], title: `Keep ${few(ds)} on extended maintenance`, pitch: `A contract with the maker, where it still sells one, or with an independent maintenance company covers parts and repairs. It buys a year or two to plan the replacement properly.`,
+      id: 'extend-hardware-support', stopgap: true, area: 'support', effort: 'days', vendorNeutral: true, products: [], title: `Keep ${few(ds)} on extended maintenance`, pitch: `A contract with the maker, where it still sells one, or with an independent maintenance company covers parts and repairs. It buys a year or two to plan the replacement properly.`,
       gains: ['Nothing changes for users, and nothing has to be tested.', 'It is the cheapest answer for this year.', 'It suits a machine whose work is going to move or end soon.'],
       tradeoffs: ['The price usually rises each year, and after two or three years it often costs as much as replacing.', `Repairs are covered. New firmware is not: a security hole found in ${names(ended.length ? ended : ds)} stays open.`, 'Independent companies use refurbished parts and cannot escalate to the maker\'s developers.', 'It solves nothing else on this list, and the replacement still has to be paid for.'],
       prerequisites: [{ text: `A provider confirms in writing that it holds parts for ${names(ds)} near your site.`, met: 'unknown' }, { text: 'Insurers and auditors accept hardware without the maker\'s support.', met: 'unknown' }], disruption: 'None.', alternatives: [...ds.map((d) => ({ id: `replace-storage:${d.productId ?? d.id}` })), { id: 'consolidate-storage' }, ...agedHardware(c).map((g) => ({ id: `refresh:${g.id}` }))],
@@ -121,7 +123,7 @@ function extend(c: Ctx): Proposal[] {
   if (all.length) {
     const parts = [...levels.flatMap((g) => g.parts), ...soft.flatMap((g) => g.parts)], soonest = [...all].sort((a, b) => a.until.localeCompare(b.until))[0]!
     out.push({
-      id: 'extend-os-support', area: 'support', effort: 'days', vendorNeutral: true, products: [...new Set([...levels.map((g) => g.osId), ...soft.map((g) => g.product.id)])], title: `Buy extended support for ${few(all, 'products')}`, pitch: `The makers still sell cover past the normal date for ${list(all.map((x) => x.name))}. The first to run out is ${soonest.name}, ${onDay(soonest.until)}.`,
+      id: 'extend-os-support', stopgap: true, area: 'support', effort: 'days', vendorNeutral: true, products: [...new Set([...levels.map((g) => g.osId), ...soft.map((g) => g.product.id)])], title: `Buy extended support for ${few(all, 'products')}`, pitch: `The makers still sell cover past the normal date for ${list(all.map((x) => x.name))}. The first to run out is ${soonest.name}, ${onDay(soonest.until)}.`,
       gains: ['Time to upgrade in the right order, without a weekend of risk for every system at once.', `${what(c, parts)} ${c.workloadsOf(parts).length === 1 ? 'stays' : 'stay'} exactly as ${c.workloadsOf(parts).length === 1 ? 'it is' : 'they are'}.`], tradeoffs: ['It costs extra each year, on top of the normal contract, and the price tends to rise.', 'Only the most serious security problems are fixed, and sometimes only on request.', 'The upgrade is still ahead of you, and the gap to the current level grows.'],
       prerequisites: [{ text: 'You have asked whether an existing contract covers this already.', met: 'unknown' }, { text: 'The systems are at the last fix level, which extended support usually requires.', met: 'unknown' } satisfies Prerequisite], disruption: 'None.', alternatives: [...new Set(levels.map((g) => `upgrade-${g.osId}`))].map((id) => ({ id })).concat(soft.map((g) => ({ id: `upgrade-software:${g.product.id}` }))),
       build(b) {
@@ -132,7 +134,7 @@ function extend(c: Ctx): Proposal[] {
   }
   const old = c.env.workloads.filter((w) => { const p = c.catalog.product(w.productId); return p && ['ended', 'within-12', 'within-24'].includes(hardwareSupport(p, c.today).state) && !c.onExtension(w.id) })
   if (old.length) out.push({
-    id: 'extend-app-support', area: 'support', effort: 'weeks', vendorNeutral: true, products: [...new Set(old.map((w) => w.productId!))], title: `Keep ${few(old, 'applications')} on independent support`, pitch: 'Independent companies make fixes and legal updates for applications whose vendor has stopped. It keeps a system that fits your business running while you decide what follows it.',
+    id: 'extend-app-support', stopgap: true, area: 'support', effort: 'weeks', vendorNeutral: true, products: [...new Set(old.map((w) => w.productId!))], title: `Keep ${few(old, 'applications')} on independent support`, pitch: 'Independent companies make fixes and legal updates for applications whose vendor has stopped. It keeps a system that fits your business running while you decide what follows it.',
     gains: ['Nothing changes for users.', 'It usually costs less than the vendor\'s own maintenance did.'], tradeoffs: ['You give up the right to new versions from the vendor, and coming back later can be expensive.', 'The application stays tied to old operating system levels, which limits every hardware choice.', 'People who know it are retiring. That is often the real deadline.'],
     prerequisites: [{ text: 'Your licence allows another company to maintain it.', met: 'unknown' }], disruption: 'None.', alternatives: [...new Set(old.map((w) => c.catalog.product(c.catalog.product(w.productId)?.successor)?.name).filter((x): x is string => !!x))].map((n) => `Moving to ${n}, which is a project for the whole business and not only for IT`),
     build(b) { for (const w of old) b.addSoftware({ label: EXTENDED_SUPPORT, on: { kind: 'environment', id: w.id } }) },

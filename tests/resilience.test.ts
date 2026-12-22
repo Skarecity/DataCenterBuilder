@@ -45,7 +45,7 @@ describe('single points of failure', () => {
       partitions: Array.from({ length: 2000 }, (_, i) => ({ id: `vm${i}`, name: `VM${i}`, deviceId: `h${i % 60}`, kind: 'vm', memoryGB: 16, storage: [{ deviceId: 'arr', via: 'fc', usableTB: 0.1 }] })),
       workloads: Array.from({ length: 200 }, (_, i) => ({ id: `w${i}`, name: `App ${i}`, members: [{ partitionId: `vm${i}`, tier: 'app' }, { partitionId: `vm${i + 300}`, tier: 'db' }] })),
       links: [...Array.from({ length: 60 }, (_, i) => i).flatMap((i) => ['a', 'b'].flatMap((x) => [{ id: `f${i}${x}`, a: `h${i}`, b: `sw${x}`, kind: 'fc', purpose: 'san', fabric: x.toUpperCase() }, { id: `n${i}${x}`, a: `h${i}`, b: `core${x}`, kind: 'eth', purpose: 'lan' }])), ...['a', 'b'].map((x) => ({ id: `s${x}`, a: 'arr', b: `sw${x}`, kind: 'fc', purpose: 'san', fabric: x.toUpperCase() }))],
-      protections: [{ id: 'ha', name: 'vSphere HA', kind: 'restart-ha', scope: {}, fromDeviceId: 'h0' }],
+      protections: [{ id: 'ha', name: 'vSphere HA', kind: 'restart-ha', scope: {}, fromDeviceId: 'h0', automated: true }],
     })
     const start = performance.now(), found = singlePointsOfFailure(e, cat)
     expect(found.map((x) => x.id)).toEqual(['arr'])

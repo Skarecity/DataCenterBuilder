@@ -14,9 +14,9 @@ import { spoken } from '../units'
 
 const NAMES: Record<FlowKind, [string, string]> = {
   'user-transaction': ['A person presses Enter', 'From the desk to the database and back'],
-  'read-hit': ['Read, already in cache', 'The array has the data in memory'], 'read-miss': ['Read, from flash', 'The array has to fetch it'],
-  write: ['Write', 'Until the application is told it is safe'], 'replicated-write': ['Write, mirrored live', 'Both sites hold it before the application goes on'],
-  'async-replication': ['Copy to the other site', 'Runs behind the application'], snapshot: ['Snapshot', 'A copy in an instant, and why it is instant'], backup: ['Backup', 'Getting a copy out of the array'], restore: ['Restore', 'Getting it back'],
+  'read-hit': ['Read, already in cache', 'The array has the data in memory'], 'read-miss': ['Read, not in cache', 'The array has to fetch it'],
+  write: ['Write', 'Until the application is told it is safe'], 'replicated-write': ['Write, mirrored live', 'Both copies hold it before the application goes on'],
+  'async-replication': ['Copy kept a little behind', 'The application does not wait for it'], snapshot: ['Snapshot', 'A copy in an instant, and why it is instant'], backup: ['Backup', 'Getting a copy out of the array'], restore: ['Restore', 'Getting it back'],
 }
 const EXPLAINS: Partial<Record<FlowKind, string>> = { 'read-hit': 'vios-storage-path', 'read-miss': 'flashcore-module-anatomy', write: 'write-path-cache-mirroring', 'replicated-write': 'sync-vs-async', 'async-replication': 'sync-vs-async', snapshot: 'flashcopy', backup: 'incremental-forever', restore: 'rpo-rto', 'user-transaction': 'three-tier-application' }
 
@@ -85,11 +85,12 @@ export function Follow() {
           {h.us && j.human && <p className="soft small">If reading once from memory took one second. The real figure is {microsSpan(h.us)}.</p>}
           <p>{h.what}</p><p className="soft">{h.why}</p>
           {h.rateMBs && <p className="num"><b>Carries up to {Math.round(h.rateMBs).toLocaleString('en-US')} MB/s</b>{h.bottleneck && '. This is the stage that sets the pace.'}</p>}
+          {h.branch && <p className="soft small">{h.branch === 'near' ? 'The copy on this side. The other one is written at the same moment, and only the slower of the two counts.' : 'The copy on the other side, written at the same moment. Only the slower of the two counts.'}</p>}
           {!h.waiting && <p><span className="tag aqua">The application is not waiting for this</span></p>}
           {(h.us || h.rateMBs) && <p className="conf">{h.stated ? 'Measured in your environment' : { catalog: 'Published figure', physics: h.rateMBs ? 'Line rate of the link' : 'Speed of light in fibre', typical: 'Typical range, varies by configuration' }[h.basis]}</p>}
         </section>
         <hr className="rule" />
-        <section><h3>{f.title}</h3><p>{f.summary}</p>{f.durationMin !== undefined ? <p><b className="num">{f.durationMin ? `The whole copy takes ${span(f.durationMin)}` : 'How long the whole copy takes cannot be worked out yet'}</b>{f.bottleneck && <><br />Held back by: {f.bottleneck}</>}</p> : <p className="num"><b>The application waits {microsSpan(f.totalUs, j.human ? human : micros)}</b></p>}{EXPLAINS[f.kind] && <p><Ref id={EXPLAINS[f.kind]!} /></p>}</section>
+        <section><h3>{f.title}</h3><p>{f.summary}</p>{f.durationMin !== undefined ? <p><b className="num">{f.durationMin ? `The whole copy takes ${span(f.durationMin)}` : f.atLeastMin ? `The parts we know the speed of take ${span(f.atLeastMin)}` : 'How long the whole copy takes cannot be worked out yet'}</b>{f.bottleneck && <><br />Held back by: {f.bottleneck}</>}</p> : <p className="num"><b>The application waits {microsSpan(f.totalUs, j.human ? human : micros)}</b></p>}{EXPLAINS[f.kind] && <p><Ref id={EXPLAINS[f.kind]!} /></p>}</section>
         {f.caveats.length > 0 && <section><h3>What we had to assume</h3><ul className="points">{f.caveats.map((c) => <li key={c}>{c}</li>)}</ul></section>}
       </div>}</aside>
       <div className="strip"><Strip f={f} hop={hop} humanTime={j.human} onHop={(i) => setJourney({ hop: i, playing: false })} /></div>

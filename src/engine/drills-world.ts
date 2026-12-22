@@ -1,29 +1,39 @@
 import type { Catalog } from '@/catalog/load'
 import type { Device, Environment, Link, Partition, Protection } from '@/model/environment'
-import { protectionsFor, targetOf } from './drills-protection'
+import { backEnd } from './back-end'
+import { isSynchronous, labelOf, protectionsFor, targetOf } from './drills-protection'
 import type { Fault } from './drills-types'
-import { count, list } from './flows-text'
-import { archOf, categoryOf, graph, LAN, SAN, type Graph, type Purpose } from './graph'
+import { hasTwoSupplies } from './facilities'
+import { capital, count, list } from './flows-text'
+import { archOf, categoryOf, graph, isStorage, LAN, SAN, type Graph, type Purpose } from './graph'
 
 /** The environment after the faults: what is gone, and what each partition can still reach. */
 
 export type Trouble = 'data' | 'host' | 'partition' | 'storage' | 'vios' | 'path'
-export interface Reach { cut: 'remote' | 'all' | null; by: string; lost: string[] }
-export interface Health { part: Partition; ok: boolean; why?: Trouble; cause: string; dependsOn: string; lost: string[] }
+export interface Reach { cut: 'remote' | 'all' | null; by: string; lost: string[]; guessed: boolean }
+/** tell: what it depends on and what happened, for one partition or for several that share the same fate. guessed: the trouble follows from cables that were assumed. unsure: it runs on, unless this is true. */
+export interface Health { part: Partition; ok: boolean; why?: Trouble; cause: string; dependsOn: string; lost: string[]; guessed?: boolean; unsure?: string; tell?: Tell }
+type Tell = (who: string, many: boolean) => [dependsOn: string, cause: string]
 
 /** Work that is the same for every drill on one environment. */
 export interface Baseline {
   graph: Graph; routes: Map<string, Link[][]>; edges: Map<string, string[]>; standby: Map<string, boolean>
   category: Map<string, string | undefined>; arch: Map<string, ReturnType<typeof archOf>>; on: Map<string, Partition[]>; covered: Map<string, Protection[]>
+  words: Set<string> // the first word of every name, which keeps its spelling at the start of a sentence
+  behind: Map<string, { array?: string; maybe: string[] }> // for each virtualizer: the array that holds its data, or the ones that might
 }
 export function baseline(env: Environment, catalog: Catalog): Baseline {
   const on = new Map<string, Partition[]>()
   for (const p of env.partitions) { const at = on.get(p.deviceId); if (at) at.push(p); else on.set(p.deviceId, [p]) }
   return {
-    graph: graph(env, undefined, catalog), routes: new Map(), edges: new Map(), standby: new Map(), on, covered: new Map(),
+    graph: graph(env, undefined, catalog), routes: new Map(), edges: new Map(), standby: new Map(), on, covered: new Map(), behind: new Map(),
+    words: new Set([...env.partitions, ...env.devices, ...env.sites].map((x) => x.name.split(' ')[0]!)),
     category: new Map(env.devices.map((d) => [d.id, categoryOf(d, catalog)])), arch: new Map(env.devices.map((d) => [d.id, archOf(d, env, catalog)])),
   }
 }
+
+/** Starts a sentence, and leaves the client's own names as they write them. */
+export const opening = (base: Baseline, s: string) => (base.words.has(s.split(' ')[0]!) ? s : capital(s))
 
 const SAN_BOX = new Set(['san-switch', 'san-director', 'san-extension'])
 const LAN_BOX = new Set(['lan-switch', 'router', 'firewall', 'load-balancer'])
@@ -35,6 +45,8 @@ export class World {
   readonly wrecked = new Set<string>() // partitions whose data was damaged by mistake
   readonly names: string[] = [] // what failed, for the headline
   readonly unknown: string[] = []
+  readonly cords: Device[] = [] // machines that survive a lost power feed only if they have two supplies, which nobody recorded
+  readonly recoverySite = new Map<string, string[]>() // servers that a recovery site waits for, by copy and processor type
   dwellDays: number | undefined
   readonly after: Graph
   private readonly gone: Set<string>
@@ -54,12 +66,31 @@ export class World {
     this.after = this.gone.size ? graph(env, this.gone, catalog) : this.base.graph
   }
 
+  label(p: Protection) { return labelOf(this.env, p) }
   dev(id: string | undefined) { return id ? this.devices.get(id) : undefined }
   part(id: string) { return this.parts.get(id) }
   name(id: string | undefined) { return this.dev(id)?.name ?? id ?? 'an unnamed device' }
   site(id: string | undefined) { return this.env.sites.find((s) => s.id === id) }
   siteOf(deviceId: string | undefined) { return this.site(this.dev(deviceId)?.siteId) }
   alive(deviceId: string | undefined) { return !!deviceId && this.devices.has(deviceId) && !this.dead.has(deviceId) }
+  /** What takes a store away: the box itself, or the array that holds the data for it. */
+  broken(id: string | undefined): Device | undefined {
+    if (!id || this.dead.has(id)) return this.dev(id)
+    const back = this.behind(id)?.array
+    return back && this.dead.has(back) ? this.dev(back) : undefined
+  }
+  storeUp(id: string | undefined) { return this.alive(id) && !this.broken(id) }
+  private behind(id: string) {
+    if (this.category(id) !== 'storage-virtualizer') return undefined
+    const hit = this.base.behind.get(id)
+    if (hit) return hit
+    const array = backEnd(this.env, this.catalog, this.base.graph, id), cabled = (x: string) => this.env.links.some((l) => (l.a === x || l.b === x) && SAN.includes(l.purpose))
+    const near = this.env.devices.filter((d) => d.id !== id && d.siteId === this.dev(id)!.siteId && this.category(d.id) === 'storage-array' && (this.base.graph.path(id, d.id, SAN) || !cabled(d.id) || !cabled(id)))
+    const free = near.filter((d) => this.env.partitions.every((p) => p.storage.every((s) => s.deviceId !== d.id)))
+    const found = { ...(array ? { array } : {}), maybe: array ? [] : (free.length ? free : near).map((d) => d.id) }
+    this.base.behind.set(id, found)
+    return found
+  }
   category(id: string) { return this.base.category.get(id) }
   arch(id: string) { return this.base.arch.get(id) }
   /** Partitions on a device, dead or alive. */
@@ -118,13 +149,15 @@ export class World {
   private cutPower(siteId: string, lost: number) {
     const site = this.site(siteId)!, dark = lost >= site.powerFeeds
     if (!dark) this.halfPower.add(siteId)
+    if (!dark) this.cords.push(...this.env.devices.filter((d) => d.siteId === siteId && !this.dead.has(d.id) && !d.config.powerFeeds && !hasTwoSupplies(d, this.catalog)))
     // Which feed a single cord hangs on is not recorded, so the unlucky case is taken.
     for (const d of this.env.devices) if (d.siteId === siteId && !this.dead.has(d.id) && (dark || d.config.powerFeeds === 1)) this.dead.set(d.id, 'power')
   }
 
   /** Why a device is out, in words that fit after its name. */
   fate(id: string) {
-    const why = this.dead.get(id)
+    const why = this.dead.get(id), out = this.broken(id)
+    if (!why && out) return `has lost ${out.name}, the only array on record that can stand behind it`
     return why === 'site' ? `was lost with ${this.siteOf(id)?.name}` : why === 'power' ? 'has no power' : 'has failed'
   }
 
@@ -144,6 +177,14 @@ export class World {
     return gone.length ? list(gone) : 'a cable'
   }
 
+  /** Whether a lost connection could be a wrong guess: cables on the way were assumed, and neither end is known to have lost all of its own. */
+  private guessed(links: Link[], ends: string[], purposes: readonly Purpose[]) {
+    if (!links.some((l) => l.assumed.length)) return false
+    return !ends.some((e) => { const own = this.env.links.filter((l) => (l.a === e || l.b === e) && purposes.includes(l.purpose)); return own.length && own.every((l) => !l.assumed.length && [l.id, l.a, l.b].some((x) => x !== e && this.gone.has(x))) })
+  }
+  /** The same, for the connection between two servers. */
+  guessedLan(a: string, b: string) { return this.guessed(this.routes(a, b, LAN).before.flat(), [a, b], LAN) }
+
   health(part: Partition): Health {
     const hit = this.seen.get(part.id)
     if (hit) return hit
@@ -154,31 +195,43 @@ export class World {
 
   private check(part: Partition): Health {
     const lost: string[] = [], host = this.dev(part.deviceId)
-    const bad = (why: Trouble, dependsOn: string, cause: string): Health => ({ part, ok: false, why, cause, dependsOn, lost })
-    if (host && this.dead.has(host.id)) return bad('host', this.dead.get(host.id) === 'power' ? this.cord(host) : `${part.name} runs on ${host.name}`, `${part.name} runs on ${host.name}, which ${this.fate(host.id)}`)
-    if (this.dwellDays !== undefined) return bad('data', `${part.name} can be reached by an attacker`, `the data of ${part.name} is encrypted`)
-    if (this.wrecked.has(part.id)) return bad('data', `administrators can change the data on ${part.name}`, `data on ${part.name} was deleted or damaged`)
-    if (this.deadParts.has(part.id)) return bad('partition', `the work is done on ${part.name}`, `${part.name} has stopped`)
+    let unsure: string | undefined
+    const bad = (why: Trouble, tell: Tell, guessed = false): Health => { const [dependsOn, cause] = tell(part.name, false); return { part, ok: false, why, cause, dependsOn, lost, guessed, tell } }
+    if (host && this.dead.has(host.id)) return bad('host', (who, many) => { const runs = `${who} ${many ? 'run' : 'runs'} on ${host.name}`; return [this.dead.get(host.id) === 'power' ? this.cord(host) : runs, `${runs}, which ${this.fate(host.id)}`] })
+    if (this.dwellDays !== undefined) return bad('data', (who) => [`${who} can be reached by an attacker`, `the data of ${who} is encrypted`])
+    if (this.wrecked.has(part.id)) return bad('data', (who) => [`administrators can change the data on ${who}`, `data on ${who} was deleted or damaged`])
+    if (this.deadParts.has(part.id)) return bad('partition', (who, many) => [`the work is done on ${who}`, `${who} ${many ? 'have' : 'has'} stopped`])
     for (const s of part.storage) {
       const store = this.dev(s.deviceId)
       if (!store || store.id === part.deviceId) continue
-      if (this.dead.has(store.id)) {
-        const own = this.protections(part).find((p) => p.kind === 'host-mirror' && this.alive(targetOf(this.env, p, part, this.catalog).device?.id) && targetOf(this.env, p, part, this.catalog).device!.id !== store.id)
-        if (!own) return bad('storage', this.dead.get(store.id) === 'power' ? this.cord(store) : `the data of ${part.name} is on ${store.name}`, `the data of ${part.name} is on ${store.name}, which ${this.fate(store.id)}`)
+      const out = this.broken(store.id)
+      if (out) {
+        // A server that writes to both copies itself carries on with one. On IBM i the second copy belongs to the other system.
+        const own = this.protections(part).find((p) => { const to = p.kind === 'host-mirror' && isSynchronous(p) ? targetOf(this.env, p, part, this.catalog).device : undefined; return to && to.id !== store.id && this.storeUp(to.id) && (part.osId !== 'ibm-i' || isStorage(to, this.catalog)) })
+        if (!own) return bad('storage', (who) => { const is = `the data of ${who} is on ${store.name}`; return [this.dead.get(out.id) === 'power' ? this.cord(out) : `${is}${out === store ? '' : `, which keeps it on ${out.name}`}`, `${is}, which ${this.fate(store.id)}`] })
         lost.push(`${part.name} now writes to one copy of its data instead of two, because ${store.name} ${this.fate(store.id)}`)
         continue
       }
+      const maybe = this.behind(store.id)?.maybe.filter((x) => this.dead.has(x)) ?? []
+      if (maybe.length) unsure = `which array stands behind ${store.name} is not recorded, and it could be ${list(maybe.map((x) => this.name(x)))}`
       if (s.via === 'npiv' || s.via === 'vscsi') {
         const all = this.on(part.deviceId).filter((p) => p.kind === 'vios'), out = all.filter((p) => this.deadParts.has(p.id))
-        if (out.length && out.length === all.length) return bad('vios', `${part.name} reaches its disks only through ${list(out.map((p) => p.name))}`, `${part.name} reaches its disks only through ${list(out.map((p) => p.name))}, which ${out.length === 1 ? 'has' : 'have'} stopped`)
+        if (out.length && out.length === all.length) return bad('vios', (who, many) => { const only = `${who} ${many ? 'reach their' : 'reaches its'} disks only through ${list(out.map((p) => p.name))}`; return [only, `${only}, which ${out.length === 1 ? 'has' : 'have'} stopped`] })
         if (out.length) lost.push(`${list(out.map((p) => p.name))} has stopped, leaving ${part.name} with ${list(all.filter((p) => !out.includes(p)).map((p) => p.name))} alone`)
       }
-      const { before, after } = this.routes(part.deviceId, store.id, ['iscsi', 'nfs', 'smb', 'nvme-of', 'cloud'].includes(s.via) ? [...SAN, ...LAN] : SAN)
-      if (before.length && !after.length) return bad('path', `${part.name} reaches ${store.name} only through ${this.missing(before, [part.deviceId, store.id])}`, `${part.name} has no path left to ${store.name}: ${this.missing(before, [part.deviceId, store.id])} ${before.length > 1 ? 'are' : 'is'} out`)
-      if (after.length < before.length) lost.push(`${host?.name ?? part.name} has ${count(after.length)} ${after.length === 1 ? 'path' : 'paths'} left to ${store.name} instead of ${count(before.length)}, without ${this.missing(before, [part.deviceId, store.id])}`)
+      const over = ['iscsi', 'nfs', 'smb', 'nvme-of', 'cloud'].includes(s.via) ? [...SAN, ...LAN] : SAN, { before, after } = this.routes(part.deviceId, store.id, over)
+      const gone = () => this.missing(before, [part.deviceId, store.id])
+      if (before.length && !after.length) return bad('path', (who, many) => [`${who} ${many ? 'reach' : 'reaches'} ${store.name} only through ${gone()}`, `${who} ${many ? 'have' : 'has'} no path left to ${store.name}: ${gone()} ${before.length > 1 ? 'are' : 'is'} out`], this.guessed(before.flat(), [part.deviceId, store.id], over))
+      if (after.length < before.length) lost.push(`${host?.name ?? part.name} has ${count(after.length)} ${after.length === 1 ? 'path' : 'paths'} left to ${store.name} instead of ${count(before.length)}, without ${gone()}`)
     }
-    if (host && this.halfPower.has(host.siteId)) lost.push(`${this.siteOf(host.id)!.name} runs on its last power feed`)
-    return { part, ok: true, cause: '', dependsOn: '', lost }
+    if (host && this.halfPower.has(host.siteId)) lost.push(`${this.siteOf(host.id)!.name} runs on its last power feed${this.cords.length ? `. We assume that ${this.fed()}, but that is not recorded, so check it` : ''}`)
+    return { part, ok: true, cause: '', dependsOn: '', lost, ...(unsure ? { unsure } : {}) }
+  }
+
+  /** "SW1 and SW2 have two power supplies each": what a lost power feed drill takes for granted. Vital: only what the work itself runs on. */
+  fed(vital = false) {
+    const some = this.cords.filter((d) => !vital || !['tape-library', 'virtual-tape', 'backup-appliance', 'management-console'].includes(this.category(d.id) ?? '')).map((d) => d.name)
+    return some.length ? `${list(some, vital ? 3 : 5)} ${some.length === 1 ? 'has two power supplies' : 'have two power supplies each'}` : ''
   }
 
   /** Whether people can still reach a server over the network. */
@@ -190,29 +243,13 @@ export class World {
     const boxes = (g: Graph) => [...g.reach(hostId, LAN)].filter((x) => { const c = this.category(x); return c ? LAN_BOX.has(c) : x !== hostId && !this.on(x).length }) // an unrecognised box with nothing on it is taken for a switch
     const before = this.base.edges.get(hostId) ?? this.base.edges.set(hostId, boxes(this.base.graph)).get(hostId)!
     const out = before.filter((x) => this.dead.has(x)), by = out.length ? list(out.map((x) => this.name(x))) : 'a cable'
-    if (!before.length) return { cut: null, by, lost: [] }
-    const after = this.after === this.base.graph ? before : boxes(this.after)
-    if (!after.length) return { cut: 'all', by, lost: [] }
+    if (!before.length) return { cut: null, by, lost: [], guessed: false }
+    const after = this.after === this.base.graph ? before : boxes(this.after), web = () => this.env.links.filter((l) => LAN.includes(l.purpose) && [l.a, l.b].some((x) => x === hostId || before.includes(x)))
+    if (!after.length) return { cut: 'all', by, lost: [], guessed: this.guessed(web(), [hostId], LAN) }
     const isEdge = (x: string) => ['firewall', 'router'].includes(this.category(x) ?? ''), edges = before.filter(isEdge), left = after.filter(isEdge)
-    if (edges.length && !left.length) {
-      const inside = this.env.links.some((l) => LAN.includes(l.purpose) && [[l.a, l.b], [l.b, l.a]].some(([e, n]) => edges.includes(e!) && this.dead.has(e!) && after.includes(n!)))
-      return { cut: inside ? 'remote' : 'all', by, lost: [] }
-    }
+    // A switch that still answers serves the people in the building. Only the way in from outside is gone.
+    if (edges.length && !left.length) return { cut: 'remote', by, lost: [], guessed: edges.some((x) => !this.dead.has(x)) && this.guessed(web(), edges, LAN) }
     const goal = left[0] ?? after[0]!, r = this.routes(hostId, goal, LAN)
-    return { cut: null, by, lost: r.after.length < r.before.length ? [`${this.name(hostId)} has fewer network paths left, without ${by}`] : [] }
-  }
-
-  /** Protections that worked before the fault and cannot run now. */
-  brokenProtections(part: Partition): string[] {
-    return this.protections(part).flatMap((p) => {
-      if (p.kind === 'cluster-ha' || p.kind === 'restart-ha') return []
-      const t = targetOf(this.env, p, part, this.catalog), to = t.device?.id
-      if (to && this.dead.has(to)) return [`${p.name} cannot run, because ${t.device!.name} ${this.fate(to)}`]
-      if (!to && t.site && this.lostSites.has(t.site.id)) return [`${p.name} cannot run, because ${t.site.name} is lost`]
-      const from = ['active-active', 'sync-mirror', 'async-mirror'].includes(p.kind) ? p.fromDeviceId ?? part.storage[0]?.deviceId : part.deviceId
-      if (!to || !from || to === from) return []
-      const all = ['replication', 'backup', ...SAN, ...LAN] as const
-      return this.base.graph.path(from, to, all) && !this.after.path(from, to, all) ? [`${p.name} cannot run, because ${this.name(from)} no longer reaches ${t.device!.name}`] : []
-    })
+    return { cut: null, by, lost: r.after.length < r.before.length ? [`${this.name(hostId)} has fewer network paths left, without ${by}`] : [], guessed: false }
   }
 }

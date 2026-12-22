@@ -10,7 +10,7 @@ import { options } from './options'
  */
 export function findings(env: Environment, catalog: Catalog, today: string): Finding[] {
   const offers = options(env, catalog, today)
-  return raise(contextFor(env, catalog, today)).map(({ breadth: _, ...f }) => ({ ...f, closes: offers.filter((o) => o.closes.includes(f.id)).map((o) => o.id) }))
+  return raise(contextFor(env, catalog, today)).map(({ breadth: _, guess: _g, ...f }) => ({ ...f, closes: offers.filter((o) => o.closes.includes(f.id)).map((o) => o.id) }))
 }
 
 export { capabilities, type Capability } from './capabilities'

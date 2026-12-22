@@ -104,15 +104,15 @@ describe('read', () => {
 })
 
 describe('time', () => {
-  it('total is the sum of the hops the application waits for', () => {
+  it('total is the sum of the hops the application waits for, and of two copies written together only the slower', () => {
     for (const e of [northgate(), harbor(), harbor((x) => { x.protections![0]!.kind = 'async-mirror' })]) for (const w of e.workloads) for (const k of flowsFor(e, w.id)) {
-      const f = flow(e, cat, w.id, k), waiting = f.hops.filter((h) => h.waiting)
-      expect(f.totalUs.min).toBeCloseTo(waiting.reduce((n, h) => n + (h.us?.min ?? 0), 0), 6)
-      expect(f.totalUs.max).toBeCloseTo(waiting.reduce((n, h) => n + (h.us?.max ?? 0), 0), 6)
+      const f = flow(e, cat, w.id, k), sum = (end: 'min' | 'max', branch?: 'near' | 'far') => f.hops.filter((h) => h.waiting && h.branch === branch).reduce((n, h) => n + (h.us?.[end] ?? 0), 0)
+      for (const end of ['min', 'max'] as const) expect(f.totalUs[end]).toBeCloseTo(sum(end) + Math.max(sum(end, 'near'), sum(end, 'far')), 6)
+      if (k !== 'replicated-write') expect(f.hops.some((h) => h.branch)).toBe(false)
     }
   })
   it('labels a catalog figure as catalog and a textbook figure as a range', () => {
-    const f = flow(northgate(), catalogWith({ 'latency-flash-miss-us': 111 }), 'jde', 'read-miss')
+    const f = flow(harbor(), catalogWith({ 'latency-flash-miss-us': 111 }), 'claims', 'read-miss')
     const flash = f.hops.find((h) => h.component === 'drive')!
     expect([flash.us, flash.basis]).toEqual([{ min: 111, max: 111 }, 'catalog'])
     for (const e of [northgate(), harbor()]) for (const w of e.workloads) for (const k of flowsFor(e, w.id)) for (const h of flow(e, cat, w.id, k).hops) {

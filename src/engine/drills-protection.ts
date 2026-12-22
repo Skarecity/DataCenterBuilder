@@ -14,8 +14,8 @@ export const isComputeHa = inGroup('cluster-ha', 'restart-ha')
 export const isContinuous = inGroup('active-active', 'sync-mirror', 'async-mirror', 'logical-replication', 'db-replication', 'db-active-active', 'host-mirror')
 const isHostLevel = inGroup('logical-replication', 'db-replication')
 
-/** True when an application write waits for the second copy. A database copy that states zero loss must be synchronous. */
-export const isSynchronous = (p: Protection) => ['active-active', 'sync-mirror', 'host-mirror', 'db-active-active'].includes(p.kind) || (isHostLevel(p) && p.rpoMin === 0)
+/** True when an application write waits for the second copy. A database copy that states zero loss must be synchronous, and a mirror kept by the operating system that states a loss cannot be. */
+export const isSynchronous = (p: Protection) => ['active-active', 'sync-mirror', 'db-active-active'].includes(p.kind) || (p.kind === 'host-mirror' && !p.rpoMin) || (isHostLevel(p) && p.rpoMin === 0)
 export const isAsynchronous = (p: Protection) => isContinuous(p) && !isSynchronous(p)
 /** Survives someone holding administrator rights. */
 export const isProtectedFromAdmin = (p: Protection) => p.immutable || p.offline || p.kind === 'immutable-snapshot' || p.kind === 'vault'
@@ -36,6 +36,13 @@ export function covers(env: Environment, p: Protection, part: Partition): boolea
 }
 
 export const protectionsFor = (env: Environment, part: Partition) => env.protections.filter((p) => covers(env, p, part))
+
+/** The name of a protection, with where it copies to when another one has the same name. */
+export function labelOf(env: Environment, p: Protection): string {
+  if (!env.protections.some((x) => x !== p && x.name === p.name)) return p.name
+  const to = deviceOf(env, p.toDeviceId)?.name ?? siteById(env, p.toSiteId)?.name
+  return to ? `${p.name} to ${to}` : p.name
+}
 
 export interface CopyTarget { device?: Device; site?: Site }
 

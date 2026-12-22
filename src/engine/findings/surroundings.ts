@@ -2,7 +2,7 @@ import type { Device } from '@/model/environment'
 import { isSynchronous } from '../drills-protection'
 import { facilities } from '../facilities'
 import { crossing, siteDistanceKm } from '../graph'
-import { isProposed, type Ctx } from './context'
+import { isGuess, isProposed, type Ctx } from './context'
 import { brief, count, list, num, percent, verb } from './text'
 import type { Draft } from './types'
 
@@ -37,10 +37,10 @@ export function serverFull(c: Ctx): Draft[] {
 }
 
 export function speedMismatch(c: Ctx): Draft[] {
-  const uneven: { d: Device; a: number; b: number }[] = []
+  const uneven: { d: Device; a: number; b: number }[] = [], speeds = new Map<string, { A: number; B: number }>()
+  for (const l of c.env.links) if (l.kind === 'fc' && l.purpose === 'san' && l.speedGb && (l.fabric === 'A' || l.fabric === 'B')) for (const id of new Set([l.a, l.b])) { const s = speeds.get(id) ?? { A: 0, B: 0 }; s[l.fabric] += l.speedGb * l.count; speeds.set(id, s) }
   for (const d of c.env.devices) {
-    const speed = (f: 'A' | 'B') => c.env.links.filter((l) => (l.a === d.id || l.b === d.id) && l.kind === 'fc' && l.purpose === 'san' && l.fabric === f && l.speedGb).reduce((n, l) => n + l.speedGb! * l.count, 0)
-    const [a, b] = [speed('A'), speed('B')]
+    const { A: a, B: b } = speeds.get(d.id) ?? { A: 0, B: 0 }
     if (a && b && Math.max(a, b) >= 2 * Math.min(a, b) && (c.isServer(d) || c.isStorage(d))) uneven.push({ d, a, b })
   }
   if (!uneven.length) return []
@@ -93,9 +93,10 @@ export function singleCarrier(c: Ctx): Draft[] {
   for (const pair of targets) {
     const [a, b] = pair.split('|') as [string, string], across = c.env.links.filter((l) => { const e = [c.devices.get(l.a)?.siteId, c.devices.get(l.b)?.siteId]; return e.includes(a) && e.includes(b) })
     if (across.length !== 1 || across[0]!.count > 1) continue
-    const ws = c.workloadsOf(c.important.filter((p) => c.siteOf(p)?.id === a)), names = `${c.sites.get(a)!.name} and ${c.sites.get(b)!.name}`
+    // A line that the client described is theirs, even if we had to work out which machines sit at its ends.
+    const untold = across.filter((l) => isGuess(l) && !l.origin), ws = c.workloadsOf(c.important.filter((p) => c.siteOf(p)?.id === a)), names = `${c.sites.get(a)!.name} and ${c.sites.get(b)!.name}`
     out.push({
-      id: `single-carrier:${b}`, area: 'network', explain: 'dwdm', impact: c.ids(ws), severity: 'medium', confidence: 'likely', question: `Is there a second line between ${names}, from another carrier or by another road?`, title: `${names} are joined by one line`,
+      id: `single-carrier:${b}`, area: 'network', explain: 'dwdm', impact: c.ids(ws), severity: 'medium', confidence: 'likely', question: `Is there a second line between ${names}, from another carrier or by another road?`, guessed: untold, title: `${names} ${untold.length ? 'may be' : 'are'} joined by one line`,
       consequence: `When a digger or a carrier fault cuts it, copying stops and the second copy falls behind. Nothing looks wrong to the people using the systems. A failure at ${c.sites.get(a)!.name} during that time loses everything since the cut.`,
       evidence: [c.ev('link', across[0]!.id, `The only link recorded between ${names}`)],
     })
@@ -121,6 +122,8 @@ export function noCabling(c: Ctx): Draft[] {
 }
 
 export const hasAutomation = (c: Ctx) => c.hasSoftware((p, text) => p?.category === 'automation' || /ansible|terraform|puppet|\bchef\b|saltstack/i.test(text))
+/** What they build and change systems with, by name. */
+export const automationTools = (c: Ctx) => [...new Set(c.env.software.map((s) => c.catalog.product(s.productId)?.name ?? s.label ?? '').filter((name) => /ansible|terraform|puppet|\bchef\b|saltstack/i.test(name)))]
 export const hasMonitoring = (c: Ctx) => c.hasSoftware((p, text) => p?.category === 'observability' || /instana|nagios|zabbix|datadog|dynatrace|solarwinds|prtg|splunk|grafana|prometheus|storage-insights/i.test(text))
 
 export function operations(c: Ctx): Draft[] {

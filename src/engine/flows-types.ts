@@ -17,6 +17,7 @@ export interface Hop {
   us?: Range // absent when the time is unknown or already counted in another hop
   basis: Basis
   waiting: boolean // the application is held up until this hop is done
+  branch?: 'near' | 'far' // two copies written at the same time: only the slower branch adds to the total
   stated?: true // the time was recorded in the environment, not derived
   rateMBs?: number // for copies: what this stage can carry
   bottleneck?: true // for copies: the stage that sets the pace
@@ -27,9 +28,10 @@ export interface Flow {
   title: string
   summary: string
   hops: Hop[]
-  totalUs: Range // hops with `waiting` only
+  totalUs: Range // hops with `waiting` only, and of two branches only the slower
   caveats: string[]
   protectionId?: string // the protection a copy or replication flow belongs to
   durationMin?: Range | null // copies only: null when it cannot be worked out
+  atLeastMin?: Range // copies only: what the stages with a known speed need, when others have none recorded
   bottleneck?: string // copies only
 }

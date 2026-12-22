@@ -44,16 +44,18 @@ export const roundMemory = (gb: number) => STEPS_GB.find((x) => x >= gb) ?? Math
 /** Capacity to buy: leaves a good third free, so that a year of growth and locked copies fit. */
 export const roundTB = (tb: number) => { const step = tb < 50 ? 5 : tb < 200 ? 10 : 50; return Math.max(10, Math.ceil(tb / step) * step) }
 
-export interface Need { cores: number; memoryGB: number; guessed: boolean }
+/** `open` lists systems whose size is on record neither for them nor for their server. No size can be worked out with those among them. */
+export interface Need { cores: number; memoryGB: number; guessed: boolean; open: Partition[] }
 /** What a set of partitions uses, with room for two Virtual I/O Servers and the hypervisor on Power. */
 export function needOf(c: Ctx, parts: Partition[], power: boolean): Need {
   const sum = (k: 'cores' | 'memoryGB') => parts.reduce((n, p) => n + (p[k] ?? 0), 0)
   const guessed = parts.some((p) => p.memoryGB === undefined) || (power && parts.some((p) => p.cores === undefined)), hosts = [...new Set(parts.map((p) => c.hostOf(p)))].filter((d): d is Device => !!d)
   const from = (k: 'coresActive' | 'coresInstalled' | 'memoryGB') => hosts.reduce((n, d) => n + (d.config[k] ?? 0), 0)
+  const open = parts.filter((p) => { const d = c.hostOf(p)?.config ?? {}; return (p.memoryGB === undefined && !d.memoryGB) || (power && p.cores === undefined && !(d.coresActive ?? d.coresInstalled)) })
   const virtual = parts.every((p) => p.kind === 'vm') // virtual machines share cores, so their number says little
   const cores = Math.max(sum('cores') * (virtual ? 0.25 : 1), guessed || virtual ? (from('coresActive') || from('coresInstalled')) * (virtual ? 0.5 : 1) : 0, power ? 1 : 16)
   const memoryGB = Math.max(sum('memoryGB'), parts.some((p) => p.memoryGB === undefined) ? from('memoryGB') : 0, power ? 32 : 64)
-  return { cores: Math.ceil(cores + (power ? 1 : 0)), memoryGB: roundMemory(memoryGB * 1.05 + (power ? 24 : 0)), guessed }
+  return { cores: Math.ceil(cores + (power ? 1 : 0)), memoryGB: roundMemory(memoryGB * 1.05 + (power ? 24 : 0)), guessed, open }
 }
 
 function maxMemory(p: Product | undefined): number {

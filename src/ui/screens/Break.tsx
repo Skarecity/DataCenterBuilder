@@ -57,7 +57,8 @@ export function Break() {
   const main = env.sites.find((s) => s.role === 'production') ?? env.sites[0]!
   const fabrics = [...new Set(env.links.flatMap((l) => (l.fabric && device(l.a)?.siteId === main.id ? [l.fabric] : [])))].sort()
   const hit = result?.workloads.filter((w) => w.status === 'down' || w.status === 'interrupted').length ?? 0, all = result?.workloads.length ?? 0
-  const verdict = !all ? 'No applications are recorded' : !hit ? (result!.workloads.some((w) => w.status === 'degraded') ? 'Everything keeps running, with less protection' : 'Everything keeps running') : hit === all ? (all === 1 ? 'The application stops' : all === 2 ? 'Both applications stop' : `All ${all} applications stop`) : `${hit} of ${all} applications ${hit === 1 ? 'stops' : 'stop'}`
+  const every = all === 1 ? 'The application' : all === 2 ? 'Both applications' : `All ${all} applications`, s = all === 1 ? 's' : ''
+  const verdict = !all ? 'No applications are recorded' : !hit ? (result!.workloads.some((w) => w.mayStop) ? `${every} may stop. It depends on something nobody recorded` : `${every} keep${s} running${result!.workloads.some((w) => w.status === 'degraded') ? ', with less protection' : ''}`) : hit === all ? `${every} stop${s}` : `${hit} of ${all} applications ${hit === 1 ? 'stops' : 'stop'}`
   const press = (f: Fault, title: string, note: string) => <button key={title} className="rowbtn" aria-current={has(f)} onClick={() => toggle(f)}><b>{title}</b><span className="soft small">{note}</span></button>
   const maxAt = Math.max(1, ...(result?.timeline.map((t) => t.atMin) ?? []))
   return (
@@ -89,11 +90,14 @@ export function Break() {
             {result.workloads.map((w) => { const name = env.workloads.find((x) => x.id === w.workloadId)?.name, [tone, word] = WORD[w.status]; return <section key={w.workloadId} className="impact">
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 10 }}><h3>{name}</h3><span className={`tag ${tone}`}>{word}</span></div>
               <p>{w.cause}{w.dependsOn && !w.dependsOn.split('; ').every((x) => w.cause.includes(x.replace(/\.$/, ''))) && ` ${w.dependsOn.replace(/\.$/, '')}.`}</p>
+              {w.mayStop && <p><b>{w.mayStop}</b></p>}
               {w.usersCutOff && <p><b>{w.usersCutOff === 'all' ? 'It runs, but nobody can reach it.' : 'People outside this building cannot reach it.'}</b></p>}
               {w.lostRedundancy.length > 0 && <ul className="points bad">{w.lostRedundancy.map((x) => <li key={x}>{x}</li>)}</ul>}
               {w.recovery && <>
-                <dl className="big"><div><dt>Back in</dt><dd className={w.meetsRto === false ? 'miss' : undefined}>{w.recovery.rtoMin ? <>{span(w.recovery.rtoMin)}{(w.recovery.fits === false || !w.recovery.complete) && <small>or longer</small>}</> : 'Unknown'}</dd></div><div><dt>Work lost</dt><dd className={w.meetsRpo === false ? 'miss' : undefined}>{w.recovery.rpoMin ? span(w.recovery.rpoMin) : 'Unknown'}</dd></div></dl>
+                <dl className="big"><div><dt>Back in</dt><dd className={w.meetsRto === false ? 'miss' : undefined}>{w.recovery.rtoMin ? <>{span(w.recovery.rtoMin)}{(w.recovery.fits === false || !w.recovery.complete || w.recovery.atLeast) && <small>or longer</small>}</> : 'Unknown'}</dd></div><div><dt>Work lost</dt><dd className={w.meetsRpo === false ? 'miss' : undefined}>{w.recovery.rpoMin ? span(w.recovery.rpoMin) : 'Unknown'}</dd></div></dl>
                 {(w.meetsRto === false || w.meetsRpo === false) && <p className="small" style={{ color: 'var(--critical)' }}>{w.meetsRto === false ? (w.meetsRpo === false ? 'Slower, and more work lost, than the business said it can accept.' : 'Slower than the business said it can accept.') : 'More work lost than the business said it can accept.'}</p>}
+                {w.recovery.tested && <p className="small"><b>Their own test took {duration(w.recovery.tested.minutes)}.</b>{w.recovery.tested.missesTarget && ' That is longer than the business said it can accept.'}</p>}
+                {w.recovery.quicker && <p className="small"><b>{w.recovery.quicker.when.replace(/\.$/, '')}:</b> back in {span(w.recovery.quicker.rtoMin)}, with {w.recovery.quicker.rpoMin.max ? `up to ${duration(w.recovery.quicker.rpoMin.max)} of work lost` : 'no work lost'}, through {w.recovery.quicker.via}.</p>}
                 {w.recovery.unproven && <p><span className="tag high">Never proven by a test</span></p>}
                 {w.recovery.gaps.length > 0 && <ul className="points bad">{w.recovery.gaps.map((x) => <li key={x}>{x}</li>)}</ul>}
                 {w.recovery.needs.length > 0 && <><h4>What we need to know to answer this</h4><ul className="points">{w.recovery.needs.map((x) => <li key={x}>{x}</li>)}</ul></>}

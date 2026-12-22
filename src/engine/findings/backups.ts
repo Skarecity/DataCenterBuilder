@@ -16,7 +16,7 @@ export function untested(c: Ctx): Draft[] {
     if (!xs.length) return []
     const parts = [...new Set(xs.flatMap(of))], ws = c.workloadsOf(parts)
     const sole = parts.some((p) => c.protections(p).filter((x) => paths.includes(x)).every((x) => xs.includes(x)))
-    return [{ id, area: 'recovery', explain: 'dr-runbook-test', impact: c.ids(ws), ...build(list(xs.map((x) => x.name)), ws, sole, brief(xs.map((x) => x.name), 'copies'), c.called(parts)), evidence: xs.map((x) => c.ev('protection', x.id, x.lastTested === 'never' ? `${x.name} has never been used for a recovery test` : x.lastTested ? `${x.name} was last tested ${onDay(x.lastTested)}` : `No test date recorded for ${x.name}`)) }]
+    return [{ id, area: 'recovery', explain: 'dr-runbook-test', impact: c.ids(ws), ...build(list(xs.map((x) => c.copyName(x))), ws, sole, brief(xs.map((x) => c.copyName(x)), 'copies'), c.called(parts)), evidence: xs.map((x) => c.ev('protection', x.id, x.lastTested === 'never' ? `${c.copyName(x)} has never been used for a recovery test` : x.lastTested ? `${c.copyName(x)} was last tested ${onDay(x.lastTested)}` : `No test date recorded for ${c.copyName(x)}`)) }]
   }
   const what = (ws: Workload[]) => list(ws.map((w) => w.name)) || 'these systems'
   return [

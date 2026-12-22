@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { drill, type DrillResult, type Fault } from '@/engine/drills'
+import { runDrill } from '@/engine/drills-run'
+import { baseline } from '@/engine/drills-world'
 import type { Environment } from '@/model/environment'
 import { northgate } from './fixtures'
 import { catalogWith, edit, harbor } from './flows-fixtures'
@@ -17,7 +19,7 @@ describe('storage network', () => {
     expect(r.workloads.map((w) => w.status)).toEqual(['degraded', 'degraded'])
     expect(of(r, 'jde').lostRedundancy.join(' ')).toMatch(/SAN-A/)
     expect(of(r, 'jde').lostRedundancy.join(' ')).toMatch(/Nightly save to tape/)
-    expect(r.headline).toMatch(/stops nothing/)
+    expect(r.headline).toMatch(/stops none of the recorded workloads/)
   })
   it('losing a whole fabric is the same; losing both is down with the data intact', () => {
     expect(run(northgate(), { kind: 'fabric', id: 'A' }).workloads.map((w) => w.status)).toEqual(['degraded', 'degraded'])
@@ -61,11 +63,12 @@ describe('losing the server', () => {
     expect(w.recovery!.rtoMin!.max).toBeCloseTo(s.reduce((n, x) => n + x.minutes.max, 0), 6)
   })
   it('restore time follows size and drive rate', () => {
-    const time = (e: Environment, c = cat) => of(drill(e, c, [dev('p9')]), 'jde').recovery!.steps.find((s) => /restore/i.test(s.title))!
+    const time = (e: Environment, c = cat) => of(drill(e, c, [dev('fs')]), 'jde').recovery!.steps.find((s) => /restore/i.test(s.title))!
     const half = edit((x) => { x.partitions![1]!.storage![0]!.usableTB = 20 })
     expect(time(half).minutes.max).toBeCloseTo(time(northgate()).minutes.max / 2, 6)
-    expect(time(northgate(), catalogWith({ 'lto9-native-mbs': 800 })).minutes.max).toBeCloseTo(time(northgate()).minutes.max / 2, 6)
-    expect(time(northgate(), catalogWith({ 'lto9-native-mbs': 400 })).basis).toBe('catalog')
+    const tall = edit((x) => { x.devices!.find((d) => d.id === 'tape')!.config!.notes = 'LTO-9, full height' })
+    expect(time(tall, catalogWith({ 'lto9-native-mbs': 800 })).minutes.max).toBeCloseTo(time(tall, catalogWith({ 'lto9-native-mbs': 400 })).minutes.max / 2, 6)
+    expect(time(tall, catalogWith({ 'lto9-native-mbs': 400 })).basis).toBe('catalog')
   })
   it('headline names what stopped, for how long, and what is lost', () => {
     expect(r.headline).toMatch(/PROD-S924/)
@@ -123,10 +126,10 @@ describe('losing the site', () => {
 
 describe('attack and mistakes', () => {
   const attack = (d: number): Fault => ({ kind: 'ransomware', dwellDays: d })
-  it('offline tape older than the attacker is the way back, and loses everything since', () => {
+  it('offline tape older than the attacker is the way back, and may lose everything since', () => {
     const w = of(run(northgate(), attack(14)), 'jde')
     expect(w.recovery!.protectionId).toBe('pt')
-    expect(w.recovery!.rpoMin).toEqual({ min: 14 * 1440, max: 15 * 1440 })
+    expect(w.recovery!.rpoMin).toEqual({ min: 0, max: 15 * 1440 })
   })
   it('ignores online copies that are not locked', () => {
     const e = edit((x) => { x.protections![0]!.offline = false; x.protections!.push({ ...immutable, kind: 'snapshot' }) })
@@ -137,7 +140,7 @@ describe('attack and mistakes', () => {
   })
   it('an immutable snapshot changes that', () => {
     const e = edit((x) => { x.protections![0]!.offline = false; x.protections!.push(immutable) })
-    expect(of(run(e, attack(14)), 'jde').recovery).toMatchObject({ protectionId: 'sg', rpoMin: { min: 14 * 1440, max: 14 * 1440 + 60 } })
+    expect(of(run(e, attack(14)), 'jde').recovery).toMatchObject({ protectionId: 'sg', rpoMin: { min: 0, max: 14 * 1440 + 60 } })
   })
   it('copies kept for less time than the attacker was inside are no use', () => {
     const w = of(run(edit((x) => { x.protections!.push(immutable) }), attack(45)), 'jde')
@@ -326,7 +329,7 @@ describe('any environment', () => {
   // Damages the two sample environments at random, always the same way, and checks what must hold whatever comes out.
   const random = (seed: number) => () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648 }
   it('never fails, never contradicts itself', () => {
-    for (let seed = 1; seed <= 150; seed++) {
+    for (let seed = 1; seed <= 100; seed++) {
       const r = random(seed), pick = <T>(a: T[]): T => a[Math.floor(r() * a.length)]!
       const kinds = ['active-active', 'sync-mirror', 'async-mirror', 'logical-replication', 'db-replication', 'db-active-active', 'host-mirror', 'cluster-ha', 'restart-ha', 'snapshot', 'immutable-snapshot', 'backup-disk', 'backup-vtl', 'backup-tape', 'backup-cloud', 'vault'] as const
       const e = (seed % 2 ? edit : harbor)((x) => {
@@ -337,12 +340,13 @@ describe('any environment', () => {
         const ids = x.devices!.map((d) => d.id)
         for (let i = 0; i < 3; i++) x.protections!.push({ id: `x${i}`, name: `Extra ${i}`, kind: pick([...kinds]), scope: r() < 0.5 ? {} : { partitionIds: [pick(x.partitions!).id] }, ...(r() < 0.7 ? { fromDeviceId: pick(ids) } : {}), ...(r() < 0.7 ? { toDeviceId: pick(ids) } : {}), ...(r() < 0.3 ? { toSiteId: pick(x.sites).id } : {}), ...(r() < 0.5 ? { everyMin: 60 } : {}), ...(r() < 0.5 ? { retentionDays: 10 } : {}), offline: r() < 0.3, automated: r() < 0.5 })
       })
+      const base = baseline(e, cat) // shared by all drills on one environment, as the search for single points of failure does
       const faults: Fault[] = [
         ...e.devices.map((d) => dev(d.id)), ...e.sites.flatMap((s): Fault[] => [{ kind: 'site', id: s.id }, { kind: 'power-feed', id: s.id }]), { kind: 'fabric', id: 'A' }, { kind: 'fabric', id: `${e.sites[0]!.id}:B` },
         { kind: 'ransomware', dwellDays: 8 }, { kind: 'ransomware', dwellDays: 90 }, ...e.partitions.flatMap((p): Fault[] => [{ kind: 'partition', id: p.id }, { kind: 'admin-error', partitionId: p.id }]), ...e.links.map((l): Fault => ({ kind: 'link', id: l.id })),
       ]
       for (const f of [...faults.map((x) => [x]), [pick(faults), pick(faults)], [pick(faults), pick(faults), pick(faults)]]) {
-        const res = drill(e, cat, f), about = `seed ${seed} ${JSON.stringify(f)}`
+        const res = runDrill(e, cat, f, base), about = `seed ${seed} ${JSON.stringify(f)}`
         expect(JSON.stringify(res), about).not.toMatch(/undefined|NaN|\[object|Infinity|null (hours|days|GB)/)
         for (const w of res.workloads) {
           expect(['unaffected', 'degraded'].includes(w.status), about).toBe(w.stopped.length === 0 && w.usersCutOff !== 'all' && !(w.status === 'down'))

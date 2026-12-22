@@ -6,10 +6,10 @@ import { either, list, num, verb } from '../findings/text'
 import type { Raised } from '../findings/types'
 import type { Build } from './build'
 import { limitOf, roundMemory } from './landing'
-import { addVios, ensureServer, ensureStandby, serverFor } from './place'
+import { addVios, ensureServer, ensureStandby, serverFor, sized } from './place'
 import { copyDatabases, copyMachines, databaseOn } from './recovery'
 import type { Prerequisite, Proposal } from './types'
-import { an, few, gapOf, levelsFirst, lowFirst, model, names, tooLow, what } from './words'
+import { an, few, gapOf, levelsFirst, lowFirst, model, names, tooLow, unsized, what } from './words'
 
 /** A second one of whatever stops the business when it fails. */
 
@@ -57,7 +57,7 @@ function secondServer(c: Ctx): Proposal[] {
   return [{
     id: 'second-server', area: 'availability', effort: 'weeks', vendorNeutral: all.every((x) => x.arch === 'x86'), products: [...new Set(plan.flatMap((x) => [x.m.productId, restarter(c, x.arch)]).filter((x): x is string => !!x))],
     title: `Add a second server beside ${few(all.map((x) => x.d))}`,
-    pitch: `${plan.map((x) => `${an(model(c, x.m.productId)).replace(/^a/, 'A')} with ${num(x.m.memoryGB)} GB of memory can take over ${names(x.parts)}`).join('. ')}. ${inside.length ? 'The data on internal disks is copied to it all the time.' : z ? 'Both machines see the same storage and share the work.' : 'It uses the same storage, so systems restart on it within minutes.'}`,
+    pitch: `${plan.map((x) => `${an(model(c, x.m.productId)).replace(/^a/, 'A')} ${x.m.open.length ? '' : `with ${num(x.m.memoryGB)} GB of memory `}can take over ${names(x.parts)}.${x.m.open.length ? ` ${unsized(x.m.open)}` : ''}`).join(' ')} ${inside.length ? 'The data on internal disks is copied to it all the time.' : z ? 'Both machines see the same storage and share the work.' : 'It uses the same storage, so systems restart on it within minutes.'}`,
     gains: ['Firmware updates and repairs can be done in working hours, by moving the work aside first.', 'It can carry test and development while nothing is wrong.'],
     tradeoffs: ['It is a full second server to buy, power, patch and support.', ...(licensed ? ['Operating system and application licences may be needed for the second server too. Ask about backup or failover terms before comparing prices.'] : []), 'It stands in the same building. A fire or a long power cut still takes both.', ...(inside.length ? [] : ['Both servers share the storage, so losing the array still stops everything.'])],
     prerequisites: [...plan.flatMap((x) => [...levelsFirst(c, x.parts.filter((p) => !inside.includes(p) || x.arch === 'x86'), x.m.productId), ...gapOf(c, x.parts.filter((p) => inside.includes(p) && x.arch !== 'x86'), x.m.productId)]), { text: 'There is rack space, power and a free port on each switch.', met: 'unknown' }], disruption: 'None while it is installed. One planned test, moving the work across and back, proves it.', alternatives: [{ id: 'power-cluster' }, { id: 'powervs-recovery' }, 'A maintenance contract with parts on site within four hours costs far less, and leaves you waiting for the repair'],
@@ -197,7 +197,7 @@ function moreRoom(c: Ctx, found: Raised[]): Proposal[] {
         const like = b.device(pool[0]!.id)
         if (!like) return
         const parts = b.c.on(like.id).filter((p) => p.kind !== 'vios'), arch = b.c.arch(like) ?? 'x86', m = serverFor(b.c, arch, parts.length ? parts : b.c.guests.slice(0, 1))
-        const id = b.addDevice({ name: b.freeName(like.name.replace(/\d+$/, (n) => String(Number(n) + 1))), siteId: like.siteId, productId: m.productId, category: 'server', role: 'Added to the group', config: { coresInstalled: Math.max(m.coresInstalled, like.config.coresInstalled ?? 0), memoryGB: Math.max(m.memoryGB, like.config.memoryGB ?? 0, ...kin(b.c, like).map((d) => used(b.c, d))) }, why: { memoryGB: 'At least as much as its neighbours.' } })
+        const id = b.addDevice({ name: b.freeName(like.name.replace(/\d+$/, (n) => String(Number(n) + 1))), siteId: like.siteId, productId: m.productId, category: 'server', role: 'Added to the group', ...sized(m.open, { coresInstalled: Math.max(m.coresInstalled, like.config.coresInstalled ?? 0), memoryGB: Math.max(m.memoryGB, like.config.memoryGB ?? 0, ...kin(b.c, like).map((d) => used(b.c, d))) }, { memoryGB: 'At least as much as its neighbours.' }) })
         b.attachSan(id, false); b.attachLan(id)
         if (arch === 'power') for (const n of [1, 2]) addVios(b, id, `VIOS${n}-${b.device(id)!.name}`)
       },

@@ -98,6 +98,22 @@ function unmoved(before: Ctx, after: Ctx, closes: string[]): string[] {
   return via.length && sum(after.drill(fault).workloads) >= sum(had) ? [`${list(via)} would already survive an attack. This adds a second way back on that day, not a faster one or a newer copy.`] : []
 }
 
+/**
+ * What settles the most comes first: the most points at the highest level, then at the next one down, then what can be done
+ * soonest. Something that only buys time comes after everything that would remove the same cause.
+ */
+function inOrder<T extends { p: Proposal; closes: string[] }>(made: T[], open: Finding[]): T[] {
+  const level = new Map(open.map((f) => [f.id, SEVERITIES.indexOf(f.severity)]))
+  const worth = new Map(made.map((x) => [x, SEVERITIES.map((_, i) => x.closes.filter((id) => level.get(id) === i).length)]))
+  const compare = (a: T, b: T) => { const [x, y] = [worth.get(a)!, worth.get(b)!], at = x.findIndex((n, i) => n !== y[i]); return at < 0 ? EFFORT.indexOf(a.p.effort) - EFFORT.indexOf(b.p.effort) : y[at]! - x[at]! }
+  const out = made.filter((x) => !x.p.stopgap).sort(compare)
+  for (const x of made.filter((y) => y.p.stopgap).sort(compare)) {
+    const cure = out.findLastIndex((y) => !y.p.stopgap && y.closes.some((id) => x.closes.includes(id))), place = out.findIndex((y) => compare(x, y) < 0)
+    out.splice(Math.max(cure + 1, place < 0 ? out.length : place), 0, x)
+  }
+  return out
+}
+
 const recent: { key: string; catalog: Catalog; made: Option[] }[] = []
 /**
  * Everything worth proposing to this client. An option that would settle nothing is not offered.
@@ -122,12 +138,10 @@ function work(env: Environment, catalog: Catalog, today: string): Option[] {
     const gained = capabilities(next, catalog)
     return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
   })
-  // What settles the most serious point comes first, then what can be done soonest, then what settles most.
-  const worst = (x: { closes: string[] }) => Math.min(...x.closes.map((id) => SEVERITIES.indexOf(open.find((f) => f.id === id)!.severity)))
-  made.sort((a, b) => worst(a) - worst(b) || EFFORT.indexOf(a.p.effort) - EFFORT.indexOf(b.p.effort) || b.closes.length - a.closes.length)
-  const offered = new Set(made.map((x) => x.p.id))
-  return made.map(({ p: { build: _, alternatives, ...p }, closes, gains, tradeoffs, adds }): Option => ({
-    ...p, closes, gains, tradeoffs, adds,
+  const offered = new Set(made.map((x) => x.p.id)), guesses = new Set(open.filter((f) => f.guess).map((f) => f.id))
+  const unchecked = (closes: string[]) => (closes.every((id) => guesses.has(id)) ? [{ text: 'The cabling has been checked on site. We assumed it, and this is only needed if we assumed right.', met: 'unknown' as const }] : [])
+  return inOrder(made, open).map(({ p: { build: _, alternatives, stopgap: _s, ...p }, closes, gains, tradeoffs, adds }): Option => ({
+    ...p, closes, gains, tradeoffs, adds, prerequisites: [...unchecked(closes), ...p.prerequisites],
     alternatives: [...new Set(alternatives.flatMap((a) => (typeof a === 'string' ? [a] : offered.has(a.id) ? [a.id] : a.otherwise ? [a.otherwise] : [])))].filter((x) => x !== p.id),
     apply: (e) => run({ ...p, alternatives, build: _ }, e, catalog, today),
   }))

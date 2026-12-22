@@ -46,8 +46,8 @@ export function hosts(w: World, part: Partition, prefer: { deviceId?: string; si
 /** Can this server use that array? True when it has a path, or when its cabling is not recorded at all. */
 export function reaches(w: World, hostId: string, storageId: string): boolean {
   if (hostId === storageId) return true
-  if (!w.alive(storageId)) return false
-  if (w.after.path(hostId, storageId, [...SAN, ...LAN, 'replication'])) return true
+  if (!w.storeUp(storageId)) return false
+  if (w.after.path(hostId, storageId, [...SAN, ...LAN])) return true // a line that only carries replication does not count: nothing is zoned or mapped across it
   const cabled = w.env.links.some((l) => (l.a === hostId || l.b === hostId) && (l.purpose === 'san' || l.kind === 'fc'))
   return !cabled && w.dev(hostId)?.siteId === w.dev(storageId)?.siteId
 }
@@ -57,9 +57,9 @@ export interface Room { state: 'ok' | 'unknown' | 'none'; device?: Device; gaps:
 /** Somewhere to put restored data near a server. */
 export function roomFor(w: World, host: Device, tb: number | null, part: Partition): Room {
   const free = (d: Device) => (d.config.usableTB === undefined ? undefined : d.config.usableTB - (d.config.usedTB ?? 0))
-  const own = part.storage.find((s) => w.alive(s.deviceId) && (s.deviceId !== part.deviceId || host.id === part.deviceId) && reaches(w, host.id, s.deviceId))
+  const own = part.storage.find((s) => w.storeUp(s.deviceId) && (s.deviceId !== part.deviceId || host.id === part.deviceId) && reaches(w, host.id, s.deviceId))
   if (own) return { state: 'ok', device: w.dev(own.deviceId), gaps: [] } // the original volumes can be written over
-  const near = w.env.devices.filter((d) => isStorage(d, w.catalog) && w.alive(d.id) && d.siteId === host.siteId && reaches(w, host.id, d.id))
+  const near = w.env.devices.filter((d) => isStorage(d, w.catalog) && w.storeUp(d.id) && d.siteId === host.siteId && reaches(w, host.id, d.id))
   const size = tb === null ? 'the data' : terabytes(tb)
   const fits = near.find((d) => tb !== null && (free(d) ?? -1) >= tb)
   if (fits) {

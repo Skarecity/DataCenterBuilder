@@ -1,7 +1,7 @@
-import type { Device, Partition, Protection } from '@/model/environment'
+import type { Device, Link, Partition, Protection } from '@/model/environment'
 import { isComputeHa, isContinuous, isSynchronous } from '../drills-protection'
-import { LAN, SAN } from '../graph'
-import type { Ctx } from './context'
+import { LAN } from '../graph'
+import { dataOf, isGuess, type Ctx } from './context'
 import { brief, list, num, verb } from './text'
 import type { Draft } from './types'
 
@@ -68,16 +68,17 @@ export function singleVios(c: Ctx): Draft[] {
   }]
 }
 
+interface ThinPath { host: Device; array: Device; via: string[]; parts: Partition[]; links: Link[] }
 /** Servers whose storage traffic has one way to go. A direct cable pair counts as two. */
-export function thinPaths(c: Ctx): { host: Device; array: Device; via: string[]; parts: Partition[] }[] {
-  const seen = new Map<string, { host: Device; array: Device; via: string[]; parts: Partition[] }>()
+export function thinPaths(c: Ctx): ThinPath[] {
+  const seen = new Map<string, ThinPath>()
   for (const p of c.guests.filter((x) => c.important.includes(x))) for (const array of c.storageOf(p)) {
     const host = c.hostOf(p)!, key = `${host.id}|${array.id}`, had = seen.get(key)
     if (had) { had.parts.push(p); continue }
     const iscsi = p.storage.some((s) => s.deviceId === array.id && ['iscsi', 'nfs', 'smb', 'nvme-of'].includes(s.via))
-    const routes = c.graph.routes(host.id, array.id, iscsi ? [...SAN, ...LAN] : SAN)
+    const routes = c.storageRoutes(host.id, array.id, iscsi)
     if (routes.length !== 1 || (routes[0]!.length === 1 && routes[0]![0]!.count > 1)) continue
-    seen.set(key, { host, array, parts: [p], via: [...new Set(routes[0]!.flatMap((l) => [l.a, l.b]))].filter((x) => x !== host.id && x !== array.id) })
+    seen.set(key, { host, array, parts: [p], links: routes[0]!, via: [...new Set(routes[0]!.flatMap((l) => [l.a, l.b]))].filter((x) => x !== host.id && x !== array.id) })
   }
   return [...seen.values()]
 }
@@ -85,45 +86,64 @@ export function thinPaths(c: Ctx): { host: Device; array: Device; via: string[];
 export function singleFabric(c: Ctx): Draft[] {
   const thin = thinPaths(c)
   if (!thin.length) return []
-  const parts = [...new Set(thin.flatMap((x) => x.parts))], ws = c.workloadsOf(parts), via = [...new Set(thin.flatMap((x) => x.via))].map((x) => c.devices.get(x)!.name)
+  const parts = [...new Set(thin.flatMap((x) => x.parts))], ws = c.workloadsOf(parts), via = [...new Set(thin.flatMap((x) => x.via))].map((x) => c.devices.get(x)!.name), guessed = [...new Set(thin.flatMap((x) => x.links.filter(isGuess)))]
   return [{
-    id: 'single-fabric', area: 'availability', explain: 'dual-fabric', impact: c.ids(ws), confidence: 'likely', severity: 'medium',
+    id: 'single-fabric', guessed, area: 'availability', explain: 'dual-fabric', impact: c.ids(ws), confidence: 'likely', severity: 'medium',
     question: `Is there a second path between ${list(thin.map((x) => x.host.name))} and ${list(thin.map((x) => x.array.name))} that we have not listed?`,
-    title: `${brief(thin.map((x) => x.host.name))} ${verb(thin.map((x) => x.host.id), 'reaches', 'reach')} ${verb(thin.map((x) => x.host.id), 'its', 'their')} storage by one route${via.length ? `, through ${brief(via)}` : ''}`,
+    title: `${brief(thin.map((x) => x.host.name))} ${guessed.length ? 'may reach' : verb(thin.map((x) => x.host.id), 'reaches', 'reach')} ${verb(thin.map((x) => x.host.id), 'its', 'their')} storage by one route${via.length ? `, through ${brief(via)}` : ''}`,
     consequence: `If ${via.length ? list(via) : 'that cable'} fails or restarts for an update, ${list(parts.map((p) => p.name))} ${verb(parts.map((p) => p.id), 'loses', 'lose')} every disk at once. Databases do not take that well: expect ${list(ws.map((w) => w.name)) || 'them'} to stop, and to need checking before anyone can work.`,
     evidence: [...thin.flatMap((x) => x.via.map((v) => c.ev('device', v, `${c.devices.get(v)!.name} carries all traffic between ${x.host.name} and ${x.array.name}`))), ...thin.map((x) => c.ev('device', x.host.id, `${x.host.name} has one route to ${x.array.name}`))],
   }]
 }
 
+/** Is there a live copy on other storage? A standby database whose own disks sit in the same array goes with it. */
+function survives(c: Ctx, p: Partition, array: Device): boolean {
+  return c.protections(p).some((x) => {
+    if (!isSynchronous(x) && !isContinuous(x)) return false
+    const to = c.devices.get(x.toDeviceId ?? '')
+    if (!to || to.siteId !== array.siteId || !c.isServer(to)) return to?.id !== array.id
+    const standby = c.on(to.id).filter((q) => q.kind !== 'vios' && q.osId === p.osId && q.storage.length)
+    return !standby.length || standby.some((q) => c.storageOf(q).every((s) => s.id !== array.id))
+  })
+}
 export function singleArray(c: Ctx): Draft[] {
-  const parts = c.important.filter((p) => c.storageOf(p).length && !c.protections(p).some((x) => isSynchronous(x) || isContinuous(x)))
-  const arrays = [...new Set(parts.flatMap((p) => c.storageOf(p)))], names = arrays.map((d) => d.name)
+  const parts = c.important.filter((p) => c.storageOf(p).some((a) => !survives(c, p, a)))
+  const arrays = [...new Set(parts.flatMap((p) => c.storageOf(p).filter((a) => !survives(c, p, a))))], names = arrays.map((d) => d.name)
   if (!arrays.length) return []
-  const ws = c.workloadsOf(parts), what = list(ws.map((w) => w.name)) || list(parts.map((p) => p.name)), whole = arrays.every((d) => c.usersOf(d.id).every((p) => parts.includes(p) || !c.important.includes(p)))
+  // An application server whose database has its own second copy can be built again. The application does not go back to a backup.
+  const spare = parts.filter((p) => !c.holdsData(p) && c.workloadsOf([p]).every((w) => dataOf(w).every((id) => !parts.some((q) => q.id === id)))), core = parts.filter((p) => !spare.includes(p))
+  if (!core.length) return [{
+    id: 'single-array', area: 'availability', explain: 'policy-based-ha', impact: c.ids(c.workloadsOf(spare)), confidence: 'likely', severity: 'low',
+    title: `${brief(names)} ${names.length > 1 ? 'hold' : 'holds'} the only live copy of ${brief(spare.map((p) => p.name), 'systems')}`,
+    consequence: `${list(spare.map((p) => p.name))} ${spare.length > 1 ? 'hold' : 'holds'} no data of ${spare.length > 1 ? 'their' : 'its'} own, and the database behind ${spare.length > 1 ? 'them' : 'it'} has a second copy. If ${list(names)} were lost, ${spare.length > 1 ? 'they' : 'it'} would have to be restored or built again before anyone could work, but no work would be gone.`,
+    evidence: [...arrays.map((d) => c.ev('device', d.id, `${d.name} holds the disks of ${list(spare.filter((p) => c.storageOf(p).includes(d)).map((p) => p.name))}`)), ...spare.map((p) => c.ev('partition', p.id, `No mirror or replica recorded for ${p.name}`))],
+  }]
+  const ws = c.workloadsOf(core), what = list(ws.map((w) => w.name)) || list(core.map((p) => p.name)), whole = arrays.every((d) => c.usersOf(d.id).every((p) => parts.includes(p) || !c.important.includes(p)))
   return [{
     id: 'single-array', area: 'availability', explain: 'policy-based-ha', impact: c.ids(ws), confidence: 'likely', severity: 'medium',
     title: `${brief(names)} ${names.length > 1 ? 'each hold' : 'holds'} the only live copy of ${whole ? `${names.length > 1 ? 'their' : 'its'} data` : brief(parts.map((p) => p.name), 'systems')}`,
     consequence: `Most parts inside ${names.length > 1 ? 'an array' : names[0]} are doubled, so losing the whole unit is rare. When it does happen, through a firmware fault, a water leak or a mistake, ${what} ${verb(ws.map((w) => w.id), 'goes', 'go')} back to the last backup.`,
-    evidence: arrays.map((d) => c.ev('device', d.id, `${d.name} holds ${list(c.usersOf(d.id).map((p) => p.name))} with no mirror or replica recorded`)),
+    evidence: arrays.map((d) => c.ev('device', d.id, `${d.name} holds ${list((whole ? c.usersOf(d.id) : parts.filter((p) => c.storageOf(p).includes(d))).map((p) => p.name))} with no mirror or replica recorded`)),
   }]
 }
 
 export function singleNetwork(c: Ctx): Draft[] {
-  const found: { d: Device; what: string }[] = [], hosts = new Set<string>()
+  const found: { d: Device; what: string; links: Link[] }[] = [], hosts = new Set<string>()
   for (const site of c.homeSites.filter((s) => s.kind !== 'cloud')) {
     const servers = [...new Set(c.important.filter((p) => c.siteOf(p)?.id === site.id).map((p) => p.deviceId))]
     const reach = new Set(servers.flatMap((s) => [...c.graph.reach(s, LAN)]))
     for (const [category, what] of [['lan-switch', 'network switch'], ['firewall', 'firewall'], ['router', 'router'], ['load-balancer', 'load balancer']] as const) {
       const all = c.env.devices.filter((d) => d.siteId === site.id && c.is(d, category)), used = all.filter((d) => reach.has(d.id))
-      if (all.length === 1 && used.length === 1) { found.push({ d: used[0]!, what }); servers.forEach((s) => hosts.add(s)) }
+      if (all.length === 1 && used.length === 1) { found.push({ d: used[0]!, what, links: c.env.links.filter((l) => LAN.includes(l.purpose) && [l.a, l.b].includes(used[0]!.id)) }); servers.forEach((s) => hosts.add(s)) }
     }
   }
   if (!found.length) return []
   const ws = c.workloadsOf(c.important.filter((p) => hosts.has(p.deviceId))), names = found.map((x) => x.d.name), what = list(ws.map((w) => w.name)) || 'the applications'
+  const guessed = found.every((x) => x.links.some(isGuess)) ? found.flatMap((x) => x.links.filter(isGuess)) : []
   return [{
-    id: 'single-network', area: 'availability', explain: 'link-aggregation-mlag', impact: c.ids(ws), confidence: 'likely', severity: 'medium',
+    id: 'single-network', guessed, area: 'availability', explain: 'link-aggregation-mlag', impact: c.ids(ws), confidence: 'likely', severity: 'medium',
     question: `${names.length > 1 ? `Are ${list(names)} single boxes, or is each one half of a pair` : `Is ${names[0]} a single box, or half of a pair`}?`,
-    title: `Everyone reaches ${ws.length ? brief(ws.map((w) => w.name), 'applications') : what} through ${list(found.map((x) => `one ${x.what}`))}`,
+    title: `Everyone ${guessed.length ? 'may reach' : 'reaches'} ${ws.length ? brief(ws.map((w) => w.name), 'applications') : what} through ${list(found.map((x) => `one ${x.what}`))}`,
     consequence: `The servers would keep running, but nobody could use them. ${names.length > 1 ? `Losing either ${names.slice(0, -1).join(', ')} or ${names.at(-1)}` : `Losing ${names[0]}`} stops ${what} for ${found.every((x) => x.what === 'firewall' || x.what === 'router') ? 'everyone outside the building' : 'everyone'}, and so does each firmware update.`,
     evidence: found.map((x) => c.ev('device', x.d.id, `${x.d.name} is the only ${x.what} at ${c.sites.get(x.d.siteId)!.name}`)),
   }]
@@ -151,7 +171,8 @@ export function headroom(c: Ctx): Draft[] {
     const pool = c.env.devices.filter((d) => d.siteId === first.siteId && c.isServer(d) && c.arch(d) === c.arch(first))
     if (pool.length < 2 || pool.some((d) => !d.config.memoryGB)) continue
     const used = (d: Device) => c.on(d.id).reduce((n, p) => n + (p.memoryGB ?? 0), 0)
-    const worst = pool.map((d) => ({ d, need: parts.filter((p) => p.deviceId === d.id).reduce((n, p) => n + (p.memoryGB ?? 0), 0), free: pool.filter((o) => o !== d).reduce((n, o) => n + Math.max(0, o.config.memoryGB! - used(o)), 0) })).sort((a, b) => b.need - b.free - (a.need - a.free))[0]!
+    const spare = new Map(pool.map((d) => [d, Math.max(0, d.config.memoryGB! - used(d))])), all = [...spare.values()].reduce((n, x) => n + x, 0), covered = new Set(parts)
+    const worst = pool.map((d) => ({ d, need: c.on(d.id).filter((p) => covered.has(p)).reduce((n, p) => n + (p.memoryGB ?? 0), 0), free: all - spare.get(d)! })).sort((a, b) => b.need - b.free - (a.need - a.free))[0]!
     if (worst.need <= worst.free) continue
     const ws = c.workloadsOf(c.on(worst.d.id))
     out.push({
