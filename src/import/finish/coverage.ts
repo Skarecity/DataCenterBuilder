@@ -1,7 +1,8 @@
 import type { Draft } from '../draft'
 import { appName, placeApp, standIn, tierOf, type AppMention } from '../notes/apps'
+import { CHANGED } from '../notes/later'
 import { familyOf, type Family } from '../notes/techniques'
-import { squash } from '../text'
+import { span, squash } from '../text'
 import type { DDevice, DPartition, DProtection, DSite } from '../types'
 import { tapeOwner } from './cabling'
 import { volumeFits } from './storage'
@@ -224,9 +225,15 @@ export function settleTests(d: Draft) {
     const far = t.away ? about.filter((p) => p.toSite && p.toSite !== p.from?.site) : [] // a recovery test at the other site says nothing about a takeover inside this one
     for (const p of far.length ? far : about) if (p.lastTested === undefined) { p.lastTested = t.at; if (t.at !== 'never') p.testTookMin = t.tookMin }
   }
-  for (const t of d.targets) for (const w of (t.workloads.length ? t.workloads : d.workloads)) {
+  const from = new Map<string, { own: boolean }>()
+  // what is said about one application counts before what is said about all of them
+  for (const t of [...d.targets].sort((a, b) => Number(b.workloads.length > 0) - Number(a.workloads.length > 0))) for (const w of (t.workloads.length ? t.workloads : d.workloads)) {
+    const own = t.workloads.length > 0
     if (!t.workloads.length && t.rpoMin !== undefined && w.rpoTargetMin === undefined && d.workloads.length > 1) d.assume(w, 'rpoTargetMin', 'the same recovery targets as everything else', 'the text gives one set of targets for the business')
-    if (t.rpoMin !== undefined) w.rpoTargetMin ??= t.rpoMin
-    if (t.rtoMin !== undefined) w.rtoTargetMin ??= t.rtoMin
+    for (const [key, value, what] of [['rpoTargetMin', t.rpoMin, 'lose at most'], ['rtoTargetMin', t.rtoMin, 'be back within']] as const) {
+      const at = `${d.workloads.indexOf(w)} ${key}`, had = w[key], before = from.get(at)
+      if (value === undefined) continue
+      if (had === undefined) { w[key] = value; from.set(at, { own }) } else if (had !== value && before?.own === own) { if (CHANGED.test(t.origin)) w[key] = value; else d.ask(2, `Two sources disagree about ${w.name}: one says ${what} ${span(had)}, another says ${span(value)}. Which is right?`) }
+    }
   }
 }

@@ -63,6 +63,8 @@ export class Draft {
   readonly at: { system?: DDevice; array?: DDevice } = {}
   /** Machines each line of the notes mentions, for the sentences that follow on the same line. */
   readonly onLine = new Map<number, DDevice[]>()
+  /** Names the notes give to partitions, collected before places are looked for. */
+  readonly runs = new Set<string>()
   readonly targets: { workloads: DWorkload[]; rpoMin?: number; rtoMin?: number; line: number; origin: string }[] = []
   readonly tests: { at: string; about: 'restore' | 'failover' | 'any'; site?: DSite; protections: DProtection[]; servers?: DDevice[]; tookMin?: number; away?: boolean; line: number; origin: string }[] = []
   private readonly bySerial = new Map<string, DDevice>()

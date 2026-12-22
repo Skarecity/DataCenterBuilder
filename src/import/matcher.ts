@@ -99,9 +99,10 @@ export class Matcher {
 
   /** "SAN24B", "FlashSystem", "JD Edwards": the opening words of several product names. */
   private addFamilies(p: Product, noVendor: string) {
-    const maker = new Set(plain(p.vendor).toLowerCase().split(' '))
+    const maker = new Set(plain(p.vendor).toLowerCase().split(' ')), called = new Set([p.name, ...p.aliases].flatMap((x) => x.toLowerCase().split(/[^a-z0-9]+/)))
     for (const s of new Set([noVendor, plain(p.family), ...p.aliases])) {
       const words = s.split(/[\s,-]+/)
+      if (!called.has(words[0]!.toLowerCase().replace(/[^a-z0-9].*$/, ''))) continue // "Credit union core systems" says what it is for, not what it is called
       for (let n = 1; n <= Math.min(words.length, 3); n++) {
         const head = words.slice(0, n)
         const last = head[n - 1]!.toLowerCase()

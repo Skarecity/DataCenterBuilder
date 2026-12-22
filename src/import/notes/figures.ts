@@ -27,7 +27,7 @@ export function coresIn(text: string): { installed?: number; active?: number } {
 /** Memory, and any disk mentioned after it: "6 cores 256GB, roughly 8TB". */
 export function memoryIn(text: string): { memoryGB?: number; diskTB?: number } {
   const said = new RegExp(String.raw`\b${N}\s*([TG])B?\s*(?:of\s+)?(?:memory|mem|ram)\b`, 'i').exec(text) ?? new RegExp(String.raw`\b(?:memory|mem|ram)\s*(?:is|of|:|=)?\s*${N}\s*([TG])B?\b`, 'i').exec(text)
-  const sizes = [...text.matchAll(new RegExp(String.raw`\b${N}\s*(T|G)i?B\b(?!\s*(?:/s|ps|per))(?:\s*(?:of\s+)?(disk|storage|usable|used|on|internal|data|nvme|ssd|flash))?`, 'gi'))]
+  const sizes = [...text.matchAll(new RegExp(String.raw`\b${N}\s*(T|G)i?B\b(?!\s*(?:/s|ps|per|FC\b|fib(?:er|re)|eth|ports?\b|nics?\b|links?\b|iscsi|san\b|lan\b|network|adapters?|hbas?\b|switch|uplinks?))(?:\s*(?:of\s+)?(disk|storage|usable|used|on|internal|data|nvme|ssd|flash))?`, 'gi'))]
   const disk = sizes.find((m) => m[3] && m.index !== said?.index)
   if (said) { const other = disk ?? sizes.find((m) => m.index !== said.index && /t/i.test(m[2]!)); return { memoryGB: toGB(said[1]! + said[2]), diskTB: other ? toTB(`${other[1]}${other[2]}b`) : undefined } }
   const gig = sizes.length ? undefined : /\bcores?\b[^.;]{0,24}?\b(\d{2,4})\s*gigs?\b/i.exec(text)?.[1] // "4 core, 128 gig"
@@ -35,6 +35,23 @@ export function memoryIn(text: string): { memoryGB?: number; diskTB?: number } {
   const [first, second] = sizes.filter((m) => m !== disk)
   const d = disk ?? second
   return { memoryGB: first ? toGB(first[1]! + first[2]) : undefined, diskTB: d ? toTB(`${d[1]}${d[2]}b`) : undefined }
+}
+
+/**
+ * The same for a partition, where people quote data as often as memory. The larger unit is the data: "PRODI: 14TB, 160GB".
+ * A size in TB by itself is data, unless it follows a number of cores it could go with, or the partition runs HANA, whose size is its memory.
+ */
+export function partSizes(words: string, hana = false): { cores?: number; virtualProcessors?: number; memoryGB?: number; diskTB?: number } {
+  const t = words.replace(/\b(\d[\d,]*(?:\.\d+)?)\s?(?:t|tbs|terabytes?|teras?)\b/gi, '$1TB').replace(/\b(\d[\d,]*(?:\.\d+)?)\s?(?:g|gbs|gigs?|gigabytes?)\b/gi, '$1GB'), v = new RegExp(String.raw`\b${N}\s*(?:x\s*)?(?:v(?:irtual\s*)?-?(?:CPUs?|procs?|processors?|cores?))\b`, 'i').exec(t)
+  const c = coresIn(v ? t.replace(v[0], ' ') : t), cores = c.active ?? c.installed, named = /\b(?:memory|mem|ram)\b/i.test(t), m = memoryIn(t), units = [...t.matchAll(/\d\s*([TG])i?B\b/gi)].map((x) => x[1]!.toUpperCase())
+  const out = { cores, virtualProcessors: v ? num(v[1]) : undefined, ...m }
+  if (named || !units.length) return out
+  if (units.length > 1 && !hana && cores === undefined && units.every((u) => u === 'T')) return { ...out, memoryGB: undefined, diskTB: undefined } // "the database is 11TB, the rest 3TB": which of them is the whole?
+  if (units.length === 1) {
+    const tb = m.diskTB ?? (m.memoryGB ?? 0) / 1024, holds = /\b(?:holds?|holding|stores?|storing|(?:data|disks?|storage|database|db)\s*(?:is|of|:|=)?)\s*(?:only |about |around |roughly |some |~)*\d|\dT?G?B\s*(?:of\s+)?(?:data|disks?|storage|used|usable|full|database)\b/i.test(t)
+    if (m.memoryGB !== undefined && (holds || (units[0] === 'T' && !hana && (cores === undefined ? !v : m.memoryGB / cores > 256)))) { out.memoryGB = undefined; out.diskTB = +(units[0] === 'T' ? tb : m.memoryGB / 1000).toFixed(3) }
+  } else if (units[0] === 'T' && units[1] === 'G' && m.memoryGB !== undefined && m.diskTB !== undefined && m.memoryGB / 1024 > m.diskTB) { out.memoryGB = Math.round(m.diskTB * 1000); out.diskTB = +(m.memoryGB / 1024).toFixed(3) }
+  return out
 }
 
 export interface Capacity { usableTB?: number; usedTB?: number; effectiveTB?: number; percent?: number; bare?: boolean; raw?: number }
@@ -51,7 +68,9 @@ export function capacityIn(text: string): Capacity {
   out.effectiveTB = tb(new RegExp(String.raw`${size}\s*effective`, 'i').exec(text))
   out.raw = tb(new RegExp(String.raw`${size}\s*raw`, 'i').exec(text))
   const p = /(\d{1,3}(?:\.\d+)?)\s*(?:%|percent|pct)\s*(?:full|used|utili[sz]ed|allocated|consumed|capacity)/i.exec(text) ?? /\b(?:full|used|utili[sz]ation)\s*(?:to|at|is|:)?\s*(?:about |around |~)?(\d{1,3})\s*(?:%|percent)/i.exec(text), free = /(\d{1,3})\s*(?:%|percent)\s*free/i.exec(text)
-  if (p) out.percent = +p[1]!; else if (free) out.percent = 100 - +free[1]!
+  // "the V5030 is at 88% now"
+  const at = p || free ? null : /\b(?:is|at|to|hit|hits|reached|over)\s+(?:now |about |around |~)*(\d{1,3})\s*(?:%|percent\b)(?!\s*(?:\w+\s+)?(?:cpu|busy|compress|reduc|hit|cache|load|of|growth|a|per|discount|off)\b)/i.exec(text)
+  if (p) out.percent = +p[1]!; else if (free) out.percent = 100 - +free[1]!; else if (at && !/\b(?:cpu|processors?|busy|compress\w*|latency|availability|uptime)\b/i.test(text)) out.percent = +at[1]!
   if (out.usableTB === undefined && out.effectiveTB === undefined && out.raw === undefined) { const any = tb(new RegExp(String.raw`${size}(?!\s*(?:/s|used|allocated|written|memory|mem|ram))`, 'i').exec(text)); if (any && any !== out.usedTB) { out.usableTB = any; out.bare = true } }
   return out
 }
@@ -63,6 +82,8 @@ export function configIn(text: string, category?: string): DeviceConfig & { perc
   if (/^(?:server|mainframe|cloud-compute)$/.test(category ?? '')) {
     const cores = coresIn(text)
     c.coresInstalled = cores.installed; c.coresActive = cores.active; c.memoryGB = memoryIn(text).memoryGB
+    const inside = new RegExp(String.raw`\b${N}\s*([TG])i?B?\s*(?:of\s+)?(?:usable\s+)?(?:internal|local|direct[- ]attached)\s+(?:disks?|storage|drives?|ssds?|nvme|flash)\b`, 'i').exec(text) ?? new RegExp(String.raw`\b(?:internal|local)\s+(?:disks?|storage|drives?|ssds?|nvme|flash)\s*(?:is|are|of|:|=|,|-)?\s*(?:about |around |roughly |only |~)*${N}\s*([TG])i?B?\b(?!\s*(?:of\s+)?(?:data|memory|ram|used))`, 'i').exec(text)
+    if (inside) c.usableTB = toTB(`${inside[1]}${inside[2]}b`)
     const frames = new RegExp(String.raw`\b${COUNTED}[\s-]+frames?\b`, 'i').exec(text)
     if (category === 'mainframe' && frames) c.frames = toCount(frames[1]!)
     const engines = category === 'mainframe' ? new RegExp(String.raw`\b${COUNTED}\s*(?:x\s*)?(?:active\s+)?(?:general[- ]purpose\s+|general\s+)?(?:CPs?|GPs?|engines?|IFLs?|processors?)\b`, 'i').exec(text) : null

@@ -3,12 +3,14 @@ import type { DProtection, DSite, Line } from '../types'
 import { isCaption, readAsides } from './asides'
 import { readConnections } from './connections'
 import { readCopies } from './copies'
-import { cap, COUNT_WORD, toCount } from '../text'
+import { cap, COUNT_WORD, squash, toCount } from '../text'
 import { capacityIn, configIn, coresIn, memoryIn } from './figures'
+import { CHANGED, pointedAt, pronoun, reviseMachine, soleSystem } from './later'
 import { leftovers } from './leftovers'
 import { readTargets, readTests } from './goals'
 import { readMachines, machinesIn, isMachine, type Last } from './machines'
 import { isNoise, isSignOff } from './noise'
+import { namesIn } from './names'
 import { readPartitions, survey } from './partitions'
 import { outline, receivingEnd } from './outline'
 import { headingPlace, placesIn, readPlaces } from './places'
@@ -104,6 +106,7 @@ export function readNotes(d: Draft, pieces: ReturnType<typeof toPieces>, lines: 
     if (s.base === 'is') s.base = base
     all.push(s)
   }
+  for (const s of all) if (/\b(?:lpars?|partitions?|vms?|IBM i|AIX|cores?|\d+\s?[GT]B)\b/i.test(s.text)) for (const g of namesIn(d, s.text, d.matcher.scan(s.text), [])) for (const n of g.names) d.runs.add(squash(n))
   for (const s of all) placesIn(d, s.text, s.line, d.matcher.scan(s.text), s.base)
   receivingEnd(d, all)
   for (const s of all) firstPass(d, s, last)
@@ -128,12 +131,17 @@ function firstPass(d: Draft, s: Sentence, last: Last) {
   const taken = [...found.map((f) => ({ start: f.start, end: f.end }))], r = survey(d, s.text, hits, s.base, taken)
   // figures after a partition or its operating system belong to it, not to the server named before
   const stops = [...r.groups.map((g) => g.start), ...(r.ownsFigures ? r.os.map((o) => o.start) : [])]
-  const mentions = machinesIn(d, s.text, hits, s.base, stops)
+  r.pointed = pointedAt(d, s.text, hits, [...taken, ...r.groups])
+  if (!r.groups.length && !r.pointed.length) r.pointed = pronoun(s.text, last.spoke ?? soleSystem(d, last.server, s.text))
+  s.pointed = r.pointed
+  const mentions = machinesIn(d, s.text, hits, s.base, stops, r.pointed)
   readMachines(d, s, mentions, last)
   const named = [...new Set(found.map((f) => f.site).filter((x) => x.kind !== 'cloud'))]
   last.sites = named.length > 1 ? named : s.devices.length ? undefined : last.sites
   readPartitions(d, s, r, last)
-  if (!s.devices.length && !r.groups.length) figuresFor(d, s, last)
+  const talked = r.groups.length || r.pointed.length ? s.partitions : undefined
+  if (talked?.length) last.spoke = talked; else if (s.devices.length) last.spoke = undefined
+  if (!s.devices.length && !talked) figuresFor(d, s, last)
   if (/\bnpiv\b/i.test(s.text) && stanceOf(s.text, s.text.search(/\bnpiv\b/i), s.text.search(/\bnpiv\b/i) + 4, s.base) === 'is') { d.npivSeen = true; say(s, 'Partitions reach the storage through N_Port ID Virtualization (NPIV)') }
   readSoftware(d, s, hits)
   readAsides(d, s, last)
@@ -153,6 +161,7 @@ function figuresFor(d: Draft, s: Sentence, last: Last) {
   if (d.is(x, 'storage-array', 'storage-virtualizer') && (cap.percent !== undefined || cap.usableTB !== undefined || cap.usedTB !== undefined) && cores.installed === undefined && cores.active === undefined) {
     const { percent, bare, ...c } = configIn(t, d.categoryOf(x))
     if (bare && x.config.usableTB !== undefined) return
+    reviseMachine(d, x, c, percent, !!bare, CHANGED.test(t))
     d.configure(x, c)
     if (percent !== undefined) { x.usedPercent ??= percent; if (x.config.usableTB && x.config.usedTB === undefined) x.config.usedTB = +((x.config.usableTB * percent) / 100).toFixed(2) }
     say(s, `${x.name}: ${[c.usableTB && `${c.usableTB} TB`, percent !== undefined && `${percent}% full`, c.usedTB && `${c.usedTB} TB used`].filter(Boolean).join(', ')}`, x)
@@ -161,7 +170,8 @@ function figuresFor(d: Draft, s: Sentence, last: Last) {
   const server = last.server
   if (server && (cores.installed !== undefined || cores.active !== undefined) && !s.partitions.length) {
     const all = last.group && last.group.length > 1 && last.group.includes(server) && !/\b(?:one|other|first|second)\b/i.test(t) ? last.group : [server]
-    for (const x of all) d.configure(x, { coresInstalled: cores.installed, coresActive: cores.active, memoryGB: memoryIn(t).memoryGB })
+    const c = { coresInstalled: cores.installed, coresActive: cores.active, memoryGB: memoryIn(t).memoryGB }
+    for (const x of all) { reviseMachine(d, x, c, undefined, false, CHANGED.test(t)); d.configure(x, c) }
     say(s, `${all.length > 1 ? 'Each of them' : server.name}: ${[cores.installed && `${cores.installed} cores`, cores.active && `${cores.active} active`, memoryIn(t).memoryGB && `${memoryIn(t).memoryGB} GB of memory`].filter(Boolean).join(', ')}`, ...all)
   }
 }

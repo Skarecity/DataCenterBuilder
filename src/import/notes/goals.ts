@@ -19,7 +19,7 @@ const RTO = [
   new RegExp(String.raw`\b(?:be |survive |tolerate |stand |live with |afford )(?:down|offline|out|without (?:it|the system)|an outage)\s*(?:for |of |more than |longer than |up to |at most |about |around |max(?:imum)?(?: of)? |a max(?:imum)? of |only |~)*${VALUE}\s*-?\s*(${UNIT})\b`, 'i'),
   new RegExp(String.raw`\b(?:back|running|recovered?|restored?|up)\s+(?:again |up |and running )*(?:with)?in\s+${VALUE}\s*-?\s*(${UNIT})\b`, 'i'), new RegExp(String.raw`\b${VALUE}\s*-?\s*(${UNIT})\s+(?:of\s+)?(?:downtime|outage)\b`, 'i'),
 ]
-const ACHIEVED = /\b(?:passed|completed|test|took|takes|taking|last time|actual(?:ly)?|measured|in the test|during the test)\b/i
+const ACHIEVED = /\b(?:passed|completed|test|took|takes|taking|last (?:time|year|month|week|spring|summer|autumn|fall|winter)|(?:was|were|got)\s+(?:\w+\s+)?(?:restored|recovered|back)|actual(?:ly)?|measured|in the test|during the test)\b/i
 
 const BOTH = new RegExp(String.raw`(?<![\w/])${VALUE}\s*(${UNIT})\s*\/\s*${VALUE}\s*(${UNIT})\b(?:\s+(?:for|on)\s+(?:the\s+)?([\w &-]+?)(?=[,.;)]|$|\s+and\b))?`, 'gi')
 /** Two figures in the order the label gives them. The first set named for a system is for it; the rest is for everything else. */
@@ -52,6 +52,8 @@ export function readTargets(d: Draft, s: Sentence) {
   if (rpo !== undefined && real === undefined && !/\b(?:need|want|target|require|goal|business|they say|must|should|only|can|lose)\b/i.test(t) && copiesIn(d, t, d.matcher.scan(t), s.base).some((c) => c.stance === 'is' && c.layer !== 'backup')) return
   const apps = appsIn(d, t).filter((a) => a.stance !== 'no'), named = d.workloads.filter((w) => apps.some((a) => a.name === w.name) || (w.name.length > 5 && t.toLowerCase().includes(w.name.toLowerCase()))), parts = d.workloads.filter((w) => w.members.some((m) => s.partitions.includes(m.partition)))
   const on: DWorkload[] = named.length ? named : parts
+  // how long the development system may be down is not what the business needs
+  if (!named.length && s.partitions.length && s.partitions.every((p) => /^(?:development|test)$/.test(p.purpose ?? ''))) { d.notes.push(t.trim()); say(s, `Kept as a note: a target for ${s.partitions.map((p) => p.name).join(', ')} only`); return }
   d.targets.push({ workloads: on, rpoMin: rpo, rtoMin: real, line: s.line.n, origin: t })
   say(s, `Target: ${[rpo !== undefined && (rpo === 0 ? 'lose no data' : `lose at most ${span(rpo)} of data`), real !== undefined && `be back within ${span(real)}`].filter(Boolean).join(', ')}${on.length ? ` for ${on.map((w) => w.name).join(', ')}` : ''}`, ...on)
 }

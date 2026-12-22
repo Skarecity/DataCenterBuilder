@@ -34,7 +34,8 @@ Notes
 - HANA system replication from torhana1 to torhana2, synchronous, with automatic takeover
 - DR is in IBM Power Virtual Server, Frankfurt region. HANA system replication async to PowerVS, about 5 minutes behind
 - Storage Defender and Storage Protect handle backups. Nightly to the TS4300, kept 35 days, tapes go off site every week
-- Backup copies also go to IBM Cloud Object Storage, immutable for 30 days
+- Backup copies also go to IBM Cloud Object Storage every night, immutable for 30 days
+- torhana1 and torhana2 hold about 1.6 TB of data each, tors4app1 and tors4app2 about 0.5 TB each
 - DR test twice a year, last one in October 2026, passed in 95 minutes
 - Targets are RPO 15 minutes and RTO 4 hours for SAP
 - Ansible builds the LPARs and Terraform builds the PowerVS side

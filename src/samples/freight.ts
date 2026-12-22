@@ -17,7 +17,7 @@ export const freight = {
 
 Other
 - When I asked what the grey box in the corner was, it went quiet. It is an IBM Power S814 running IBM i 7.2. It does rating and invoicing for every shipment
-- Internal disks, one LTO-6 tape drive. Somebody changes the tape on Fridays
+- Internal disks, one LTO-6 tape drive. It has about 900 GB of data on it. Somebody changes the tape on Fridays
 - The person who looked after it retired in 2023. It is not in the DR plan
 - They have not tested a restore of that server
 - They said they are looking at moving it to the cloud "at some point"

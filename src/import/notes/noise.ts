@@ -1,6 +1,6 @@
 /** Lines that are clearly about people and mail, not equipment. They are dropped without a word; everything else is reported. */
 
-const EQUIPMENT = /\b(?:servers?|storage|san|lan|switch|router|firewall|tape|backups?|dr|lpars?|partitions?|ups|power|disk|array|cloud|cluster|vmware|replicat\w+|database|cores?|[TG]B|hmc|vios)\b/i
+const EQUIPMENT = /\b(?:servers?|storage|san|lan|switch|router|firewall|tape|backups?|dr|lpars?|partitions?|ups|power|disk|array|cloud|cluster|vmware|replicat\w+|database|cores?|[TG]B|hmc|vios)\b|\d\s*(?:[TG]B?|gigs?|cores?|%)(?!\w)/i
 const LINES: RegExp[] = [
   /^(?:hi|hello|hey|dear|good (?:morning|afternoon|evening)|team|all|folks)\b[^.:]{0,40}[,!.:-]?$/i,
   /^(?:thanks|thank you|many thanks|thx|cheers|best|kind regards|best regards|warm regards|regards|sincerely|yours|talk soon|speak soon|see you|take care|have a (?:good|great|nice))\b[^:]{0,60}$/i,

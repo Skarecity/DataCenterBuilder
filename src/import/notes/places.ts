@@ -1,7 +1,7 @@
 import type { Draft } from '../draft'
 import { siteWords } from '../draft'
 import type { Hit } from '../matcher'
-import { cap } from '../text'
+import { cap, squash } from '../text'
 import type { DSite, Line } from '../types'
 import { distanceIn } from './figures'
 import { say, type Heading, type Sentence } from './sentences'
@@ -80,7 +80,7 @@ export function placesIn(d: Draft, text: string, line: Line, hits: Hit[], base: 
   }
   for (const m of text.matchAll(PAIR)) {
     const names = [[m[1], m[2]], [m[3], m[4]], [m[5], m[6]]].filter((x) => x[0]) as [string, string | undefined][]
-    if (names.some(([n]) => !place(d, n))) continue
+    if (names.some(([n]) => !place(d, n) || d.runs.has(squash(n)) || d.findPartition(n))) continue // "19TB between PRODI and DEVI"
     let at = m.index
     for (const [n, r] of names) { at = text.indexOf(n, at); if (!overlaps(at, at + n.length)) make(n, r, at, at + n.length); at += n.length }
   }

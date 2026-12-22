@@ -3,8 +3,9 @@ import type { Hit } from '../matcher'
 import { cap, plural, tally, toCount, COUNT_WORD } from '../text'
 import { osLevel, purposeOf } from '../formats/format'
 import type { DDevice, DPartition, DSite, Line } from '../types'
-import { appName, appsIn, jobAfter, fitted, placeApp, tiersAfter, type AppMention } from './apps'
+import { appName, appsIn, jobAfter, fitted, placeApp, tierOf, tiersAfter, type AppMention } from './apps'
 import { coresIn, memoryIn } from './figures'
+import { another, CHANGED, tell, type Owner } from './later'
 import { groupFor, namesIn, type Group } from './names'
 import { siteAt, siteRefs } from './places'
 import { say, type Sentence } from './sentences'
@@ -30,7 +31,7 @@ export const versionAfter = (text: string, h: Hit): string | undefined => {
 }
 const archFor = (name: string): OsMention['arch'] => (/IBM i\b|\bAIX\b/.test(name) ? 'power' : /z\/|\bz(?:OS|VM|VSE)/.test(name) ? 'z' : /Windows/.test(name) ? 'x86' : undefined)
 
-export interface Reading { groups: Group[]; apps: AppMention[]; os: OsMention[]; vios?: { count: number; stance: Stance; version?: string }; ownsFigures: boolean }
+export interface Reading { groups: Group[]; apps: AppMention[]; os: OsMention[]; vios?: { count: number; stance: Stance; version?: string }; ownsFigures: boolean; pointed?: Owner[] }
 
 /** First look: who is mentioned. Done before machines are read, so "8 cores" goes to the right one. */
 export function survey(d: Draft, text: string, hits: Hit[], base: Stance, taken: { start: number; end: number }[]): Reading {
@@ -91,11 +92,12 @@ export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server
     const parts = g.names.map((n) => {
       const had = d.findPartition(n)
       if (had) return had
-      const host = hostFor(d, s, where, os?.arch, last, g.start, g.end) ?? unknownHost(d, s, where, os?.arch ?? 'power')
+      // an LPAR is on a Power server or a mainframe, whatever machine was named last
+      const arch = os?.arch ?? (/\blpars?\b/i.test(text) && last.server && d.archOf(last.server) === 'x86' ? (d.devices.some((x) => d.archOf(x) === 'power') ? 'power' : 'z') : undefined), host = hostFor(d, s, where, arch, last, g.start, g.end) ?? unknownHost(d, s, where, arch ?? 'power')
       const unnamed = d.partitions.find((p) => !p.named && p.device === host && p.kind !== 'vios' && os && p.osId === os.osId && !p.settled && (!p.purpose || !purposeOf(n) || p.purpose === purposeOf(n)))
       if (unnamed) { d.callPartition(unnamed, n); unnamed.assumed = unnamed.assumed.filter((a) => a.field !== 'name'); return unnamed }
       // "One z16, z/OS 2.5." then "LPARs: PRDA, PRDB": the names belong to what was said about the machine
-      const beside = os || /vio/i.test(n) ? [] : d.partitions.filter((p) => p.device === host && p.kind !== 'vios'), stand = beside.filter((p) => !p.named && !p.settled)
+      const beside = os || /vio/i.test(n) ? [] : d.partitions.filter((p) => p.device === host && p.kind !== 'vios'), stand = beside.filter((p) => !p.named && !p.settled && !d.workloads.some((w) => w.members.some((m) => m.partition === p && m.tier !== 'all' && m.tier !== tierOf(n))))
       if (stand.length === 1 && beside.length === 1) { const p = stand[0]!; d.callPartition(p, n); p.assumed = p.assumed.filter((a) => a.field !== 'name'); p.purpose = undefined; return p }
       const p = d.partition({ name: n, device: host, kind: d.archOf(host) === 'x86' ? 'vm' : 'lpar', origin, line: line.n }), same = new Set(beside.map((x) => x.osId))
       if (beside.length && same.size === 1 && beside[0]!.osId) { p.osId = beside[0]!.osId; p.osVersion = beside[0]!.osVersion; d.assume(p, 'osId', `${d.catalog.nameOf(p.osId)}${p.osVersion ? ` ${p.osVersion}` : ''}`, `it is the only operating system named on ${host.name}`) }
@@ -103,10 +105,8 @@ export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server
     })
     byGroup.set(g, parts)
     const body = text.slice(...g.body), lead = text.slice(Math.max(0, g.start - 28), g.start)
-    const cores = coresIn(body), mem = memoryIn(body)
     for (const p of parts) {
-      if (os) { p.osId ??= os.osId; d.settle(p, 'osVersion', os.version, 'level') }
-      if (parts.length === 1 || /\beach\b/i.test(body)) { p.cores ??= cores.active ?? cores.installed; p.memoryGB ??= mem.memoryGB; p.diskTB ??= mem.diskTB }
+      if (os) { p.osId ??= os.osId; if (os.version && p.osId === os.osId && CHANGED.test(body)) p.osVersion = os.version; else d.settle(p, 'osVersion', os.version, 'level') }
       if (/\bdedicated\b/i.test(body)) p.mode ??= 'dedicated'; else if (/\buncapped\b/i.test(body)) p.mode ??= 'uncapped'; else if (/\bcapped\b/i.test(body)) p.mode ??= 'capped'
       p.purpose ??= purposeIn(body.split(/\b(?:runs?|for)\b.*\b(?:on)\b/)[0]!) ?? purposeOf(p.name) ?? purposeIn(lead)
       p.settled = true
@@ -114,6 +114,9 @@ export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server
     }
     say(s, `${plural(parts.length, 'partition')}: ${parts.map((p) => p.name).join(', ')} on ${parts[0]!.device?.name ?? 'a server'}${os ? `, ${d.catalog.nameOf(os.osId)}${os.version ? ` ${os.version}` : ''}` : ''}${parts[0]!.purpose && parts[0]!.purpose !== 'production' ? `, ${parts[0]!.purpose}` : ''}`, ...parts)
   }
+
+  const pointed = (r.pointed ?? []).map((o) => (o.another ? another(d, s, o) : o))
+  tell(d, s, [...[...byGroup].map(([g, parts]) => ({ start: g.start, end: g.end, parts })), ...pointed].sort((a, b) => a.start - b.start))
 
   const loose = r.os.filter((o) => { const g = groupFor(r.groups, text, o.start, o.end); return !g || !byGroup.has(g) })
   const free: DPartition[] = []
@@ -155,7 +158,7 @@ export function readPartitions(d: Draft, s: Sentence, r: Reading, last: { server
   })
   readVios(d, s, r, site, last)
   placeApps(d, s, r, byGroup, free, last)
-  const all = [...[...byGroup.values()].flat(), ...free]
+  const all = [...new Set([...[...byGroup.values()].flat(), ...pointed.flatMap((o) => o.parts), ...free])]
   s.partitions = all
   if (all.length) { last.partitions = all; if (all[0]!.device) last.server = all[0]!.device }
 }
@@ -206,6 +209,8 @@ function readVios(d: Draft, s: Sentence, r: Reading, site: DSite | undefined, la
 
 function placeApps(d: Draft, s: Sentence, r: Reading, byGroup: Map<Group, DPartition[]>, free: DPartition[], last: { server?: DDevice; partitions: DPartition[] }) {
   for (const a of r.apps) {
+    const told = (r.pointed ?? []).find((o) => o.start <= a.start && o.end >= a.end) // already drawn: the words point at it
+    if (told) { if (!s.said.length) say(s, `About ${tally(told.parts.map((p) => p.name))}`, ...told.parts); continue }
     if (a.stance === 'plan' && (/\b(?:RPO|RTO|back (?:with)?in|be down|lose|lost)\b/i.test(s.text) || d.workloads.some((w) => w.name === a.name && w.members.length))) a.stance = 'is' // "they want core banking back in 2 hours" is a target
     if (a.stance !== 'is') { d.remarks.push({ topic: a.name, stance: a.stance, text: s.text, line: s.line.n }); say(s, `${a.stance === 'was' ? 'No longer in use' : a.stance === 'no' ? 'Said not to be in use' : 'Only being considered'}: ${a.name}`); continue }
     if (PEOPLE.test(s.text.slice(a.end))) continue

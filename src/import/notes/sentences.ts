@@ -10,6 +10,7 @@ export interface Sentence {
   site?: DSite; heading?: string
   said: string[]; objects: DObject[] // what it was understood to say
   devices: DDevice[]; partitions: DPartition[]; spot?: DSite; clouds?: DSite[]
+  pointed?: { start: number; end: number }[] // words that describe partitions already drawn
 }
 export interface Heading { text: string; line: Line; level: number }
 export type Piece = { heading: Heading } | { sentence: Sentence }
@@ -52,6 +53,9 @@ function split(text: string): { text: string; at: number }[] {
   return out.filter((s) => /[\p{L}\p{N}]/u.test(s.text))
 }
 
+/** "disk: PRODI=14TB" and "web server has 2TB" start a line of their own. Nobody's editor wraps past 100 characters, or in front of a label. */
+const ownLine = (line: string, next: string) => /^\s*[a-z][\w &/-]{0,24}[:=]/.test(next) || (line.trimEnd().length > 100 && !/(?:,|\b(?:and|with|to|the|of|a|an|on|in|at|for|by|from|or|is|are|has|have|about|than|over))\s*$/i.test(line))
+
 /** An editor breaks a line only when the next word would not fit. Someone who types without capitals ends lines wherever a thought ends. */
 function wrapped(lines: Line[], j: number): boolean {
   let from = j, to = j
@@ -72,7 +76,7 @@ export function toPieces(lines: Line[], isProduct: (s: string) => boolean): Piec
     // a sentence wrapped by the editor it was typed in continues in lower case on the next line
     let text = stripBullet(l.text), j = i
     const marks = [{ at: 0, line: l }]
-    while (j + 1 < lines.length && lines[j]!.text.trim().length > 44 && !/[.!?:;]\s*$/.test(lines[j]!.text) && !BULLET.test(lines[j + 1]!.text) && ((/^\s*[a-z(]/.test(lines[j + 1]!.text) && wrapped(lines, j)) || /(?:,|\b(?:and|with|to|the|of|a|an|on|in|at|for|by|from|or|is|are|has|have|about|than|over))\s*$/i.test(lines[j]!.text)) && lines[j + 1]!.text.trim()) {
+    while (j + 1 < lines.length && !ownLine(lines[j]!.text, lines[j + 1]!.text) && lines[j]!.text.trim().length > 44 && !/[.!?:;]\s*$/.test(lines[j]!.text) && !BULLET.test(lines[j + 1]!.text) && ((/^\s*[a-z(]/.test(lines[j + 1]!.text) && wrapped(lines, j)) || /(?:,|\b(?:and|with|to|the|of|a|an|on|in|at|for|by|from|or|is|are|has|have|about|than|over))\s*$/i.test(lines[j]!.text)) && lines[j + 1]!.text.trim()) {
       j++
       marks.push({ at: text.length + 1, line: lines[j]! })
       text += ` ${lines[j]!.text.trim()}`

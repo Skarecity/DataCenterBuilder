@@ -46,6 +46,7 @@ export const rttIn = (t: string) => num(/(\d+(?:\.\d+)?)\s*(?:ms|milliseconds?)\
 function late(d: Draft, s: Sentence) {
   const ms = rttIn(s.text)
   if (ms === undefined || !/\b(?:latency|round[- ]trip|rtt|ping|between|sites|link)\b/i.test(s.text)) return
+  if (s.partitions.length || (s.devices.length && !/\b(?:between|sites|link|round[- ]trip|rtt)\b/i.test(s.text))) return // how fast a disk answers, not a line between sites
   const c = d.circuits.at(-1)
   if (c) c.rttMs ??= ms; else d.circuits.push({ kind: 'wan', rttMs: ms, sites: [], origin: s.text, line: s.line.n })
   say(s, `Round trip between the sites: ${ms} ms`)

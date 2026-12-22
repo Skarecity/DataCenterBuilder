@@ -13,11 +13,12 @@ Production - Columbus
     PRODI - IBM i 7.3 TR9, JD Edwards EnterpriseOne 9.2 database and batch, 3 cores, 160GB
     DEVI - IBM i 7.3, development, 1 core, 48GB
     VIOS1 - virtual I/O server, only the one
-- PRODI is attached with NPIV
+- PRODI is attached with NPIV and has 14TB, DEVI has 5TB
 - Storage is a Storwize V5030, 40TB usable, 83% full. Out of IBM maintenance next spring
 - Two SAN24B-5 switches, 16Gb FC
 - HMC 7063-CR1
 - 2x Dell PowerEdge R660 ESXi hosts for the JDE web and logic servers. Windows Server 2019. 32 cores and 512GB each
+- The JDE web and logic servers take about 2TB each
 - LAN core is a pair of Cisco Catalyst 9500
 - FortiGate 600F firewall to the internet
 - There is a UPS but no generator
@@ -30,6 +31,7 @@ Backup
 
 Second site - Dayton warehouse, 115 km away
 - There is an old Power S814 (8286-41A) sitting there, 4 cores, 128GB, IBM i 7.3 loaded but nobody has touched it in a year
+- One PowerEdge R660 with VMware out there for the warehouse scanners, 16 cores, 128GB
 - Nothing replicates to Dayton. They would have to drive the tapes over
 - 1Gb MPLS between Columbus and Dayton
 

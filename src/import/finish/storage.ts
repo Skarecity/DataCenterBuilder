@@ -13,8 +13,12 @@ export const fromIbm = (d: Draft, x: DDevice) => /\bibm\b/i.test(d.catalog.produ
 export function attachStorage(d: Draft) {
   const unclear = new Map<DSite, DPartition[]>()
   for (const p of d.partitions) {
-    const host = p.device
-    if (p.storage.length || p.kind === 'vios' || !host?.site || p.via === 'internal' || d.ownDisks.has(host) || d.is(host, 'cloud-compute') || ownStorage(d, host)) continue
+    const host = p.device, own = !!host && (p.via === 'internal' || d.ownDisks.has(host) || ownStorage(d, host))
+    if (!p.storage.length && p.kind !== 'vios' && p.diskTB !== undefined && host?.site && !d.is(host, 'cloud-compute')) {
+      if (own) { p.storage.push({ device: host, via: 'internal', usableTB: p.diskTB }); continue }
+      if (!at(d, host.site, ...ARRAY).length) d.ask(3, `${p.name} holds ${p.diskTB} TB, but no storage is described at ${host.site.name}. What does it keep its data on?`)
+    }
+    if (p.storage.length || p.kind === 'vios' || !host?.site || own || d.is(host, 'cloud-compute')) continue
     const arrays = at(d, host.site, ...ARRAY), arch = d.archOf(host)
     if (!arrays.length) continue
     const named = byVolume(d, p, arrays) ?? byDatastore(d, p, arrays)

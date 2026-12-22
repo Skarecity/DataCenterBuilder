@@ -4,6 +4,7 @@ import type { Hit } from '../matcher'
 import { cap, COUNT_WORD, listing, plural, toCount } from '../text'
 import type { DDevice, DPartition, DSite, DeviceConfig } from '../types'
 import { configIn } from './figures'
+import { CHANGED, GREW, reviseMachine } from './later'
 import { siteAt, siteRefs } from './places'
 import { say, type Sentence } from './sentences'
 import { stanceOf, type Stance } from './stance'
@@ -40,7 +41,7 @@ const PEOPLE = /^\s*(?:admin\w*|teams?|guys?|skills?|expertise|persons?|people|d
 export interface MachineMention { said: string; start: number; end: number; text: string; product?: Product; candidates?: string[]; label?: string; category: string; name?: string; count: number; counted: boolean; plural: boolean; definite: boolean; vague: boolean; another: boolean; generic: boolean; stance: Stance; config: DeviceConfig & { percent?: number; bare?: boolean } }
 
 /** Every machine a sentence mentions, in order, with the words that belong to each. */
-export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, stops: number[] = []): MachineMention[] {
+export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, stops: number[] = [], pointed: { start: number; end: number }[] = []): MachineMention[] {
   type Raw = Pick<MachineMention, 'said' | 'start' | 'end' | 'product' | 'candidates' | 'label' | 'category' | 'name' | 'plural' | 'generic'>
   const raw: Raw[] = []
   // "an old iSeries" is a box, although the same word also names the system it runs
@@ -90,8 +91,9 @@ export function machinesIn(d: Draft, text: string, hits: Hit[], base: Stance, st
   for (const [re, category, label] of NOUNS) for (const m of text.matchAll(re)) {
     if (category === 'management-console' && isVirtual(text, m.index, m.index + m[0].length)) continue
     const start = m.index, end = start + m[0].length, beside = raw.find((r) => (/^[\s,-]*(?:\w+[\s-]+)?$/.test(text.slice(r.end, start)) && r.end <= start && start - r.end < 14) || (r.start >= end && /^[\s-]*$/.test(text.slice(end, r.start))))
-    if (!free(start, end) || PEOPLE.test(text.slice(end))) continue
-    if (category === 'any-server' && /\bvirtual\s+$/i.test(text.slice(0, start))) continue
+    if (!free(start, end) || PEOPLE.test(text.slice(end)) || pointed.some((o) => start < o.end && end > o.start)) continue // "the web servers" are partitions already drawn
+    // "the web and logic servers" are a job, not every machine on the list
+    if (category === 'any-server' && /\b(?:virtual|web|html|logic|batch|enterprise|app(?:lication)?|database|db)\s+$/i.test(text.slice(0, start))) continue
     // "12 cores/server" and "the server room" are not about one more machine
     if (category === 'any-server' && (/\d[^,;.]*?(?:\/|\bper\s+|\beach\s+)$/i.test(text.slice(0, start)) || /^\s+(?:rooms?|closets?|cabinets?|cupboards?|farms?)\b/i.test(text.slice(end)))) continue
     if (/^systems?$/i.test(m[0]) && !/\b(?:the|that|this|old|new|same|production|dr|test|power|\d+|two|both)\s+$/i.test(text.slice(0, start))) continue // "the clinical records system" is an application
@@ -175,7 +177,7 @@ const like = (d: Draft, m: MachineMention) => (x: DDevice): boolean => {
 const usedAs = (text: string): string | undefined => (/\b(?:test|qa|uat)\b/i.test(text) ? 'Test' : /\bdev(?:elopment)?\b/i.test(text) ? 'Development' : undefined)
 
 /** What "it", "each" and "that server" point back to. */
-export interface Last { server?: DDevice; any?: DDevice; group?: DDevice[]; partitions: DPartition[]; sites?: DSite[] }
+export interface Last { server?: DDevice; any?: DDevice; group?: DDevice[]; partitions: DPartition[]; sites?: DSite[]; spoke?: DPartition[] }
 
 const PLACES = String.raw`(?:of\s+)?(?:the\s+)?(?:two\s+)?(?:sites?|data ?cent(?:er|re)s?|dcs?|locations?|buildings?)`
 const AT_EACH = new RegExp(String.raw`\b(?:at|in)\s+(?:each|both|every)\s+${PLACES}\b|\bper site\b`, 'i'), EACH_PLACE = new RegExp(String.raw`\b(?:each|both|every)\s+${PLACES}\s+(?:also\s+)?(?:has|have|runs?|holds?|contains?|gets?)\b`, 'i')
@@ -210,6 +212,8 @@ export function readMachines(d: Draft, s: Sentence, mentions: MachineMention[], 
       const fullAt = full === undefined || got.length < 2 ? -1 : s.text.slice(m.end).search(/\d+\s*(?:%|percent)/) + m.end, whose = refs.findLast((r) => r.start >= m.end && r.start < fullAt)?.site, percent = whose && x.site !== whose ? undefined : full // "200TB each, Leeds is 71% full"
       if (percent === undefined && full !== undefined) delete config.usedTB
       if (got.length > 1 && config.serial) delete config.serial
+      const kept = reviseMachine(d, x, config, percent, !!bare, CHANGED.test(s.text), GREW.test(s.text))
+      if (!kept) delete m.config.usableTB // "10TB" beside an array of known size is not its size
       d.configure(x, config)
       if (config.coresActive !== undefined && x.config.coresInstalled !== undefined && x.config.coresActive! > x.config.coresInstalled) x.config.coresActive = undefined
       if (percent !== undefined) { x.usedPercent ??= percent; if (x.config.usableTB && x.config.usedTB === undefined) x.config.usedTB = +((x.config.usableTB * percent) / 100).toFixed(2) }

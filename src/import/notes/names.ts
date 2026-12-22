@@ -13,7 +13,7 @@ const LIST_NOUN = String.raw`(?:LPARs?|lpars?|[Pp]artitions?|VMs?|[Vv]irtual [Mm
 const TOKEN = String.raw`[A-Za-z][A-Za-z0-9_-]{1,22}`
 const ENGLISH = /^(?:and|or|the|a|an|are|is|on|in|with|for|of|to|all|each|both|running|runs|run|have|has|were|was|under|across|per|at|that|which|from|plus|but|so|no|not|one|two|three|four|five|six|only|about|some|most|over|called|named|there|they|we|it|hosted|spread|total)$/i
 
-const strong = (t: string) => (/^[A-Z][A-Z0-9_-]{3,}$/.test(t) || (/^[a-z][a-z_-]{2,}\d{1,3}[a-z]?$/.test(t) && !/^(?:raid|lto|gen|tier|vlan|sha|http|power|level|phase|day|week|fcm|release|version|rack|site|aes|ts|fs|sap|ecc|db|p|z)[-_]?\d+$/.test(t)) || (/^[A-Z][A-Za-z]*[-_]?[A-Za-z]*\d{1,3}$/.test(t) && /\d$/.test(t) && t.length > 4 && !/^(?:Power|Tier|Phase|Gen|Rack|Site|Room|Hall|Level|Version|Release|Exchange|Windows|Server)\d+$/i.test(t))) && !NOT_NAMES.has(t.toUpperCase()) && !NOT_NAMES.has(t.replace(/\d+$/, '').toUpperCase())
+const strong = (t: string) => !/^V\dR\d(?:M\d)?$/i.test(t) && (/^[A-Z][A-Z0-9_-]{3,}$/.test(t) || (/^[a-z][a-z_-]{2,}\d{1,3}[a-z]?$/.test(t) && !/^(?:raid|lto|gen|tier|vlan|sha|http|power|level|phase|day|week|fcm|release|version|rack|site|aes|ts|fs|sap|ecc|db|p|z)[-_]?\d+$/.test(t)) || (/^[A-Z][A-Za-z]*[-_]?[A-Za-z]*\d{1,3}$/.test(t) && /\d$/.test(t) && t.length > 4 && !/^(?:Power|Tier|Phase|Gen|Rack|Site|Room|Hall|Level|Version|Release|Exchange|Windows|Server)\d+$/i.test(t))) && !NOT_NAMES.has(t.toUpperCase()) && !NOT_NAMES.has(t.replace(/\d+$/, '').toUpperCase())
 
 /** "a server called APP1" names the machine, not a partition on it. */
 export const CALLED = /\b(?:servers?|hosts?|box(?:es)?|machines?|arrays?|switch(?:es)?|mainframes?|librar(?:y|ies)|firewalls?)\s*,?\s+(?:is\s+)?(?:called|named|known as)\s+["']?$/i
@@ -26,7 +26,10 @@ export function namesIn(d: Draft, text: string, hits: Hit[], taken: { start: num
 
   for (const m of text.matchAll(new RegExp(String.raw`(?<![\w.-])${TOKEN}(?![\w]|\.\w)`, 'g'))) {
     const t = m[0], at = m.index
-    if (d.findPartition(t) && (strong(t) || t !== t.toLowerCase())) { add(t, at); continue }
+    const known = d.findPartition(t)
+    if (known && (strong(t) || /\d/.test(t) || t !== t.toLowerCase())) { add(t, at); continue }
+    // someone typing in a hurry leaves out the capitals: "prodi 14t"
+    if (known?.named && t.length > 3 && !NOT_NAMES.has(t.toUpperCase()) && /^(?:'?s(?=\s))?\s*(?:[:=]|-?\s*~?\d|(?:at|on|is|has|holds?|takes?|uses?|needs?|runs?|now|went|got|only)\b)/i.test(text.slice(at + t.length))) { add(known.name, at); continue }
     if (!strong(t) || shouting || d.named(t) || CALLED.test(text.slice(0, at))) continue
     const after = text.slice(at + t.length), before = text.slice(0, at)
     // a bare capitalised word is only a name when the words around it treat it as one
