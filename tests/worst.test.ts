@@ -26,5 +26,6 @@ describe('assumptions in the brief', () => {
     const x = (on: string, value = 'array 1') => ({ on, field: 'storage', value, why: 'the only array here.' })
     expect(grouped([x('a'), x('b'), x('c'), x('d'), x('e', 'array 2')]).map((t) => `${t.on}: ${t.value}. ${t.why}`)).toEqual(['a, b and 2 more: array 1. The only array here.', 'e: array 2. The only array here.'])
     expect(grouped([x('a'), x('b'), x('c')])[0]!.on).toBe('a, b and c')
+    expect(grouped([{ ...x('a'), why: 'vSphere copies disks' }])[0]!.why).toBe('vSphere copies disks.')
   })
 })
