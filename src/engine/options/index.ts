@@ -3,7 +3,7 @@ import type { Environment, Workload } from '@/model/environment'
 import type { Fault } from '../drills'
 import { capabilities } from '../capabilities'
 import { DWELL_DAYS, weightOf, type Ctx } from '../findings/context'
-import { contextFor, raise, raiseInSteps, SEVERITIES } from '../findings'
+import { contextFor, raiseInSteps, SEVERITIES } from '../findings'
 import { day, list, minutes, span } from '../findings/text'
 import type { Finding, Raised } from '../findings/types'
 import { Build, isApplied } from './build'
@@ -161,16 +161,19 @@ function* work(env: Environment, catalog: Catalog, today: string): Generator<Pro
   const open = found.filter((f) => f.severity !== 'strength'), known = new Set(found.map((f) => f.id)), have = capabilities(env, catalog)
   const seen = new Set<string>()
   const ideas = areas.flatMap((area) => area(c, open)).filter((p) => !seen.has(p.id) && seen.add(p.id))
-  const attempt = (p: Proposal) => {
+  const asked = new Set(open.map((f) => f.by)) // a rule that found nothing before cannot say whether something is settled
+  function* attempt(p: Proposal, at: Progress) {
     const next = run(p, env, catalog, today)
     if (next === env) return []
-    const after = contextFor(next, catalog, today), left = raise(after), closes = open.filter((f) => !survivor(f, left, known)).map((f) => f.id)
+    const after = contextFor(next, catalog, today), again = raiseInSteps(after, asked); let left: Raised[]
+    for (;;) { const s = again.next(); if (s.done) { left = s.value; break } yield at }
+    const closes = open.filter((f) => !survivor(f, left, known)).map((f) => f.id)
     if (!closes.length) return []
     const gained = capabilities(next, catalog)
     return [{ p, closes, gains: [...measured(c, after), ...p.gains], tradeoffs: [...unmoved(c, after, closes), ...p.tradeoffs, ...unproven(env, next), ...newLine(p, env, next), ...offMarket(env, next, catalog)], adds: [...gained].filter(([id, x]) => x.have && !have.get(id)?.have).map(([id]) => id) }]
   }
-  const made: ReturnType<typeof attempt> = []
-  for (const [i, p] of ideas.entries()) { yield { done: i, of: ideas.length }; made.push(...attempt(p)) }
+  const made: { p: Proposal; closes: string[]; gains: string[]; tradeoffs: string[]; adds: Option['adds'] }[] = []
+  for (const [i, p] of ideas.entries()) made.push(...(yield* attempt(p, { done: i, of: ideas.length })))
   const offered = new Set(made.map((x) => x.p.id)), guesses = new Set(open.filter((f) => f.guess).map((f) => f.id))
   const unchecked = (closes: string[]) => (closes.every((id) => guesses.has(id)) ? [{ text: 'The cabling has been checked on site. We assumed it, and this is only needed if we assumed right.', met: 'unknown' as const }] : [])
   return inOrder(made, open).map(({ p: { build: _, alternatives, stopgap: _s, ...p }, closes, gains, tradeoffs, adds }): Option => ({

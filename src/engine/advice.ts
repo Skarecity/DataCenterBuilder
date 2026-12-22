@@ -17,7 +17,7 @@ export function findings(env: Environment, catalog: Catalog, today: string): Fin
 export const issues = (env: Environment, catalog: Catalog, today: string): Issue[] => raise(contextFor(env, catalog, today)).map(plain)
 export function* issuesInSteps(env: Environment, catalog: Catalog, today: string): Generator<Progress, Issue[]> { return (yield* raiseInSteps(contextFor(env, catalog, today))).map(plain) }
 export type Issue = Omit<Finding, 'closes'>
-const plain = ({ breadth: _, guess: _g, closes: _c, ...f }: Raised): Issue => f
+const plain = ({ breadth: _, guess: _g, closes: _c, by: _b, ...f }: Raised): Issue => f
 
 export { capabilities, type Capability } from './capabilities'
 export { clashes, type Clash } from './options/clash'

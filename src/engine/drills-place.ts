@@ -1,5 +1,5 @@
 import type { Device, Partition } from '@/model/environment'
-import type { World } from './drills-world'
+import type { Settled, World } from './drills-world'
 import { terabytes } from './flows-text'
 import { LAN, SAN } from './graph'
 import { overCap } from './ibmi'
@@ -10,31 +10,42 @@ const ANY = [...SAN, ...LAN]
 
 export interface Fit { fits: boolean | 'unknown'; gaps: string[] }
 
+const sum = (list: Partition[], k: 'cores' | 'memoryGB') => list.reduce((n, p) => n + (p[k] ?? 0), 0)
+const sized = (list: Partition[], k: 'cores' | 'memoryGB') => list.every((p) => p[k] !== undefined || p.kind === 'vios' || (k === 'cores' && p.kind === 'vm'))
+/** What production takes on a server already. */
+function settle(w: World, d: Device, on: Partition[]): Settled {
+  const parts = on.filter((p) => p.purpose === 'production' || p.kind === 'vios')
+  return { parts, memoryGB: sum(parts, 'memoryGB'), cores: sum(parts.filter((p) => p.kind !== 'vm'), 'cores'), sizedMemory: sized(parts, 'memoryGB'), sizedCores: sized(parts, 'cores'), overCap: !!overCap(w.catalog.product(d.productId), parts, d.config.coresInstalled) }
+}
+function settled(w: World, d: Device): Settled {
+  const hit = w.base.settled.get(d.id) ?? settle(w, d, w.on(d.id))
+  w.base.settled.set(d.id, hit)
+  return hit
+}
+
 /** Room on a server once the production work already there is counted. Test systems could be switched off, so they are not. */
 export function fitOn(w: World, d: Device, parts: Partition[]): Fit {
-  const moving = new Set(parts.map((p) => p.id)), staying = w.on(d.id).filter((p) => !moving.has(p.id) && (p.purpose === 'production' || p.kind === 'vios'))
-  const sum = (list: Partition[], k: 'cores' | 'memoryGB') => list.reduce((n, p) => n + (p[k] ?? 0), 0)
+  const here = parts.some((p) => p.deviceId === d.id) ? settle(w, d, w.on(d.id).filter((p) => !parts.some((x) => x.id === p.id))) : settled(w, d)
   const who = parts.length === 1 ? parts[0]!.name : `${parts.map((p) => p.name).join(' and ')} together`, verb = parts.length === 1 ? 'uses' : 'use'
   const gaps: string[] = [], cores = d.config.coresActive ?? d.config.coresInstalled
   const needMem = sum(parts, 'memoryGB'), needCores = sum(parts.filter((p) => p.kind !== 'vm'), 'cores') // virtual machines share cores
-  const usedMem = sum(staying, 'memoryGB'), usedCores = sum(staying.filter((p) => p.kind !== 'vm'), 'cores')
+  const usedMem = here.memoryGB, usedCores = here.cores
   const other = (n: number, unit: string) => (n ? `, with ${n}${unit} already in use` : '')
   // One system without a size on record is enough to leave the answer open. A Virtual I/O Server is too small to matter.
-  const all = [...staying, ...parts], sized = (k: 'cores' | 'memoryGB') => all.every((p) => p[k] !== undefined || p.kind === 'vios' || (k === 'cores' && p.kind === 'vm'))
   let known = false
   if (d.config.memoryGB !== undefined && needMem) {
-    known = sized('memoryGB')
+    known = here.sizedMemory && sized(parts, 'memoryGB')
     if (needMem > d.config.memoryGB - usedMem) gaps.push(`${d.name} is too small: it has ${d.config.memoryGB} GB of memory${other(usedMem, ' GB')}, and ${who} ${verb} ${needMem} GB.`)
   }
   if (cores !== undefined && needCores) {
-    known ||= sized('cores')
+    known ||= here.sizedCores && sized(parts, 'cores')
     if (needCores > cores - usedCores) {
       const spare = d.config.coresInstalled !== undefined && needCores <= d.config.coresInstalled - usedCores
       gaps.push(`${d.name} is too small: it has ${cores} ${d.config.coresActive === undefined ? '' : 'active '}processor cores${other(usedCores, '')}, and ${who} ${verb} ${needCores}.${spare ? ' Enough cores are installed, but more would have to be activated.' : ''}`)
     }
   }
-  const product = w.catalog.product(d.productId), cap = gaps.length ? undefined : overCap(product, all, d.config.coresInstalled), before = overCap(product, staying, d.config.coresInstalled)
-  if (cap && !before) gaps.push(`${d.name} is too small: ${cap.limit}, and ${staying.some((p) => p.osId === 'ibm-i') ? 'the systems there would use' : `${who} ${verb}`} ${cap.use}.`)
+  const cap = gaps.length || here.overCap ? undefined : overCap(w.catalog.product(d.productId), [...here.parts, ...parts], d.config.coresInstalled)
+  if (cap) gaps.push(`${d.name} is too small: ${cap.limit}, and ${here.parts.some((p) => p.osId === 'ibm-i') ? 'the systems there would use' : `${who} ${verb}`} ${cap.use}.`)
   return { fits: gaps.length ? false : known ? true : 'unknown', gaps }
 }
 
@@ -44,20 +55,29 @@ export const canHost = (w: World, id: string, arch: ReturnType<World['arch']>) =
 export function hosts(w: World, part: Partition, prefer: { deviceId?: string; siteId?: string } = {}): { device: Device; fit: Fit }[] {
   const arch = w.arch(part.deviceId)
   const score = (x: { device: Device; fit: Fit }) => (x.device.id === prefer.deviceId ? 8 : 0) + (x.device.siteId === prefer.siteId ? 4 : 0) + (x.fit.fits === true ? 2 : x.fit.fits === 'unknown' ? 1 : 0)
-  return w.base.servers
-    .filter((d) => d.id !== part.deviceId && w.alive(d.id) && canHost(w, d.id, arch))
+  let able = w.base.runners.get(arch ?? '')
+  if (!able) w.base.runners.set(arch ?? '', (able = w.base.servers.filter((d) => canHost(w, d.id, arch))))
+  return able
+    .filter((d) => d.id !== part.deviceId && w.alive(d.id))
     .map((device) => ({ device, fit: fitOn(w, device, [part]) }))
     .sort((a, b) => score(b) - score(a) || (b.device.config.memoryGB ?? 0) - (a.device.config.memoryGB ?? 0))
 }
 
 /** Can this server use that array? True when it has a path, or when its cabling is not recorded at all. Between sites only a storage network counts, unless both ends were set up to serve every server. */
 export function reaches(w: World, hostId: string, storageId: string, everywhere = false): boolean {
+  if (everywhere) return canUse(w, hostId, storageId, true)
+  let known = w.opened.get(hostId)
+  if (!known) w.opened.set(hostId, (known = new Map()))
+  let ok = known.get(storageId)
+  if (ok === undefined) known.set(storageId, (ok = canUse(w, hostId, storageId, false)))
+  return ok
+}
+function canUse(w: World, hostId: string, storageId: string, everywhere: boolean): boolean {
   if (hostId === storageId) return true
   if (!w.storeUp(storageId)) return false
   const near = w.dev(hostId)?.siteId === w.dev(storageId)?.siteId
   if (w.stillReaches(hostId, storageId, near || everywhere ? ANY : SAN)) return true // a line that only carries replication does not count: nothing is zoned or mapped across it
-  const cabled = w.env.links.some((l) => (l.a === hostId || l.b === hostId) && (l.purpose === 'san' || l.kind === 'fc'))
-  return !cabled && near
+  return near && !w.base.zoned.has(hostId)
 }
 
 export interface Room { state: 'ok' | 'unknown' | 'none'; device?: Device; gaps: string[] }

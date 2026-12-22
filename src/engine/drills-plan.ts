@@ -68,9 +68,11 @@ function hyperSwap(c: Case, p: Protection, copy: Device): Recovery['quicker'] {
 
 /** The server could also stay where it is and use the far array, but only after work that nobody should take for granted. */
 function stayPut(c: Case, copy: Device): string[] {
-  const { w, host } = c, line = host && w.env.links.map((l) => ({ l, sites: [l.a, l.b].map((x) => w.dev(x)?.siteId) })).find((x) => x.l.purpose === 'replication' && x.sites.includes(host.siteId) && x.sites.includes(copy.siteId))
-  if (!c.hostUp || !host || host.siteId === copy.siteId || !line) return []
-  const km = crossing(w.env, line.l)?.km ?? siteDistanceKm(w.site(host.siteId), w.site(copy.siteId)), ms = km && (2 * km * w.catalog.limit('fibre-latency-us-per-km-oneway', 4.9)) / 1000
+  const { w, host } = c
+  if (!c.hostUp || !host || host.siteId === copy.siteId) return []
+  const line = w.env.links.find((l) => l.purpose === 'replication' && [host.siteId, copy.siteId].every((s) => [l.a, l.b].some((x) => w.dev(x)?.siteId === s)))
+  if (!line) return []
+  const km = crossing(w.env, line)?.km ?? siteDistanceKm(w.site(host.siteId), w.site(copy.siteId)), ms = km && (2 * km * w.catalog.limit('fibre-latency-us-per-km-oneway', 4.9)) / 1000
   return [`${host.name} could also carry on and use ${copy.name} from afar. That takes zoning and host mapping between the sites, prepared beforehand${ms ? `, and adds about ${ms.toFixed(1)} ms to every read and write` : ', and makes every read and write slower'}. None of this is recorded, so it is not counted on.`]
 }
 

@@ -1,7 +1,11 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog } from '@/catalog/node'
 import { findings, issues, options, optionsInSteps, type Progress } from '@/engine/advice'
 import { byId } from '@/engine/by-id'
+import { drill, type Fault } from '@/engine/drills'
+import { contextFor, raise } from '@/engine/findings'
+import { graph } from '@/engine/graph'
 import { importText } from '@/import'
 import { buildScene } from '@/engine/layout'
 import { nominalManifest } from '@/engine/models'
@@ -29,14 +33,39 @@ describe('proposals one step at a time', () => {
     let s = steps.next(); while (!s.done) { seen.push(s.value); s = steps.next() }
     const looking = seen.filter((x) => !x.of), tried = seen.filter((x) => x.of) // first the findings, whose number of ideas is not known yet
     expect(seen).toEqual([...looking, ...tried])
-    expect(tried.map((x) => x.done)).toEqual(tried.map((_, i) => i))
-    expect(tried.length).toBe(tried[0]!.of)
+    // several steps for each idea, so that no single one holds up the page
+    expect([...new Set(tried.map((x) => x.done))]).toEqual(Array.from({ length: Math.max(...tried.map((x) => x.done)) + 1 }, (_, i) => i))
+    expect(tried.length).toBeGreaterThan(tried[0]!.of)
+    expect(tried.at(-1)!.done).toBeLessThan(tried[0]!.of)
     const plain = (l: unknown) => JSON.parse(JSON.stringify(l))
     expect(plain(s.value)).toEqual(plain(options({ ...e, name: 'Asked in one go' }, c, today)))
   })
   it('lists the issues without waiting for the proposals', () => {
     const e = sample('bank')
     expect(issues(e, c, today)).toEqual(findings(e, c, today).map(({ closes: _, ...f }) => f))
+  })
+})
+
+describe('short cuts that large clients need', () => {
+  it.each(SAMPLES.map((s) => s.id))('%s: the quick drill agrees with the full one on what stops and how it comes back', (id) => {
+    const e = sample(id), told = (w: ReturnType<typeof drill>['workloads'][number]) => ({ ...w, lostRedundancy: [], cause: w.status === 'degraded' || w.status === 'unaffected' ? '' : w.cause, status: w.status === 'degraded' ? 'unaffected' : w.status, usersCutOff: w.usersCutOff === 'remote' ? undefined : w.usersCutOff, mayStop: undefined, cablingAssumed: w.status === 'degraded' ? undefined : w.cablingAssumed })
+    const faults: Fault[] = [...e.devices.map((d) => ({ kind: 'device' as const, id: d.id })), ...e.sites.flatMap((s) => [{ kind: 'site' as const, id: s.id }, { kind: 'power-feed' as const, id: s.id }]), ...e.partitions.map((p) => ({ kind: 'partition' as const, id: p.id })), ...e.links.map((l) => ({ kind: 'link' as const, id: l.id })), { kind: 'fabric', id: 'A' }, { kind: 'ransomware', dwellDays: 21 }]
+    for (const f of faults) expect(drill(e, c, [f], undefined, true).workloads.map(told), JSON.stringify(f)).toEqual(drill(e, c, [f]).workloads.map(told))
+  })
+  it('each kind of finding comes from one rule, so only the rules with something open have to be asked again', () => {
+    const by = new Map<string, Set<string>>()
+    for (const s of SAMPLES) for (const f of raise(contextFor(sample(s.id), c, today))) by.set(f.ruleId, (by.get(f.ruleId) ?? new Set()).add(f.by))
+    expect([...by].filter(([, rules]) => rules.size > 1)).toEqual([])
+    const ids = ['availability', 'cyber', 'recovery', 'support', 'surroundings'].flatMap((n) => [...new Set([...readFileSync(`src/engine/findings/${n}.ts`, 'utf8').matchAll(/\bid: [`']([a-z]+(?:-[a-z]+)+)[`':]/g)].map((m) => m[1]!))])
+    expect(ids.length).toBeGreaterThan(30)
+    expect(ids.filter((x, i) => ids.indexOf(x) !== i)).toEqual([])
+  })
+  it('losing a machine nobody is connected through leaves the network as it was', () => {
+    const e = sample('bank'), g = graph(e, undefined, c), server = e.devices.find((d) => !g.forwards(d.id) && e.links.some((l) => l.a === d.id || l.b === d.id))!, box = e.devices.find((d) => g.forwards(d.id))!
+    const near = (x: string) => e.links.find((l) => l.a === x || l.b === x)!, other = near(box.id).a === box.id ? near(box.id).b : near(box.id).a
+    expect(g.without(new Set([server.id])).path(near(server.id).a, near(server.id).b, [near(server.id).purpose])).toBeNull()
+    expect(g.without(new Set([box.id])).reach(other, [near(box.id).purpose]).has(box.id)).toBe(false)
+    for (const d of e.devices) for (const failed of [server.id, box.id]) expect([...g.without(new Set([failed])).reach(d.id, ['lan', 'san'])]).toEqual([...graph(e, new Set([failed]), c).reach(d.id, ['lan', 'san'])])
   })
 })
 

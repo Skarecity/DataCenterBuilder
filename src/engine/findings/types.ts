@@ -32,4 +32,4 @@ export interface Draft extends Omit<Finding, 'ruleId' | 'closes' | 'src'> {
   /** Workload ids it touches, which decide its place in the list. */
   impact: string[]
 }
-export interface Raised extends Finding { breadth: number; guess: boolean }
+export interface Raised extends Finding { breadth: number; guess: boolean; /** The rule that said it. Each rule id comes from one rule only. */ by: string }

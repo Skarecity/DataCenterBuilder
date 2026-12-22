@@ -26,7 +26,8 @@ function active(w: World, load: Workload): Member[] {
   return (main.length ? main : all).map((m) => ({ ...m, health: w.health(m.part) }))
 }
 
-function effect(w: World, load: Workload): Effect {
+function effect(w: World, load: Workload, brief: boolean): Effect {
+  if (brief && load.members.every((m) => { const p = w.part(m.partitionId); return !p || w.untouched(p) })) return { failed: [], up: [], lost: [], cut: { cut: null, by: '', guessed: false } }
   const members = active(w, load), lost: string[] = [], failed: Member[] = [], up: Member[] = []
   for (const tier of TIERS) {
     const here = members.filter((m) => m.tier === tier), ok = here.filter((m) => m.health.ok), out = here.filter((m) => !m.health.ok)
@@ -35,7 +36,7 @@ function effect(w: World, load: Workload): Effect {
     if (out.length && ok.length && (tier === 'web' || tier === 'app')) lost.push(`${list(out.map((m) => m.part.name))} ${out.length === 1 ? 'is' : 'are'} out, leaving ${ok.length} of ${here.length} ${ROLE[tier]}`)
     else failed.push(...out)
   }
-  for (const m of up) {
+  if (!brief) for (const m of up) {
     lost.push(...m.health.lost, ...brokenProtections(w, m.part, load.name))
     for (const p of w.protections(m.part)) if (lostStandby(w, m.part, p)) lost.push(`${w.label(p)} has no other working server for ${m.part.name}`)
   }
@@ -144,9 +145,10 @@ function combine(w: World, load: Workload, failed: Member[], planned: Planned[])
   }
 }
 
-export function runDrill(env: Environment, catalog: Catalog, faults: Fault[], base?: Baseline): DrillResult {
+/** `brief` leaves out what only got weaker, for callers that ask what stops and how it comes back. "degraded" may then read "unaffected". */
+export function runDrill(env: Environment, catalog: Catalog, faults: Fault[], base?: Baseline, brief = false): DrillResult {
   const w = new World(env, catalog, faults, base)
-  const first = env.workloads.map((load) => { const e = effect(w, load); return { load, e, plans: e.failed.map((m) => planFor(w, m.health, load.rpoTargetMin, load.rtoTargetMin)) } })
+  const first = env.workloads.map((load) => { const e = effect(w, load, brief); return { load, e, plans: e.failed.map((m) => planFor(w, m.health, load.rpoTargetMin, load.rtoTargetMin)) } })
   const effects = first.map(({ load, e, plans }) => { const c = carried(w, e, plans); return { load, plans: plans.filter((_, i) => !c.out.has(e.failed[i]!)), e: { ...e, failed: e.failed.filter((m) => !c.out.has(m)), lost: [...c.lost, ...e.lost] } } })
   checkTogether(w, effects.flatMap((x) => x.plans).map((p) => p.plan).filter((p): p is Plan => !!p))
   const check = ' This follows from cabling that was assumed, so check the cabling first.', flag = (yes?: boolean) => (yes ? { cablingAssumed: true as const } : {})

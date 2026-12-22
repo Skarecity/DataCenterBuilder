@@ -15,6 +15,7 @@ export function ibmiCap(p: Product | undefined, coresInstalled?: number): { each
 
 /** Why the IBM i partitions among these cannot run together on this model, however large the box is. */
 export function overCap(p: Product | undefined, parts: Partition[], coresInstalled?: number): { limit: string; use: string } | undefined {
+  if (!parts.some((x) => x.osId === 'ibm-i')) return undefined
   const cap = ibmiCap(p, coresInstalled), ibmi = parts.filter((x) => x.osId === 'ibm-i'), sum = (k: 'cores' | 'memoryGB') => ibmi.reduce((n, x) => n + (x[k] ?? 0), 0)
   const cores = sum('cores'), gb = sum('memoryGB'), wide = ibmi.find((x) => (x.cores ?? 0) > (cap.each ?? Infinity))
   if (gb > (cap.gb ?? Infinity)) return { limit: `IBM i can use at most ${cap.gb} GB of memory on this model`, use: `${gb} GB` }

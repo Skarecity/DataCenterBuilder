@@ -16,12 +16,18 @@ export interface Reach { cut: 'remote' | 'all' | null; by: string; lost: string[
 export interface Health { part: Partition; ok: boolean; why?: Trouble; cause: string; dependsOn: string; lost: string[]; guessed?: boolean; unsure?: string; tell?: Tell }
 type Tell = (who: string, many: boolean) => [dependsOn: string, cause: string]
 
+export interface Settled { parts: Partition[]; memoryGB: number; cores: number; sizedMemory: boolean; sizedCores: boolean; overCap: boolean }
 /** Work that is the same for every drill on one environment. */
 export interface Baseline {
+  devices: Map<string, Device>; parts: Map<string, Partition>
+  runners: Map<string, Device[]> // servers that can run work, by processor type
+  settled: Map<string, Settled> // what production work already takes on each server
+  through: Map<string, Set<string>> // for each server: everything that carries traffic and can be reached from it, over any kind of cable
   graph: Graph; routes: Map<string, Link[][]>; edges: Map<string, string[]>; standby: Map<string, boolean>
   category: Map<string, string | undefined>; arch: Map<string, ReturnType<typeof archOf>>; on: Map<string, Partition[]>; covered: Map<string, Protection[]>
   words: Set<string> // the first word of every name, which keeps its spelling at the start of a sentence
   servers: Device[]; stores: Map<string, Device[]> // what can run work, and what can hold data at each site
+  zoned: Set<string> // machines with a storage network cable on record
   behind: Map<string, { array?: string; maybe: string[] }> // for each virtualizer: the array that holds its data, or the ones that might
 }
 export function baseline(env: Environment, catalog: Catalog): Baseline {
@@ -30,7 +36,9 @@ export function baseline(env: Environment, catalog: Catalog): Baseline {
   const stores = new Map<string, Device[]>()
   for (const d of env.devices) if (isStorage(d, catalog)) { const at = stores.get(d.siteId); if (at) at.push(d); else stores.set(d.siteId, [d]) }
   return {
+    devices: new Map(env.devices.map((d) => [d.id, d])), parts: new Map(env.partitions.map((p) => [p.id, p])), through: new Map(), runners: new Map(), settled: new Map(),
     servers: env.devices.filter((d) => isServer(d, catalog)), stores,
+    zoned: new Set(env.links.flatMap((l) => (l.purpose === 'san' || l.kind === 'fc' ? [l.a, l.b] : []))),
     graph: graph(env, undefined, catalog), routes: new Map(), edges: new Map(), standby: new Map(), on, covered: new Map(), behind: new Map(),
     words: new Set([...env.partitions, ...env.devices, ...env.sites].map((x) => x.name.split(' ')[0]!)),
     category: new Map(env.devices.map((d) => [d.id, categoryOf(d, catalog)])), arch: new Map(env.devices.map((d) => [d.id, archOf(d, env, catalog)])),
@@ -40,6 +48,7 @@ export function baseline(env: Environment, catalog: Catalog): Baseline {
 /** Starts a sentence, and leaves the client's own names as they write them. */
 export const opening = (base: Baseline, s: string) => (base.words.has(s.split(' ')[0]!) ? s : capital(s))
 
+const EVERY: readonly Purpose[] = ['san', 'lan', 'mgmt', 'replication', 'backup', 'isl', 'wan', 'cloud']
 const SAN_BOX = new Set(['san-switch', 'san-director', 'san-extension'])
 const LAN_BOX = new Set(['lan-switch', 'router', 'firewall', 'load-balancer'])
 
@@ -53,23 +62,45 @@ export class World {
   readonly cords: Device[] = [] // machines that survive a lost power feed only if they have two supplies, which nobody recorded
   readonly recoverySite = new Map<string, string[]>() // servers that a recovery site waits for, by copy and processor type
   dwellDays: number | undefined
-  readonly after: Graph
   private readonly gone: Set<string>
+  private readonly cut: string[] // what failed that others are connected through
+  private readonly wires: boolean // whether single cables failed
+  private left?: Graph
   private readonly halfPower = new Set<string>()
   private readonly devices: Map<string, Device>
   private readonly parts: Map<string, Partition>
   private readonly seen = new Map<string, Health>()
   private readonly reached = new Map<string, Reach>()
+  readonly opened = new Map<string, Map<string, boolean>>() // server, then array: whether one can use the other
 
   constructor(readonly env: Environment, readonly catalog: Catalog, readonly faults: Fault[], readonly base: Baseline = baseline(env, catalog)) {
-    this.devices = new Map(env.devices.map((d) => [d.id, d]))
-    this.parts = new Map(env.partitions.map((p) => [p.id, p]))
+    this.devices = this.base.devices
+    this.parts = this.base.parts
     const links = new Set<string>(), feeds = new Map<string, Set<string>>()
     for (const f of faults) this.apply(f, links, feeds)
     for (const [siteId, lost] of feeds) this.cutPower(siteId, lost.size)
     this.gone = new Set([...this.dead.keys(), ...links])
-    this.after = this.gone.size ? graph(env, this.gone, catalog) : this.base.graph
+    this.wires = links.size > 0
+    this.cut = [...this.dead.keys()].filter((id) => this.base.graph.forwards(id))
   }
+
+  /** Nothing that failed lies on any way from this server, so whatever it reached before, it still reaches. */
+  private sameWays(hostId: string): boolean {
+    if (this.wires || !this.alive(hostId)) return false
+    if (!this.cut.length) return true
+    let through = this.base.through.get(hostId)
+    if (!through) this.base.through.set(hostId, (through = new Set([...this.base.graph.reach(hostId, EVERY)].filter((id) => this.base.graph.forwards(id)))))
+    return !this.cut.some((id) => through.has(id))
+  }
+  /** Quick to say and true for most systems in most failures: the server, the arrays and everything between them are as they were. */
+  untouched(part: Partition): boolean {
+    if (this.dwellDays !== undefined || this.wrecked.size || !this.sameWays(part.deviceId)) return false
+    if (this.deadParts.size && this.on(part.deviceId).some((p) => this.deadParts.has(p.id))) return false
+    return part.storage.every((s) => s.deviceId === part.deviceId || !this.devices.has(s.deviceId) || (this.storeUp(s.deviceId) && !this.behind(s.deviceId)?.maybe.some((x) => this.dead.has(x))))
+  }
+
+  /** Who still reaches whom. Built when first asked for: most questions are settled by a route that met nothing broken. */
+  get after(): Graph { return (this.left ??= this.gone.size ? this.base.graph.without(this.gone) : this.base.graph) }
 
   label(p: Protection) { return labelOf(this.env, p) }
   dev(id: string | undefined) { return id ? this.devices.get(id) : undefined }
@@ -255,7 +286,7 @@ export class World {
     const before = this.base.edges.get(hostId) ?? this.base.edges.set(hostId, boxes(this.base.graph)).get(hostId)!
     const out = before.filter((x) => this.dead.has(x)), by = out.length ? list(out.map((x) => this.name(x))) : 'a cable'
     if (!before.length) return { cut: null, by, lost: [], guessed: false }
-    const after = this.after === this.base.graph ? before : boxes(this.after), web = () => this.env.links.filter((l) => LAN.includes(l.purpose) && [l.a, l.b].some((x) => x === hostId || before.includes(x)))
+    const after = !this.gone.size || this.sameWays(hostId) ? before : boxes(this.after), web = () => this.env.links.filter((l) => LAN.includes(l.purpose) && [l.a, l.b].some((x) => x === hostId || before.includes(x)))
     if (!after.length) return { cut: 'all', by, lost: [], guessed: this.guessed(web(), [hostId], LAN) }
     const isEdge = (x: string) => ['firewall', 'router'].includes(this.category(x) ?? ''), edges = before.filter(isEdge), left = after.filter(isEdge)
     // A switch that still answers serves the people in the building. Only the way in from outside is gone.

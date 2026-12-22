@@ -8,5 +8,5 @@ export type { DrillResult, Fault, Recovery, RecoveryStep, Status, TimelineEntry,
 export { singlePointsOfFailure, weakPoint, weakPointsInSteps, type WeakPoint } from './resilience'
 
 /** Breaks the given parts all at once and reports, for each workload, what happens and what brings it back. */
-export const drill = (env: Environment, catalog: Catalog, faults: Fault[], base?: Baseline): DrillResult => runDrill(env, catalog, faults, base)
+export const drill = (env: Environment, catalog: Catalog, faults: Fault[], base?: Baseline, brief = false): DrillResult => runDrill(env, catalog, faults, base, brief)
 export { baseline, type Baseline }

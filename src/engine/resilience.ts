@@ -56,7 +56,7 @@ export function* weakPointsInSteps(env: Environment, catalog: Catalog): Generato
 }
 /** What stops when this one thing fails alone, if anything does. */
 export function weakPoint(env: Environment, catalog: Catalog, t: { kind: WeakPoint['kind']; id: string }, base = baseline(env, catalog)): WeakPoint | undefined {
-  const down = runDrill(env, catalog, [t as Fault], base).workloads.filter((w) => w.status === 'down')
+  const down = runDrill(env, catalog, [t as Fault], base, true).workloads.filter((w) => w.status === 'down')
   if (!down.length) return undefined
   const name = (id: string) => env.workloads.find((w) => w.id === id)!.name
   const part = t.kind === 'fabric' ? `fabric ${t.id}` : t.kind === 'power-feed' ? `the power feed at ${byId(env.sites, t.id)!.name}` : (t.kind === 'device' ? env.devices : env.partitions).find((x) => x.id === t.id)!.name

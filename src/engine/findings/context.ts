@@ -167,8 +167,9 @@ export class Ctx {
   /** On a paid contract that keeps it supported past the normal date. */
   onExtension(id: string) { return this.env.software.some((s) => s.on.id === id && s.label === EXTENDED_SUPPORT) }
 
+  /** What stops and how it comes back. What only got weaker is not worked out, because no finding looks at it. */
   drill(...faults: Fault[]): DrillResult {
-    const key = JSON.stringify(faults), hit = this.drills.get(key) ?? drill(this.env, this.catalog, faults, (this.base ??= baseline(this.env, this.catalog)))
+    const key = JSON.stringify(faults), hit = this.drills.get(key) ?? drill(this.env, this.catalog, faults, (this.base ??= baseline(this.env, this.catalog)), true)
     this.drills.set(key, hit)
     return hit
   }

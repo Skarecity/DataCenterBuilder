@@ -15,6 +15,10 @@ export interface Graph {
   routes(a: string, b: string, purposes: readonly Purpose[]): Link[][]
   /** Every device that can be reached. */
   reach(a: string, purposes: readonly Purpose[]): Set<string>
+  /** Whether traffic passes through this device, so that losing it can cut others off. */
+  forwards(id: string): boolean
+  /** The same network without these devices and links. Shares everything it can, because a drill needs one for each failure. */
+  without(failed: Set<string>): Graph
 }
 
 export const LAN: readonly Purpose[] = ['lan', 'wan', 'cloud']
@@ -57,6 +61,10 @@ export function archOf(d: Device, env?: Environment, catalog?: Catalog): 'power'
 export const isStorage = (d: Device, catalog?: Catalog) => ['storage-array', 'storage-virtualizer', 'file-object-storage'].includes(categoryOf(d, catalog) ?? '')
 export const isServer = (d: Device, catalog?: Catalog) => ['server', 'mainframe', 'cloud-compute'].includes(categoryOf(d, catalog) ?? '')
 
+/** The same few lists of purposes are asked about millions of times. */
+const joined = new WeakMap<readonly Purpose[], string>()
+const named = (purposes: readonly Purpose[]) => { let s = joined.get(purposes); if (s === undefined) joined.set(purposes, (s = purposes.join())); return s }
+
 const FORWARDS = new Set(['san-switch', 'san-director', 'san-extension', 'lan-switch', 'router', 'firewall', 'load-balancer', 'wan-optical', 'cloud-network'])
 
 /**
@@ -64,7 +72,7 @@ const FORWARDS = new Set(['san-switch', 'san-director', 'san-extension', 'lan-sw
  * traffic. Servers, arrays and tape libraries are always the end of a route, never a stop along it.
  */
 export function graph(env: Environment, failed: Set<string> = new Set(), catalog?: Catalog): Graph {
-  const alive = new Set(env.devices.filter((d) => !failed.has(d.id)).map((d) => d.id))
+  const devices = new Set(env.devices.map((d) => d.id))
   const inUse = new Set([...env.partitions.flatMap((p) => [p.deviceId, ...p.storage.map((s) => s.deviceId)]), ...env.protections.flatMap((p) => [p.fromDeviceId, p.toDeviceId])])
   const forwards = new Set(env.devices.filter((d) => {
     const c = categoryOf(d, catalog)
@@ -72,20 +80,25 @@ export function graph(env: Environment, failed: Set<string> = new Set(), catalog
   }).map((d) => d.id))
   const next = new Map<string, { link: Link; to: string }[]>()
   for (const link of env.links) {
-    if (failed.has(link.id) || link.a === link.b || !alive.has(link.a) || !alive.has(link.b)) continue
+    if (link.a === link.b || !devices.has(link.a) || !devices.has(link.b)) continue
     for (const [from, to] of [[link.a, link.b], [link.b, link.a]] as const) { const at = next.get(from); if (at) at.push({ link, to }); else next.set(from, [{ link, to }]) }
   }
+  return walker({ devices, forwards, next }, failed)
+}
 
+interface Wiring { devices: Set<string>; forwards: Set<string>; next: Map<string, { link: Link; to: string }[]> }
+function walker(all: Wiring, failed: Set<string>): Graph {
+  const { devices, forwards, next } = all
   const search = (a: string, purposes: readonly Purpose[], fabric?: Fabric, avoid?: Set<string>) => {
     const came = new Map<string, { from: string; link: Link } | null>()
-    if (!alive.has(a)) return came
+    if (!devices.has(a) || failed.has(a)) return came
     came.set(a, null)
     const queue = [a]
     for (let i = 0; i < queue.length; i++) {
       const at = queue[i]!
       if (at !== a && !forwards.has(at)) continue
       for (const { link, to } of next.get(at) ?? []) {
-        if (came.has(to) || !purposes.includes(link.purpose) || avoid?.has(link.id) || avoid?.has(to)) continue
+        if (came.has(to) || failed.has(to) || failed.has(link.id) || !purposes.includes(link.purpose) || avoid?.has(link.id) || avoid?.has(to)) continue
         if (fabric && link.fabric && link.fabric !== fabric) continue
         came.set(to, { from: at, link })
         queue.push(to)
@@ -93,10 +106,14 @@ export function graph(env: Environment, failed: Set<string> = new Set(), catalog
     }
     return came
   }
-  const cache = new Map<string, ReturnType<typeof search>>()
+  const cache = new Map<string, Map<string, ReturnType<typeof search>>>()
   const tree = (a: string, purposes: readonly Purpose[], fabric?: Fabric) => {
-    const key = `${a}|${purposes.join()}|${fabric ?? ''}`
-    return cache.get(key) ?? cache.set(key, search(a, purposes, fabric)).get(key)!
+    const kind = named(purposes) + (fabric ?? '')
+    let from = cache.get(kind)
+    if (!from) cache.set(kind, (from = new Map()))
+    let hit = from.get(a)
+    if (!hit) from.set(a, (hit = search(a, purposes, fabric)))
+    return hit
   }
   const walk = (came: ReturnType<typeof search>, b: string): Link[] | null => {
     if (!came.has(b)) return null
@@ -108,6 +125,8 @@ export function graph(env: Environment, failed: Set<string> = new Set(), catalog
   return {
     path: (a, b, purposes, fabric) => walk(tree(a, purposes, fabric), b),
     reach: (a, purposes) => new Set(tree(a, purposes).keys()),
+    forwards: (id) => forwards.has(id),
+    without: (more) => walker(all, failed.size ? new Set([...failed, ...more]) : more),
     routes(a, b, purposes) {
       const found: Link[][] = [], used = new Set<string>()
       for (let route = walk(tree(a, purposes), b); route?.length && found.length < 8; route = walk(search(a, purposes, undefined, used), b)) {

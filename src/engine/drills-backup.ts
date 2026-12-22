@@ -1,6 +1,6 @@
 import type { Device, Protection } from '@/model/environment'
 import type { Answer, Case } from './drills-plan'
-import { hosts, roomFor } from './drills-place'
+import { hosts, roomFor, type Room } from './drills-place'
 import { isProtectedFromAdmin, isSnapshot, isUnsureTape, targetOf } from './drills-protection'
 import { STEPS } from './drills-steps'
 import type { RecoveryStep } from './drills-types'
@@ -74,7 +74,7 @@ export function planCopy(c: Case, p: Protection): Answer {
   // Nobody at a cloud provider loads a client's cartridges.
   const others = p.kind === 'backup-tape' ? near.filter((x) => !inCloud(w, x.device)) : near
   if (!others.length && near.length && !c.hostUp) return { no: `The only server left to restore onto is ${near[0]!.device.name}, in the cloud. Cartridges cannot be loaded there. That takes a copy in cloud or object storage.` }
-  const options = [...(c.hostUp && host ? [{ device: host, fit: { fits: true as const, gaps: [] as string[] } }] : []), ...others].map((x) => ({ ...x, room: roomFor(w, x.device, tb, part) }))
+  const options = [...(c.hostUp && host ? [{ device: host, fit: { fits: true as const, gaps: [] as string[] } }] : []), ...others].map((x) => { let room: Room | undefined; return { ...x, get room() { return (room ??= roomFor(w, x.device, tb, part)) } } }) // looked at in order, and most are never needed
   // The client's own server without an array is a better start than one that is too small.
   const big = options.filter((x) => x.fit.fits !== false), at = (state: string) => big.find((x) => x.room.state === state)
   const best = at('ok') ?? at('unknown') ?? big[0] ?? options.find((x) => x.room.state === 'ok') ?? options.find((x) => x.room.state === 'unknown') ?? options[0]
