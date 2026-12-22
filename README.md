@@ -95,3 +95,5 @@ data crossing the links you name. Add `--draft` for a quick look. `tools/blender
 ```bash
 npm test
 ```
+
+Not affiliated with or endorsed by IBM or any other manufacturer. Product names are used only to identify products.

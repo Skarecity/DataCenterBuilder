@@ -13,6 +13,8 @@ const BY_PRODUCT = new Set<CapabilityId>([
   'live-mobility', 'ransomware-detection', 'encryption-in-memory', 'quantum-safe', 'automation', 'infrastructure-as-code', 'observability', 'resource-optimisation', 'capacity-on-demand',
   'shared-capacity-pool', 'concurrent-maintenance', 'compliance-automation', 'containers', 'ai-inference', 'inline-compression', 'storage-virtualisation', 'automated-tiering',
 ])
+/** Many products can be automated or watched. Only a tool made for the job means that somebody does it. */
+const MADE_FOR: Partial<Record<CapabilityId, string[]>> = { 'automation': ['automation'], 'infrastructure-as-code': ['automation'], 'observability': ['observability', 'automation'], 'compliance-automation': ['automation', 'security'], 'containers': ['container-platform'] }
 /** What software does by its nature, for when its catalog entry is missing or thin. */
 const SOFTWARE: [RegExp, CapabilityId[]][] = [
   [/ansible/, ['automation']], [/terraform/, ['infrastructure-as-code']], [/instana|storage-insights|splunk|nagios|zabbix|dynatrace|datadog/, ['observability']], [/turbonomic/, ['resource-optimisation']],
@@ -59,7 +61,7 @@ export function capabilities(env: Environment, catalog: Catalog): Map<Capability
   const lines = env.links.filter((l) => c.siteOf(c.devices.get(l.a))?.id !== c.siteOf(c.devices.get(l.b))?.id)
   if (lines.length && lines.every((l) => l.encrypted)) add('encryption-in-flight', 'Encrypted lines between sites')
 
-  const gives = (id: CapabilityId, category: string, soft: boolean) => (soft ? BY_PRODUCT.has(id) && (id !== 'containers' || category === 'container-platform') : category.startsWith('cloud') ? RENTED.has(id) : BOX_GIVES.has(id))
+  const gives = (id: CapabilityId, category: string, soft: boolean) => (soft ? BY_PRODUCT.has(id) && (!MADE_FOR[id] || MADE_FOR[id].includes(category)) : category.startsWith('cloud') ? RENTED.has(id) : BOX_GIVES.has(id))
   for (const d of env.devices) { const p = c.product(d); for (const id of p?.capabilities ?? []) if (gives(id as CapabilityId, p!.category, false)) add(id as CapabilityId, d.name) }
   for (const s of env.software) {
     const p = catalog.product(s.productId), name = p?.name ?? s.label ?? s.productId

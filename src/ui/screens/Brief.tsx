@@ -4,6 +4,7 @@ import { versionOf } from '@/engine/findings/lifecycle'
 import { capabilitiesOf, facilitiesOf, findingsOf, today, useComparison, useProposal } from '../derive'
 import { RackElevation } from '../RackElevation'
 import { fieldName, when } from '../bits'
+import { grouped } from '../grouped'
 import { protectionName } from '../Inspector'
 import { canPrint, saveEnvironment, savePage, saveScene } from '../files'
 import { useStore } from '../store'
@@ -15,7 +16,7 @@ const some = (names: string[]) => (names.length <= 3 ? names.join(', ') : `${nam
 export function Brief() {
   const env = useStore((s) => s.env)!, plan = useProposal(), chosen = plan.used.length > 0, cmp = useComparison()
   const all = findingsOf(env), issues = all.filter((f) => f.severity !== 'strength' && f.confidence !== 'ask'), good = all.filter((f) => f.severity === 'strength'), ask = all.filter((f) => f.confidence === 'ask' && f.question)
-  const caps = capabilitiesOf(env), assumed = [...env.sites, ...env.devices, ...env.partitions, ...env.links, ...env.protections, ...env.workloads].flatMap((x) => ('name' in x ? x.assumed.map((a) => ({ on: x.name, ...a })) : []))
+  const caps = capabilitiesOf(env), assumed = [...env.sites, ...env.devices, ...env.partitions, ...env.links, ...env.protections, ...env.workloads].flatMap((x) => ('name' in x ? x.assumed.map((a) => ({ on: x.name, ...a })) : [])), told = grouped(assumed)
   const cabling = env.links.filter((l) => l.assumed.length).length
   const rooms = facilitiesOf(env), kw = rooms.reduce((a, f) => a + f.watts, 0) / 1000, partial = rooms.some((f) => f.unknownPower.length > 0)
   const os = [...new Map(env.partitions.filter((p) => p.osId).map((p) => [`${p.osId}${p.osVersion}`, p])).values()]
@@ -35,9 +36,9 @@ export function Brief() {
       <section><h2>What a bad day looks like{chosen && ', today and with the changes'}</h2><DrillTable /><p className="soft small">Estimates from the equipment and protection described to us. A recovery test is the only way to know.</p></section>
       {plan.used.length > 0 && <section><h2>What we suggest</h2>{plan.used.map((o) => <div key={o.id} className="issue wide"><div><h3>{o.title}</h3><p>{o.pitch}</p><div className="two"><div><h4>What changes</h4><ul className="points good">{o.gains.map((g) => <li key={g}>{g}</li>)}</ul></div><div><h4>What it costs you</h4><ul className="points bad">{o.tradeoffs.map((g) => <li key={g}>{g}</li>)}</ul></div></div><p className="small"><b>While it goes in:</b> {o.disruption}</p></div></div>)}
         {cmp.devices.added.length > 0 && <><h3>The racks afterwards</h3><RackElevation env={plan.env} unit={11} highlight={new Set(cmp.devices.added)} /></>}</section>}
-      <section><h2>What this environment can do</h2><table className="table"><thead><tr><th>Ability</th><th>When</th><th>Comes from</th></tr></thead><tbody>{(Object.keys(CAPABILITIES) as CapabilityId[]).map((id) => { const c = caps.get(id), after = cmp.capabilities.find((x) => x.id === id)?.after; return (c?.have || after) && <tr key={id}><td>{CAPABILITIES[id]}</td><td><span className={`tag ${c?.have ? 'good' : 'aqua'}`}>{c?.have ? 'Today' : 'With the changes'}</span></td><td className="soft small">{c?.have && some(c.by)}</td></tr> })}</tbody></table></section>
+      <section><h2>What this environment can do</h2><table className="table"><thead><tr><th>Ability</th><th>When</th><th>Comes from</th></tr></thead><tbody>{(Object.keys(CAPABILITIES) as CapabilityId[]).map((id) => { const c = caps.get(id), next = cmp.capabilities.find((x) => x.id === id), after = next?.after; return (c?.have || after) && <tr key={id}><td>{CAPABILITIES[id]}</td><td><span className={`tag ${c?.have ? 'good' : 'aqua'}`}>{c?.have ? 'Today' : 'With the changes'}</span></td><td className="soft small">{some((c?.have ? c.by : next?.by) ?? [])}</td></tr> })}</tbody></table></section>
       {ask.length > 0 && <section><h2>What we still need to know</h2><ul className="points">{ask.map((f) => <li key={f.id}>{f.question}</li>)}</ul></section>}
-      {(assumed.length > 0 || cabling > 0) && <section><h2>What we assumed</h2><ul className="points small">{assumed.slice(0, 40).map((a, i) => <li key={i}>{a.on}, {fieldName(a.field)}: {a.value}. {a.why.replace(/\.$/, '')}.</li>)}{cabling > 0 && <li>{cabling === 1 ? 'One connection is' : `${cabling} connections are`} drawn the usual way, because the cabling was not described in full.</li>}</ul>{assumed.length > 40 && <p className="soft small">And {assumed.length - 40} more, listed in the saved file.</p>}</section>}
+      {(assumed.length > 0 || cabling > 0) && <section><h2>What we assumed</h2><ul className="points small">{told.slice(0, 40).map((a, i) => <li key={i}>{a.on}, {fieldName(a.field)}: {a.value}. {a.why}</li>)}{cabling > 0 && <li>{cabling === 1 ? 'One connection is' : `${cabling} connections are`} drawn the usual way, because the cabling was not described in full.</li>}</ul>{told.length > 40 && <p className="soft small">And {told.length - 40} more, listed in the saved file.</p>}</section>}
       <footer className="soft small">Prepared with Data Center Builder, which is not affiliated with or endorsed by IBM or any other manufacturer. Product facts come from public sources and can change. Confirm support dates, compatibility and sizing with the manufacturer before ordering.</footer>
     </article></div>
 }

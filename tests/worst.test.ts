@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DrillResult, WorkloadResult } from '@/engine/drills'
+import { grouped } from '@/ui/grouped'
 import { worst } from '@/ui/worst'
 
 const load = (workloadId: string, status: WorkloadResult['status'], recovery?: object): WorkloadResult => ({ workloadId, status, lostRedundancy: [], cause: '', stopped: [], ruledOut: [], ...(recovery ? { recovery: { fits: true, complete: true, ...recovery } as WorkloadResult['recovery'] } : {}) })
@@ -17,5 +18,13 @@ describe('one line about a bad day', () => {
   it('is plain when all is well', () => {
     expect(both(of(load('a', 'degraded'), load('b', 'unaffected')))).toEqual(['No stop', 'None'])
     expect(both(of(load('a', 'interrupted', { rtoMin: { min: 1, max: 5 }, rpoMin: { min: 0, max: 0 } })))).toEqual(['1 min to 5 min', 'None'])
+  })
+})
+
+describe('assumptions in the brief', () => {
+  it('says once what is true of many', () => {
+    const x = (on: string, value = 'array 1') => ({ on, field: 'storage', value, why: 'the only array here.' })
+    expect(grouped([x('a'), x('b'), x('c'), x('d'), x('e', 'array 2')]).map((t) => `${t.on}: ${t.value}. ${t.why}`)).toEqual(['a, b and 2 more: array 1. The only array here.', 'e: array 2. The only array here.'])
+    expect(grouped([x('a'), x('b'), x('c')])[0]!.on).toBe('a, b and c')
   })
 })
