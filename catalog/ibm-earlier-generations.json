@@ -1,0 +1,5498 @@
+{
+  "scope": "ibm-earlier-generations",
+  "researchedOn": "2026-12-22",
+  "sources": [
+    {
+      "id": "plc",
+      "title": "IBM Product Lifecycle List (CSV)",
+      "url": "https://www.ibm.com/support/pages/space/product-lifecycle/ibm_product_lifecycle_list.csv",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z14",
+      "title": "IBM z14 (3906) Technical Guide, SG24-8451-01, October 2018",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248451.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "impp-z14",
+      "title": "3906 Installation Manual for Physical Planning, GC28-6965-01b",
+      "url": "https://www.ibm.com/support/pages/sites/default/files/inline-files/GC28-6965-01b.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-zr1",
+      "title": "IBM z14 Model ZR1 Technical Guide, SG24-8651-01, October 2018",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248651.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "impp-zr1",
+      "title": "3907 Installation Manual for Physical Planning, GC28-6974-01c",
+      "url": "https://www.ibm.com/docs/en/module_1687361734185/pdf/GC28-6974-01c.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z13",
+      "title": "IBM z13 Technical Guide, SG24-8251-01, May 2016",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248251.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z13s",
+      "title": "IBM z13s Technical Guide, SG24-8294-00, June 2016",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248294.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "impp-z13s",
+      "title": "2965 Installation Manual for Physical Planning, GC28-6953-00h",
+      "url": "https://www.ibm.com/docs/en/module_1707928542006/pdf/GC28-6953-00h.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z15",
+      "title": "IBM z15 (8561) Technical Guide, SG24-8851",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248851.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z15-intro",
+      "title": "IBM z15 Technical Introduction, SG24-8850",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248850.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z16",
+      "title": "IBM z16 (3931) Technical Guide, SG24-8951",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248951.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z16-a02",
+      "title": "IBM z16 A02 and AGZ Technical Guide, SG24-8952",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248952.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-z17",
+      "title": "IBM z17 Technical Guide, SG24-8579",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248579.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "zos31-plan",
+      "title": "z/OS 3.1 Planning for Installation",
+      "url": "https://www.ibm.com/docs/en/SSLTBW_3.1.0/pdf/e0zb100_v3r1.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "zos25-plan",
+      "title": "z/OS 2.5 Planning for Installation",
+      "url": "https://www.ibm.com/docs/en/SSLTBW_2.5.0/pdf/e0zb100_v2r5.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ds-zos32",
+      "title": "IBM z/OS 3.2 data sheet",
+      "url": "https://www.ibm.com/downloads/documents/us-en/107a02e95ac8f5b4",
+      "kind": "datasheet",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "zvm73-gi",
+      "title": "z/VM 7.3 General Information, GC24-6286",
+      "url": "https://www.ibm.com/support/pages/zvm/library/730pdfs/73628600.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "zvm75-mig",
+      "title": "z/VM 7.5 Migration Guide",
+      "url": "https://www.ibm.com/docs/en/SSB27U_7.5.0/pdf/hcpf2_v7r5.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "faq-zvm",
+      "title": "IBM z/VM frequently asked questions, September 2026",
+      "url": "https://www.ibm.com/downloads/documents/us-en/10c31775c654004b",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "linux-tested",
+      "title": "Linux on IBM Z and LinuxONE tested platforms",
+      "url": "https://www.ibm.com/support/pages/linux-ibm-zibm-linuxone-tested-platforms",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-ds8870",
+      "title": "IBM DS8870 Architecture and Implementation (Release 7.5), SG24-8085-05, July 2015",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248085.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rp-gm",
+      "title": "DS8000 Global Mirror Best Practices, REDP-5246, March 2017",
+      "url": "https://www.redbooks.ibm.com/redpapers/pdfs/redp5246.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-ds8870-mig",
+      "title": "DS8870 Data Migration Techniques, SG24-8257, April 2015",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248257.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rp-zhl",
+      "title": "Getting Started with IBM zHyperLink for z/OS, REDP-5493, April 2022",
+      "url": "https://www.redbooks.ibm.com/redpapers/pdfs/redp5493.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-ts7760",
+      "title": "IBM TS7700 Release 4.2 Guide, SG24-8366-02, April 2019",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248366.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-ts7700",
+      "title": "IBM TS7700 Guide, SG24-8464, sixth edition",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248464.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-tape-open",
+      "title": "IBM Tape Library Guide for Open Systems, SG24-5946-18, August 2024",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg245946.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "doc-ts3500",
+      "title": "TS3500 Tape Library documentation, 2025",
+      "url": "https://www.ibm.com/support/pages/system/files/inline-files/ts3500-tape-library.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-ts3500",
+      "title": "IBM TS3500 Tape Library with System z Attachment, SG24-6789-03, October 2008",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg246789.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "doc-ts3310",
+      "title": "TS3310 Tape Library Setup and Operator Guide, GA32-0477-02, November 2006",
+      "url": "https://public.dhe.ibm.com/storage/ts3310/95P3969.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-unix-tape",
+      "title": "Implementing IBM Tape in UNIX Systems, SG24-6502-04, October 2007",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg246502.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-tape-enc",
+      "title": "IBM System Storage Open Systems Tape Encryption Solutions, SG24-7907-00, December 2010",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg247907.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "doc-ts3200",
+      "title": "TS3100 and TS3200 Setup, Operator, and Service Guide, GA32-0545-17",
+      "url": "https://www.ibm.com/support/pages/system/files/support/ssg/ssgdocs.nsf/0/b6f3d826c87723da85258283006c7059/$FILE/GA32-0545-17.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "pg-ts3200",
+      "title": "IBM TS3100 and TS3200 product guide, TIPS1342",
+      "url": "https://www.redbooks.ibm.com/technotes/tips1342.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rb-protectier",
+      "title": "IBM ProtecTIER Implementation and Best Practices Guide, SG24-8025-03, June 2016",
+      "url": "https://www.redbooks.ibm.com/redbooks/pdfs/sg248025.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "doc-pt-plan",
+      "title": "TS7650G Introduction and Planning Guide, GA32-0918-14",
+      "url": "https://www.ibm.com/docs/en/STVRB7_3.4.0/pdfs/ga32091814.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "doc-pt-dd6",
+      "title": "TS7650G 3958 DD6 Installation Roadmap Guide, SC27-8901-01",
+      "url": "https://www.ibm.com/docs/en/STVRB7_3.4.0/pdfs/sc27890101.pdf",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    }
+  ],
+  "products": [
+    {
+      "id": "ibm-z14",
+      "vendor": "IBM",
+      "family": "IBM Z",
+      "name": "IBM z14 (Models M01 to M05)",
+      "category": "mainframe",
+      "aliases": [
+        "z14",
+        "IBM z14",
+        "3906",
+        "3906-M01",
+        "3906-M02",
+        "3906-M03",
+        "3906-M04",
+        "3906-M05",
+        "z14 M0x",
+        "z14 M01",
+        "z14 M02",
+        "z14 M03",
+        "z14 M04",
+        "z14 M05"
+      ],
+      "machineTypes": [
+        "3906-M01",
+        "3906-M02",
+        "3906-M03",
+        "3906-M04",
+        "3906-M05"
+      ],
+      "status": "withdrawn",
+      "lifecycle": {
+        "ga": "2017-09-13",
+        "withdrawn": "2020-06-30",
+        "endOfSupport": "2027-12-31",
+        "note": "Same dates for all five models. The LinuxONE Emperor II (3906-LM1 to LM5) is the same machine for Linux only and has the same dates.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "The large IBM mainframe of 2017, no longer sold and out of IBM hardware support on December 31, 2027.",
+      "explain": "The z14 is two cabinets bolted together. Inside are one to four processor drawers, up to five drawers of adapter cards, and the power and cooling. A transaction arrives through a network or storage card, crosses to a processor drawer, and runs on a core at 5.2 GHz with four levels of cache close by. An encryption engine on every core works on data as it moves, which is how z14 made it practical to encrypt whole databases and files without changing programs. IBM calls that pervasive encryption. Some cores are set aside as spares and take over if another fails. The owner pays for the cores and the speed that are switched on, and can switch on more. What matters now is the calendar. IBM ends hardware support on December 31, 2027. The operating systems stop here too: z/OS 3.1 and z/VM 7.3 are the last releases that run on it. A z14 also cannot share a cluster, called a Parallel Sysplex, with a z17, so a site with several mainframes has to plan the order in which they change.",
+      "physical": {
+        "floorStanding": true,
+        "widthMm": 1567,
+        "heightMm": 2015,
+        "depthMm": 1860,
+        "weightKg": 2131,
+        "typicalW": 10900,
+        "maxW": 18000,
+        "powerSupplies": "2 or 4 power cords in redundant pairs; optional internal batteries",
+        "inputVoltage": "200-480 V AC three-phase, or 380-520 V DC",
+        "airflow": "Front to rear with a radiator. Building water was an option.",
+        "note": "Width, height and depth are both frames together, with covers. Weight and power are for a radiator-cooled M02: IBM's maximum configuration before optional features, and IBM's typical and maximum heat load. Typical and maximum by model: M01 6.5 and 9.8 kW, M02 10.9 and 18.0, M03 15.7 and 22.3, M04 19.1 and 26.9, M05 21.5 and 28.5. Maximum weights run from 1,662 kg (M01) to 2,380 kg (M05). Batteries, top cable exit and earthquake bracing add more, up to 2,784.6 kg. The Redbook gives 1,869 mm depth and 2,499 kg without covers. Thin covers reduce the depth to 1,486 mm.",
+        "src": [
+          "impp-z14",
+          "rb-z14"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Frames",
+          "label": "Frames",
+          "value": "2, always bolted together",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "Service clearance",
+          "value": "1,168 mm in front and 991 mm behind",
+          "note": "Leave this free when the room is drawn.",
+          "src": [
+            "impp-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Clock",
+          "value": 5.2,
+          "unit": "GHz",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Processor drawers",
+          "value": "1, 2, 3, 4 and 4 for M01 to M05",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Cores a client can use",
+          "value": "33, 69, 105, 141 and 170 for M01 to M05",
+          "note": "Extra to these are standard I/O processors (5 to 23), 2 spares and 1 for firmware.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "zIIP cores",
+          "value": "Up to 22, 46, 70, 94 and 112 for M01 to M05",
+          "note": "At most two zIIPs for each general-purpose core.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Chip",
+          "value": "10-core design, 14 nm",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cache",
+          "label": "Shared level 3",
+          "value": 128,
+          "unit": "MB per chip",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cache",
+          "label": "Shared level 4",
+          "value": 672,
+          "unit": "MB per drawer",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Memory",
+          "label": "Maximum memory",
+          "value": "8 TB on M01, 16 TB on M02, 24 TB on M03, 32 TB on M04 and M05",
+          "note": "256 GB minimum. The firmware takes another 192 GB of its own.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Partitions",
+          "label": "Logical partitions",
+          "value": 85,
+          "unit": "maximum",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "I/O",
+          "label": "PCIe I/O drawers",
+          "value": "Up to 5, with 32 slots each",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "I/O",
+          "label": "Fastest storage channel",
+          "value": "FICON Express16S+, 16 Gb",
+          "note": "32 Gb starts with z16.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Coupling",
+          "label": "InfiniBand coupling links",
+          "value": "Supported, and the last IBM mainframe that does",
+          "note": "These links cannot connect to a z15, z16 or z17. They have to be replaced with ICA SR or Coupling Express LR first.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cryptography",
+          "label": "Security module",
+          "value": "Crypto Express6S",
+          "note": "Not quantum-safe. That starts with Crypto Express8S on z16.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cryptography",
+          "label": "On-chip encryption speed",
+          "value": "Up to 6 times z13",
+          "note": "IBM's own claim, for like modes and data sizes.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Power",
+          "label": "Absolute maximum, air-cooled",
+          "value": "6.1 kVA (M01, no I/O drawer) to 29.8 kVA (M05, five I/O drawers)",
+          "note": "In a warm room. The planning manual's typical and maximum figures are a little lower.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cooling",
+          "label": "Water cooling",
+          "value": "Factory option that needs a raised floor",
+          "note": "Cannot be converted to or from a radiator. No current IBM Z offers it.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last z/OS release",
+          "value": "3.1",
+          "note": "3.2 needs a z15 or newer. IBM ends standard support for 3.1 on September 30, 2028, after the machine itself.",
+          "src": [
+            "zos31-plan",
+            "ds-zos32"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last z/VM release",
+          "value": "7.3",
+          "note": "Standard support ends April 30, 2027, eight months before the machine.",
+          "src": [
+            "zvm73-gi",
+            "faq-zvm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Linux levels IBM lists",
+          "value": "RHEL 7.3 to 9, SLES 11 SP4 to 15, Ubuntu 18.04 to 24.04",
+          "note": "RHEL 10 and SLES 16 are not on IBM's list for z14.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "frames",
+          "name": "A frame and Z frame",
+          "kind": "chassis",
+          "qty": "2",
+          "what": "Two cabinets joined side by side. One holds the processor drawers, the other the support elements and I/O drawers.",
+          "why": "Newer machines use 19-inch cabinets, one to four of them, so the floor plan, cable cutouts and power feeds all change.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "cpc-drawer",
+          "name": "Processor (CPC) drawer",
+          "kind": "processor",
+          "qty": "1 to 4",
+          "what": "A drawer of processor chips, one large cache chip and memory.",
+          "why": "The number of drawers sets the model, and most of the weight and the power bill.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "sc-chip",
+          "name": "System controller chip",
+          "kind": "asic",
+          "qty": "1 per drawer",
+          "what": "A chip that holds 672 MB of level 4 cache and links the drawers.",
+          "why": "z16 and z17 replaced it with virtual caches. Measure a real workload before sizing, not just core counts.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "memory",
+          "name": "Memory modules",
+          "kind": "memory",
+          "qty": "up to 32 TB",
+          "what": "DDR4 memory arranged so that a failed channel does not stop the machine.",
+          "why": "The hardware does not encrypt it, unlike z16 and z17.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "io-drawer",
+          "name": "PCIe I/O drawer",
+          "kind": "expansion",
+          "qty": "up to 5",
+          "what": "A drawer with 32 slots, front and rear, for storage, network and encryption cards.",
+          "why": "The drawer itself does not move on. Only some of the cards in it do.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "ficon",
+          "name": "FICON Express16S+",
+          "kind": "adapter",
+          "qty": "up to 160",
+          "what": "A two-port 16 Gb fiber card to mainframe storage and tape.",
+          "why": "Count them. They size the ports needed on the next machine and on the FICON directors.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "osa",
+          "name": "OSA-Express6S",
+          "kind": "adapter",
+          "qty": "up to 48",
+          "what": "Ethernet cards at 1, 10 or 25 Gb.",
+          "why": "These carry the network users see. Check which generation the target still accepts.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "crypto",
+          "name": "Crypto Express6S",
+          "kind": "accelerator",
+          "qty": "up to 16",
+          "what": "A hardware security module that keeps keys inside a tamper-resistant shell.",
+          "why": "Its master keys have to be moved in a planned ceremony, which takes people and dates.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "cooling",
+          "name": "Radiator or water unit",
+          "kind": "cooling",
+          "qty": "1",
+          "what": "A sealed coolant loop with redundant pumps and blowers, cooled by room air or building water.",
+          "why": "A water-cooled z14 gave the room almost no heat. Any replacement will, so check the air conditioning.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "ibf",
+          "name": "Internal battery feature",
+          "kind": "battery",
+          "qty": "optional",
+          "what": "Batteries inside the frame that ride out a short power failure.",
+          "why": "Newer machines have none. If this one relies on them, the room's own backup power must take over.",
+          "hotSwap": true,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "FICON or Fibre Channel storage",
+          "kind": "ficon",
+          "speedsGb": [
+            4,
+            8,
+            16
+          ],
+          "connector": "LC duplex",
+          "count": 320,
+          "optional": true,
+          "side": "rear",
+          "note": "Maximum: 160 two-port cards.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "OSA-Express6S Ethernet",
+          "kind": "eth",
+          "speedsGb": [
+            1,
+            10,
+            25
+          ],
+          "connector": "LC or RJ45",
+          "count": 96,
+          "optional": true,
+          "side": "rear",
+          "note": "48 cards at most. Two ports on 1 Gb cards, one on 10 and 25 Gb cards.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "RoCE Express2 Ethernet",
+          "kind": "eth",
+          "speedsGb": [
+            10,
+            25
+          ],
+          "connector": "SFP28",
+          "count": 16,
+          "optional": true,
+          "side": "rear",
+          "note": "8 cards with two ports, for fast memory-to-memory traffic between z/OS systems.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "zHyperLink to DS8000",
+          "kind": "pcie",
+          "speedsGb": [
+            64
+          ],
+          "connector": "MPO/MTP",
+          "count": 32,
+          "optional": true,
+          "side": "rear",
+          "note": "16 cards with two ports. z14 was the first with this link. It needs a DS8880 or DS8900F.",
+          "src": [
+            "rb-z14",
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Short-range coupling (ICA SR)",
+          "kind": "coupling",
+          "speedsGb": [
+            64
+          ],
+          "connector": "MPO",
+          "count": 80,
+          "optional": true,
+          "side": "rear",
+          "note": "8 GB/s, 150 m.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Long-range coupling (Coupling Express LR)",
+          "kind": "coupling",
+          "speedsGb": [
+            10
+          ],
+          "connector": "LC duplex",
+          "count": 64,
+          "optional": true,
+          "side": "rear",
+          "note": "10 km without repeaters.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "InfiniBand coupling (HCA3-O)",
+          "kind": "infiniband",
+          "speedsGb": [],
+          "connector": "MPO or LC",
+          "count": 64,
+          "optional": true,
+          "side": "rear",
+          "note": "64 of the long-distance kind or 32 of the short, fast kind. Nothing newer can connect to them.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "Still in full IBM hardware support until December 31, 2027, so there is time for an orderly move.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Can be upgraded to a z16 A01, which IBM still sells.",
+          "detail": "The upgrade is an outage for that machine, and new frames are delivered.",
+          "src": [
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Runs z/OS 3.1 and the Linux releases most clients use, so software need not hold up the planning.",
+          "src": [
+            "zos31-plan",
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Encryption on every core lets a client encrypt data at rest and in flight without changing programs.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Can share a Parallel Sysplex with a z16, so one machine can be changed while the other keeps working.",
+          "src": [
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "IBM hardware support ends on December 31, 2027. After that IBM no longer provides parts or technical support.",
+          "detail": "Contracts already signed are honored to their end date.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "It cannot run z/OS 3.2 or z/VM 7.4. Each needs a z15 or newer.",
+          "src": [
+            "ds-zos32",
+            "zvm73-gi",
+            "faq-zvm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "It cannot be in the same Parallel Sysplex or timing network as a z17.",
+          "detail": "The rule is the current generation and two back. A z17 works only with z16 and z15.",
+          "src": [
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "There is no direct upgrade from z14 to z17.",
+          "detail": "The choices are an upgrade to z16, or a new z17 with the workload moved across.",
+          "src": [
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "InfiniBand coupling links stop here. They must be replaced before a newer machine can join.",
+          "src": [
+            "rb-z14",
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No AI engine on the chip and no quantum-safe security module.",
+          "src": [
+            "rb-z14",
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Data compression needs a separate zEDC Express card. From z15 it is built into the processor chip.",
+          "src": [
+            "rb-z14",
+            "rb-z15"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Not sold since June 30, 2020, so growth means used parts or whatever IBM still agrees to switch on.",
+          "detail": "The date is IBM's. What can still be switched on is our reading, so ask IBM in writing.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "estimated"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "z16-upgrade",
+          "name": "Upgrade to z16 A01",
+          "type": "hardware",
+          "adds": "Moves the machine two generations on, to one that IBM still sells and supports.",
+          "unlocks": [
+            "ai-inference",
+            "quantum-safe",
+            "encryption-in-memory"
+          ],
+          "requires": [
+            "Driver level IBM names for the upgrade",
+            "InfiniBand links replaced",
+            "Floor and power plan for 19-inch frames"
+          ],
+          "tradeoffs": "The machine is down for the change. Most adapter cards are replaced.",
+          "productId": "ibm-z16",
+          "src": [
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "ziip",
+          "name": "zIIP cores",
+          "type": "hardware",
+          "adds": "Cores for eligible z/OS work such as Db2 and Java, which IBM does not count in software charges.",
+          "unlocks": [
+            "resource-optimisation"
+          ],
+          "requires": [
+            "One general-purpose core for every two zIIPs"
+          ],
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "cbu",
+          "name": "Capacity Backup (CBU)",
+          "type": "feature",
+          "adds": "Dormant cores that can be switched on for a disaster or a test.",
+          "unlocks": [
+            "capacity-on-demand"
+          ],
+          "requires": [
+            "CBU contract"
+          ],
+          "tradeoffs": "The contract is tied to this machine. Settle what happens to it before the replacement is signed.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "zhyperlink",
+          "name": "zHyperLink Express",
+          "type": "hardware",
+          "adds": "A short direct cable to DS8000 storage that cuts read delay for Db2.",
+          "unlocks": [],
+          "requires": [
+            "DS8880 or DS8900F within 150 m"
+          ],
+          "tradeoffs": "The DS8870 cannot use it.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-zos",
+          "minVersion": "1.13 at launch, with limits",
+          "support": "limited",
+          "note": "3.1 and 2.5 run here, with at least 8 GB of memory for each system. Does not run 3.2.",
+          "src": [
+            "zos31-plan",
+            "zos25-plan",
+            "ds-zos32",
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-zvm",
+          "minVersion": "6.4 at launch",
+          "support": "limited",
+          "note": "7.3 is the last release for this family. Does not run 7.4 or 7.5.",
+          "src": [
+            "zvm73-gi",
+            "faq-zvm",
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "red-hat-enterprise-linux",
+          "support": "supported",
+          "note": "RHEL 7.3 to 9 are on IBM's list.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "suse-sles",
+          "support": "supported",
+          "note": "SLES 15, 12 SP2 and 11 SP4 are on IBM's list.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ubuntu-server",
+          "support": "supported",
+          "note": "18.04 to 24.04 LTS are on IBM's list.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z15",
+          "support": "supported",
+          "note": "Can share a Parallel Sysplex.",
+          "src": [
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z16",
+          "support": "supported",
+          "note": "Can share a Parallel Sysplex, but not over InfiniBand links.",
+          "src": [
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z17",
+          "support": "unsupported",
+          "note": "Cannot share a Parallel Sysplex or timing network.",
+          "src": [
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ds8880",
+          "support": "supported",
+          "note": "FICON and zHyperLink.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ds8950f",
+          "support": "supported",
+          "note": "FICON and zHyperLink.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [],
+      "capabilities": [
+        "redundant-power",
+        "redundant-fabric",
+        "concurrent-maintenance",
+        "capacity-on-demand",
+        "encryption-at-rest"
+      ],
+      "predecessor": "ibm-z13",
+      "successor": "ibm-z15",
+      "ask": [
+        "What is your plan for December 31, 2027? A z16 upgrade and a new z17 lead to different projects, and both take months.",
+        "Is this machine in a Parallel Sysplex with others? If one of them becomes a z17, every z14 has to leave first.",
+        "Do any coupling links still use InfiniBand? They are the first thing to replace.",
+        "Is it water-cooled, or does it have internal batteries? Either one makes this a building project as well.",
+        "Which z/OS and z/VM releases do you run? z/OS 3.1 is the ceiling here, so the next release and the next machine belong in one plan.",
+        "How full are the cores at your busiest hour, and what are zIIPs doing? That sizes the next machine better than the model number."
+      ]
+    },
+    {
+      "id": "ibm-z14-zr1",
+      "vendor": "IBM",
+      "family": "IBM Z",
+      "name": "IBM z14 Model ZR1",
+      "category": "mainframe",
+      "aliases": [
+        "z14 ZR1",
+        "IBM z14 ZR1",
+        "ZR1",
+        "3907",
+        "3907-ZR1",
+        "z14 single frame",
+        "z14 midrange"
+      ],
+      "machineTypes": [
+        "3907-ZR1"
+      ],
+      "status": "withdrawn",
+      "lifecycle": {
+        "ga": "2018-05-31",
+        "withdrawn": "2020-10-13",
+        "endOfSupport": "2027-12-31",
+        "note": "The LinuxONE Rockhopper II (3907-LR1) is the same machine for Linux only and has the same dates.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "The one-cabinet version of the z14 mainframe for mid-size companies, out of IBM hardware support on December 31, 2027.",
+      "explain": "The ZR1 puts a mainframe in one standard 19-inch rack, 42 units tall. It was the first IBM Z to do so. At the heart is a single processor drawer with one, two or four processor chips running at 4.5 GHz. Up to four drawers below it hold the cards for storage, network and encryption. The machine runs on ordinary single-phase power and is cooled by room air from front to rear, so it needs no special floor. The four sizes, Max4, Max12, Max24 and Max30, are named after the number of cores a client can use, and up to six of those can run z/OS work. The rest run Linux or take specialist work. A site with a small I/O setup could also leave 16 units of the rack free for its own switches or storage. Everything that dates the big z14 dates this one too. Hardware support ends on December 31, 2027, z/OS 3.1 and z/VM 7.3 are the last releases, and it cannot share a cluster with a z17. The step up is simpler, because its replacements stand on a similar footprint.",
+      "physical": {
+        "floorStanding": true,
+        "widthMm": 624,
+        "heightMm": 2023,
+        "depthMm": 1208,
+        "weightKg": 789,
+        "maxW": 6120,
+        "powerSupplies": "One or two pairs of power strips (PDUs), one 30 A cord for each strip",
+        "inputVoltage": "200-240 V AC single-phase",
+        "airflow": "Front to rear, air-cooled only",
+        "note": "With covers, and with the maximum of four I/O drawers. Weight is 443 kg with no I/O drawer, then 524, 614, 703 and 789 kg. Maximum power is 1.36 to 2.26 kW for Max4, 1.77 to 3.58 kW for Max12 and 2.59 to 6.12 kW for Max24 and Max30. IBM publishes no typical figure in these guides. Another table in the same manual gives 1,204 x 2,022 mm. The bare frame is 600 x 1,070 x 2,016 mm, or 1,900 mm tall with the top section removed for delivery.",
+        "src": [
+          "impp-zr1",
+          "rb-zr1"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Frames",
+          "label": "Frame",
+          "value": "One 19-inch rack of 42 units",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "Space for client equipment",
+          "value": "16 units, with no more than two I/O drawers",
+          "note": "A feature. Limited to 3,400 W and 20.4 kg per unit.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Clock",
+          "value": 4.5,
+          "unit": "GHz",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Sizes",
+          "value": "Max4, Max12, Max24 and Max30, named for the cores a client can use",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "General-purpose cores",
+          "value": "Up to 6 (4 on Max4)",
+          "note": "In 156 capacity steps.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "zIIP cores",
+          "value": "Up to 2, 8, 12 and 12 by size",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Linux cores (IFL)",
+          "value": "Up to 30",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cache",
+          "label": "Shared level 4",
+          "value": 672,
+          "unit": "MB",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Memory",
+          "label": "Maximum memory",
+          "value": "2 TB on Max4, 4 TB on Max12, 8 TB on Max24 and Max30",
+          "note": "Exactly 1,984, 4,032 and 8,182 GB. 64 GB minimum. The firmware takes another 64 GB of its own.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Partitions",
+          "label": "Logical partitions",
+          "value": 40,
+          "unit": "maximum",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "I/O",
+          "label": "PCIe+ I/O drawers",
+          "value": "Up to 1, 2, 4 and 4 by size, 16 slots each",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Coupling",
+          "label": "External coupling links",
+          "value": 44,
+          "unit": "maximum",
+          "note": "No InfiniBand.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cryptography",
+          "label": "Security module",
+          "value": "Crypto Express6S",
+          "note": "Not quantum-safe.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Power",
+          "label": "Internal batteries",
+          "value": "Not available",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cooling",
+          "label": "Room temperature allowed",
+          "value": "5 to 40 °C",
+          "note": "ASHRAE class A3.",
+          "src": [
+            "impp-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last z/OS release",
+          "value": "3.1",
+          "note": "3.2 needs a z15 or newer.",
+          "src": [
+            "zos31-plan",
+            "ds-zos32"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last z/VM release",
+          "value": "7.3",
+          "note": "Standard support ends April 30, 2027.",
+          "src": [
+            "zvm73-gi",
+            "faq-zvm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Linux levels IBM lists",
+          "value": "RHEL 7.3 to 9, SLES 11 SP4 to 15, Ubuntu 18.04 to 24.04",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "frame",
+          "name": "19-inch rack",
+          "kind": "chassis",
+          "qty": "1",
+          "what": "A standard 42-unit cabinet with front and rear covers.",
+          "why": "z15 T02 and z16 A02 kept this shape, so a replacement usually fits the same floor space.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "cpc-drawer",
+          "name": "Processor (CPC) drawer",
+          "kind": "processor",
+          "qty": "1",
+          "what": "One drawer with one, two or four processor chips, the cache chip and memory.",
+          "why": "There is only one, so service on it stops the machine. Availability comes from a second system.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "memory",
+          "name": "Memory modules",
+          "kind": "memory",
+          "qty": "64 GB to 8 TB",
+          "what": "DDR4 memory arranged so that a failed channel does not stop the machine.",
+          "why": "Compare what is installed with what is in use. The next machine is priced on what is ordered.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "io-drawer",
+          "name": "PCIe+ I/O drawer",
+          "kind": "expansion",
+          "qty": "0 to 4",
+          "what": "An 8-unit drawer with 16 card slots.",
+          "why": "Each one adds about 90 kg and up to 0.9 kW, so count them for the room plan.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "ficon",
+          "name": "FICON Express16S+",
+          "kind": "adapter",
+          "qty": "up to 64",
+          "what": "A two-port 16 Gb fiber card to mainframe storage and tape.",
+          "why": "Sets how many storage ports the next machine needs.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "osa",
+          "name": "OSA-Express6S",
+          "kind": "adapter",
+          "qty": "up to 48",
+          "what": "Ethernet cards at 1, 10 or 25 Gb.",
+          "why": "The network connection users depend on.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "crypto",
+          "name": "Crypto Express6S",
+          "kind": "accelerator",
+          "qty": "up to 16",
+          "what": "A hardware security module that keeps keys inside a tamper-resistant shell.",
+          "why": "Moving its master keys is a planned event with named key holders.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "pdu",
+          "name": "Power strips",
+          "kind": "psu",
+          "qty": "2 or 4",
+          "what": "Pairs of power distribution units, each fed by its own cord.",
+          "why": "Each half of a pair should go to a different building feed. Many sites find both on one.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "support-element",
+          "name": "Support Elements",
+          "kind": "management",
+          "qty": "2",
+          "what": "Two small servers that run and monitor the machine.",
+          "why": "One takes over if the other fails.",
+          "hotSwap": true,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "FICON or Fibre Channel storage",
+          "kind": "ficon",
+          "speedsGb": [
+            4,
+            8,
+            16
+          ],
+          "connector": "LC duplex",
+          "count": 128,
+          "optional": true,
+          "side": "rear",
+          "note": "Maximum: 64 two-port cards.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "OSA-Express6S Ethernet",
+          "kind": "eth",
+          "speedsGb": [
+            1,
+            10,
+            25
+          ],
+          "connector": "LC or RJ45",
+          "count": 96,
+          "optional": true,
+          "side": "rear",
+          "note": "96 ports at 1 Gb, or 48 at 10 or 25 Gb.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "RoCE Express2 Ethernet",
+          "kind": "eth",
+          "speedsGb": [
+            10,
+            25
+          ],
+          "connector": "SFP28",
+          "count": 8,
+          "optional": true,
+          "side": "rear",
+          "note": "4 cards with two ports.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "zHyperLink to DS8000",
+          "kind": "pcie",
+          "speedsGb": [
+            64
+          ],
+          "connector": "MPO/MTP",
+          "count": 32,
+          "optional": true,
+          "side": "rear",
+          "note": "16 cards with two ports. Needs a DS8880 or DS8900F within 150 m.",
+          "src": [
+            "rb-zr1",
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Short-range coupling (ICA SR)",
+          "kind": "coupling",
+          "speedsGb": [
+            64
+          ],
+          "connector": "MPO",
+          "count": 16,
+          "optional": true,
+          "side": "rear",
+          "note": "150 m.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Long-range coupling (Coupling Express LR)",
+          "kind": "coupling",
+          "speedsGb": [
+            10
+          ],
+          "connector": "LC duplex",
+          "count": 32,
+          "optional": true,
+          "side": "rear",
+          "note": "10 km without repeaters.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Power inlets",
+          "kind": "power",
+          "speedsGb": [],
+          "connector": "30 A",
+          "count": 4,
+          "optional": false,
+          "side": "rear",
+          "note": "Two with one pair of power strips, four with two.",
+          "src": [
+            "impp-zr1"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "Stands in one 19-inch rack on single-phase power and room air.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Still in full IBM hardware support until December 31, 2027.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Can be upgraded to a z15 T02 or a z16 A02 instead of being replaced by a separate machine.",
+          "detail": "Only the z16 is still sold. The change is an outage.",
+          "src": [
+            "rb-z15-intro",
+            "rb-z16-a02"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Processor capacity comes in 156 steps, so a small z/OS shop pays for little more than it uses.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "IBM hardware support ends on December 31, 2027.",
+          "detail": "After that IBM no longer provides parts or technical support, except under contracts already signed.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "It cannot run z/OS 3.2 or z/VM 7.4.",
+          "src": [
+            "ds-zos32",
+            "zvm73-gi",
+            "faq-zvm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Only one processor drawer, so work on it stops the whole machine.",
+          "detail": "A second system, here or at another site, is the only protection.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "It cannot be in the same Parallel Sysplex or timing network as a z17.",
+          "src": [
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No internal batteries. A power dip that the room does not cover stops it.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No more than six cores can run ordinary z/OS work.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "A ZR1 cannot become a larger z14.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "z16-a02-upgrade",
+          "name": "Upgrade to z16 A02",
+          "type": "hardware",
+          "adds": "Exchanges the frame for a z16 A02 under an upgrade order. IBM calls it a frame roll.",
+          "unlocks": [
+            "ai-inference",
+            "quantum-safe",
+            "encryption-in-memory"
+          ],
+          "requires": [
+            "An outage for the change"
+          ],
+          "tradeoffs": "New frame and I/O drawers. Older cards may not move.",
+          "productId": "ibm-z16-a02",
+          "src": [
+            "rb-z16-a02"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "reserved-space",
+          "name": "16U Reserved space",
+          "type": "feature",
+          "adds": "Leaves 16 units of the rack open for the client's own switches, servers or storage.",
+          "unlocks": [],
+          "requires": [
+            "No more than two I/O drawers"
+          ],
+          "tradeoffs": "Dropped after z15. Whatever sits there needs a new home when the machine is replaced.",
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "ziip",
+          "name": "zIIP cores",
+          "type": "hardware",
+          "adds": "Cores for eligible z/OS work such as Db2 and Java, which IBM does not count in software charges.",
+          "unlocks": [
+            "resource-optimisation"
+          ],
+          "requires": [
+            "One general-purpose core for every two zIIPs"
+          ],
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "cbu",
+          "name": "Capacity Backup (CBU)",
+          "type": "feature",
+          "adds": "Dormant cores that can be switched on for a disaster or a test.",
+          "unlocks": [
+            "capacity-on-demand"
+          ],
+          "requires": [
+            "CBU contract"
+          ],
+          "src": [
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-zos",
+          "minVersion": "1.13 at launch, with limits",
+          "support": "limited",
+          "note": "3.1 and 2.5 run here. Does not run 3.2.",
+          "src": [
+            "zos31-plan",
+            "zos25-plan",
+            "ds-zos32",
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-zvm",
+          "minVersion": "6.4 at launch",
+          "support": "limited",
+          "note": "7.3 is the last release for this family. Does not run 7.4 or 7.5.",
+          "src": [
+            "zvm73-gi",
+            "faq-zvm",
+            "rb-zr1"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "red-hat-enterprise-linux",
+          "support": "supported",
+          "note": "RHEL 7.3 to 9 are on IBM's list.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "suse-sles",
+          "support": "supported",
+          "note": "SLES 15, 12 SP2 and 11 SP4 are on IBM's list.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ubuntu-server",
+          "support": "supported",
+          "note": "18.04 to 24.04 LTS are on IBM's list.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z16-a02",
+          "support": "supported",
+          "note": "Can share a Parallel Sysplex, and can be upgraded to it.",
+          "src": [
+            "rb-z16-a02"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z17-single-frame",
+          "support": "unsupported",
+          "note": "Cannot share a Parallel Sysplex or timing network with any z17.",
+          "src": [
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ds8880",
+          "support": "supported",
+          "note": "FICON and zHyperLink.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ds8910f",
+          "support": "supported",
+          "note": "FICON and zHyperLink.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [],
+      "capabilities": [
+        "redundant-power",
+        "redundant-fabric",
+        "concurrent-maintenance",
+        "capacity-on-demand",
+        "encryption-at-rest"
+      ],
+      "predecessor": "ibm-z13",
+      "successor": "ibm-z16-a02",
+      "ask": [
+        "What is your plan for December 31, 2027? The z16 A02 is an upgrade, while a z17 is a new machine.",
+        "Is anything of yours mounted in the free 16 units of the rack? It will need another place.",
+        "Is there a second machine for disaster recovery, and how old is it? The two should move together.",
+        "Are the power cords on two separate feeds, with a UPS behind them? The machine has no batteries of its own.",
+        "How many of the six general-purpose cores are in use, and at what capacity setting? That decides which size to replace it with."
+      ]
+    },
+    {
+      "id": "ibm-z13",
+      "vendor": "IBM",
+      "family": "IBM Z",
+      "name": "IBM z13 (2964) and z13s (2965)",
+      "category": "mainframe",
+      "aliases": [
+        "z13",
+        "IBM z13",
+        "z13s",
+        "IBM z13s",
+        "2964",
+        "2965",
+        "2964-N30",
+        "2964-N63",
+        "2964-N96",
+        "2964-NC9",
+        "2964-NE1",
+        "2965-N10",
+        "2965-N20",
+        "z13 N30",
+        "z13 N63",
+        "z13 N96",
+        "z13 NC9",
+        "z13 NE1",
+        "z13s N10",
+        "z13s N20"
+      ],
+      "machineTypes": [
+        "2964-N30",
+        "2964-N63",
+        "2964-N96",
+        "2964-NC9",
+        "2964-NE1",
+        "2965-N10",
+        "2965-N20"
+      ],
+      "status": "end-of-support",
+      "lifecycle": {
+        "ga": "2015-03-09",
+        "withdrawn": "2018-04-10",
+        "endOfSupport": "2024-12-31",
+        "note": "The z13s shipped a year later, on 2016-03-10, and shares the other two dates. So do the Linux-only LinuxONE Emperor (2964-L models) and Rockhopper (2965-L models), which also shipped on 2016-03-10.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "IBM mainframes of 2015 and 2016, out of IBM hardware support since December 31, 2024.",
+      "explain": "The z13 is the large machine, two cabinets bolted together with up to 141 usable cores at 5.0 GHz. The z13s is its small sibling, one cabinet with up to 20 cores at 4.3 GHz. Both work the same way. Requests arrive through storage and network cards, run on processor drawers with a large shared cache, and spare cores step in when one fails. This generation introduced running two streams of work on one core, for Linux and specialist cores. The hardware was built to last, so many still run without trouble, and that is the trap. IBM stopped hardware support on December 31, 2024. A failed part now depends on a special contract, a maintenance company, or used stock. Software has moved on as well. z/OS 2.5 is the last release for it, and IBM ended standard support for that on September 30, 2026. z/VM 7.2 is the last there. A z13 cannot share a Parallel Sysplex, IBM's mainframe cluster, with a z16 or z17, so moving away means moving the work, not adding a new machine beside the old one.",
+      "physical": {
+        "floorStanding": true,
+        "widthMm": 1568,
+        "heightMm": 2015,
+        "depthMm": 1869,
+        "weightKg": 2499,
+        "maxW": 14900,
+        "powerSupplies": "Redundant power cords and supplies; optional internal batteries",
+        "inputVoltage": "200-480 V AC three-phase, or 380 to 520 V DC as an option",
+        "airflow": "Front to rear with a radiator. Building water was an option on z13.",
+        "note": "Figures are for a z13, both frames together. Weight is the Redbook's figure without covers. The z14 planning manual, which compares the two, gives a maximum of 2,784.6 kg. Power is the absolute maximum for an N63 with two I/O drawers (14.9 kVA). The range is 6.5 kVA (N30, none) to 29.8 kVA (NE1, five). A z13s is ONE frame, 785 x 1,595 x 2,015 mm with covers and up to 1,209 kg. It draws up to 5.3 kW (N10) or 9.6 kW (N20).",
+        "src": [
+          "rb-z13",
+          "impp-z14",
+          "impp-z13s",
+          "rb-z13s"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Frames",
+          "label": "Frames",
+          "value": "z13: 2. z13s: 1",
+          "src": [
+            "rb-z13",
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Clock",
+          "value": "z13: 5.0 GHz. z13s: 4.3 GHz",
+          "src": [
+            "rb-z13",
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "z13 cores a client can use",
+          "value": "30, 63, 96, 129 and 141 for N30, N63, N96, NC9 and NE1",
+          "note": "In 1, 2, 3, 4 and 4 processor drawers.",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "z13s cores a client can use",
+          "value": "10 on N10, 20 on N20",
+          "note": "No more than 6 can run ordinary z/OS work.",
+          "src": [
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Chip",
+          "value": "8-core design, 22 nm",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cache",
+          "label": "z13 shared level 4",
+          "value": "480 MB per node, two nodes to a drawer",
+          "note": "Plus a 224 MB directory in each node.",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Memory",
+          "label": "Maximum memory",
+          "value": "z13: 10 TB (2.5 TB on N30). z13s: 4 TB (1 TB on N10)",
+          "note": "Exactly 10,144 and 2,464 GB, 4,056 and 984 GB.",
+          "src": [
+            "rb-z13",
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Partitions",
+          "label": "Logical partitions",
+          "value": "z13: 85. z13s: 40",
+          "src": [
+            "rb-z13",
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "I/O",
+          "label": "Fastest storage channel",
+          "value": "FICON Express16S, 16 Gb",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "I/O",
+          "label": "Last with 2 Gb storage channels",
+          "value": "Yes, on FICON Express8 cards carried forward",
+          "note": "Look for very old tape or printers behind them.",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Coupling",
+          "label": "Coupling links",
+          "value": "InfiniBand (HCA3-O) and ICA SR",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Cryptography",
+          "label": "Security module",
+          "value": "Crypto Express5S, up to 16",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last z/OS release",
+          "value": "2.5",
+          "note": "Standard support ended September 30, 2026. After that it is a paid extension. 3.1 needs a z14 or newer.",
+          "src": [
+            "zos25-plan",
+            "zos31-plan"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last z/VM release",
+          "value": "7.2",
+          "note": "Standard support ended March 31, 2025. 7.3 needs a z14 or newer.",
+          "src": [
+            "zvm75-mig"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Linux",
+          "value": "No longer on IBM's tested platforms page",
+          "note": "The list now starts with z14.",
+          "src": [
+            "linux-tested"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "frames",
+          "name": "Cabinets",
+          "kind": "chassis",
+          "qty": "2 on z13, 1 on z13s",
+          "what": "z13 is two cabinets bolted together. z13s is one, wider and deeper than a normal rack.",
+          "why": "Tells you at a glance which one it is, and how much floor a replacement gives back.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "cpc-drawer",
+          "name": "Processor (CPC) drawer",
+          "kind": "processor",
+          "qty": "1 to 4",
+          "what": "Drawers of processor chips, cache chips and memory. A z13s has one or two.",
+          "why": "A failed drawer is the part hardest to replace now that IBM support has ended.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "memory",
+          "name": "Memory modules",
+          "kind": "memory",
+          "qty": "up to 10 TB",
+          "what": "DDR3 memory arranged so that a failed channel does not stop the machine.",
+          "why": "It cannot be reused in anything newer.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "io-drawer",
+          "name": "PCIe I/O drawer",
+          "kind": "expansion",
+          "qty": "up to 5 on z13, 2 on z13s",
+          "what": "Drawers of 32 card slots. An older kind of I/O drawer may also be present.",
+          "why": "The older drawers hold the oldest cards. List them, because z14 and later do not take them.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "ficon",
+          "name": "FICON Express16S",
+          "kind": "adapter",
+          "qty": "up to 160 on z13, 64 on z13s",
+          "what": "Two-port fiber cards to mainframe storage and tape.",
+          "why": "Shows how many storage links the next machine needs.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "hca",
+          "name": "HCA3-O InfiniBand card",
+          "kind": "adapter",
+          "qty": "optional",
+          "what": "Coupling links between mainframes that share one workload.",
+          "why": "Nothing after z14 has these, so the cluster links need a new design.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "crypto",
+          "name": "Crypto Express5S",
+          "kind": "accelerator",
+          "qty": "up to 16",
+          "what": "A hardware security module that keeps keys in a tamper-resistant shell.",
+          "why": "Auditors ask about unsupported security hardware first.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "cooling",
+          "name": "Radiator or water unit",
+          "kind": "cooling",
+          "qty": "1",
+          "what": "A sealed coolant loop with redundant pumps. Building water was an option on z13.",
+          "why": "Current machines are air-cooled only, so the room must take the heat.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "ibf",
+          "name": "Internal battery feature",
+          "kind": "battery",
+          "qty": "optional",
+          "what": "Batteries inside the frame that ride out a short power failure.",
+          "why": "By now they are past the age to trust. Ask when they were last changed.",
+          "hotSwap": true,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "FICON or Fibre Channel storage",
+          "kind": "ficon",
+          "speedsGb": [
+            4,
+            8,
+            16
+          ],
+          "connector": "LC duplex",
+          "count": 320,
+          "optional": true,
+          "side": "rear",
+          "note": "Maximum on z13, with 160 cards. z13s stops at 128 ports.",
+          "src": [
+            "rb-z13",
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "OSA-Express5S Ethernet",
+          "kind": "eth",
+          "speedsGb": [
+            1,
+            10
+          ],
+          "connector": "LC or RJ45",
+          "count": 96,
+          "optional": true,
+          "side": "rear",
+          "note": "48 cards. Two ports on 1 Gb cards, one on 10 Gb cards.",
+          "src": [
+            "rb-z13",
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "10GbE RoCE Express",
+          "kind": "eth",
+          "speedsGb": [
+            10
+          ],
+          "connector": "SFP+",
+          "count": 32,
+          "optional": true,
+          "side": "rear",
+          "note": "16 cards with two ports.",
+          "src": [
+            "rb-z13",
+            "rb-z13s"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Short-range coupling (ICA SR)",
+          "kind": "coupling",
+          "speedsGb": [
+            64
+          ],
+          "connector": "MPO",
+          "count": 40,
+          "optional": true,
+          "side": "rear",
+          "note": "32 before driver level 27. z13s stops at 16. 150 m.",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "InfiniBand coupling (HCA3-O)",
+          "kind": "infiniband",
+          "speedsGb": [],
+          "connector": "MPO or LC",
+          "count": 64,
+          "optional": true,
+          "side": "rear",
+          "note": "64 of the long-distance kind or 32 of the short, fast kind. z13s has half of each.",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "Can still be upgraded in one step to a z14 or z15, on paper.",
+          "detail": "IBM no longer sells either one, so this helps only with used equipment.",
+          "src": [
+            "rb-z14",
+            "rb-z15"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Spare cores, redundant power and concurrent repair keep it running through most single faults.",
+          "src": [
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "z/OS 2.5 runs on it, and that is a release from which clients can move straight to 3.2 on new hardware.",
+          "src": [
+            "zos25-plan",
+            "ds-zos32"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "Out of IBM hardware support since December 31, 2024. IBM no longer provides parts or technical support.",
+          "detail": "Only a special or third-party contract covers it now.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "z/OS 2.5 is the last release, and its standard support ended on September 30, 2026.",
+          "detail": "A client on 2.5 pays for extended support. One on an older release may have none.",
+          "src": [
+            "zos25-plan",
+            "zos31-plan",
+            "ds-zos32"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "z/VM 7.2 is the last release, and its standard support ended on March 31, 2025.",
+          "src": [
+            "zvm75-mig"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "It cannot share a Parallel Sysplex or timing network with a z16 or z17.",
+          "src": [
+            "rb-z16",
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No upgrade path leads to a machine IBM still sells.",
+          "detail": "A z16 A01 takes upgrades from z14 and z15 only.",
+          "src": [
+            "rb-z16",
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Encrypting everything is slow here compared with z14, where IBM claims up to 6 times the on-chip speed.",
+          "detail": "IBM's own claim, for like modes and data sizes.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No zHyperLink, so it cannot use the fastest path to DS8000 storage.",
+          "detail": "The guide lists z14 as the first machine with it.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "special-support",
+          "name": "Special or third-party maintenance",
+          "type": "service",
+          "adds": "A contract that covers parts and repair after IBM's end of support date.",
+          "unlocks": [],
+          "requires": [
+            "A supplier with parts near the site"
+          ],
+          "tradeoffs": "No new firmware. Treat it as a bridge until the move is done.",
+          "src": [],
+          "confidence": "estimated"
+        },
+        {
+          "id": "move-workload",
+          "name": "Move to a new z16 or z17",
+          "type": "service",
+          "adds": "Brings the partitions over to a new machine, usually beside the old one during a planned weekend.",
+          "unlocks": [
+            "ai-inference",
+            "quantum-safe"
+          ],
+          "requires": [
+            "z/OS level that runs on both machines",
+            "Storage both can reach",
+            "New license keys from software vendors"
+          ],
+          "tradeoffs": "Independent software vendors often take longest. Ask them first.",
+          "productId": "ibm-z17",
+          "src": [],
+          "confidence": "estimated"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-zos",
+          "minVersion": "1.12 at launch",
+          "support": "limited",
+          "note": "2.5 is the last release for this family. Does not run 3.1 or 3.2.",
+          "src": [
+            "zos25-plan",
+            "zos31-plan",
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-zvm",
+          "minVersion": "6.2 at launch",
+          "support": "limited",
+          "note": "7.2 is the last release for this family. Does not run 7.3, 7.4 or 7.5.",
+          "src": [
+            "zvm75-mig",
+            "rb-z13"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z14",
+          "support": "supported",
+          "note": "Can be upgraded to it and share a Parallel Sysplex with it.",
+          "src": [
+            "rb-z14"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z16",
+          "support": "unsupported",
+          "note": "Cannot share a Parallel Sysplex or timing network.",
+          "src": [
+            "rb-z16"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z17",
+          "support": "unsupported",
+          "note": "Cannot share a Parallel Sysplex or timing network.",
+          "src": [
+            "rb-z17"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ds8870",
+          "support": "supported",
+          "note": "FICON up to 16 Gb. A common pair.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [],
+      "capabilities": [
+        "redundant-power",
+        "redundant-fabric",
+        "concurrent-maintenance",
+        "capacity-on-demand"
+      ],
+      "successor": "ibm-z14",
+      "ask": [
+        "Is it a z13 or a z13s? One is two cabinets, the other is one, and the replacement differs in size and price class.",
+        "Who repairs it since IBM support ended, and where are the parts kept?",
+        "Which z/OS release runs on it, and are you paying for extended support?",
+        "Is it linked to another mainframe in a Parallel Sysplex? If that one is newer, this one is holding it back.",
+        "Which vendor software is licensed to this serial number or capacity? Those contracts often set the pace of the move.",
+        "What does your auditor or insurer say about unsupported hardware?"
+      ]
+    },
+    {
+      "id": "ibm-ds8870",
+      "vendor": "IBM",
+      "family": "DS8000",
+      "name": "IBM DS8870 (Model 961)",
+      "category": "storage-array",
+      "aliases": [
+        "DS8870",
+        "IBM DS8870",
+        "2421-961",
+        "2422-961",
+        "2423-961",
+        "2424-961",
+        "2421",
+        "2422",
+        "2423",
+        "2424",
+        "2423-96E",
+        "2424-96E",
+        "DS8870 all-flash"
+      ],
+      "machineTypes": [
+        "2421-961",
+        "2422-961",
+        "2423-961",
+        "2424-961",
+        "2421-96E",
+        "2422-96E",
+        "2423-96E",
+        "2424-96E"
+      ],
+      "status": "end-of-support",
+      "lifecycle": {
+        "ga": "2012-10-19",
+        "withdrawn": "2016-01-26",
+        "endOfSupport": "2020-12-31",
+        "note": "Dates are for the base frame, Model 961. Expansion frames (96E) were sold until 2017-08-22, or 2018-08-21 for type 2421, and lost support on the same day as the base.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "IBM's high-end storage of 2012, mostly behind mainframes, out of IBM support since December 31, 2020.",
+      "explain": "The DS8870 is the generation before the DS8880 and three before today's DS8A00. Two Power7+ servers sit in the base cabinet and share the work. Each owns half the volumes and keeps a protected copy of the other's unwritten data, so hosts keep running if one server fails. A write lands in the memory of both servers, the host gets its answer, and the data goes to the drives later. Large batteries in the power supplies hold the system up long enough to save that memory when power is lost. Behind the servers are shelves of disk drives, solid-state drives, or small flash cards in their own fast enclosures. Easy Tier moves busy data to the faster ones. Up to three more cabinets add shelves. It speaks FICON to mainframes and Fibre Channel to everything else. IBM support ended at the end of 2020. Batteries, disks and the management console are all aging, no new fixes arrive, and there is no upgrade in place. The way out is to mirror the data to a newer system and switch hosts over.",
+      "physical": {
+        "floorStanding": true,
+        "widthMm": 848,
+        "heightMm": 1934,
+        "depthMm": 1228,
+        "weightKg": 1315,
+        "maxW": 7300,
+        "powerSupplies": "Two DC uninterruptible supplies with battery modules in each frame, each on its own cord",
+        "inputVoltage": "200 to 240 V or 380 to 415 V, three-phase or single-phase",
+        "airflow": "Front to rear",
+        "note": "One base frame with covers, with four flash enclosures installed. Weights of rows: 2,555 kg for two frames, 3,776 kg for three, 5,080 kg for four. Peak power is 7.3 kVA for the base frame, 6.3 kVA for the all-flash version and 5.8 kVA for the first expansion frame. Heat is 25,000 BTU per hour, about 7.3 kW.",
+        "src": [
+          "rb-ds8870"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Frames",
+          "label": "Frames",
+          "value": "1 base (961) and up to 3 expansion (96E)",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "Service clearance",
+          "value": "1,219 mm in front, 762 mm behind, 127 mm at the sides",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "What the type number means",
+          "value": "The last digit of 2421 to 2424 is the warranty in years, 1 to 4",
+          "note": "The hardware is the same.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Server type",
+          "value": "Two Power7+ servers at 4.228 GHz",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Processor",
+          "label": "Cores",
+          "value": "2, 4, 8 or 16 in each server",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Memory",
+          "label": "System memory",
+          "value": "16 GB to 1 TB",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Connectivity",
+          "label": "Host adapters",
+          "value": "Up to 16",
+          "note": "8 Gb cards with 4 or 8 ports, or 16 Gb cards with 4. 8 in the base frame, 8 more in the first expansion.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Small drives",
+          "value": "Up to 1,536 of 2.5 inches, about 2.0 PB usable",
+          "note": "2.46 PB raw. The Business Class version stops at 1,056 drives.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Large drives",
+          "value": "Up to 768 of 3.5 inches, about 2.0 PB usable",
+          "note": "3 PB raw.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Flash cards",
+          "value": "Up to 240 of 400 GB in 8 flash enclosures, about 73 TB usable",
+          "note": "96 TB raw. RAID 5.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Drive sizes",
+          "value": "146 GB to 1.2 TB disk, 4 TB nearline disk, 200 GB to 1.6 TB solid state",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Data protection",
+          "label": "Encryption of data at rest",
+          "value": "All drives can encrypt, once a feature is bought and an external key server is running",
+          "note": "If those key servers are lost, so is the data. Ask where they run today.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Data protection",
+          "label": "Copy functions",
+          "value": "FlashCopy, Metro Mirror to 300 km, Global Mirror, Metro/Global Mirror, z/OS Global Mirror, Multi-Target mirroring",
+          "note": "Each needs a license.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Release of the guide used here",
+          "value": "7.5",
+          "note": "Release 7.5 dates from 2015. The final microcode level was not found in a source that could be read.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Lifecycle",
+          "label": "Earlier generations out of support",
+          "value": "DS8800 2019-03-31, DS8700 2016-12-31, DS8100 and DS8300 2016-03-31",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "cpc",
+          "name": "Processor complex (Power7+)",
+          "kind": "controller",
+          "qty": "2",
+          "what": "A Power server running the storage microcode. Each backs up the other.",
+          "why": "The design survives one failure. A second while waiting for a used part does not.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "cache",
+          "name": "System memory (cache)",
+          "kind": "memory",
+          "qty": "16 GB to 1 TB",
+          "what": "Holds recently used data for fast re-reads.",
+          "why": "A baseline for sizing: today's models start where this one ends.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "nvs",
+          "name": "Protected write memory",
+          "kind": "memory",
+          "qty": "up to 16 GB per server",
+          "what": "Second copy of unwritten data, kept in the partner server.",
+          "why": "It is only as safe as the batteries behind it.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "dc-ups",
+          "name": "DC supply with battery service modules",
+          "kind": "battery",
+          "qty": "2 per frame",
+          "what": "Power supplies with built-in batteries that keep the system up while it saves unwritten data.",
+          "why": "Old batteries are the likeliest cause of trouble in a power failure. Ask for the replacement date.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "host-adapter",
+          "name": "Host adapter, 8 or 16 Gb",
+          "kind": "adapter",
+          "qty": "up to 16",
+          "what": "Cards with 4 or 8 ports, each port set to Fibre Channel or FICON.",
+          "why": "Shows how many ports the next system needs.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "hpfe",
+          "name": "High-Performance Flash Enclosure",
+          "kind": "expansion",
+          "qty": "0 to 8",
+          "what": "A small enclosure with 16 or 30 flash cards.",
+          "why": "If present, some data already needs flash speed, and moving it to disk would be noticed.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "disk-enclosure",
+          "name": "Drive enclosure",
+          "kind": "expansion",
+          "qty": "many",
+          "what": "Shelves of 24 small or 12 large drives.",
+          "why": "Hundreds of spinning drives set the response time and most of the power draw.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "hmc",
+          "name": "Hardware Management Console",
+          "kind": "management",
+          "qty": "1 or 2",
+          "what": "A computer for setup, monitoring and call home.",
+          "why": "It runs old software on the client's network. Security teams should know about it.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "expansion-frame",
+          "name": "Expansion frame (96E)",
+          "kind": "chassis",
+          "qty": "0 to 3",
+          "what": "More cabinets with drive shelves, joined in a row with the base.",
+          "why": "Count them. One modern frame usually replaces the whole row.",
+          "hotSwap": false,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "Host ports: Fibre Channel or FICON",
+          "kind": "fc",
+          "speedsGb": [
+            2,
+            4,
+            8,
+            16
+          ],
+          "connector": "LC",
+          "count": 128,
+          "optional": true,
+          "side": "rear",
+          "note": "Maximum with sixteen 8-port 8 Gb cards. With 16 Gb cards the maximum is 64. 2 Gb works only on the 8 Gb cards.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Host ports set to FICON",
+          "kind": "ficon",
+          "speedsGb": [
+            2,
+            4,
+            8,
+            16
+          ],
+          "connector": "LC",
+          "count": 128,
+          "optional": true,
+          "side": "rear",
+          "note": "The same physical ports as Fibre Channel. The total is shared, not added.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Management console network",
+          "kind": "mgmt",
+          "speedsGb": [
+            1
+          ],
+          "connector": "RJ45",
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "The console is inside the base frame. The speed and the count shown here are assumed.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Power inlets",
+          "kind": "power",
+          "speedsGb": [],
+          "connector": "30 A or 60 A",
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "Two cords for each frame, on separate feeds.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "Hosts keep running when one of its two servers fails.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Its mirroring can send data to two targets at once, so a new system can be filled while the existing disaster copy stays in place.",
+          "detail": "Needs microcode 7.4 or later.",
+          "src": [
+            "rb-ds8870",
+            "rp-gm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "IBM's migration guide shows moving from it to a DS8880 without stopping Global Mirror for long.",
+          "src": [
+            "rp-gm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Speaks both FICON and Fibre Channel, so one system may serve the mainframe and IBM i or AIX.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "Out of IBM support since December 31, 2020. No parts, fixes or technical support from IBM.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Cannot be upgraded to a newer DS8000. Moving on means a new system and a data migration.",
+          "detail": "The guide shows an upgrade into the DS8870 from the DS8800, and nothing onward.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "text": "No zHyperLink, the fastest link between a mainframe and storage. It starts with the DS8880.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Host ports stop at 16 Gb.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Safeguarded Copy, IBM's locked copies against ransomware, came later, so nothing here protects a copy from a stolen administrator password.",
+          "detail": "The guide does not mention the function. The DS8880 was the first with it.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "text": "A row of four frames weighs over 5 tonnes and can draw more than 20 kVA.",
+          "detail": "Our sum from IBM's figures for each frame, taking 5.8 kVA for the expansion frames.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "estimated"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "migrate-mirror",
+          "name": "Migration by remote mirroring",
+          "type": "service",
+          "adds": "Copies volumes to a newer DS8000 while hosts keep running, then switches them over.",
+          "unlocks": [],
+          "requires": [
+            "Copy licenses on both systems",
+            "Microcode 7.4 or later for a second target",
+            "Free ports for the mirror links"
+          ],
+          "tradeoffs": "IBM documents this to a DS8880. Get IBM to confirm the pairing with the model you are buying.",
+          "productId": "ibm-ds8a50",
+          "src": [
+            "rb-ds8870-mig",
+            "rp-gm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "encryption",
+          "name": "Encrypted Drive Activation",
+          "type": "feature",
+          "adds": "Switches on the encryption built into every drive.",
+          "unlocks": [
+            "encryption-at-rest"
+          ],
+          "requires": [
+            "An external key server",
+            "Activation before data is written"
+          ],
+          "tradeoffs": "A lost key server means lost data. Systems converted from a DS8800 with older drives cannot use it.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "third-party",
+          "name": "Third-party maintenance",
+          "type": "service",
+          "adds": "A contract for parts and repair until the data has been moved.",
+          "unlocks": [],
+          "requires": [
+            "A supplier with parts near the site"
+          ],
+          "tradeoffs": "No new microcode. A bridge, not a plan.",
+          "src": [],
+          "confidence": "estimated"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-z13",
+          "support": "supported",
+          "note": "FICON up to 16 Gb.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-z14",
+          "support": "limited",
+          "note": "FICON only, no zHyperLink. Both are aging, so check IBM's interoperability list.",
+          "src": [
+            "rp-zhl"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "with": "ibm-ds8880",
+          "support": "supported",
+          "note": "Mirroring partner for migration.",
+          "src": [
+            "rp-gm"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-i",
+          "support": "supported",
+          "note": "Volumes in the format IBM i needs. The guide is from 2015, so check your release.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-aix",
+          "support": "supported",
+          "note": "Includes Open HyperSwap for AIX.",
+          "src": [
+            "rb-ds8870"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [],
+      "capabilities": [
+        "redundant-power",
+        "concurrent-maintenance",
+        "automated-tiering",
+        "point-in-time-copy"
+      ],
+      "successor": "ibm-ds8880",
+      "ask": [
+        "Who maintains it today, and what happened the last time a part failed?",
+        "How many frames are there, and is anything inside still spinning disk? That sets the size of the replacement and the power saved.",
+        "What is attached: mainframe, IBM i, AIX, or a mix? The mix decides whether the next step is a DS8A00 or a FlashSystem.",
+        "Is it mirrored to another system, and how? Both ends must move, and some older mirroring methods do not exist on new models.",
+        "Is encryption on, and where do the key servers run? They have to survive until the last volume has moved.",
+        "When were the battery modules last replaced?"
+      ]
+    },
+    {
+      "id": "ibm-ts7760",
+      "vendor": "IBM",
+      "family": "Virtual tape for IBM Z",
+      "name": "IBM TS7760 (3957-VEC)",
+      "category": "virtual-tape",
+      "aliases": [
+        "TS7760",
+        "IBM TS7760",
+        "3957-VEC",
+        "TS7760D",
+        "TS7760T",
+        "TS7760C",
+        "3956-CSA",
+        "TS7740",
+        "TS7720",
+        "3957-V07",
+        "3957-VEB"
+      ],
+      "machineTypes": [
+        "3957-VEC"
+      ],
+      "status": "end-of-support",
+      "lifecycle": {
+        "ga": "2016-06-03",
+        "withdrawn": "2019-03-23",
+        "endOfSupport": "2024-12-31",
+        "note": "Dates are for the TS7760 server. The withdrawal date is as printed in IBM's list. Its disk units were sold until 2020-06-09. The older models left support earlier: TS7740 and TS7720 with server V07 or VEB on 2020-04-30, and with V06 or VEA on 2017-07-31. IBM's list shows extended support for V07 until 2026-04-03.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "A mainframe tape system that keeps virtual tapes on disk, out of IBM support since December 31, 2024.",
+      "explain": "To a mainframe this cabinet looks like a library full of tape drives. When a job writes a tape, the data comes in over FICON, the mainframe storage channel, and a Power8 server stores it as a file on its own disks. Policies then decide what happens next. The file can stay on disk, be copied to real 3592 cartridges in a tape library behind it, or go to cloud storage. Up to eight of these systems can be linked over a network into a grid, so a tape written at one site has a copy at another. The TS7760 replaced two earlier models with separate roles: the TS7740, which always had real tape behind it, and the TS7720, which began as disk only. Someone who names a TS7740 or TS7720 will find this page too, but has an even older machine, unsupported since 2020 or before. IBM support ended on December 31, 2024, and software stops at Release 5.2. The way forward is unusually gentle, because a new system can join the grid, take copies of everything, and let the old one leave.",
+      "physical": {
+        "floorStanding": true,
+        "widthMm": 616,
+        "heightMm": 1930,
+        "depthMm": 1425,
+        "weightKg": 746,
+        "maxW": 3280,
+        "powerSupplies": "Redundant supplies on two power feeds",
+        "inputVoltage": "200-240 V AC single-phase, 24 A",
+        "note": "One base frame (3952-F06) at its heaviest. Each disk expansion frame is another cabinet of the same size drawing up to 3,200 W. The older 3952-F05 frame, used by TS7740 and TS7720, is 644 x 1,098 x 1,804 mm. A TS7740 draws at most 1,786 W and a TS7720 3,140 W.",
+        "src": [
+          "rb-ts7760"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Server",
+          "label": "Processor",
+          "value": "Power8, two 10-core chips at 3.42 GHz, 32 GB of memory",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Models",
+          "label": "Three forms",
+          "value": "TS7760D: disk only. TS7760T: with a tape library. TS7760C: with cloud storage",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Models",
+          "label": "What it replaced",
+          "value": "TS7740 (disk in front of real tape) and TS7720 (first disk only, later with tape)",
+          "note": "Those names lead to this entry on purpose. Their dates are in the lifecycle note.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Maximum disk",
+          "value": "2,473 TB in three cabinets",
+          "note": "Exactly 2,472.77 TB, in 40 disk units with 8 TB drives. Data is compressed before it is stored.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Disk protection",
+          "value": "Dynamic disk pools, with AES-256 encryption",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Systems in one grid",
+          "value": 8,
+          "unit": "clusters",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Virtual tape drives",
+          "value": 496,
+          "unit": "3490E drives",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Virtual tapes",
+          "value": "Up to 4,000,000",
+          "note": "1,000,000 as standard. The rest are features.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Size of one virtual tape",
+          "value": "400 to 25,000 MiB",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Performance",
+          "label": "Peak speed",
+          "value": "Up to 4.8 GB/s",
+          "note": "IBM's own figure with 16 Gb FICON. The owner buys speed in steps of 100 MB/s, so most run at less.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Tape",
+          "label": "Physical drives behind it",
+          "value": "4 to 16 drives of type 3592",
+          "note": "In a TS4500 or TS3500 library.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Copies",
+          "label": "Copy modes in a grid",
+          "value": "Synchronous, immediate and deferred",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last release",
+          "value": "5.2",
+          "note": "IBM says Release 5.3 and later do not support this server.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Release 4.2",
+          "value": "Also installs on TS7740 and TS7720",
+          "note": "Whether they can run anything later was not found in a source that could be read.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "server",
+          "name": "TS7760 server (3957-VEC)",
+          "kind": "controller",
+          "qty": "1",
+          "what": "A Power8 server with two I/O drawers. It imitates the tape drives and runs the policies.",
+          "why": "There is one, so protection comes from a second system in the grid.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "cache-controller",
+          "name": "Cache controller (3956-CSA)",
+          "kind": "controller",
+          "qty": "1 per frame",
+          "what": "A 2-unit disk unit with controllers and 12 drives.",
+          "why": "Holds the most recent tapes. Lose it and only the copies elsewhere remain.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "cache-drawer",
+          "name": "Cache drawer (3956-XSA)",
+          "kind": "expansion",
+          "qty": "up to 9 in the base frame",
+          "what": "A 2-unit shelf of 12 disks of 4 or 8 TB.",
+          "why": "The number of shelves shows how much disk the replacement must match.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "ficon",
+          "name": "FICON adapter",
+          "kind": "adapter",
+          "qty": "2 or 4",
+          "what": "Two-port cards, 8 or 16 Gb, to the mainframe.",
+          "why": "A z17 needs ports at a speed both ends share, so note which kind these are.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "grid",
+          "name": "Grid network adapters",
+          "kind": "adapter",
+          "qty": "2 or 4 links",
+          "what": "Ethernet ports that carry copies to the other systems.",
+          "why": "The same links do the migration. Their speed sets how long it takes.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "tape-switches",
+          "name": "Back-end tape switches",
+          "kind": "expansion",
+          "qty": "0 or 2",
+          "what": "Small Fibre Channel switches to the 3592 drives.",
+          "why": "If they are there, real cartridges hold data that also has to move.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "expansion-frame",
+          "name": "Storage expansion frame",
+          "kind": "chassis",
+          "qty": "0 to 2",
+          "what": "Another cabinet with disk units, no more than 10 m of cable away.",
+          "why": "Count cabinets, not systems, for the floor plan.",
+          "hotSwap": false,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "FICON host ports",
+          "kind": "ficon",
+          "speedsGb": [
+            4,
+            8,
+            16
+          ],
+          "connector": "LC duplex",
+          "count": 8,
+          "optional": false,
+          "side": "rear",
+          "note": "Two or four cards with two ports. 16 Gb came with Release 4.1.2.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Grid network ports",
+          "kind": "eth",
+          "speedsGb": [
+            1,
+            10
+          ],
+          "connector": "RJ45 or LC",
+          "count": 4,
+          "optional": false,
+          "side": "rear",
+          "note": "Up to four links at 1 Gb, or two to four at 10 Gb.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Back-end tape Fibre Channel",
+          "kind": "fc",
+          "speedsGb": [
+            8
+          ],
+          "connector": "LC duplex",
+          "count": 4,
+          "optional": true,
+          "side": "rear",
+          "note": "Only with a tape library. Count and speed are our reading of the configuration.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Management Ethernet",
+          "kind": "mgmt",
+          "speedsGb": [
+            1
+          ],
+          "connector": "RJ45",
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "Count and speed assumed.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Power inlets",
+          "kind": "power",
+          "speedsGb": [],
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "Two feeds for each cabinet.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "At Release 5.2 it can sit in one grid with a new TS7780 at Release 6.0, so data moves over the network while jobs keep running.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Batch jobs need no change. They still believe they write to tape.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Copies at a second site happen by policy, without mainframe effort.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Disk encryption and encrypted links between sites are available.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "Out of IBM support since December 31, 2024.",
+          "detail": "TS7740 and TS7720 have been out since 2020 or earlier.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Software stops at Release 5.2. Later security fixes and features do not reach it.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "A tape-attached system cannot simply have its cabinet swapped for a TS7780.",
+          "detail": "IBM does not support that frame replacement. The data goes over the grid or is recalled.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Only IBM Z can use it. IBM i and AIX cannot.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "One system alone is a single point of failure. Real protection takes two in a grid.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Data that lives only on cartridges has to be read back first, and the drives that can read them must still work.",
+          "detail": "Many 3592 drive models are out of support as well.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "join-ts7780",
+          "name": "Add a TS7780 to the grid",
+          "type": "hardware",
+          "adds": "A new system joins, receives copies of all tapes, and takes over before the old one is removed.",
+          "unlocks": [
+            "async-replication",
+            "sync-replication"
+          ],
+          "requires": [
+            "Release 5.2 on this system",
+            "Grid network with spare capacity",
+            "Cluster numbers and policies planned"
+          ],
+          "tradeoffs": "The copy can run for weeks. IBM allows mixed code levels only for a limited time.",
+          "productId": "ibm-ts7780",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "tape-attach",
+          "name": "Attached tape library",
+          "type": "hardware",
+          "adds": "Moves older virtual tapes to 3592 cartridges.",
+          "unlocks": [
+            "offline-copy"
+          ],
+          "requires": [
+            "TS4500 or TS3500 with 4 to 16 drives"
+          ],
+          "tradeoffs": "Reading a tape back takes minutes rather than seconds.",
+          "productId": "ibm-ts4500",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-zos",
+          "support": "supported",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-zvm",
+          "support": "supported",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ts7770",
+          "support": "supported",
+          "note": "In the same grid.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ts7780",
+          "support": "limited",
+          "note": "In the same grid for migration, with Release 5.2 here and 6.0 there.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ts4500",
+          "support": "supported",
+          "note": "Holds the 3592 drives.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ts3500",
+          "support": "supported",
+          "note": "Holds the 3592 drives.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-i",
+          "support": "unsupported",
+          "note": "Attaches by FICON to IBM Z only. See the TS7785 for IBM i.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-aix",
+          "support": "unsupported",
+          "note": "Attaches by FICON to IBM Z only.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [
+        {
+          "version": "5.2",
+          "endOfSupport": "2024-12-31",
+          "status": "unsupported",
+          "highlights": [
+            "Last release for this server",
+            "Can share a grid with a TS7780 at 6.0"
+          ],
+          "losses": [
+            "No fixes after the hardware left support"
+          ],
+          "requires": [],
+          "note": "Came in two phases, 5.2.1 and 5.2.2. The end date is that of the hardware.",
+          "src": [
+            "rb-ts7700",
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "version": "4.2",
+          "status": "unsupported",
+          "highlights": [
+            "Runs on TS7740 and TS7720 as well"
+          ],
+          "losses": [
+            "Cannot share a grid with a TS7780 until upgraded to 5.2"
+          ],
+          "requires": [],
+          "note": "That 5.2 is needed is our reading of IBM's one supported pairing.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "reported"
+        }
+      ],
+      "capabilities": [
+        "async-replication",
+        "sync-replication",
+        "encryption-at-rest",
+        "encryption-in-flight",
+        "offsite-backup"
+      ],
+      "successor": "ibm-ts7770",
+      "ask": [
+        "How many systems are in the grid, and which models? If only some are old, the others can carry the load during the change.",
+        "Which release does it run? Below 5.2 there is an upgrade to do before a TS7780 can join.",
+        "Is there a real tape library behind it, and which data exists only on cartridges?",
+        "How much disk is in use, and how fast are the links between sites? Together they tell you how long the copy will take.",
+        "Do you still need physical tape? Disk only, or cloud storage, may be simpler for the next one.",
+        "Who supports it since the end of 2024?"
+      ]
+    },
+    {
+      "id": "ibm-ts3500",
+      "vendor": "IBM",
+      "family": "Tape libraries",
+      "name": "IBM TS3500 Tape Library (3584)",
+      "category": "tape-library",
+      "aliases": [
+        "TS3500",
+        "IBM TS3500",
+        "3584",
+        "IBM 3584",
+        "UltraScalable Tape Library",
+        "3584-L53",
+        "3584-L23",
+        "3584-D53",
+        "3584-D23",
+        "3584-S54",
+        "3584-S24",
+        "3584-L52",
+        "3584-L22",
+        "3584-D52",
+        "3584-D22",
+        "3584-L32",
+        "3584-D32",
+        "3584-HA1"
+      ],
+      "machineTypes": [
+        "3584-L53",
+        "3584-L23",
+        "3584-D53",
+        "3584-D23",
+        "3584-S54",
+        "3584-S24",
+        "3584-L52",
+        "3584-L22",
+        "3584-D52",
+        "3584-D22",
+        "3584-L32",
+        "3584-D32",
+        "3584-HA1",
+        "3584-SC1"
+      ],
+      "status": "end-of-support",
+      "lifecycle": {
+        "ga": "2000-09-01",
+        "withdrawn": "2019-03-26",
+        "endOfSupport": "2023-12-31",
+        "note": "From the first frames (L32, D32) to the last. Dates differ by frame. Current-generation base frames L23 and L53 were withdrawn on 2016-10-25 and expansion frames D23 and D53 on 2019-03-26. All four, and the HA1 service bay, lost support on 2023-12-31. Older L22, L52, D22 and D52 ended on 2021-12-31, and L32 and D32 on 2017-07-31. IBM lists no end date for the high-density frames S24 and S54.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "IBM's large tape library before the TS4500, a row of robot-served cabinets whose frames left IBM support in December 2023.",
+      "explain": "The TS3500 is a row of cabinets, called frames, joined side by side. A robot runs along a rail through all of them, reads bar codes, and carries cartridges between storage slots and tape drives. The first frame holds the controls and some drives. Up to fifteen more add slots, drives or both. High-density frames stack several cartridges one behind another in each slot. Servers see drives and a robot over Fibre Channel, and the library can be divided so that each server believes it has its own. A mainframe reaches it through a virtual tape system such as the TS7760 or TS7770. It takes two families of tape, LTO and IBM's own 3592, though never both in one frame. Drives were updated for years, and stop at LTO-8 and TS1160. Many people still call it by its machine type, 3584. The frames are out of IBM support, while some drives and cartridges in it still have years left. That matters, because those can often carry on in a TS4500.",
+      "physical": {
+        "floorStanding": true,
+        "widthMm": 782,
+        "heightMm": 1800,
+        "depthMm": 1212,
+        "weightKg": 481,
+        "typicalW": 382,
+        "maxW": 694,
+        "powerSupplies": "Two line cords on each powered frame",
+        "inputVoltage": "200-240 V AC single-phase, 8 A",
+        "note": "One L53 base frame with side covers, on its casters, full of cartridges. It is 725 mm wide without covers. Add 725 mm and a 30 mm joint for each further frame. A row of 16 needs 12,863 mm with clearances. Older L32 and D32 frames are 1,520 mm deep. Other full weights: D53 440 kg, L23 526 kg, S54 563 kg, S24 526 kg. The 2008 Redbook gives 526 kg for a full L53. Power is our sum from IBM's figures for each part: 142 W idle or 202 W maximum for the frame, and 20 W idle or 41 W writing for each of 12 LTO-8 drives with its mounting.",
+        "src": [
+          "doc-ts3500",
+          "rb-ts3500"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Scale",
+          "label": "Frames in one library",
+          "value": "1 base frame and up to 15 expansion frames",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Maximum tape drives",
+          "value": 192,
+          "unit": "drives",
+          "note": "Up to 12 in each frame.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Maximum cartridges",
+          "value": "More than 20,000 LTO or 15,000 of type 3592",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Maximum native capacity",
+          "value": "150 PB",
+          "note": "From the current IBM documentation. The 2024 Redbook says 241 PB for one library with high-density frames.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Several libraries linked",
+          "value": "More than 300,000 cartridges",
+          "note": "With shuttle stations (SC1) that pass cartridges overhead from one row to the next. Rare.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "LTO slots by frame",
+          "value": "L53 287, D53 440, S54 1,320",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "3592 slots by frame",
+          "value": "L23 260, D23 400, S24 1,000",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "How to read a frame name",
+          "value": "L is a base frame, D adds drives and slots, S is storage only. A 5 means LTO and a 2 means 3592. The last digit is the generation",
+          "note": "L32 and D32 are the first generation and break the pattern: they take LTO.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Frames",
+          "label": "Input/output slots",
+          "value": "16 as standard, up to 224",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "LTO generations",
+          "value": "Up to LTO-8",
+          "note": "No LTO-9 or LTO-10. LTO-7 and LTO-8 do not work in L32 and D32 frames.",
+          "src": [
+            "doc-ts3500",
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "3592 generations",
+          "value": "Up to TS1160",
+          "note": "No TS1170.",
+          "src": [
+            "doc-ts3500",
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "What new firmware drops",
+          "value": "Level G060 and later no longer recognize the oldest drives",
+          "note": "TS1160 needs that level. LTO-1 to LTO-3 and the first two 3592 drives stop working with it.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "Drives still in support",
+          "value": "LTO-6, LTO-7, LTO-8, TS1150 and TS1160 have no end date in IBM's list",
+          "note": "For the drive versions made for this library. TS1155 ended on 2023-12-31, with the frames. LTO-5 ended on 2024-12-31. A blank date is not a promise.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Robot",
+          "label": "Cartridge accessors",
+          "value": "1, or 2 with a service bay at each end",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Partitioning",
+          "label": "Logical libraries",
+          "value": 192,
+          "unit": "maximum",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Power",
+          "label": "Frames",
+          "value": "L23 or L53 142 to 202 W, D23 or D53 103 W, S24 or S54 5 W",
+          "note": "Drives are extra, at 28 to 61 W each when writing.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "base-frame",
+          "name": "Base frame (L)",
+          "kind": "chassis",
+          "qty": "1",
+          "what": "The first cabinet, with the controls, an input/output door and up to 12 drives.",
+          "why": "Its support date is the library's support date. Read the model from the label on the frame.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "expansion",
+          "name": "Expansion frame (D or S)",
+          "kind": "expansion",
+          "qty": "0 to 15",
+          "what": "More cabinets with drives and slots, or slots only.",
+          "why": "Count them for floor space. High-density S24 and S54 frames may be able to move into a TS4500.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "accessor",
+          "name": "Cartridge accessor",
+          "kind": "robotics",
+          "qty": "1 or 2",
+          "what": "The robot, with grippers and a bar code reader, on a rail along the whole row.",
+          "why": "With one robot, a single mechanical fault stops every restore.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "drive",
+          "name": "Tape drive",
+          "kind": "tape-drive",
+          "qty": "1 to 192",
+          "what": "LTO or 3592 drives in sleds that slide out at the rear.",
+          "why": "The generations here decide which tapes can still be read, and what a new library must read.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "cartridges",
+          "name": "Tape cartridges",
+          "kind": "tape-media",
+          "qty": "up to about 20,000",
+          "what": "The data itself, offline until the robot loads it.",
+          "why": "The most valuable part. A new library can be bought in weeks. Old tapes cannot be replaced.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "node-cards",
+          "name": "Node cards",
+          "kind": "controller",
+          "qty": "several per frame",
+          "what": "Small computers that run the robot, the drives and the web interface.",
+          "why": "Newer drives need the enhanced version. An old card is a common reason a drive upgrade fails.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "fca",
+          "name": "Frame control assembly",
+          "kind": "psu",
+          "qty": "1 per powered frame",
+          "what": "Feeds power to the drives and robot from two cords.",
+          "why": "Check that the two cords go to separate feeds.",
+          "hotSwap": true,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "Tape drive Fibre Channel ports",
+          "kind": "fc",
+          "speedsGb": [
+            8,
+            16
+          ],
+          "connector": "LC duplex",
+          "count": 24,
+          "optional": false,
+          "side": "rear",
+          "note": "Two on each drive, so this is for 12 drives in one frame. 8 Gb on LTO-5 to LTO-8, 16 Gb on TS1160.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Library management Ethernet",
+          "kind": "mgmt",
+          "speedsGb": [
+            0.1
+          ],
+          "connector": "RJ45",
+          "count": 1,
+          "optional": false,
+          "side": "rear",
+          "note": "10/100 Mb. For the web interface, key server and alerts.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Frame power inlets",
+          "kind": "power",
+          "speedsGb": [],
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "Two for each powered frame.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "A cartridge in a slot uses no power and cannot be reached over a network.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Some of the investment moves on. IBM allows high-density S24 and S54 frames to be redeployed in a TS4500.",
+          "detail": "Each frame needs feature 1742 first.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Takes LTO and 3592 in one library, in separate frames.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Can have two robots, so work goes on if one fails.",
+          "detail": "Takes a service bay at each end.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "IBM support for the base and drive frames ended on December 31, 2023, and earlier for older ones.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No drive newer than LTO-8 or TS1160 will ever fit.",
+          "detail": "LTO-9, LTO-10 and TS1170 need a newer library.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Its newest LTO drives, LTO-7 and LTO-8, have not been sold by IBM since June 27, 2023.",
+          "detail": "Adding an LTO drive now means finding a used one.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "With one robot, a mechanical failure stops all backups and restores until it is repaired.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "A mainframe cannot use it directly. It needs a TS7700 virtual tape system in front.",
+          "src": [
+            "rb-ts7760",
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Updating the firmware for new drives cuts off the oldest drives.",
+          "detail": "Check what must still be read before anyone runs the update.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Restores wait for the robot, the load and the search along the tape.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "ts4500-move",
+          "name": "Move to a TS4500",
+          "type": "hardware",
+          "adds": "A supported library that reads the same LTO and 3592 cartridges with the right drives.",
+          "unlocks": [
+            "offline-copy",
+            "offsite-backup",
+            "air-gap"
+          ],
+          "requires": [
+            "Floor space beside the old one during the move",
+            "Drives that can read the oldest tapes to be kept",
+            "New library definitions in the backup software"
+          ],
+          "tradeoffs": "Moving thousands of cartridges by hand takes planning and a bar code check at the end.",
+          "productId": "ibm-ts4500",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "second-accessor",
+          "name": "Second accessor",
+          "type": "hardware",
+          "adds": "Another robot that shares the work and takes over in a failure.",
+          "unlocks": [],
+          "requires": [
+            "An HA1 service bay and a second one at the other end"
+          ],
+          "tradeoffs": "No longer sold by IBM.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "encryption",
+          "name": "Drive encryption with a key server",
+          "type": "feature",
+          "adds": "Drives encrypt each cartridge as they write.",
+          "unlocks": [
+            "encryption-at-rest"
+          ],
+          "requires": [
+            "LTO-4 or TS1120 drives or newer",
+            "A key server"
+          ],
+          "tradeoffs": "The keys must outlive the tapes. Move them with the library.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-i",
+          "support": "supported",
+          "note": "One drive in each logical library must carry the control path. Check your release against IBM's tape list, since this hardware is out of support.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-aix",
+          "support": "supported",
+          "note": "With the IBM tape driver.",
+          "src": [
+            "doc-ts3500"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-storage-protect",
+          "support": "limited",
+          "note": "Worked with it for years. Confirm on the current support list, since the frames are out of support.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "with": "ibm-ts7760",
+          "support": "supported",
+          "note": "Holds the 3592 drives behind it.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ts7770",
+          "support": "supported",
+          "note": "Holds the 3592 drives behind it.",
+          "src": [
+            "rb-ts7700"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ts4500",
+          "support": "supported",
+          "note": "High-density frames can be redeployed there.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-lto-9",
+          "support": "unsupported",
+          "note": "The table of drives by library lists none.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-lto-10",
+          "support": "unsupported",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-ts1170",
+          "support": "unsupported",
+          "note": "Needs a TS4500.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-zos",
+          "support": "limited",
+          "note": "Only through a TS7700 system.",
+          "src": [
+            "rb-ts7760"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [],
+      "capabilities": [
+        "offline-copy",
+        "offsite-backup",
+        "air-gap"
+      ],
+      "successor": "ibm-ts4500",
+      "ask": [
+        "What does the label on the first frame say: L53, L23 or something older? That gives the support date.",
+        "Which drives are inside, and which is the oldest tape you might have to read? A new library must cover both.",
+        "Are there high-density S24 or S54 frames? They may move to a TS4500 instead of being scrapped.",
+        "Is a mainframe virtual tape system using it as well as open systems? Then two projects share one robot.",
+        "How many slots are in use? Newer cartridges hold more, so the replacement may be a much shorter row.",
+        "Who repairs the robot today, and how long did the last repair take?"
+      ]
+    },
+    {
+      "id": "ibm-ts3310",
+      "vendor": "IBM",
+      "family": "Tape libraries",
+      "name": "IBM TS3310 Tape Library (3576)",
+      "category": "tape-library",
+      "aliases": [
+        "TS3310",
+        "IBM TS3310",
+        "3576",
+        "3576-L5B",
+        "3576-E9U"
+      ],
+      "machineTypes": [
+        "3576-L5B",
+        "3576-E9U"
+      ],
+      "status": "end-of-support",
+      "lifecycle": {
+        "ga": "2005-11-18",
+        "withdrawn": "2017-09-12",
+        "endOfSupport": "2023-12-31",
+        "note": "Same dates for the base (L5B) and the expansion module (E9U).",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "A mid-size tape library that grows upward in a rack, out of IBM support since December 31, 2023.",
+      "explain": "The TS3310 starts as one box, 5 rack units high, with the robot, a touchscreen, one or two tape drives and 35 cartridge slots. To grow, the owner stacks 9-unit modules on it, up to four, until it fills a whole rack at 41 units. The robot then rides up and down through the entire stack. Each module adds slots, room for four more drives and its own power supplies. A pull-out station lets an operator add or remove cartridges while the library works. Slots were often sold as a license, so a library can have empty places that the owner may not use until a key is entered. Servers connect straight to the drives, and the library can be divided so that several backup systems each see their own. It takes full-height LTO drives only, from LTO-3 up to LTO-8. IBM ended support on December 31, 2023. The TS4300 took its place, with smaller 3-unit modules and drives up to LTO-10.",
+      "physical": {
+        "rackUnits": 5,
+        "floorStanding": false,
+        "widthMm": 445,
+        "heightMm": 219,
+        "depthMm": 768,
+        "weightKg": 35,
+        "maxW": 200,
+        "powerSupplies": "One or two hot-swap supplies in each module",
+        "inputVoltage": "100-127 V AC at 2 A or 200-240 V AC at 1 A",
+        "note": "The base module alone. Each expansion module adds 9 units and 400 mm, so a stack is 5, 14, 23, 32 or 41 units tall. Weight is our sum of IBM's part weights for a base with two drives and two supplies, without cartridges. An empty expansion module is 29.5 kg, and each drive adds 4.1 kg. IBM gives at most 200 W for each module.",
+        "src": [
+          "doc-ts3310"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Scale",
+          "label": "Height",
+          "value": "5, 14, 23, 32 or 41 rack units",
+          "src": [
+            "doc-ts3310"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Maximum cartridges",
+          "value": 409,
+          "unit": "slots",
+          "note": "At 41 units. The 2006 guide gives 402 and 30 slots in the base, where later books give 35.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Maximum tape drives",
+          "value": 18,
+          "unit": "drives",
+          "note": "2 in the base and 4 in each expansion module.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Input/output slots",
+          "value": "6 in the base, up to 54",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Maximum native capacity",
+          "value": "4.9 PB with LTO-8",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "Drive generations",
+          "value": "LTO-3 to LTO-8, full-height only",
+          "note": "No LTO-9 or LTO-10.",
+          "src": [
+            "doc-ts3310",
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "Connections",
+          "value": "Fibre Channel. Older drives also came with SAS or parallel SCSI",
+          "src": [
+            "doc-ts3310",
+            "rb-tape-enc",
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Partitioning",
+          "label": "Logical libraries",
+          "value": 18,
+          "unit": "maximum",
+          "note": "One for each drive at most.",
+          "src": [
+            "rb-unix-tape"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Licensing",
+          "label": "Slots switched on by key",
+          "value": "Capacity on demand",
+          "note": "Check the licensed number, not the number you can see.",
+          "src": [
+            "doc-ts3310",
+            "rb-unix-tape"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "base",
+          "name": "Base module (L5B)",
+          "kind": "chassis",
+          "qty": "1",
+          "what": "A 5-unit box with the controls, touchscreen, robot, slots and two drive bays.",
+          "why": "If it fails, the whole stack stops, because it holds the only controller.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "expansion",
+          "name": "Expansion module (E9U)",
+          "kind": "expansion",
+          "qty": "0 to 4",
+          "what": "A 9-unit box with more slots and four drive bays.",
+          "why": "Count them to learn the true size. A full one fills a rack by itself.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "robot",
+          "name": "Robot",
+          "kind": "robotics",
+          "qty": "1",
+          "what": "One picker with a bar code reader that travels the whole height.",
+          "why": "A single moving part serves every drive, so ask about spare parts.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "drive",
+          "name": "LTO drive sled",
+          "kind": "tape-drive",
+          "qty": "1 to 18",
+          "what": "A full-height LTO drive in a sled that slides out at the rear.",
+          "why": "The generation decides which old tapes a new library must read.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "psu",
+          "name": "Power supply",
+          "kind": "psu",
+          "qty": "1 or 2 per module",
+          "what": "Slides out at the rear. The second is optional.",
+          "why": "With one, a failed supply stops that module.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "io-station",
+          "name": "Input/output station",
+          "kind": "other",
+          "qty": "1 per module",
+          "what": "A small door to load and remove cartridges while the library runs.",
+          "why": "Shows whether tapes really leave the building.",
+          "hotSwap": false,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "Drive Fibre Channel ports",
+          "kind": "fc",
+          "speedsGb": [
+            8
+          ],
+          "connector": "LC duplex",
+          "count": 2,
+          "optional": true,
+          "side": "rear",
+          "note": "For a base with two drives. LTO-3 and LTO-4 drives ran at lower speeds. The count assumes one used port on each drive.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Management Ethernet",
+          "kind": "mgmt",
+          "speedsGb": [
+            0.1
+          ],
+          "connector": "RJ45",
+          "count": 1,
+          "optional": false,
+          "side": "rear",
+          "note": "Web interface and alerts. The speed is assumed.",
+          "src": [
+            "doc-ts3310"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Power inlets",
+          "kind": "power",
+          "speedsGb": [],
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "One for each supply, so the second is there only with the redundant supply.",
+          "src": [
+            "doc-ts3310"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "Grows from 35 to 409 slots in one rack without a second robot.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Takes LTO-8, so it still reads LTO-7 tapes and can write a cartridge of 12 TB before compression.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Cartridges on the shelf are out of reach of a network attack.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "Out of IBM support since December 31, 2023.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "One robot and one controller for the whole stack, with no option for a second.",
+          "detail": "Our reading of the guides, which describe none.",
+          "src": [
+            "doc-ts3310",
+            "rb-tape-open"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "text": "No LTO-9 or LTO-10. LTO-8 is the end.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Only full-height drives fit, so cheaper half-height ones are no option.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Licensed slots may be fewer than the slots you can see, and new license keys may be hard to get now.",
+          "detail": "The licensing is IBM's. That keys are hard to get is our caution.",
+          "src": [
+            "doc-ts3310",
+            "plc"
+          ],
+          "confidence": "estimated"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "ts4300-move",
+          "name": "Move to a TS4300",
+          "type": "hardware",
+          "adds": "IBM's current rack library, in 3-unit modules.",
+          "unlocks": [
+            "offline-copy",
+            "offsite-backup",
+            "air-gap"
+          ],
+          "requires": [
+            "A drive that reads the oldest tapes to be kept",
+            "New library definitions in the backup software"
+          ],
+          "tradeoffs": "The modules, magazines and drives cannot be reused.",
+          "productId": "ibm-ts4300",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "redundant-power",
+          "name": "Second power supply",
+          "type": "hardware",
+          "adds": "A spare supply in each module.",
+          "unlocks": [
+            "redundant-power"
+          ],
+          "requires": [
+            "Feature 1900"
+          ],
+          "tradeoffs": "No longer sold by IBM.",
+          "src": [
+            "doc-ts3310"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-aix",
+          "support": "supported",
+          "note": "With the IBM tape driver.",
+          "src": [
+            "rb-unix-tape"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-i",
+          "support": "limited",
+          "note": "Used with IBM i in its day. Check your release and drive against IBM's tape list.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "with": "ibm-storage-protect",
+          "support": "limited",
+          "note": "Worked with it for years. Confirm on the current support list.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "with": "ibm-lto-9",
+          "support": "unsupported",
+          "note": "The table of drives by library lists none.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-lto-10",
+          "support": "unsupported",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [],
+      "capabilities": [
+        "offline-copy",
+        "offsite-backup",
+        "air-gap"
+      ],
+      "successor": "ibm-ts4300",
+      "ask": [
+        "How many modules are stacked, and how many slots are licensed? The two together give the real size.",
+        "Which LTO generation are the drives, and which is the oldest tape you still need?",
+        "Do cartridges leave the building, or does everything stay in the library?",
+        "Who repairs it since the end of 2023?",
+        "Would larger cartridges let you go from a full rack to a few units? Most can."
+      ]
+    },
+    {
+      "id": "ibm-ts3100-ts3200",
+      "vendor": "IBM",
+      "family": "Tape libraries",
+      "name": "IBM TS3100 and TS3200 Tape Libraries (3573)",
+      "category": "tape-library",
+      "aliases": [
+        "TS3100",
+        "TS3200",
+        "IBM TS3100",
+        "IBM TS3200",
+        "3573",
+        "3573-L2U",
+        "3573-L4U",
+        "3573-2UL",
+        "3573-4UL",
+        "TS3200 L4U",
+        "TS3100 L2U"
+      ],
+      "machineTypes": [
+        "3573-L2U",
+        "3573-L4U",
+        "3573-2UL",
+        "3573-4UL"
+      ],
+      "status": "end-of-support",
+      "lifecycle": {
+        "ga": "2006-04-11",
+        "withdrawn": "2017-09-12",
+        "endOfSupport": "2023-12-31",
+        "note": "GA is for the TS3200 (L4U). The TS3100 (L2U) followed on 2006-06-29 with the same end dates. The versions sold as 2UL and 4UL lost support a year earlier, on 2022-12-31.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "Small tape libraries found beside many midrange servers, out of IBM support since December 31, 2023.",
+      "explain": "These two boxes do the nightly backup at many small and mid-size companies. The TS3100 is 2 rack units high and holds 24 cartridges. The TS3200 is 4 units high and holds 48. Inside, cartridges sit in magazines on the left and right that slide out at the front. A small robot reads the bar codes, takes the right cartridge and feeds it to a drive at the back. Backup software asks for a tape by name and never sees the difference between this and a large library. The TS3200 has room for two full-height drives or four half-height ones, so two jobs can run at once or two servers can share the box. Drives were offered from LTO-3 up to LTO-8, over SAS cables to one or two servers, or over Fibre Channel to several. IBM ended support on December 31, 2023. The usual replacement is a TS4300, which is 3 units high, holds 40 cartridges and can grow.",
+      "physical": {
+        "rackUnits": 4,
+        "floorStanding": false,
+        "widthMm": 448,
+        "heightMm": 175,
+        "depthMm": 740,
+        "weightKg": 32,
+        "maxW": 100,
+        "powerSupplies": "One. A second is optional on the TS3200 and not available on the TS3100",
+        "inputVoltage": "100-127 V or 200-240 V AC",
+        "note": "The TS3200 in a rack, full of cartridges. The TS3100 is 2 units, 88 mm high and 21 kg full, with the same width and depth. Standing alone, both are 10 mm taller and 810 mm deep. Power is IBM's 0.1 kVA rating for each library. An IBM product guide, TIPS1219, prints a height for the TS3100 that is really that of the TS3200.",
+        "src": [
+          "doc-ts3200",
+          "pg-ts3200"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Scale",
+          "label": "Cartridges",
+          "value": "TS3100: 24. TS3200: 48",
+          "note": "Including an optional input/output station of 1 slot on the TS3100 and 3 on the TS3200.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Tape drives",
+          "value": "TS3100: 1 full-height or 2 half-height. TS3200: 2 full-height or 4 half-height",
+          "src": [
+            "pg-ts3200",
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Maximum native capacity",
+          "value": "TS3100: 288 TB. TS3200: 576 TB, with LTO-8",
+          "note": "144 and 288 TB with LTO-7, 60 and 120 with LTO-6, 36 and 72 with LTO-5.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "Drive generations",
+          "value": "LTO-3 to LTO-8",
+          "note": "No LTO-9 or LTO-10. The 2024 Redbook lists LTO-8 here as half-height only in one place and as full-height in another.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Drives",
+          "label": "Connections",
+          "value": "8 Gb Fibre Channel or 6 Gb SAS on later drives",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Partitioning",
+          "label": "Logical libraries",
+          "value": "One for each drive at most",
+          "note": "They share the input/output station.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Features",
+          "label": "Path failover",
+          "value": "Optional, feature 1682, with at least two drives",
+          "note": "On the TS3100 it needs library firmware above 8.xx.",
+          "src": [
+            "pg-ts3200",
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Features",
+          "label": "Encryption managed by the library",
+          "value": "Feature 5900",
+          "note": "Needs LTO-4 or later and a key server.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "chassis",
+          "name": "Library enclosure",
+          "kind": "chassis",
+          "qty": "1",
+          "what": "A closed box with an operator panel in front, on a shelf or in a rack.",
+          "why": "It cannot be expanded. When it is full, the next step is a new library.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "magazines",
+          "name": "Cartridge magazines",
+          "kind": "tape-media",
+          "qty": "2 or 4",
+          "what": "Trays of cartridges that slide out at the front, on the left and the right.",
+          "why": "If someone pulls them each morning, the tapes really do go offsite. Ask to see it.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "robot",
+          "name": "Accessor",
+          "kind": "robotics",
+          "qty": "1",
+          "what": "A small robot with a bar code reader.",
+          "why": "The part most likely to wear out, with no second one to take over.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "drive",
+          "name": "LTO drive sled",
+          "kind": "tape-drive",
+          "qty": "1 to 4",
+          "what": "A drive that slides out at the rear, with its own host cable.",
+          "why": "Read the generation off the sled. It decides which tapes a new drive must read.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "psu",
+          "name": "Power supply",
+          "kind": "psu",
+          "qty": "1 or 2",
+          "what": "The second fits only the TS3200.",
+          "why": "One supply is common, and one failure then stops the backup.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "controller",
+          "name": "Library controller card",
+          "kind": "controller",
+          "qty": "1",
+          "what": "Runs the robot, the panel, the web page and the network port.",
+          "why": "Its old web interface should not be open to the whole office network.",
+          "hotSwap": false,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "Drive SAS ports",
+          "kind": "sas",
+          "speedsGb": [
+            6
+          ],
+          "count": 4,
+          "optional": true,
+          "side": "rear",
+          "note": "When SAS drives are fitted. The count is for four half-height drives and assumes one used port on each.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Drive Fibre Channel ports",
+          "kind": "fc",
+          "speedsGb": [
+            8
+          ],
+          "connector": "LC duplex",
+          "count": 4,
+          "optional": true,
+          "side": "rear",
+          "note": "When Fibre Channel drives are fitted. The count is for four half-height drives and assumes one port on each.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Management Ethernet",
+          "kind": "mgmt",
+          "speedsGb": [
+            0.1
+          ],
+          "connector": "RJ45",
+          "count": 1,
+          "optional": false,
+          "side": "rear",
+          "note": "10 or 100 Mb. Web interface and alerts.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "USB service port",
+          "kind": "usb",
+          "speedsGb": [],
+          "connector": "USB-A",
+          "count": 1,
+          "optional": false,
+          "side": "rear",
+          "note": "Saves and restores settings.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Power inlets",
+          "kind": "power",
+          "speedsGb": [],
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "The second only on a TS3200 with the extra supply.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "Small and simple: removable magazines, one robot, one to four drives.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Cartridges taken out of it are beyond the reach of ransomware.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Works with the native backup of IBM i and with common backup software.",
+          "detail": "The product guide lists IBM i 7.1 and later, AIX, Linux and Windows.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "Out of IBM support since December 31, 2023.",
+          "detail": "The 2UL and 4UL versions ended on 2022-12-31.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Cannot grow past 24 or 48 cartridges.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "One robot, and often one power supply and one drive. Any of them can stop the nightly backup.",
+          "src": [
+            "doc-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No LTO-9 or LTO-10.",
+          "detail": "An LTO-8 drive reads back only as far as LTO-7.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "A SAS library serves only the servers cabled to it. A partition behind a Virtual I/O Server may not reach it.",
+          "detail": "Fibre Channel drives avoid this.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "estimated"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "ts4300-move",
+          "name": "Move to a TS4300",
+          "type": "hardware",
+          "adds": "A current library with 40 cartridges in 3 units, which can grow by stacking modules.",
+          "unlocks": [
+            "offline-copy",
+            "offsite-backup",
+            "air-gap"
+          ],
+          "requires": [
+            "A drive that reads the oldest tapes to be kept",
+            "The right host adapter, SAS or Fibre Channel"
+          ],
+          "tradeoffs": "LTO-9 reads LTO-8 tapes but not LTO-7. Keep an old drive for those.",
+          "productId": "ibm-ts4300",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "ts2900-move",
+          "name": "Move to a TS2900",
+          "type": "hardware",
+          "adds": "A one-unit autoloader for sites that never filled the TS3100.",
+          "unlocks": [
+            "offline-copy",
+            "offsite-backup",
+            "air-gap"
+          ],
+          "requires": [
+            "No more than nine cartridges in the machine at a time"
+          ],
+          "tradeoffs": "Only one drive, so there is no second one to restore with.",
+          "productId": "ibm-ts2900",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "id": "encryption",
+          "name": "Transparent LTO Encryption",
+          "type": "feature",
+          "adds": "Lets the library fetch keys so drives encrypt every tape.",
+          "unlocks": [
+            "encryption-at-rest"
+          ],
+          "requires": [
+            "LTO-4 or later drives",
+            "A key server"
+          ],
+          "tradeoffs": "Without the key server the tapes cannot be read, so it needs its own backup.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-i",
+          "support": "supported",
+          "note": "The product guide lists IBM i 7.1 and later. It predates 7.5 and 7.6, so check those against IBM's tape list.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-brms",
+          "support": "supported",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-aix",
+          "support": "supported",
+          "note": "6.1 and later in the product guide.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-vios",
+          "support": "limited",
+          "note": "Listed for IBM i clients. Fibre Channel drives are the safer choice behind it.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-storage-protect",
+          "support": "supported",
+          "note": "Listed under its older name, Spectrum Protect.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "windows-server",
+          "support": "supported",
+          "note": "Releases of its time.",
+          "src": [
+            "pg-ts3200"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-lto-9",
+          "support": "unsupported",
+          "note": "The table of drives by library lists none.",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "with": "ibm-lto-10",
+          "support": "unsupported",
+          "src": [
+            "rb-tape-open"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "versions": [],
+      "capabilities": [
+        "offline-copy",
+        "offsite-backup",
+        "air-gap"
+      ],
+      "successor": "ibm-ts4300",
+      "ask": [
+        "Is it the 2-unit or the 4-unit model, and how many drives are in it?",
+        "Does someone take cartridges offsite, and how often? If not, tape is giving you less protection than you think.",
+        "Which LTO generation are the drives, and how old is the oldest tape you must be able to read?",
+        "Is it attached by SAS or Fibre Channel? SAS may need a new adapter in the next server.",
+        "When did you last restore a whole system from it, and how long did it take?",
+        "Does the backup still finish before the working day starts?"
+      ]
+    },
+    {
+      "id": "ibm-ts7650-protectier",
+      "vendor": "IBM",
+      "family": "Virtual tape",
+      "name": "IBM TS7650G ProtecTIER Deduplication Gateway (3958)",
+      "category": "virtual-tape",
+      "aliases": [
+        "TS7650G",
+        "ProtecTIER gateway",
+        "3958",
+        "3958-DD6",
+        "3958-DD5",
+        "3958-DD4",
+        "3958-DD3",
+        "3958-DD1",
+        "3958-AP1",
+        "TS7610",
+        "TS7620",
+        "TS7680",
+        "3959-SM1",
+        "3959-SM2",
+        "3958-DE2"
+      ],
+      "machineTypes": [
+        "3958-DD1",
+        "3958-DD3",
+        "3958-DD4",
+        "3958-DD5",
+        "3958-DD6",
+        "3958-AP1",
+        "3958-DE2",
+        "3959-SM1",
+        "3959-SM2"
+      ],
+      "status": "end-of-support",
+      "lifecycle": {
+        "ga": "2008-08-29",
+        "withdrawn": "2018-02-13",
+        "endOfSupport": "2020-11-30",
+        "note": "From the first model (DD1) to the last (DD6). End of support by model: DD1, DD3 and the AP1 appliance 2018-11-30, DD4 2019-12-31, DD5 2020-09-30, DD6 and the small TS7620 2020-11-30. The TS7610 ended on 2016-10-31 and the mainframe model TS7680 on 2015-11-30.",
+        "src": [
+          "plc"
+        ],
+        "confidence": "verified"
+      },
+      "oneLiner": "A backup system that imitates tape and stores repeated data only once, out of IBM support since November 30, 2020.",
+      "explain": "ProtecTIER stands between backup software and disk. To the backup server, or to IBM i, it looks like a tape library with drives and cartridges. As data arrives, the server compares it with everything already stored, using a method IBM calls HyperFactor, and writes only what is new. The rest becomes a pointer. That is deduplication, and it is why weeks of backups can fit on a modest amount of disk. The gateway has no disk of its own. It uses a storage system the client already owns, connected by Fibre Channel, so there are always two things to look after. Two gateways can work as a pair and share the same stored data. Another one at a second site can receive copies, sending only the new pieces over the network. IBM also sold small versions with disk inside, the TS7610 and TS7620. All are out of support, and IBM did not replace the product with a direct successor. Old backups can only be read through it, so it often stays powered on just for them.",
+      "physical": {
+        "rackUnits": 2,
+        "floorStanding": false,
+        "widthMm": 483,
+        "heightMm": 89,
+        "depthMm": 630,
+        "weightKg": 24,
+        "maxW": 1220,
+        "powerSupplies": "Two, left and right",
+        "inputVoltage": "100-240 V AC",
+        "note": "The last model, DD6, with one server node. A pair draws up to 2,440 W and still fits in the same 2 units. The model before it, DD5, takes 4 units for each server and draws up to 1,400 W. The disk system behind it is extra and usually much larger.",
+        "src": [
+          "rb-protectier",
+          "doc-pt-plan",
+          "doc-pt-dd6"
+        ],
+        "confidence": "verified"
+      },
+      "specs": [
+        {
+          "group": "Server",
+          "label": "DD6 node",
+          "value": "Two 12-core Xeon E5-2695 v2 processors and 128 GB of memory",
+          "src": [
+            "rb-protectier",
+            "doc-pt-dd6"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Server",
+          "label": "Nodes",
+          "value": "1, or 2 as a pair sharing one store",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Disk behind one system",
+          "value": "Up to 1 PB",
+          "note": "Physical space. What fits in it depends on how repetitive the backups are.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Capacity",
+          "label": "Small model TS7620",
+          "value": "6 or 12 TB, up to 35 TB with two expansions",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Performance",
+          "label": "Peak speed, IBM figure",
+          "value": "Up to 2,500 MB/s for backup and 3,200 MB/s for restore",
+          "note": "The same book also gives 1,660 MB/s for one node and 2,990 MB/s for two. Either needs a fast disk system behind it.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Virtual libraries",
+          "value": 16,
+          "unit": "per system",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Scale",
+          "label": "Virtual tape drives",
+          "value": 256,
+          "unit": "per node",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Interfaces",
+          "label": "How servers see it",
+          "value": "As a tape library, or as a file share (CIFS or NFS)",
+          "note": "One or the other on each system, not both.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "group": "Software",
+          "label": "Last release",
+          "value": "3.4",
+          "note": "It dropped the Symantec OpenStorage interface.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "components": [
+        {
+          "id": "node",
+          "name": "Server node",
+          "kind": "controller",
+          "qty": "1 or 2",
+          "what": "A Linux server that imitates the tape library and finds repeated data.",
+          "why": "If the only node dies, no backup can be read until it is repaired.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "memory",
+          "name": "Memory index",
+          "kind": "memory",
+          "qty": "128 GB per node",
+          "what": "Holds the index that finds repeated data quickly.",
+          "why": "The index and the store belong together. Neither is of use to another product.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "fe-hba",
+          "name": "Front-end Fibre Channel ports",
+          "kind": "adapter",
+          "qty": "4 ports per node",
+          "what": "Where backup servers and IBM i connect.",
+          "why": "Count what is attached. Each needs a new target.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "be-hba",
+          "name": "Back-end Fibre Channel ports",
+          "kind": "adapter",
+          "qty": "4 ports per node",
+          "what": "Links to the client's own disk system.",
+          "why": "That disk system has its own support date, and it is often just as old.",
+          "hotSwap": true,
+          "specs": []
+        },
+        {
+          "id": "disk",
+          "name": "Disk system behind it",
+          "kind": "drive",
+          "qty": "client supplied",
+          "what": "An ordinary array such as a DS8000 or Storwize V7000 that holds the stored backups.",
+          "why": "It cannot be reused until the last backup on it has expired.",
+          "hotSwap": false,
+          "specs": []
+        },
+        {
+          "id": "psu",
+          "name": "Power supplies",
+          "kind": "psu",
+          "qty": "2",
+          "what": "Two supplies that share the load.",
+          "why": "Either should carry the box if the other fails. Check that they are on separate feeds.",
+          "hotSwap": true,
+          "specs": []
+        }
+      ],
+      "ports": [
+        {
+          "name": "Front-end Fibre Channel",
+          "kind": "fc",
+          "speedsGb": [
+            2,
+            4,
+            8
+          ],
+          "connector": "LC duplex",
+          "count": 4,
+          "optional": false,
+          "side": "rear",
+          "note": "For each node, to backup servers. In file share models this is Ethernet.",
+          "src": [
+            "rb-protectier",
+            "doc-pt-dd6"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Back-end Fibre Channel",
+          "kind": "fc",
+          "speedsGb": [
+            2,
+            4,
+            8
+          ],
+          "connector": "LC duplex",
+          "count": 4,
+          "optional": false,
+          "side": "rear",
+          "note": "For each node, to the disk system.",
+          "src": [
+            "rb-protectier",
+            "doc-pt-dd6"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Replication Ethernet",
+          "kind": "eth",
+          "speedsGb": [
+            1,
+            10
+          ],
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "For each node, to the other site.",
+          "src": [
+            "rb-protectier",
+            "doc-pt-dd6"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "name": "Management Ethernet",
+          "kind": "mgmt",
+          "speedsGb": [
+            1
+          ],
+          "connector": "RJ45",
+          "count": 1,
+          "optional": false,
+          "side": "rear",
+          "note": "The speed is assumed.",
+          "src": [
+            "doc-pt-dd6"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "name": "Power inlets",
+          "kind": "power",
+          "speedsGb": [],
+          "count": 2,
+          "optional": false,
+          "side": "rear",
+          "note": "One for each supply.",
+          "src": [
+            "doc-pt-dd6"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "strengths": [
+        {
+          "text": "Stores repeated backup data once, which can shrink weeks of full backups to a fraction of their size.",
+          "detail": "IBM's 25 to 1 is a worked example, not a promise.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Works with backup software and with IBM i as if it were tape, so jobs need no change.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "Sends only new pieces to a second site, which keeps the network load low.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "limits": [
+        {
+          "text": "Out of IBM support since November 30, 2020, or earlier for older models. Any security flaw found since is open.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "No direct IBM successor. Backups have to be pointed at a different kind of product.",
+          "detail": "Our reading: IBM's list ends with DD6 and names no replacement.",
+          "src": [
+            "plc"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "text": "Backups already on it can be read only through it.",
+          "detail": "Plan to keep it until they expire, or to copy them out. This is our reading of how the store works.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "text": "Data that arrives compressed or encrypted hardly shrinks.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "It is disk on a network, not an air gap. Someone with the administrator password can delete the backups.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "estimated"
+        },
+        {
+          "text": "Its top speed is chosen when the store is created and cannot be changed afterwards.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        },
+        {
+          "text": "A gateway model needs a separate disk system, with its own age and support contract.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "addOns": [
+        {
+          "id": "replace-ibmi",
+          "name": "Move IBM i backups to a TS7785",
+          "type": "hardware",
+          "adds": "A supported virtual tape system from IBM for IBM i partitions.",
+          "unlocks": [
+            "offsite-backup"
+          ],
+          "requires": [
+            "Both systems running until old saves expire or are copied"
+          ],
+          "tradeoffs": "Old saves do not move by themselves. IBM does not call it the ProtecTIER successor.",
+          "productId": "ibm-ts7785",
+          "src": [],
+          "confidence": "estimated"
+        },
+        {
+          "id": "replace-software",
+          "name": "Deduplicate in the backup software",
+          "type": "software",
+          "adds": "Newer backup software removes repeated data itself and writes to ordinary disk or object storage.",
+          "unlocks": [],
+          "requires": [
+            "A backup server sized for it"
+          ],
+          "tradeoffs": "Changes how backups are run, not just where they land.",
+          "productId": "ibm-storage-protect",
+          "src": [],
+          "confidence": "estimated"
+        }
+      ],
+      "compat": [
+        {
+          "with": "ibm-i",
+          "support": "limited",
+          "note": "Worked as a virtual tape library with BRMS. The 2016 guide predates the current releases, and nobody at IBM will test them.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "with": "ibm-brms",
+          "support": "limited",
+          "note": "Covered in the 2016 guide.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "with": "ibm-aix",
+          "support": "limited",
+          "note": "With backup software of its time.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "reported"
+        },
+        {
+          "with": "ibm-storage-protect",
+          "support": "limited",
+          "note": "Covered in the 2016 guide under its older name, Spectrum Protect.",
+          "src": [
+            "rb-protectier"
+          ],
+          "confidence": "reported"
+        }
+      ],
+      "versions": [
+        {
+          "version": "3.4",
+          "endOfSupport": "2020-11-30",
+          "status": "unsupported",
+          "highlights": [
+            "Last release"
+          ],
+          "losses": [
+            "No OpenStorage interface",
+            "No fixes"
+          ],
+          "requires": [],
+          "note": "The date is that of the last hardware model.",
+          "src": [
+            "rb-protectier",
+            "plc"
+          ],
+          "confidence": "verified"
+        }
+      ],
+      "capabilities": [
+        "async-replication",
+        "offsite-backup"
+      ],
+      "ask": [
+        "Is anything still being written to it, or is it kept only for old backups? That decides between a migration and a date to switch it off.",
+        "What is the longest retention on it? That is how long it must run, unless the data is copied out.",
+        "Which disk system is behind it, and who supports that one?",
+        "Do IBM i partitions back up to it, or only open systems? The replacement differs.",
+        "Is there one copy or two? If a second site has a pair, both are out of support.",
+        "Could you restore from it today? Try one before planning anything else."
+      ]
+    }
+  ],
+  "concepts": [],
+  "limits": [],
+  "formats": [],
+  "openQuestions": [
+    "z13: IBM's own physical planning manual for the 2964 (GC28-6938) could not be opened, because it needs an IBM sign-in. The size and weight come from the Redbook and from a comparison in the z14 manual.",
+    "z13, z14 and ZR1: the current list of adapter cards that can be carried forward to a z16 was not checked card by card. Ask for an IBM configuration before promising that any card can stay.",
+    "DS8870: IBM documents mirroring from it to a DS8880. Whether it can mirror directly to a DS8900F or DS8A00 was not found in a source that could be read. Confirm it before planning a migration.",
+    "DS8870: the final microcode level and its date were not found.",
+    "TS7760: IBM's list gives March 23, 2019 for its withdrawal from marketing, seven months before the TS7770 shipped, while its disk units were sold until June 2020. The date is quoted as printed.",
+    "TS7740 and TS7720: the last TS7700 release they can run was not confirmed. The 4.2 guide says it installs on them.",
+    "TS3500: IBM's list has no end of support date for the high-density S24 and S54 frames, or for LTO-6, LTO-7, LTO-8, TS1150 and TS1160 drives made for this library. A blank is not a promise.",
+    "TS3310: sources differ on the largest size, 402 slots in 2006 and 409 later. The newer figure is used.",
+    "LinuxONE Emperor and Rockhopper, first and second generation, and LinuxONE III have no entries of their own. The first two generations share hardware and dates with z13 and z14."
+  ]
+}

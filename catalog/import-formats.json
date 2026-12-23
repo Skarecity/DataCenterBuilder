@@ -1,0 +1,2435 @@
+{
+  "scope": "import-formats",
+  "researchedOn": "2026-12-22",
+  "sources": [
+    {
+      "id": "hmcpctl-sys",
+      "title": "hmcpctl test fixture: live capture of lssyscfg -r sys (HMC V10R3, POWER9 system)",
+      "url": "https://raw.githubusercontent.com/randomparity/hmcpctl/main/tests/fixtures/live/cli-sys-attrs.json",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "hmcpctl-cheat",
+      "title": "hmcpctl: HMC command line cheat sheet",
+      "url": "https://github.com/randomparity/hmcpctl/blob/main/docs/hmc-cli-cheatsheet.md",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ziutus-lpar",
+      "title": "hmc_vios_aix sample data: real lssyscfg -r lpar output",
+      "url": "https://raw.githubusercontent.com/ziutus/hmc_vios_aix/master/data/20180603_1656/hmc/192.168.200.34/9131-52A-6535CCG_lpar_real.txt",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ziutus-lpar-test",
+      "title": "hmc_vios_aix parser tests: lssyscfg -r lpar lines from POWER5 to POWER8 era consoles",
+      "url": "https://raw.githubusercontent.com/ziutus/hmc_vios_aix/master/test/hmc_lpar_real_test.rb",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ziutus-proc",
+      "title": "hmc_vios_aix sample data: real lshwres -r proc --level lpar output",
+      "url": "https://raw.githubusercontent.com/ziutus/hmc_vios_aix/master/data/20180603_1656/hmc/192.168.200.34/9131-52A-6535CCG_proc_lpar.txt",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-lssyscfg-man",
+      "title": "HMC Manual Reference Pages: LSSYSCFG (1)",
+      "url": "https://www.ibm.com/docs/POWER9/p9edm/lssyscfg.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-rsct-rmc",
+      "title": "IBM RSCT: Checking the status of RMC connections (shows a No Connection system in lssyscfg output)",
+      "url": "https://www.ibm.com/docs/en/rsct/3.3?topic=hmc-checking-status-rmc-connections",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-hmc-fw",
+      "title": "IBM Support: How to update or upgrade Power Servers firmware code from the HMC command line",
+      "url": "https://www.ibm.com/support/pages/how-update-or-upgrade-power-servers-firmware-code-hmc-command-line-cli",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-osrefresh",
+      "title": "IBM Support: HMC displays the wrong OS level in an LPAR after an upgrade",
+      "url": "https://www.ibm.com/support/pages/hmc-displays-wrong-os-level-lpar-after-upgrade",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-npiv-override",
+      "title": "IBM Support: How to override virtual Fibre Channel client WWPN (shows lpar_env=os400)",
+      "url": "https://www.ibm.com/support/pages/how-override-virtual-fibre-channel-client-wwpn",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "centreon-fs",
+      "title": "Centreon plugin fixture: FlashSystem 5300 at 8.7.0.8, all list commands in field order",
+      "url": "https://raw.githubusercontent.com/centreon/centreon-plugins/develop/tests/storage/ibm/flashsystem/restapi/flashsystem.mockoon.json",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "checkmk-svc",
+      "title": "Checkmk check ibm_svc_system: agent capture of lssystem -delim :",
+      "url": "https://raw.githubusercontent.com/Checkmk/checkmk/v1.6.0/checks/ibm_svc_system",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "nj-flash",
+      "title": "check_ibm_flashsystem: commented captures of lsmdiskgrp, lsvdisk and lsrcrelationship",
+      "url": "https://raw.githubusercontent.com/nickjeffrey/check_ibm_flashsystem/master/check_ibm_flashsystem",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-sv-ansible",
+      "title": "IBM Ansible collection for Storage Virtualize: partnership unit tests with full system and partnership records",
+      "url": "https://raw.githubusercontent.com/ansible-collections/ibm.storage_virtualize/develop/tests/unit/plugins/modules/test_ibm_sv_manage_ip_partnership.py",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-lssystem",
+      "title": "IBM FlashSystem 5x00 8.7.0: lssystem command",
+      "url": "https://www.ibm.com/docs/en/flashsystem-5x00/8.7.0?topic=commands-lssystem",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-lsnodecanister",
+      "title": "IBM SAN Volume Controller 9.1.0: lsnodecanister command",
+      "url": "https://www.ibm.com/docs/en/sanvolumecontroller/9.1.0?topic=commands-lsnodecanister",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-lspartnership",
+      "title": "IBM SAN Volume Controller 9.1.0: lspartnership command",
+      "url": "https://www.ibm.com/docs/en/sanvolumecontroller/9.1.0?topic=commands-lspartnership",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-lsvgr",
+      "title": "IBM SAN Volume Controller 9.1.0: lsvolumegroupreplication command",
+      "url": "https://www.ibm.com/docs/en/sanvolumecontroller/9.1.0?topic=commands-lsvolumegroupreplication",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-pbr",
+      "title": "IBM Support: Policy-based replication, replacing Remote Copy",
+      "url": "https://www.ibm.com/support/pages/policy-based-replication-replacing-remote-copy-metro-mirror-global-mirror-global-mirror-change-volumes-and-hyperswap",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "redp5103",
+      "title": "IBM Redpaper REDP-5103 (lsrcrelationship listing with cycling_mode and freeze_time)",
+      "url": "https://www.redbooks.ibm.com/redpapers/pdfs/redp5103.pdf",
+      "kind": "redbook",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "lenovo-lsrc",
+      "title": "Lenovo Storage V5030 8.1.3: lsrcrelationship command",
+      "url": "https://systemx.lenovofiles.com/help/topic/com.lenovo.storage.v5030.8.1.3.doc/svc_lsrcrelationship_21pdzi.html",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rpgpgm-dspptf",
+      "title": "RPGPGM.COM: Display release of IBM i (DSPPTF screen)",
+      "url": "https://www.rpgpgm.com/2014/12/display-release-of-ibm-i.html",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-dspptf-was",
+      "title": "IBM: Determining the proper cumulative PTF level on IBM i (DSPPTF screen)",
+      "url": "https://www.ibm.com/docs/en/was/8.5.5?topic=installation-determining-proper-cumulative-ptf-level-i",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-dspptf-microcode",
+      "title": "IBM Support: How to perform health check after I/O device microcode update on IBM i",
+      "url": "https://www.ibm.com/support/pages/how-perform-health-check-after-io-device-microcode-update-ibm-i",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-ptf-terms",
+      "title": "IBM Support: PTF Terminology Education",
+      "url": "https://www.ibm.com/support/pages/ptf-terminology-education",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-ptf-faq",
+      "title": "IBM Support: PTFs, FAQs, questions and answers",
+      "url": "https://www.ibm.com/support/pages/ptfs-faqs-question-and-answers",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "midrange-prc",
+      "title": "MIDRANGE-L archive, June 2013: WRKHDWRSC *PRC listing from a 9117-MMA",
+      "url": "https://archive.midrange.com/midrange-l/201306/msg00598.html",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-wrkhdwrsc-stg",
+      "title": "IBM i 7.2: Displaying disk hardware configuration (WRKHDWRSC TYPE(*STG) screen)",
+      "url": "https://www.ibm.com/docs/en/i/7.2.0?topic=view-displaying-disk-hardware-configuration-command-method",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-temp-addr",
+      "title": "IBM Support: Temporary Addresses (WRKSYSSTS sample screen)",
+      "url": "https://www.ibm.com/support/pages/temporary-addresses",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-wrksyssts",
+      "title": "IBM i 7.4: Work with System Status (WRKSYSSTS) command",
+      "url": "https://www.ibm.com/docs/ssw_ibm_i_74/cl/wrksyssts.htm",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-unprotect",
+      "title": "IBM Support: WRKSYSSTS shows current or max unprotected at +++",
+      "url": "https://www.ibm.com/support/pages/wrksyssts-shows-current-or-max-unprotected-s",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-dbcap",
+      "title": "IBM Support: Explanation of % DB Capability on WRKSYSSTS screen",
+      "url": "https://www.ibm.com/support/pages/explanation-db-capability-wrksyssts-screen",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rpgpgm-ptfgrp",
+      "title": "RPGPGM.COM: Track Group PTFs with SQL (WRKPTFGRP screen, IBM i 7.6)",
+      "url": "https://www.rpgpgm.com/2026/04/track-group-ptfs-with-sql.html",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-290a",
+      "title": "IBM Support: IBM i Virtual Tape and Virtual Optical Must Gather (290A virtual adapters)",
+      "url": "https://www.ibm.com/support/pages/node/6403964",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "powerlab-asp",
+      "title": "PowerLab400: ASPs, how the system divides the disks",
+      "url": "https://powerlab400.com/en/blog/gli-asp-come-il-sistema-divide-i-dischi",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "powerlab-sts",
+      "title": "PowerLab400: Monitoring performance with WRKSYSSTS",
+      "url": "https://powerlab400.com/en/blog/monitorare-le-performance-con-wrksyssts",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "check-as400",
+      "title": "check_as400 Nagios plugin: field positions on the WRKSYSSTS screen by release",
+      "url": "https://raw.githubusercontent.com/cjt74392/check_as400/master/check_as400.java",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "neofetch-prtconf",
+      "title": "GitHub dylanaraps/neofetch issue 591: full prtconf output from an 8284-22A partition",
+      "url": "https://github.com/dylanaraps/neofetch/issues/591",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "adoptium-prtconf",
+      "title": "GitHub adoptium-support issue 251: prtconf output with In-Core Crypto Acceleration line",
+      "url": "https://github.com/adoptium/adoptium-support/issues/251",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-flrt",
+      "title": "IBM Support: FLRT, fix level determination (prtconf sample)",
+      "url": "https://www.ibm.com/support/pages/flrt-fix-level-determination",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-oslevel",
+      "title": "IBM AIX: oslevel command",
+      "url": "https://www.ibm.com/docs/en/aix/7.1.0?topic=o-oslevel-command",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-aix73-tips",
+      "title": "IBM Support: AIX 7.3 installation tips",
+      "url": "https://www.ibm.com/support/pages/node/6513320",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-aix73-030125",
+      "title": "IBM Support: AIX 7.3 TL3 PEs fixed in 7300-03-01-2520",
+      "url": "https://www.ibm.com/support/pages/aix-73-tl3-pes-fixed-7300-03-01-2520",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-aix73-tl0sp3",
+      "title": "IBM Support: AIX Service Pack 7300-00-03-2246",
+      "url": "https://www.ibm.com/support/pages/aix-service-pack-7300-00-03-2246",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-aix-life",
+      "title": "IBM Support: AIX support lifecycle information",
+      "url": "https://www.ibm.com/support/pages/aix-support-lifecycle-information",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-oslevel-vios",
+      "title": "IBM Support: AIX oslevel -s and fileset levels report unexpected output on VIOS",
+      "url": "https://www.ibm.com/support/pages/aix-oslevel-s-and-fileset-levels-report-unexpected-output-vios",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "vsfleet-columns",
+      "title": "vsfleet test: column order captured from an RVTools 4.8.2.1 export",
+      "url": "https://raw.githubusercontent.com/Easonliuuuuu/vsfleet/main/internal/report/rvtools_captured_test.go",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "vsfleet-exports",
+      "title": "vsfleet docs: known differences and time zones in RVTools exports",
+      "url": "https://raw.githubusercontent.com/Easonliuuuuu/vsfleet/main/docs/exports.md",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rv-mk",
+      "title": "Synthetic RVTools style CSV used as test data (vInfo, vDisk, vNetwork, vSnapshot, vTools), saved again from a spreadsheet",
+      "url": "https://raw.githubusercontent.com/mikhailknyazev/analyze_vms_mk/main/vc-g1_2025-06-04_12.59_full.csv",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rv-synth-info",
+      "title": "vcfops-synth generated fixture RVTools_tabvInfo.csv (4.x style, trimmed, with a custom attribute column)",
+      "url": "https://raw.githubusercontent.com/msherian/vcfops-synth/main/tests/fixtures/rvtools-4x/RVTools_tabvInfo.csv",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rv-synth-host",
+      "title": "vcfops-synth generated fixture RVTools_tabvHost.csv (4.x style, trimmed)",
+      "url": "https://raw.githubusercontent.com/msherian/vcfops-synth/main/tests/fixtures/rvtools-4x/RVTools_tabvHost.csv",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rvtools-dell",
+      "title": "RVTools product page (Dell)",
+      "url": "https://www.dell.com/en-us/shop/vmware/sl/rvtools",
+      "kind": "vendor-page",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ign-switchshow",
+      "title": "brocade-netbox-san-sync parser tests: switchshow and nsshow text written to follow real output",
+      "url": "https://raw.githubusercontent.com/IgnilD/brocade-netbox-san-sync/main/tests/test_ssh_parsers.py",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "fos-switchtype",
+      "title": "Brocade Fabric OS 9.2.x Administration Guide: Switch Type table",
+      "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-2-x/Performing-Basic-Configuration-Tasks-Admin1/v26745911.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "fos-switchtype-91",
+      "title": "Brocade Fabric OS 9.1.x Administration Guide: Switch Type table",
+      "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/9-1-x/Performing-Basic-Configuration-Tasks-Admin1/v26745911.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "fos-switchtype-100",
+      "title": "Brocade Fabric OS 10.0.x Administration Guide: Switch Type table",
+      "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-administration/10-0-x/Performing-Basic-Configuration-Tasks-Admin1/v26745911.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ibm-btype-matrix",
+      "title": "IBM Support: IBM b-type SAN switch and Broadcom switch product matrix",
+      "url": "https://www.ibm.com/support/pages/ibm-b-type-san-switch-and-broadcom-switch-product-matrix",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "beetle-zoneshow",
+      "title": "vxtools/beetle README: zoneshow --validate output",
+      "url": "https://raw.githubusercontent.com/vxtools/beetle/master/README.md",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "pyfos-zoneshow",
+      "title": "brocade/pyfos issue 4: defined and effective configuration with long alias names",
+      "url": "https://github.com/brocade/pyfos/issues/4",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "fos-cfgshow",
+      "title": "Brocade Fabric OS 9.2.x command reference: cfgShow",
+      "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-commands/9-2-x/Fabric-OS-Commands/cfgShow.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "fos-alishow",
+      "title": "Brocade Fabric OS 9.2.1 CLI to REST mapping: alishow (peer zone property member)",
+      "url": "https://techdocs.broadcom.com/us/en/fibre-channel-networking/fabric-os/fabric-os-cli-to-rest-api/9-2-x/CLI-to-REST-API-Mappings/cli_to_rest_alishow_9-2-1.html",
+      "kind": "docs",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ntc-nxos",
+      "title": "ntc-templates: raw NX-OS show inventory capture",
+      "url": "https://raw.githubusercontent.com/networktocode/ntc-templates/master/tests/cisco_nxos/show_inventory/cisco_nxos_show_inventory2.raw",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ntc-nxos3",
+      "title": "ntc-templates: raw NX-OS show inventory capture without blank lines (Nexus 9300v)",
+      "url": "https://raw.githubusercontent.com/networktocode/ntc-templates/master/tests/cisco_nxos/show_inventory/cisco_nxos_show_inventory3.raw",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "ntc-ios",
+      "title": "ntc-templates: raw IOS show inventory capture",
+      "url": "https://raw.githubusercontent.com/networktocode/ntc-templates/master/tests/cisco_ios/show_inventory/cisco_ios_show_inventory.raw",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "hmcpctl-v11-p10",
+      "title": "hmcpctl live vocabulary: attributes and values printed by HMC V11R2 for a Power10 9105-22B",
+      "url": "https://raw.githubusercontent.com/randomparity/hmcpctl/main/tests/fixtures/live/vocabulary/v11r2-p10-9105-22b.json",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "hmcpctl-v11-p11",
+      "title": "hmcpctl live vocabulary: attributes and values printed by HMC V11R2 for a Power11 9824-42A",
+      "url": "https://raw.githubusercontent.com/randomparity/hmcpctl/main/tests/fixtures/live/vocabulary/v11r2-p11-9824-42a.json",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "hmcpctl-v10-p9",
+      "title": "hmcpctl live vocabulary: attributes and values printed by HMC V10R3 for a POWER9 system",
+      "url": "https://raw.githubusercontent.com/randomparity/hmcpctl/main/tests/fixtures/live/vocabulary/v10r3-p9.json",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "pypowervm-lpar",
+      "title": "IBM pypowervm library test data: partitions read from a live HMC, with Linux version text",
+      "url": "https://raw.githubusercontent.com/powervm/pypowervm/master/pypowervm/tests/data/fake_lpar_feed.txt",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "pypowervm-vios",
+      "title": "IBM pypowervm library test data: a Virtual I/O Server read from a live HMC, with VIOS version text",
+      "url": "https://raw.githubusercontent.com/powervm/pypowervm/master/pypowervm/tests/data/vio_multi_vscsi_mapping.txt",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "pypowervm-ibmi",
+      "title": "IBM pypowervm library test data: an IBM i partition read from a live HMC (version text Unknown)",
+      "url": "https://raw.githubusercontent.com/powervm/pypowervm/master/pypowervm/tests/data/lpar_ibmi.txt",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rn-870",
+      "title": "IBM Storage Virtualize Family Release Note 8.7.0",
+      "url": "https://public.dhe.ibm.com/storage/san/sanvc/release_notes/87_releasenotes.html",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "rn-871",
+      "title": "IBM Storage Virtualize Family Release Note 8.7.1",
+      "url": "https://public.dhe.ibm.com/storage/san/sanvc/release_notes/871_releasenotes.html",
+      "kind": "support",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "checkmk-grp",
+      "title": "Checkmk check ibm_svc_mdiskgrp: agent captures of lsmdiskgrp from 6.x and later",
+      "url": "https://raw.githubusercontent.com/Checkmk/checkmk/v1.6.0/checks/ibm_svc_mdiskgrp",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "checkmk-encl",
+      "title": "Checkmk check ibm_svc_enclosure: agent captures of lsenclosure from several releases",
+      "url": "https://raw.githubusercontent.com/Checkmk/checkmk/v1.6.0/checks/ibm_svc_enclosure",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "vcfops-readme",
+      "title": "vcfops-synth README: RVTools command line export and CSV file names",
+      "url": "https://raw.githubusercontent.com/msherian/vcfops-synth/main/README.md",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    },
+    {
+      "id": "genie-nxos",
+      "title": "Cisco genieparser test data: raw show inventory from a Nexus 7009",
+      "url": "https://raw.githubusercontent.com/CiscoTestAutomation/genieparser/main/src/genie/libs/parser/nxos/tests/ShowInventory/cli/equal/golden_output_1_output.txt",
+      "kind": "third-party",
+      "accessed": "2026-12-22"
+    }
+  ],
+  "products": [],
+  "concepts": [],
+  "limits": [],
+  "formats": [
+    {
+      "id": "hmc-lssyscfg-sys",
+      "title": "Power HMC: managed systems",
+      "producedBy": "lssyscfg -r sys",
+      "detect": [
+        "(?:^|\\n)name=[^\\n]*\\btype_model=[^\\n]*\\bserial_num=",
+        "(?:^|\\n)[^\\n,:]*[,:](?:9105|9080|9043|9028|9786|9824|9242|9856|9009|9008|9040|9223|8286|8284|8408|8247|8375|9119|9117|9109|9179|9131|8202|8203|8204|8205|8231|8233|8236|8246|8268)-[0-9A-Z]{3}[,:][0-9A-Z]{7}\\b"
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "meaning": "Managed system name. Factory default looks like Server-9105-42A-SN78EX0A1. An IP address when the console has never read the name.",
+          "mapsTo": "device.name"
+        },
+        {
+          "name": "type_model",
+          "meaning": "Machine type and model, for example 9105-42A. This is what identifies the product.",
+          "mapsTo": "device.config.machineType"
+        },
+        {
+          "name": "serial_num",
+          "meaning": "Seven character system serial number.",
+          "mapsTo": "device.config.serial"
+        },
+        {
+          "name": "ipaddr",
+          "meaning": "Address of the service processor on the console network, not of any partition."
+        },
+        {
+          "name": "sp_type",
+          "meaning": "fsp (older service processor) or ebmc (management controller). The Power E1080 still reports fsp. The other Power10 and Power11 models checked report ebmc."
+        },
+        {
+          "name": "state",
+          "meaning": "Operating, Standby, Power Off, No Connection, Error, Initializing, Recovery, Pending Authentication and others."
+        },
+        {
+          "name": "active_lpar_mobility_capable",
+          "meaning": "1 when Live Partition Mobility can be used (needs PowerVM Enterprise Edition)."
+        },
+        {
+          "name": "powervm_lpar_simplified_remote_restart_capable",
+          "meaning": "1 when partitions can be restarted on another server after a system failure."
+        },
+        {
+          "name": "os400_capable",
+          "meaning": "1 when the system can run IBM i partitions."
+        },
+        {
+          "name": "max_lpars",
+          "meaning": "Most partitions the system supports."
+        },
+        {
+          "name": "lpar_proc_compat_modes",
+          "meaning": "Comma separated list of processor modes the system offers. Because it holds commas the whole name=value pair is in double quotes. Power10 lists default,POWER8,POWER9,POWER9_base,POWER10. A Power11 E1150 lists default,POWER9,POWER9_base,POWER10,POWER11."
+        },
+        {
+          "name": "sp_version",
+          "meaning": "Service processor code level. Not the system firmware level: lslic -m <system> gives that."
+        }
+      ],
+      "sample": "name=HARV-S1024-A,type_model=9105-42A,serial_num=78EX0A1,ipaddr=192.0.2.11,sp_type=ebmc,state=Operating,state_detail=,detailed_state=None,sys_time=12/22/2026 09:14:07,power_off_policy=0,active_lpar_mobility_capable=1,inactive_lpar_mobility_capable=1,active_lpar_share_idle_procs_capable=1,active_mem_expansion_capable=1,hardware_active_mem_expansion_capable=1,active_mem_mirroring_hypervisor_capable=1,active_mem_sharing_capable=1,addr_broadcast_perf_policy_capable=0,aix_capable=1,capi_capable=1,cod_mem_capable=1,cod_proc_capable=1,dynamic_platform_optimization_capable=1,electronic_err_reporting_capable=1,firmware_power_saver_capable=1,hardware_power_saver_capable=1,hardware_discovery_capable=1,huge_page_mem_capable=1,lpar_avail_priority_capable=1,lpar_proc_compat_mode_capable=1,lpar_remote_restart_capable=0,powervm_lpar_simplified_remote_restart_capable=1,dynamic_simplified_remote_restart_toggle_capable=1,powervm_lpar_remote_restart_capable=0,lpar_suspend_capable=0,micro_lpar_capable=1,os400_capable=1,5250_application_capable=1,os400_native_io_capable=1,redundant_err_path_reporting_capable=1,shared_eth_failover_capable=1,sp_failover_capable=1,vet_activation_capable=1,virtual_fc_capable=1,virtual_io_server_capable=1,virtual_switch_capable=1,vsn_phase2_capable=1,vsi_on_veth_capable=1,assign_5250_cpw_percent=0,max_lpars=960,max_power_ctrl_lpars=1,service_lpar_id=none,\"lpar_proc_compat_modes=default,POWER8,POWER9,POWER9_base,POWER10\",curr_sys_keylock=manual,pend_sys_keylock=manual,curr_power_on_side=temp,pend_power_on_side=temp,curr_power_on_speed=0,pend_power_on_speed=0,power_on_type=power on,power_on_option=standby,power_on_lpar_start_policy=userinit,pend_power_on_option=standby,pend_power_on_lpar_start_policy=userinit,power_on_method=02,power_on_attr=0000,sp_boot_attr=unavailable,sp_boot_major_type=unavailable,sp_boot_minor_type=unavailable,sp_version=null,mfg_default_config=0,curr_mfg_default_ipl_source=a,pend_mfg_default_ipl_source=a,curr_mfg_default_boot_mode=norm,pend_mfg_default_boot_mode=norm,max_vtpm_lpars=60,supported_vtpm_versions=1.2,cluster_serial_num=none,peer_collective_serial_num=none,lpar_keystore_min_kbytes=4,lpar_keystore_max_kbytes=64,description=\nname=HARV-S1024-B,type_model=9105-42A,serial_num=78EX0B2,ipaddr=192.0.2.12,sp_type=ebmc,state=Operating,state_detail=,detailed_state=None,sys_time=12/22/2026 09:14:09,power_off_policy=0,active_lpar_mobility_capable=1,inactive_lpar_mobility_capable=1,active_lpar_share_idle_procs_capable=1,active_mem_expansion_capable=1,hardware_active_mem_expansion_capable=1,active_mem_mirroring_hypervisor_capable=1,active_mem_sharing_capable=1,addr_broadcast_perf_policy_capable=0,aix_capable=1,capi_capable=1,cod_mem_capable=1,cod_proc_capable=1,dynamic_platform_optimization_capable=1,electronic_err_reporting_capable=1,firmware_power_saver_capable=1,hardware_power_saver_capable=1,hardware_discovery_capable=1,huge_page_mem_capable=1,lpar_avail_priority_capable=1,lpar_proc_compat_mode_capable=1,lpar_remote_restart_capable=0,powervm_lpar_simplified_remote_restart_capable=1,dynamic_simplified_remote_restart_toggle_capable=1,powervm_lpar_remote_restart_capable=0,lpar_suspend_capable=0,micro_lpar_capable=1,os400_capable=1,5250_application_capable=1,os400_native_io_capable=1,redundant_err_path_reporting_capable=1,shared_eth_failover_capable=1,sp_failover_capable=1,vet_activation_capable=1,virtual_fc_capable=1,virtual_io_server_capable=1,virtual_switch_capable=1,vsn_phase2_capable=1,vsi_on_veth_capable=1,assign_5250_cpw_percent=0,max_lpars=960,max_power_ctrl_lpars=1,service_lpar_id=none,\"lpar_proc_compat_modes=default,POWER8,POWER9,POWER9_base,POWER10\",curr_sys_keylock=manual,pend_sys_keylock=manual,curr_power_on_side=temp,pend_power_on_side=temp,curr_power_on_speed=0,pend_power_on_speed=0,power_on_type=power on,power_on_option=standby,power_on_lpar_start_policy=userinit,pend_power_on_option=standby,pend_power_on_lpar_start_policy=userinit,power_on_method=02,power_on_attr=0000,sp_boot_attr=unavailable,sp_boot_major_type=unavailable,sp_boot_minor_type=unavailable,sp_version=null,mfg_default_config=0,curr_mfg_default_ipl_source=a,pend_mfg_default_ipl_source=a,curr_mfg_default_boot_mode=norm,pend_mfg_default_boot_mode=norm,max_vtpm_lpars=60,supported_vtpm_versions=1.2,cluster_serial_num=none,peer_collective_serial_num=none,lpar_keystore_min_kbytes=4,lpar_keystore_max_kbytes=64,description=\nname=QUAY-S924-DR,type_model=9009-42A,serial_num=78EX0C3,ipaddr=198.51.100.21,sp_type=fsp,state=Operating,state_detail=,detailed_state=None,sys_time=12/22/2026 09:14:06,power_off_policy=0,active_lpar_mobility_capable=1,inactive_lpar_mobility_capable=1,active_lpar_share_idle_procs_capable=1,active_mem_expansion_capable=1,hardware_active_mem_expansion_capable=1,active_mem_mirroring_hypervisor_capable=1,active_mem_sharing_capable=1,addr_broadcast_perf_policy_capable=0,aix_capable=1,capi_capable=1,cod_mem_capable=1,cod_proc_capable=1,dynamic_platform_optimization_capable=1,electronic_err_reporting_capable=1,firmware_power_saver_capable=1,hardware_power_saver_capable=1,hardware_discovery_capable=1,huge_page_mem_capable=1,lpar_avail_priority_capable=1,lpar_proc_compat_mode_capable=1,lpar_remote_restart_capable=0,powervm_lpar_simplified_remote_restart_capable=1,dynamic_simplified_remote_restart_toggle_capable=1,powervm_lpar_remote_restart_capable=0,lpar_suspend_capable=0,micro_lpar_capable=1,os400_capable=1,5250_application_capable=1,os400_native_io_capable=1,redundant_err_path_reporting_capable=1,shared_eth_failover_capable=1,sp_failover_capable=1,vet_activation_capable=1,virtual_fc_capable=1,virtual_io_server_capable=1,virtual_switch_capable=1,vsn_phase2_capable=1,vsi_on_veth_capable=1,assign_5250_cpw_percent=0,max_lpars=480,max_power_ctrl_lpars=1,service_lpar_id=none,\"lpar_proc_compat_modes=default,POWER7,POWER8,POWER9,POWER9_base\",curr_sys_keylock=manual,pend_sys_keylock=manual,curr_power_on_side=temp,pend_power_on_side=temp,curr_power_on_speed=norm,pend_power_on_speed=norm,power_on_type=power on,power_on_option=standby,power_on_lpar_start_policy=userinit,pend_power_on_option=standby,pend_power_on_lpar_start_policy=userinit,power_on_method=02,power_on_attr=0000,sp_boot_attr=0000,sp_boot_major_type=08,sp_boot_minor_type=01,sp_version=00090005,mfg_default_config=0,curr_mfg_default_ipl_source=a,pend_mfg_default_ipl_source=a,curr_mfg_default_boot_mode=norm,pend_mfg_default_boot_mode=norm,max_vtpm_lpars=60,supported_vtpm_versions=1.2,cluster_serial_num=none,peer_collective_serial_num=none,lpar_keystore_min_kbytes=4,lpar_keystore_max_kbytes=64,description=\nname=QUAY-S922-TEST,type_model=9009-22A,serial_num=78EX0D4,ipaddr=198.51.100.22,sp_type=fsp,state=Power Off,state_detail=,detailed_state=None,sys_time=12/22/2026 09:14:08,power_off_policy=0,active_lpar_mobility_capable=1,inactive_lpar_mobility_capable=1,active_lpar_share_idle_procs_capable=1,active_mem_expansion_capable=1,hardware_active_mem_expansion_capable=1,active_mem_mirroring_hypervisor_capable=1,active_mem_sharing_capable=1,addr_broadcast_perf_policy_capable=0,aix_capable=1,capi_capable=1,cod_mem_capable=1,cod_proc_capable=1,dynamic_platform_optimization_capable=1,electronic_err_reporting_capable=1,firmware_power_saver_capable=1,hardware_power_saver_capable=1,hardware_discovery_capable=1,huge_page_mem_capable=1,lpar_avail_priority_capable=1,lpar_proc_compat_mode_capable=1,lpar_remote_restart_capable=0,powervm_lpar_simplified_remote_restart_capable=1,dynamic_simplified_remote_restart_toggle_capable=1,powervm_lpar_remote_restart_capable=0,lpar_suspend_capable=0,micro_lpar_capable=1,os400_capable=1,5250_application_capable=1,os400_native_io_capable=1,redundant_err_path_reporting_capable=1,shared_eth_failover_capable=1,sp_failover_capable=1,vet_activation_capable=1,virtual_fc_capable=1,virtual_io_server_capable=1,virtual_switch_capable=1,vsn_phase2_capable=1,vsi_on_veth_capable=1,assign_5250_cpw_percent=0,max_lpars=400,max_power_ctrl_lpars=1,service_lpar_id=none,\"lpar_proc_compat_modes=default,POWER7,POWER8,POWER9,POWER9_base\",curr_sys_keylock=manual,pend_sys_keylock=manual,curr_power_on_side=temp,pend_power_on_side=temp,curr_power_on_speed=norm,pend_power_on_speed=norm,power_on_type=power on,power_on_option=standby,power_on_lpar_start_policy=userinit,pend_power_on_option=standby,pend_power_on_lpar_start_policy=userinit,power_on_method=02,power_on_attr=0000,sp_boot_attr=0000,sp_boot_major_type=08,sp_boot_minor_type=01,sp_version=00090005,mfg_default_config=0,curr_mfg_default_ipl_source=a,pend_mfg_default_ipl_source=a,curr_mfg_default_boot_mode=norm,pend_mfg_default_boot_mode=norm,max_vtpm_lpars=60,supported_vtpm_versions=1.2,cluster_serial_num=none,peer_collective_serial_num=none,lpar_keystore_min_kbytes=4,lpar_keystore_max_kbytes=64,description=\nname=198.51.100.23,type_model=8286-42A,serial_num=21EX0E5,ipaddr=198.51.100.23,sp_type=fsp,state=No Connection,state_detail=,detailed_state=None,sys_time=12/22/2026 09:14:05,power_off_policy=unavailable,active_lpar_mobility_capable=unavailable,inactive_lpar_mobility_capable=unavailable,active_lpar_share_idle_procs_capable=unavailable,active_mem_expansion_capable=unavailable,hardware_active_mem_expansion_capable=unavailable,active_mem_mirroring_hypervisor_capable=unavailable,active_mem_sharing_capable=unavailable,addr_broadcast_perf_policy_capable=unavailable,aix_capable=unavailable,capi_capable=unavailable,cod_mem_capable=unavailable,cod_proc_capable=unavailable,dynamic_platform_optimization_capable=unavailable,electronic_err_reporting_capable=unavailable,firmware_power_saver_capable=1,hardware_power_saver_capable=1,hardware_discovery_capable=unavailable,huge_page_mem_capable=1,lpar_avail_priority_capable=unavailable,lpar_proc_compat_mode_capable=unavailable,lpar_remote_restart_capable=unavailable,powervm_lpar_simplified_remote_restart_capable=unavailable,dynamic_simplified_remote_restart_toggle_capable=unavailable,powervm_lpar_remote_restart_capable=unavailable,lpar_suspend_capable=unavailable,micro_lpar_capable=unavailable,os400_capable=unavailable,5250_application_capable=1,os400_native_io_capable=unavailable,redundant_err_path_reporting_capable=1,shared_eth_failover_capable=unavailable,sp_failover_capable=1,vet_activation_capable=unavailable,virtual_fc_capable=unavailable,virtual_io_server_capable=unavailable,virtual_switch_capable=unavailable,vsn_phase2_capable=unavailable,vsi_on_veth_capable=unavailable,assign_5250_cpw_percent=unavailable,max_lpars=unavailable,max_power_ctrl_lpars=1,service_lpar_id=none,lpar_proc_compat_modes=null,curr_sys_keylock=manual,pend_sys_keylock=manual,curr_power_on_side=unavailable,pend_power_on_side=unavailable,curr_power_on_speed=unavailable,pend_power_on_speed=unavailable,power_on_type=unavailable,power_on_option=unavailable,power_on_lpar_start_policy=unavailable,pend_power_on_option=unavailable,pend_power_on_lpar_start_policy=unavailable,power_on_method=unavailable,power_on_attr=unavailable,sp_boot_attr=unavailable,sp_boot_major_type=unavailable,sp_boot_minor_type=unavailable,sp_version=null,mfg_default_config=unavailable,curr_mfg_default_ipl_source=a,pend_mfg_default_ipl_source=a,curr_mfg_default_boot_mode=unavailable,pend_mfg_default_boot_mode=unavailable,max_vtpm_lpars=60,supported_vtpm_versions=1.2,cluster_serial_num=none,peer_collective_serial_num=none,lpar_keystore_min_kbytes=4,lpar_keystore_max_kbytes=64,description=\n",
+      "gotchas": [
+        "One line per system, no header. Each item is name=value, separated by commas. A pair whose value contains a comma is wrapped in double quotes as a whole: \"lpar_proc_compat_modes=default,POWER8\". Parse as CSV first, then split each item on the first equals sign.",
+        "Match on attribute names, never on position. The machine decides the list as much as the console release does. Power10 and Power11 systems also print vpp, aix_update_access_key_exp_date and supported_vtpm_encryptions, even on V10R3, and some print max_resource_groups. V11R2 adds advanced_hmc_automation_and_monitoring_capable. Where they fall in the line was not seen.",
+        "People often paste the short form instead: lssyscfg -r sys -F name,type_model,serial_num,state prints only values, no names, with no header unless --header is added. The character used between field names in -F becomes the separator, so colons are common too: Server-9105-42A-SN78EX0A1:9105-42A:78EX0A1:Operating.",
+        "A system in No Connection state still prints, with most capabilities as the word unavailable and possibly an IP address as its name. Read unavailable as unknown, never as no.",
+        "There are no core counts, memory sizes or firmware levels here. Use lshwres -r proc --level sys, lshwres -r mem --level sys and lslic.",
+        "With nothing to list the console prints the sentence No results were found. and still reports success.",
+        "Only the S924 line follows a real console capture attribute for attribute (HMC V10R3, POWER9). The two S1024 lines use the same list, so they miss the extra attributes above. The Power Off and No Connection lines apply values seen in other captures to that list.",
+        "On systems with sp_type ebmc, the power-on speed is a number instead of norm, the sp_boot values are unavailable, and sp_version is text. That text was not seen, so null stands in for it in the sample."
+      ],
+      "src": [
+        "hmcpctl-sys",
+        "hmcpctl-cheat",
+        "ibm-lssyscfg-man",
+        "ibm-rsct-rmc",
+        "ibm-hmc-fw",
+        "hmcpctl-v11-p10",
+        "hmcpctl-v11-p11",
+        "hmcpctl-v10-p9"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "hmc-lssyscfg-lpar",
+      "title": "Power HMC: partitions on one system",
+      "producedBy": "lssyscfg -r lpar -m <managed system>",
+      "detect": [
+        "(?:^|\\n)name=(?![^\\n]*\\blpar_name=)[^\\n]*\\blpar_id=\\d+[^\\n]*\\blpar_env=(?:aixlinux|os400|vioserver)"
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "meaning": "Partition name.",
+          "mapsTo": "partition.name"
+        },
+        {
+          "name": "lpar_id",
+          "meaning": "Partition number, unique within the system."
+        },
+        {
+          "name": "lpar_env",
+          "meaning": "aixlinux (AIX or Linux), os400 (IBM i) or vioserver (Virtual I/O Server). A console can also show HMC Utility for a partition of its own.",
+          "mapsTo": "partition.kind"
+        },
+        {
+          "name": "state",
+          "meaning": "Running, Not Activated, Open Firmware, Shutting Down, Suspended, Not Available, Error and others."
+        },
+        {
+          "name": "os_version",
+          "meaning": "Operating system text as the partition reported it: AIX 7.3 7300-03-01-2520, VIOS 4.1.1.10, or Linux/SuSE, the kernel and the distribution release.",
+          "mapsTo": "partition.osVersion"
+        },
+        {
+          "name": "logical_serial_num",
+          "meaning": "System serial number plus a character for the partition."
+        },
+        {
+          "name": "rmc_state",
+          "meaning": "active when the console has a management link to the operating system. AIX, Linux and Virtual I/O Server partitions need it for live changes and mobility. IBM i does not depend on it, so inactive is no fault there. Can also be inactive or none."
+        },
+        {
+          "name": "rmc_ipaddr",
+          "meaning": "Address the partition uses to talk to the console."
+        },
+        {
+          "name": "curr_lpar_proc_compat_mode",
+          "meaning": "Processor mode in use. A value older than the machine means the partition was moved here and has not been restarted in a newer mode."
+        },
+        {
+          "name": "simplified_remote_restart_capable",
+          "meaning": "1 when this partition may be restarted on another server after a failure."
+        },
+        {
+          "name": "auto_start",
+          "meaning": "1 when the partition starts with the system."
+        },
+        {
+          "name": "lpar_avail_priority",
+          "meaning": "0 to 255. Which partitions lose processors first if one fails. The Virtual I/O Servers should be highest."
+        }
+      ],
+      "sample": "name=harvvio1,lpar_id=1,lpar_env=vioserver,state=Running,resource_config=1,os_version=VIOS 4.1.1.10,logical_serial_num=78EX0A11,default_profile=default,curr_profile=default,work_group_id=none,shared_proc_pool_util_auth=1,allow_perf_collection=1,power_ctrl_lpar_ids=none,lpar_keylock=norm,auto_start=1,redundant_err_path_reporting=1,rmc_state=active,rmc_ipaddr=192.0.2.31,time_ref=0,lpar_avail_priority=191,desired_lpar_proc_compat_mode=default,curr_lpar_proc_compat_mode=POWER10,simplified_remote_restart_capable=0,sync_curr_profile=0,affinity_group_id=none,vtpm_enabled=0,os=vios,description=\nname=harvvio2,lpar_id=2,lpar_env=vioserver,state=Running,resource_config=1,os_version=VIOS 4.1.1.10,logical_serial_num=78EX0A12,default_profile=default,curr_profile=default,work_group_id=none,shared_proc_pool_util_auth=1,allow_perf_collection=1,power_ctrl_lpar_ids=none,lpar_keylock=norm,auto_start=1,redundant_err_path_reporting=1,rmc_state=active,rmc_ipaddr=192.0.2.32,time_ref=0,lpar_avail_priority=191,desired_lpar_proc_compat_mode=default,curr_lpar_proc_compat_mode=POWER10,simplified_remote_restart_capable=0,sync_curr_profile=0,affinity_group_id=none,vtpm_enabled=0,os=vios,description=\nname=HARVPROD,lpar_id=3,lpar_env=os400,state=Running,resource_config=1,os_version=Unknown,logical_serial_num=78EX0A13,default_profile=HARVPROD,curr_profile=HARVPROD,work_group_id=none,shared_proc_pool_util_auth=1,allow_perf_collection=1,power_ctrl_lpar_ids=none,lpar_keylock=norm,auto_start=1,redundant_err_path_reporting=0,rmc_state=inactive,rmc_ipaddr=,time_ref=0,lpar_avail_priority=127,desired_lpar_proc_compat_mode=default,curr_lpar_proc_compat_mode=POWER10,simplified_remote_restart_capable=0,sync_curr_profile=0,affinity_group_id=none,vtpm_enabled=0,description=\nname=harvdb01,lpar_id=5,lpar_env=aixlinux,state=Running,resource_config=1,os_version=AIX 7.3 7300-03-01-2520,logical_serial_num=78EX0A15,default_profile=default,curr_profile=default,work_group_id=none,shared_proc_pool_util_auth=1,allow_perf_collection=1,power_ctrl_lpar_ids=none,boot_mode=norm,lpar_keylock=norm,auto_start=1,redundant_err_path_reporting=0,rmc_state=active,rmc_ipaddr=192.0.2.41,time_ref=0,lpar_avail_priority=127,desired_lpar_proc_compat_mode=default,curr_lpar_proc_compat_mode=POWER10,simplified_remote_restart_capable=1,sync_curr_profile=0,affinity_group_id=none,vtpm_enabled=0,os=aixlinux,description=\nname=harvapp01,lpar_id=6,lpar_env=aixlinux,state=Running,resource_config=1,os_version=AIX 7.3 7300-03-00-2446,logical_serial_num=78EX0A16,default_profile=default,curr_profile=default,work_group_id=none,shared_proc_pool_util_auth=1,allow_perf_collection=1,power_ctrl_lpar_ids=none,boot_mode=norm,lpar_keylock=norm,auto_start=1,redundant_err_path_reporting=0,rmc_state=active,rmc_ipaddr=192.0.2.42,time_ref=0,lpar_avail_priority=127,desired_lpar_proc_compat_mode=default,curr_lpar_proc_compat_mode=POWER10,simplified_remote_restart_capable=1,sync_curr_profile=0,affinity_group_id=none,vtpm_enabled=0,os=aixlinux,description=\nname=harvhana1,lpar_id=10,lpar_env=aixlinux,state=Running,resource_config=1,os_version=Linux/SuSE 5.14.21-150500.55.49-default 15,logical_serial_num=78EX0A1A,default_profile=default,curr_profile=default,work_group_id=none,shared_proc_pool_util_auth=1,allow_perf_collection=1,power_ctrl_lpar_ids=none,boot_mode=norm,lpar_keylock=norm,auto_start=1,redundant_err_path_reporting=0,rmc_state=active,rmc_ipaddr=192.0.2.43,time_ref=0,lpar_avail_priority=127,desired_lpar_proc_compat_mode=default,curr_lpar_proc_compat_mode=POWER10,simplified_remote_restart_capable=1,sync_curr_profile=0,affinity_group_id=none,vtpm_enabled=0,os=linux,description=\nname=harvtest9,lpar_id=11,lpar_env=aixlinux,state=Not Activated,resource_config=0,os_version=Unknown,logical_serial_num=78EX0A1B,default_profile=default,curr_profile=default,work_group_id=none,shared_proc_pool_util_auth=1,allow_perf_collection=1,power_ctrl_lpar_ids=none,boot_mode=norm,lpar_keylock=norm,auto_start=0,redundant_err_path_reporting=0,rmc_state=inactive,rmc_ipaddr=,time_ref=0,lpar_avail_priority=127,desired_lpar_proc_compat_mode=default,curr_lpar_proc_compat_mode=default,simplified_remote_restart_capable=1,sync_curr_profile=0,affinity_group_id=none,vtpm_enabled=0,os=aixlinux,description=\n",
+      "gotchas": [
+        "The system must be named with -m, and its name is not in the output. Keep the command line, or ask which system the lines belong to.",
+        "Same name=value layout and quoting as the systems listing. Virtual I/O Server lines leave out boot_mode, so lines in one listing differ in length.",
+        "Processors and memory are not here. They come from lshwres -r proc and lshwres -r mem, joined on lpar_id.",
+        "aixlinux does not say whether it is AIX or Linux. Use os_version, or the os attribute that newer consoles add. Values seen are aixlinux, linux and vios, and aixlinux there does not settle it either.",
+        "os_version is Unknown, or the same word in the console language, when the console cannot reach the partition, and it can be out of date after an upgrade. lssyscfg accepts --osrefresh to ask again.",
+        "The VIOS and Linux forms of os_version are confirmed from IBM library test data, for example VIOS 2.2.4.0, sometimes followed by an AIX style level (VIOS 2.2.4.0 6100-09-04-1441), and Linux/Red Hat 2.6.32-358.el6.ppc64 6.4. The one IBM i partition in that data shows Unknown. Its normal text was not found, so decide the type from lpar_env first.",
+        "Newer consoles report more attributes, among them uuid, virtual_serial_num, os, msp, curr_secure_boot, keystore_kbytes, os_image_date, vtpm_version and description. V11R2 no longer prints shared_proc_pool_util_auth. Match on names. The sample puts os and description at the end, which is assumed.",
+        "The partition character in logical_serial_num goes past 9 into letters, so partition 10 ends in A.",
+        "remote_restart_status is on older consoles only, and suspend_capable and remote_restart_capable were seen only for systems up to POWER8. None of them printed for POWER9 or later on V10R3 or V11R2, so do not wait for them.",
+        "The profile listing (lssyscfg -r prof) also starts with name= and holds lpar_id and lpar_env, but its name is the profile. It is the one with lpar_name in the line. Do not read it as a list of partitions."
+      ],
+      "src": [
+        "ziutus-lpar-test",
+        "ziutus-lpar",
+        "hmcpctl-cheat",
+        "ibm-osrefresh",
+        "ibm-npiv-override",
+        "ibm-lssyscfg-man",
+        "hmcpctl-v11-p10",
+        "hmcpctl-v10-p9",
+        "pypowervm-lpar",
+        "pypowervm-vios",
+        "pypowervm-ibmi"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "hmc-lshwres-proc",
+      "title": "Power HMC: processors per partition",
+      "producedBy": "lshwres -r proc -m <managed system> --level lpar",
+      "detect": [
+        "(?:^|\\n)lpar_name=[^\\n]*\\blpar_id=\\d+[^\\n]*\\bcurr_proc_mode=(?:shared|ded)"
+      ],
+      "fields": [
+        {
+          "name": "lpar_name",
+          "meaning": "Partition name.",
+          "mapsTo": "partition.name"
+        },
+        {
+          "name": "lpar_id",
+          "meaning": "Partition number. Join key with the other console listings."
+        },
+        {
+          "name": "curr_proc_mode",
+          "meaning": "shared (runs in the shared processor pool) or ded (owns whole cores).",
+          "mapsTo": "partition.mode"
+        },
+        {
+          "name": "curr_proc_units",
+          "meaning": "Entitled capacity in cores, guaranteed. Shared partitions only.",
+          "mapsTo": "partition.cores"
+        },
+        {
+          "name": "curr_procs",
+          "meaning": "Virtual processors for a shared partition, whole cores for a dedicated one.",
+          "mapsTo": "partition.virtualProcessors"
+        },
+        {
+          "name": "curr_sharing_mode",
+          "meaning": "cap or uncap for shared partitions. keep_idle_procs, share_idle_procs and variants for dedicated ones.",
+          "mapsTo": "partition.mode"
+        },
+        {
+          "name": "curr_uncap_weight",
+          "meaning": "0 to 255. Share of spare capacity an uncapped partition may take. 0 behaves like capped."
+        },
+        {
+          "name": "curr_shared_proc_pool_id",
+          "meaning": "Shared processor pool number. 0 is the default pool. Other pools often exist to limit software licenses."
+        },
+        {
+          "name": "curr_min_proc_units, curr_max_proc_units",
+          "meaning": "Range the entitlement can change within while the partition runs."
+        },
+        {
+          "name": "pend_*",
+          "meaning": "Values that apply at the next activation, or that a live change is still working towards."
+        },
+        {
+          "name": "run_*",
+          "meaning": "What the partition is running with now. 0 when it is off."
+        }
+      ],
+      "sample": "lpar_name=harvvio1,lpar_id=1,curr_shared_proc_pool_id=0,curr_proc_mode=shared,curr_min_proc_units=0.5,curr_proc_units=2.0,curr_max_proc_units=4.0,curr_min_procs=1,curr_procs=4,curr_max_procs=8,curr_sharing_mode=uncap,curr_uncap_weight=255,pend_shared_proc_pool_id=0,pend_proc_mode=shared,pend_min_proc_units=0.5,pend_proc_units=2.0,pend_max_proc_units=4.0,pend_min_procs=1,pend_procs=4,pend_max_procs=8,pend_sharing_mode=uncap,pend_uncap_weight=255,run_proc_units=2.0,run_procs=4,run_uncap_weight=255\nlpar_name=harvvio2,lpar_id=2,curr_shared_proc_pool_id=0,curr_proc_mode=shared,curr_min_proc_units=0.5,curr_proc_units=2.0,curr_max_proc_units=4.0,curr_min_procs=1,curr_procs=4,curr_max_procs=8,curr_sharing_mode=uncap,curr_uncap_weight=255,pend_shared_proc_pool_id=0,pend_proc_mode=shared,pend_min_proc_units=0.5,pend_proc_units=2.0,pend_max_proc_units=4.0,pend_min_procs=1,pend_procs=4,pend_max_procs=8,pend_sharing_mode=uncap,pend_uncap_weight=255,run_proc_units=2.0,run_procs=4,run_uncap_weight=255\nlpar_name=HARVPROD,lpar_id=3,curr_shared_proc_pool_id=0,curr_proc_mode=shared,curr_min_proc_units=2.0,curr_proc_units=6.0,curr_max_proc_units=12.0,curr_min_procs=2,curr_procs=8,curr_max_procs=16,curr_sharing_mode=uncap,curr_uncap_weight=192,pend_shared_proc_pool_id=0,pend_proc_mode=shared,pend_min_proc_units=2.0,pend_proc_units=6.0,pend_max_proc_units=12.0,pend_min_procs=2,pend_procs=8,pend_max_procs=16,pend_sharing_mode=uncap,pend_uncap_weight=192,run_proc_units=6.0,run_procs=8,run_uncap_weight=192\nlpar_name=harvdb01,lpar_id=5,curr_proc_mode=ded,curr_min_procs=2,curr_procs=8,curr_max_procs=12,curr_sharing_mode=keep_idle_procs,pend_proc_mode=ded,pend_min_procs=2,pend_procs=8,pend_max_procs=12,pend_sharing_mode=keep_idle_procs,run_procs=8\nlpar_name=harvapp01,lpar_id=6,curr_shared_proc_pool_id=0,curr_proc_mode=shared,curr_min_proc_units=0.5,curr_proc_units=1.5,curr_max_proc_units=4.0,curr_min_procs=1,curr_procs=4,curr_max_procs=8,curr_sharing_mode=uncap,curr_uncap_weight=128,pend_shared_proc_pool_id=0,pend_proc_mode=shared,pend_min_proc_units=0.5,pend_proc_units=1.5,pend_max_proc_units=4.0,pend_min_procs=1,pend_procs=4,pend_max_procs=8,pend_sharing_mode=uncap,pend_uncap_weight=128,run_proc_units=1.5,run_procs=4,run_uncap_weight=128\nlpar_name=harvhana1,lpar_id=10,curr_shared_proc_pool_id=0,curr_proc_mode=shared,curr_min_proc_units=4.0,curr_proc_units=10.0,curr_max_proc_units=16.0,curr_min_procs=4,curr_procs=12,curr_max_procs=20,curr_sharing_mode=uncap,curr_uncap_weight=200,pend_shared_proc_pool_id=0,pend_proc_mode=shared,pend_min_proc_units=4.0,pend_proc_units=10.0,pend_max_proc_units=16.0,pend_min_procs=4,pend_procs=12,pend_max_procs=20,pend_sharing_mode=uncap,pend_uncap_weight=200,run_proc_units=10.0,run_procs=12,run_uncap_weight=200\nlpar_name=harvtest9,lpar_id=11,curr_shared_proc_pool_id=0,curr_proc_mode=shared,curr_min_proc_units=0.0,curr_proc_units=0.0,curr_max_proc_units=0.0,curr_min_procs=0,curr_procs=0,curr_max_procs=0,curr_sharing_mode=cap,curr_uncap_weight=0,pend_shared_proc_pool_id=0,pend_proc_mode=shared,pend_min_proc_units=0.0,pend_proc_units=0.0,pend_max_proc_units=0.0,pend_min_procs=0,pend_procs=0,pend_max_procs=0,pend_sharing_mode=cap,pend_uncap_weight=0,run_proc_units=0.0,run_procs=0,run_uncap_weight=0\n",
+      "gotchas": [
+        "Shared and dedicated lines have different attributes. A dedicated line has no pool id, no processing units and no weight.",
+        "For a shared partition cores means curr_proc_units, not curr_procs. Reading virtual processors as cores overstates the machine several times over.",
+        "A partition that is switched off prints 0 and 0.0 throughout. Its real size is in its profile: lssyscfg -r prof -m <managed system>.",
+        "Newer consoles also report curr_shared_proc_pool_name and pend_shared_proc_pool_name. Match on names, not position.",
+        "The system name is not in the output.",
+        "The same command with --level sys gives installed and activated cores. See hmc-lshwres-proc-sys."
+      ],
+      "src": [
+        "ziutus-proc",
+        "hmcpctl-cheat"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "hmc-lshwres-proc-sys",
+      "title": "Power HMC: processors and memory for the whole system (extra)",
+      "producedBy": "lshwres -r proc -m <managed system> --level sys; lshwres -r mem -m <managed system> --level sys",
+      "detect": [
+        "(?:^|\\n)configurable_sys_(?:proc_units|mem)="
+      ],
+      "fields": [
+        {
+          "name": "installed_sys_proc_units",
+          "meaning": "Cores physically installed.",
+          "mapsTo": "device.config.coresInstalled"
+        },
+        {
+          "name": "configurable_sys_proc_units",
+          "meaning": "Cores activated and usable now.",
+          "mapsTo": "device.config.coresActive"
+        },
+        {
+          "name": "curr_avail_sys_proc_units",
+          "meaning": "Activated cores not assigned to any partition."
+        },
+        {
+          "name": "max_shared_proc_pools",
+          "meaning": "Shared processor pools the system supports."
+        },
+        {
+          "name": "installed_sys_mem",
+          "meaning": "Memory physically installed, in MB. Divide by 1024 for GB.",
+          "mapsTo": "device.config.memoryGB"
+        },
+        {
+          "name": "configurable_sys_mem",
+          "meaning": "Memory activated and usable now, in MB."
+        },
+        {
+          "name": "sys_firmware_mem",
+          "meaning": "Memory the hypervisor itself is using, in MB."
+        },
+        {
+          "name": "mem_region_size",
+          "meaning": "Logical memory block size in MB. Memory is assigned in multiples of it."
+        }
+      ],
+      "sample": "configurable_sys_proc_units=32.0,curr_avail_sys_proc_units=2.5,pend_avail_sys_proc_units=2.5,installed_sys_proc_units=48.0,deconfig_sys_proc_units=0,min_proc_units_per_virtual_proc=0.05,max_virtual_procs_per_lpar=256,max_procs_per_lpar=48,max_curr_virtual_procs_per_aixlinux_lpar=256,max_curr_virtual_procs_per_vios_lpar=256,max_curr_virtual_procs_per_os400_lpar=256,max_curr_procs_per_aixlinux_lpar=48,max_curr_procs_per_vios_lpar=48,max_curr_procs_per_os400_lpar=48,max_shared_proc_pools=64\nconfigurable_sys_mem=2097152,curr_avail_sys_mem=385024,pend_avail_sys_mem=385024,installed_sys_mem=2097152,deconfig_sys_mem=0,sys_firmware_mem=40960,mem_region_size=256,configurable_num_sys_huge_pages=0,curr_avail_num_sys_huge_pages=0,pend_avail_num_sys_huge_pages=0,max_num_sys_huge_pages=127,requested_num_sys_huge_pages=0,huge_page_size=16384,max_mem_pools=0,default_hpt_ratios=1:128,\"possible_hpt_ratios=1:32,1:64,1:128,1:256,1:512\"\n",
+      "gotchas": [
+        "Added beyond the registry list because lssyscfg carries no core or memory counts.",
+        "Two commands, one line each. The attribute list is from a real older console; newer ones report more.",
+        "Installed minus configurable is capacity that is in the box but not activated. That is worth showing to a client.",
+        "Neither line names the system."
+      ],
+      "src": [
+        "ziutus-proc",
+        "hmcpctl-cheat"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "hmc-lshwres-mem",
+      "title": "Power HMC: memory per partition (extra)",
+      "producedBy": "lshwres -r mem -m <managed system> --level lpar",
+      "detect": [
+        "(?:^|\\n)lpar_name=[^\\n]*\\blpar_id=\\d+[^\\n]*\\bcurr_mem=\\d+"
+      ],
+      "fields": [
+        {
+          "name": "lpar_name",
+          "meaning": "Partition name.",
+          "mapsTo": "partition.name"
+        },
+        {
+          "name": "lpar_id",
+          "meaning": "Partition number. Join key."
+        },
+        {
+          "name": "curr_mem",
+          "meaning": "Memory assigned, in MB. Divide by 1024 for GB.",
+          "mapsTo": "partition.memoryGB"
+        },
+        {
+          "name": "curr_min_mem, curr_max_mem",
+          "meaning": "Range the memory can change within while the partition runs, in MB."
+        },
+        {
+          "name": "mem_mode",
+          "meaning": "ded, or shared when Active Memory Sharing is in use."
+        },
+        {
+          "name": "curr_hpt_ratio",
+          "meaning": "Page table size relative to the maximum memory. A very high maximum wastes memory on this table."
+        }
+      ],
+      "sample": "lpar_name=harvvio1,lpar_id=1,curr_min_mem=4096,curr_mem=16384,curr_max_mem=32768,pend_min_mem=4096,pend_mem=16384,pend_max_mem=32768,run_min_mem=4096,run_mem=16384,mem_mode=ded,curr_hpt_ratio=1:128\nlpar_name=harvvio2,lpar_id=2,curr_min_mem=4096,curr_mem=16384,curr_max_mem=32768,pend_min_mem=4096,pend_mem=16384,pend_max_mem=32768,run_min_mem=4096,run_mem=16384,mem_mode=ded,curr_hpt_ratio=1:128\nlpar_name=HARVPROD,lpar_id=3,curr_min_mem=65536,curr_mem=262144,curr_max_mem=393216,pend_min_mem=65536,pend_mem=262144,pend_max_mem=393216,run_min_mem=65536,run_mem=262144,mem_mode=ded,curr_hpt_ratio=1:128\nlpar_name=harvdb01,lpar_id=5,curr_min_mem=65536,curr_mem=262144,curr_max_mem=524288,pend_min_mem=65536,pend_mem=262144,pend_max_mem=524288,run_min_mem=65536,run_mem=262144,mem_mode=ded,curr_hpt_ratio=1:128\nlpar_name=harvapp01,lpar_id=6,curr_min_mem=16384,curr_mem=65536,curr_max_mem=131072,pend_min_mem=16384,pend_mem=65536,pend_max_mem=131072,run_min_mem=16384,run_mem=65536,mem_mode=ded,curr_hpt_ratio=1:128\nlpar_name=harvhana1,lpar_id=10,curr_min_mem=262144,curr_mem=1048576,curr_max_mem=1572864,pend_min_mem=262144,pend_mem=1048576,pend_max_mem=1572864,run_min_mem=262144,run_mem=1048576,mem_mode=ded,curr_hpt_ratio=1:128\nlpar_name=harvtest9,lpar_id=11,curr_min_mem=0,curr_mem=0,curr_max_mem=0,pend_min_mem=0,pend_mem=0,pend_max_mem=0,run_min_mem=0,run_mem=0,mem_mode=ded,curr_hpt_ratio=1:128\n",
+      "gotchas": [
+        "Added beyond the registry list because no other console listing gives partition memory.",
+        "All sizes are in MB.",
+        "AIX and Linux partitions can also show huge page counts between run_mem and mem_mode. Virtual I/O Servers do not. Newer consoles add more, such as curr_ppt_ratio and curr_mem_expansion. Match on names.",
+        "A partition that is switched off shows 0."
+      ],
+      "src": [
+        "ziutus-proc",
+        "hmcpctl-cheat",
+        "hmcpctl-v11-p10"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lssystem",
+      "title": "FlashSystem or SAN Volume Controller: system",
+      "producedBy": "lssystem -delim :",
+      "detect": [
+        "(?:^|\\n)code_level[: ]\\d+\\.\\d+\\.\\d+\\.\\d+ \\(build",
+        "(?:^|\\n)space_in_mdisk_grps[: ]"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "meaning": "System id, 16 hexadecimal characters. The same id appears in partnerships and relationships."
+        },
+        {
+          "name": "name",
+          "meaning": "System name.",
+          "mapsTo": "device.name"
+        },
+        {
+          "name": "code_level",
+          "meaning": "Storage Virtualize level and build, for example 8.7.0.8 (build 177.34.2511111501000).",
+          "mapsTo": "device.config.firmware"
+        },
+        {
+          "name": "product_name",
+          "meaning": "Marketing name, for example IBM Storage FlashSystem 5300, or SVC.",
+          "mapsTo": "device.productId"
+        },
+        {
+          "name": "total_mdisk_capacity",
+          "meaning": "Capacity given to pools. With compressing drives this is an effective figure, not physical.",
+          "mapsTo": "device.config.effectiveTB"
+        },
+        {
+          "name": "total_free_space",
+          "meaning": "Capacity in pools not yet allocated."
+        },
+        {
+          "name": "total_used_capacity",
+          "meaning": "Data written, before drive level compression.",
+          "mapsTo": "device.config.usedTB"
+        },
+        {
+          "name": "total_vdisk_capacity",
+          "meaning": "Sum of the volume sizes hosts see."
+        },
+        {
+          "name": "total_overallocation",
+          "meaning": "Provisioned capacity as a percentage of pool capacity. Over 100 means the system has promised more than it has."
+        },
+        {
+          "name": "physical_capacity",
+          "meaning": "Physical flash behind the pools after RAID.",
+          "mapsTo": "device.config.usableTB"
+        },
+        {
+          "name": "physical_free_capacity",
+          "meaning": "Physical flash still free. When this runs out writes stop, whatever total_free_space says."
+        },
+        {
+          "name": "layer",
+          "meaning": "replication or storage. Systems must be in the right layer to replicate or to be virtualized by another."
+        },
+        {
+          "name": "topology",
+          "meaning": "standard, hyperswap, stretched and others."
+        },
+        {
+          "name": "safeguarded_copy_suspended",
+          "meaning": "no when Safeguarded Copy schedules are allowed to run. It does not show that any exist."
+        },
+        {
+          "name": "anomaly_detection",
+          "meaning": "on when the system is looking for ransomware-like write patterns."
+        }
+      ],
+      "sample": "id:0000020428E0A1B2\nname:HARV-FS5300\nlocation:local\npartnership:\ntotal_mdisk_capacity:240.0TB\nspace_in_mdisk_grps:240.0TB\nspace_allocated_to_vdisks:159.90TB\ntotal_free_space:80.1TB\ntotal_vdiskcopy_capacity:256.20TB\ntotal_used_capacity:153.85TB\ntotal_overallocation:107\ntotal_vdisk_capacity:256.00TB\ntime_zone:522 UTC\ncode_level:8.7.0.8 (build 177.34.2511111501000)\nconsole_IP:192.0.2.60:443\nlayer:replication\ntopology:standard\nproduct_name:IBM Storage FlashSystem 5300\nphysical_capacity:80.00TB\nphysical_free_capacity:22.40TB\nquorum_mode:standard\nsafeguarded_copy_suspended:no\nsnapshot_policy_suspended:no\nanomaly_detection:on\nflash_grid_name:\n",
+      "gotchas": [
+        "Real output is about 130 lines at 8.7 (132 in the capture checked). The sample keeps 25 of them, in their real order. Expect the rest and ignore what is not needed.",
+        "Split each line on the first colon only: console_IP and build strings contain more. Without -delim the separator is a single space.",
+        "Capacities carry their unit with no space (159.90TB, 0.00MB, 1.25PB). They are binary although they are written TB: the percentages in a real capture only work out with 1 PB as 1024 TB. A printed 1 TB is about 1.1 decimal TB, so do not add it to vendor or drive figures without converting. With -bytes they are plain byte counts and no unit.",
+        "With compressing flash modules the pool capacity is what the drives might hold after compression. One real system showed 935.8TB of pool capacity on 310.99TB of physical capacity. Size from physical_capacity.",
+        "There is no machine type or serial number here. They come from lsenclosure, or from lsnodecanister on SAN Volume Controller.",
+        "tier, tier_capacity and tier_free_capacity repeat once per tier, so a simple name to value map keeps only the last one.",
+        "A pasted session usually starts with a prompt such as IBM_FlashSystem:HARV-FS5300:superuser>. Strip it. The system name inside it is useful.",
+        "Older releases call the command svcinfo lssystem, or svcinfo lscluster before that."
+      ],
+      "src": [
+        "centreon-fs",
+        "checkmk-svc",
+        "ibm-sv-ansible",
+        "ibm-lssystem"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lsnodecanister",
+      "title": "FlashSystem or SAN Volume Controller: controllers",
+      "producedBy": "lsnodecanister -delim : (lsnode -delim : on SAN Volume Controller)",
+      "detect": [
+        "(?:^|\\n)id[:, ]name[:, ]UPS_serial_number[:, ]WWNN[:, ]status[:, ]IO_group_id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "meaning": "Node id."
+        },
+        {
+          "name": "name",
+          "meaning": "Node name."
+        },
+        {
+          "name": "WWNN",
+          "meaning": "World wide node name, 16 hexadecimal characters without colons."
+        },
+        {
+          "name": "status",
+          "meaning": "online, offline, service, flushing, pending, adding, deleting."
+        },
+        {
+          "name": "IO_group_id",
+          "meaning": "Nodes work in pairs called I/O groups. Two nodes with the same value back each other up."
+        },
+        {
+          "name": "config_node",
+          "meaning": "yes on the node that runs the management address."
+        },
+        {
+          "name": "hardware",
+          "meaning": "Hardware type code: 7H2 on a FlashSystem 5300, SV3 or CG8 on SAN Volume Controller nodes. Not the full machine type."
+        },
+        {
+          "name": "iscsi_name",
+          "meaning": "iSCSI name of the node. It contains a colon."
+        },
+        {
+          "name": "panel_name",
+          "meaning": "Enclosure and canister on an enclosure based system, front panel id on SAN Volume Controller."
+        },
+        {
+          "name": "enclosure_id",
+          "meaning": "Enclosure number. Blank on SAN Volume Controller."
+        },
+        {
+          "name": "canister_id",
+          "meaning": "1 or 2."
+        },
+        {
+          "name": "enclosure_serial_number",
+          "meaning": "Serial number of the control enclosure. Blank on SAN Volume Controller.",
+          "mapsTo": "device.config.serial"
+        },
+        {
+          "name": "site_id, site_name",
+          "meaning": "Set when the system is stretched over sites. Blank otherwise.",
+          "mapsTo": "device.siteId"
+        }
+      ],
+      "sample": "id:name:UPS_serial_number:WWNN:status:IO_group_id:IO_group_name:config_node:UPS_unique_id:hardware:iscsi_name:iscsi_alias:panel_name:enclosure_id:canister_id:enclosure_serial_number:site_id:site_name\n1:node1::500507681000C001:online:0:io_grp0:yes::7H2:iqn.1986-03.com.ibm:2145.harv-fs5300c.node1::01-1:1:1:78EXS30::\n2:node2::500507681000C002:online:0:io_grp0:no::7H2:iqn.1986-03.com.ibm:2145.harv-fs5300c.node2::01-2:1:2:78EXS30::\n3:node3::500507681000C003:online:1:io_grp1:no::7H2:iqn.1986-03.com.ibm:2145.harv-fs5300c.node3::02-1:2:1:78EXS40::\n4:node4::500507681000C004:online:1:io_grp1:no::7H2:iqn.1986-03.com.ibm:2145.harv-fs5300c.node4::02-2:2:2:78EXS40::\n",
+      "gotchas": [
+        "The iSCSI name contains a colon (iqn.1986-03.com.ibm:2145...), so with -delim : every data line has one more piece than the header. Count columns from the left up to iscsi_name and from the right after it, or ask for -delim , instead.",
+        "One system can have several enclosures. Group lines by IO_group_id and by enclosure_serial_number. The sample is one invented system, HARV-FS5300C, made of two control enclosures. The capture it follows had one.",
+        "The hardware code is not the machine type and model. lsenclosure prints that as product_MTM, for example 4662-7H2.",
+        "SAN Volume Controller leaves the enclosure columns blank and uses lsnode, with the same leading columns.",
+        "Without -delim the columns are padded with spaces and empty values vanish, which shifts everything after them. Ask for -delim.",
+        "Releases before site support end at enclosure_serial_number.",
+        "More than one control enclosure in a FlashSystem system blocks upgrades. IBM states that systems with several I/O groups cannot move to 8.7.1, and only SAN Volume Controller gets them back on long-term releases. The release note for 8.7.0 also limits policy-based high availability and partition migration to one I/O group."
+      ],
+      "src": [
+        "centreon-fs",
+        "checkmk-svc",
+        "ibm-lsnodecanister",
+        "rn-870",
+        "rn-871"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lsenclosure",
+      "title": "FlashSystem: enclosures with machine type and serial (extra)",
+      "producedBy": "lsenclosure -delim :",
+      "detect": [
+        "(?:^|\\n)id[:, ]status[:, ]type[:, ]managed[:, ]IO_group_id[:, ]IO_group_name[:, ]product_MTM[:, ]serial_number"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "meaning": "Enclosure number."
+        },
+        {
+          "name": "status",
+          "meaning": "online, offline or degraded."
+        },
+        {
+          "name": "type",
+          "meaning": "control (has the controllers) or expansion (drives only)."
+        },
+        {
+          "name": "IO_group_id",
+          "meaning": "Which controller pair owns it."
+        },
+        {
+          "name": "product_MTM",
+          "meaning": "Machine type and model, for example 4662-7H2.",
+          "mapsTo": "device.config.machineType"
+        },
+        {
+          "name": "serial_number",
+          "meaning": "Enclosure serial number.",
+          "mapsTo": "device.config.serial"
+        },
+        {
+          "name": "online_canisters",
+          "meaning": "Fewer than total_canisters means a controller is down."
+        },
+        {
+          "name": "online_PSUs",
+          "meaning": "Fewer than total_PSUs means a power supply is down or unplugged."
+        },
+        {
+          "name": "drive_slots",
+          "meaning": "Drive bays in the enclosure. Not the number of drives fitted: lsdrive shows that."
+        }
+      ],
+      "sample": "id:status:type:managed:IO_group_id:IO_group_name:product_MTM:serial_number:total_canisters:online_canisters:total_PSUs:online_PSUs:drive_slots:total_fan_modules:online_fan_modules:total_sems:online_sems\n1:online:control:yes:0:io_grp0:4662-7H2:78EXS30:2:2:2:2:12:6:6:0:0\n2:online:control:yes:1:io_grp1:4662-7H2:78EXS40:2:2:2:1:12:6:6:0:0\n",
+      "gotchas": [
+        "Added beyond the registry list because it is the only listing that gives the machine type and model of a FlashSystem.",
+        "Empty on SAN Volume Controller, which has no drive enclosures of its own unless some are attached.",
+        "Only two data lines, because there is one per enclosure. It is the same invented two-enclosure system as in the lsnodecanister sample.",
+        "Two lines of type control mean a clustered system. IBM states that a FlashSystem with several I/O groups cannot be upgraded to 8.7.1 or later, so it has to be split or replaced first. Lines of type expansion are not affected.",
+        "Column count depends on the release. Older captures stop at drive_slots (13 columns), later ones add the fan modules, then total_sems and online_sems. Read the header."
+      ],
+      "src": [
+        "centreon-fs",
+        "checkmk-encl",
+        "rn-871"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lsmdiskgrp",
+      "title": "FlashSystem or SAN Volume Controller: storage pools",
+      "producedBy": "lsmdiskgrp -delim :",
+      "detect": [
+        "(?:^|\\n)id[:, ]name[:, ]status[:, ]mdisk_count[:, ]vdisk_count[:, ]capacity[:, ]extent_size"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "meaning": "Pool id."
+        },
+        {
+          "name": "name",
+          "meaning": "Pool name."
+        },
+        {
+          "name": "status",
+          "meaning": "online, degraded_paths, degraded_ports, degraded or offline."
+        },
+        {
+          "name": "mdisk_count",
+          "meaning": "Arrays or external disks in the pool. 0 for a child pool."
+        },
+        {
+          "name": "vdisk_count",
+          "meaning": "Volumes in the pool."
+        },
+        {
+          "name": "capacity",
+          "meaning": "Pool size. Effective, not physical, when the drives compress.",
+          "mapsTo": "device.config.effectiveTB"
+        },
+        {
+          "name": "free_capacity",
+          "meaning": "Not yet allocated."
+        },
+        {
+          "name": "virtual_capacity",
+          "meaning": "Sum of the volume sizes hosts see."
+        },
+        {
+          "name": "used_capacity",
+          "meaning": "Data written.",
+          "mapsTo": "device.config.usedTB"
+        },
+        {
+          "name": "real_capacity",
+          "meaning": "Capacity reserved for the volumes."
+        },
+        {
+          "name": "overallocation",
+          "meaning": "Virtual capacity as a percentage of the pool."
+        },
+        {
+          "name": "warning",
+          "meaning": "Percentage at which the system warns."
+        },
+        {
+          "name": "easy_tier",
+          "meaning": "auto, on, off or measure. Moves hot data to faster drives when there is more than one tier."
+        },
+        {
+          "name": "parent_mdisk_grp_id",
+          "meaning": "Equal to id for a parent pool. Different for a child pool."
+        },
+        {
+          "name": "child_mdisk_grp_count",
+          "meaning": "Child pools carved from this one."
+        },
+        {
+          "name": "type",
+          "meaning": "parent, child_thick or child_quotaless."
+        },
+        {
+          "name": "encrypt",
+          "meaning": "yes when the pool is encrypted.",
+          "mapsTo": "device.config.encrypted"
+        },
+        {
+          "name": "site_name",
+          "meaning": "Set in a system stretched over two sites."
+        },
+        {
+          "name": "data_reduction",
+          "meaning": "yes for a data reduction pool."
+        }
+      ],
+      "sample": "id:name:status:mdisk_count:vdisk_count:capacity:extent_size:free_capacity:virtual_capacity:used_capacity:real_capacity:overallocation:warning:easy_tier:easy_tier_status:compression_active:compression_virtual_capacity:compression_compressed_capacity:compression_uncompressed_capacity:parent_mdisk_grp_id:parent_mdisk_grp_name:child_mdisk_grp_count:child_mdisk_grp_capacity:type:encrypt:owner_type:owner_id:owner_name:site_id:site_name:data_reduction:used_capacity_before_reduction:used_capacity_after_reduction:overhead_capacity:deduplication_capacity_saving:reclaimable_capacity:easy_tier_fcm_over_allocation_max:provisioning_policy_id:provisioning_policy_name:replication_pool_link_uid\n0:Pool0:online:1:64:200.00TB:1024:41.60TB:152.00TB:92.75TB:98.40TB:76:80:auto:balanced:no:0.00MB:0.00MB:0.00MB:0:Pool0:2:60.00TB:parent:yes:none:::::no:0.00MB:0.00MB:0.00MB:0.00MB:0.00MB:100%:::000002042860A1B20000000000000001\n1:IBMI-Pool:online:0:24:40.00TB:1024:12.00TB:28.00TB:28.00TB:28.00TB:70:80:auto:balanced:no:0.00MB:0.00MB:0.00MB:0:Pool0:0:0.00MB:child_thick:yes:none:::::no:0.00MB:0.00MB:0.00MB:0.00MB:0.00MB:100%:::\n2:VMW-Pool:online:0:12:20.00TB:1024:6.50TB:36.00TB:13.10TB:13.50TB:180:80:auto:balanced:no:0.00MB:0.00MB:0.00MB:0:Pool0:0:0.00MB:child_thick:yes:none:::::no:0.00MB:0.00MB:0.00MB:0.00MB:0.00MB:100%:::\n3:Pool1:online:1:9:40.00TB:1024:20.00TB:40.00TB:20.00TB:20.00TB:100:80:auto:balanced:no:0.00MB:0.00MB:0.00MB:3:Pool1:0:0.00MB:parent:yes:none:::::no:0.00MB:0.00MB:0.00MB:0.00MB:0.00MB:100%:::\n",
+      "gotchas": [
+        "Child pools are carved out of a parent. Add up only lines whose type is parent, or capacity is counted twice.",
+        "Column count depends on the release: 19 columns at 6.x (it stops at compression_uncompressed_capacity), 39 on a FlashSystem 7200 capture, 40 at 8.7.0.8 with replication_pool_link_uid at the end. Read the header.",
+        "Capacity on compressing flash modules is an effective estimate. physical_capacity in lssystem is the figure to size from.",
+        "Units are attached to the number and vary line by line: MB, GB, TB, PB. -bytes gives plain byte counts.",
+        "A pool can promise more than it holds: overallocation 180 in the sample means 36 TB of volumes on 20 TB of pool. That is a choice, common with VMware, and only safe when someone watches free space."
+      ],
+      "src": [
+        "nj-flash",
+        "centreon-fs",
+        "checkmk-svc",
+        "checkmk-grp"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lsvdisk",
+      "title": "FlashSystem or SAN Volume Controller: volumes",
+      "producedBy": "lsvdisk -delim :",
+      "detect": [
+        "(?:^|\\n)id[:, ]name[:, ]IO_group_id[:, ]IO_group_name[:, ]status[:, ]mdisk_grp_id[:, ]mdisk_grp_name[:, ]capacity[:, ]type[:, ]FC_id"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "meaning": "Volume id."
+        },
+        {
+          "name": "name",
+          "meaning": "Volume name. Usually carries the server or application name."
+        },
+        {
+          "name": "IO_group_name",
+          "meaning": "Controller pair that serves it."
+        },
+        {
+          "name": "status",
+          "meaning": "online, offline or degraded."
+        },
+        {
+          "name": "mdisk_grp_name",
+          "meaning": "Pool. many when the volume has two copies in different pools."
+        },
+        {
+          "name": "capacity",
+          "meaning": "Size the host sees."
+        },
+        {
+          "name": "type",
+          "meaning": "striped, sequential, image or many."
+        },
+        {
+          "name": "FC_id, FC_name",
+          "meaning": "FlashCopy mapping. FC here is FlashCopy, not Fibre Channel. many when there are several, and then fc_map_count is 2 or more."
+        },
+        {
+          "name": "RC_id, RC_name",
+          "meaning": "Older Remote Copy relationship. Blank with policy-based replication."
+        },
+        {
+          "name": "vdisk_UID",
+          "meaning": "32 character volume id. Matches the LUN serial seen by AIX, VMware and Linux."
+        },
+        {
+          "name": "copy_count",
+          "meaning": "2 means the volume is mirrored between two pools."
+        },
+        {
+          "name": "se_copy_count",
+          "meaning": "Copies that are thin provisioned."
+        },
+        {
+          "name": "encrypt",
+          "meaning": "yes when the volume is encrypted."
+        },
+        {
+          "name": "volume_group_name",
+          "meaning": "Volume group. Policies for snapshots and replication attach to the group."
+        },
+        {
+          "name": "protocol",
+          "meaning": "scsi or nvme."
+        },
+        {
+          "name": "snapshot_count",
+          "meaning": "Snapshots kept for the volume.",
+          "mapsTo": "protection.kind"
+        },
+        {
+          "name": "replication_mode",
+          "meaning": "Policy-based replication role. recovery marks a copy that receives data. Blank otherwise.",
+          "mapsTo": "protection.kind"
+        },
+        {
+          "name": "safeguarded_snapshot_count",
+          "meaning": "Immutable Safeguarded snapshots. More than 0 means Safeguarded Copy is really in use.",
+          "mapsTo": "protection.immutable"
+        }
+      ],
+      "sample": "id:name:IO_group_id:IO_group_name:status:mdisk_grp_id:mdisk_grp_name:capacity:type:FC_id:FC_name:RC_id:RC_name:vdisk_UID:fc_map_count:copy_count:fast_write_state:se_copy_count:RC_change:compressed_copy_count:parent_mdisk_grp_id:parent_mdisk_grp_name:owner_id:owner_name:formatting:encrypt:volume_id:volume_name:function:volume_group_id:volume_group_name:protocol:is_snapshot:snapshot_count:volume_type:replication_mode:is_safeguarded_snapshot:safeguarded_snapshot_count:restore_in_progress\n0:HARVPROD_LS:0:io_grp0:online:1:IBMI-Pool:200.00GB:striped:::::60050768128001FD7000000000000000:0:1:not_empty:0:no:0:0:Pool0:::no:yes:0:HARVPROD_LS::0:vg_ibmi_prod:scsi:no:6:::no:6:no\n1:HARVPROD_D01:0:io_grp0:online:1:IBMI-Pool:400.00GB:striped:::::60050768128001FD7000000000000001:0:1:not_empty:0:no:0:0:Pool0:::no:yes:1:HARVPROD_D01::0:vg_ibmi_prod:scsi:no:6:::no:6:no\n2:HARVPROD_D02:0:io_grp0:online:1:IBMI-Pool:400.00GB:striped:::::60050768128001FD7000000000000002:0:1:not_empty:0:no:0:0:Pool0:::no:yes:2:HARVPROD_D02::0:vg_ibmi_prod:scsi:no:6:::no:6:no\n3:harvdb01_data01:0:io_grp0:online:0:Pool0:2.00TB:striped:::::60050768128001FD7000000000000003:0:1:not_empty:1:no:0:0:Pool0:::no:yes:3:harvdb01_data01::1:vg_oracle:scsi:no:3:::no:0:no\n4:harvdb01_redo01:0:io_grp0:online:many:many:200.00GB:many:::::60050768128001FD7000000000000004:0:2:not_empty:0:no:0:many:many:::no:yes:4:harvdb01_redo01::1:vg_oracle:scsi:no:3:::no:0:no\n5:VMW_DS01:0:io_grp0:online:2:VMW-Pool:8.00TB:striped:::::60050768128001FD7000000000000005:0:1:not_empty:1:no:0:0:Pool0:::no:yes:5:VMW_DS01::::nvme:no:0:::no:0:no\n6:ERP2_RCV:0:io_grp0:offline:0:Pool0:4.00TB:striped:::::60050768128001FD7000000000000006:0:1:empty:1:no:0:0:Pool0:::no:yes:6:ERP2_RCV::4:vg_erp2_recv:scsi:no:0::recovery:no:0:no\n7:legacy_file01:0:io_grp0:online:0:Pool0:1.00TB:striped:many:many:7:rel_file01:60050768128001FD7000000000000007:2:1:not_empty:0:no:0:0:Pool0:::no:yes:7:legacy_file01::::scsi:no:0:::no:0:no\n",
+      "gotchas": [
+        "39 columns on both captures checked, a FlashSystem 7200 and a FlashSystem 5300 at 8.7.0.8. A 6.x listing stops at se_copy_count (18 columns). Read the header.",
+        "A volume that is the receiving end of policy-based replication is offline to hosts on purpose, with replication_mode recovery. Do not report it as a fault.",
+        "With two copies, mdisk_grp and type show the word many. Sizes per copy need lsvdiskcopy.",
+        "Safeguarded snapshots only show here on releases with volume group snapshots. Older Safeguarded Copy makes separate backup volumes and FlashCopy mappings instead.",
+        "Volume names tie storage to servers better than anything else in the listing. lshostvdiskmap gives the real mapping.",
+        "Only recovery was confirmed as a value of replication_mode."
+      ],
+      "src": [
+        "nj-flash",
+        "centreon-fs"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lsrcrelationship",
+      "title": "FlashSystem or SAN Volume Controller: older Remote Copy relationships",
+      "producedBy": "lsrcrelationship -delim :",
+      "detect": [
+        "(?:^|\\n)id[:, ]+name[:, ]+master_cluster_id[:, ]+master_cluster_name[:, ]+master_vdisk_id"
+      ],
+      "fields": [
+        {
+          "name": "id, name",
+          "meaning": "Relationship.",
+          "mapsTo": "protection.name"
+        },
+        {
+          "name": "master_cluster_name",
+          "meaning": "System that held the original at creation.",
+          "mapsTo": "protection.fromDeviceId"
+        },
+        {
+          "name": "master_vdisk_name",
+          "meaning": "Original volume."
+        },
+        {
+          "name": "aux_cluster_name",
+          "meaning": "System that holds the copy.",
+          "mapsTo": "protection.toDeviceId"
+        },
+        {
+          "name": "aux_vdisk_name",
+          "meaning": "Copy volume."
+        },
+        {
+          "name": "primary",
+          "meaning": "master or aux: which side is live now. aux means the site has been failed over."
+        },
+        {
+          "name": "consistency_group_name",
+          "meaning": "Volumes that are kept consistent together. Blank for a stand-alone relationship."
+        },
+        {
+          "name": "state",
+          "meaning": "consistent_synchronized, consistent_copying, inconsistent_copying, consistent_stopped, inconsistent_stopped, idling and others."
+        },
+        {
+          "name": "bg_copy_priority",
+          "meaning": "0 to 100."
+        },
+        {
+          "name": "progress",
+          "meaning": "Percent copied while synchronizing. Blank when in step."
+        },
+        {
+          "name": "copy_type",
+          "meaning": "metro (synchronous), global (asynchronous) or activeactive (HyperSwap).",
+          "mapsTo": "protection.kind"
+        },
+        {
+          "name": "cycling_mode",
+          "meaning": "multi means Global Mirror with change volumes, which ships a copy every cycle. none means continuous."
+        },
+        {
+          "name": "freeze_time",
+          "meaning": "Date and time of the consistent copy at the far side for change volumes, as YYYY/MM/DD/HH/MM/SS. Current time minus this value is the real data loss window. Blank for the other types.",
+          "mapsTo": "protection.rpoMin"
+        }
+      ],
+      "sample": "id:name:master_cluster_id:master_cluster_name:master_vdisk_id:master_vdisk_name:aux_cluster_id:aux_cluster_name:aux_vdisk_id:aux_vdisk_name:primary:consistency_group_id:consistency_group_name:state:bg_copy_priority:progress:copy_type:cycling_mode:freeze_time\n7:rel_file01:0000020428E0A1B2:HARV-FS5300:7:legacy_file01:00000204A9C0D3E4:QUAY-V7000:12:legacy_file01_dr:master:::consistent_synchronized:50::global:none:\n20:rel_ibmi_ls:0000020428E0A1B2:HARV-FS5300:20:OLDPROD_LS:00000204A9C0D3E4:QUAY-V7000:20:OLDPROD_LS_dr:master:0:cg_ibmi:consistent_copying:50:100:global:multi:2026/12/22/09/05/00\n21:rel_ibmi_d01:0000020428E0A1B2:HARV-FS5300:21:OLDPROD_D01:00000204A9C0D3E4:QUAY-V7000:21:OLDPROD_D01_dr:master:0:cg_ibmi:consistent_copying:50:100:global:multi:2026/12/22/09/05/00\n30:rel_erp_db:0000020428E0A1B2:HARV-FS5300:30:erp_db01:00000204A9C0D3E4:QUAY-V7000:30:erp_db01_dr:master:1:cg_erp:consistent_synchronized:50::metro:none:\n",
+      "gotchas": [
+        "An empty listing does not mean there is no replication. Policy-based replication never appears here: run lsvolumegroupreplication as well.",
+        "IBM states that Remote Copy (Metro Mirror, Global Mirror, change volumes and HyperSwap) is last supported in 8.7.0, and that a system still using it cannot be upgraded to 8.7.1 or later. Every line here is therefore an upgrade blocker to plan around.",
+        "cycling_mode and freeze_time were added in later releases. A real 6.x capture ends at copy_type. Their order at the end of the line comes from a Redpaper listing read through a search summary, so match on the header.",
+        "Without -delim, blank values collapse and columns shift, because consistency group and progress are often empty.",
+        "master and aux are fixed at creation. Look at primary to see which site is live.",
+        "Run it on one system only, or drop duplicates: both ends list the same relationship.",
+        "freeze_time is a clock reading on the storage system, not a number of minutes. Compare it with the time zone and time of that system, not with the time of the paste.",
+        "Each line shows one volume. Volumes of one application that are not in the same consistency group can end up at different points in time at the far side."
+      ],
+      "src": [
+        "nj-flash",
+        "redp5103",
+        "lenovo-lsrc",
+        "ibm-pbr",
+        "rn-870",
+        "rn-871"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lsvolumegroupreplication",
+      "title": "FlashSystem or SAN Volume Controller: policy-based replication by volume group (extra)",
+      "producedBy": "lsvolumegroupreplication -delim :",
+      "detect": [
+        "(?:^|\\n)id[:, ]name[:, ]replication_policy_id[:, ]replication_policy_name[:, ]ha_replication_policy_id"
+      ],
+      "fields": [
+        {
+          "name": "name",
+          "meaning": "Volume group.",
+          "mapsTo": "protection.name"
+        },
+        {
+          "name": "replication_policy_name",
+          "meaning": "Asynchronous policy for disaster recovery. Blank when there is none.",
+          "mapsTo": "protection.kind"
+        },
+        {
+          "name": "ha_replication_policy_name",
+          "meaning": "High availability policy: both systems hold the volumes in step and hosts can use either.",
+          "mapsTo": "protection.kind"
+        },
+        {
+          "name": "location1_system_name, location2_system_name",
+          "meaning": "The two ends. Blank in the high availability capture this is based on.",
+          "mapsTo": "protection.toDeviceId"
+        },
+        {
+          "name": "location1_replication_mode",
+          "meaning": "production in the capture. A receiving copy is called recovery at volume level."
+        },
+        {
+          "name": "location1_within_rpo",
+          "meaning": "Whether the copy meets the recovery point in the policy. It is a yes or no, not a number of minutes: the target itself is in lsreplicationpolicy. Blank for high availability."
+        },
+        {
+          "name": "link1_status",
+          "meaning": "synchronized in the capture."
+        },
+        {
+          "name": "partition_name",
+          "meaning": "Storage partition the group belongs to."
+        }
+      ],
+      "sample": "id:name:replication_policy_id:replication_policy_name:ha_replication_policy_id:ha_replication_policy_name:location1_system_name:location1_replication_mode:location1_within_rpo:location2_system_name:location2_replication_mode:location2_within_rpo:link1_status:partition_id:partition_name:recovery_test_active\n0:vg_ibmi_prod:::0:ha-harv-fs5300::production:::production::synchronized:0:harv-part1:\n1:vg_oracle:::0:ha-harv-fs5300::production:::production::synchronized:0:harv-part1:\n2:vg_hana:::0:ha-harv-fs5300::production:::production::synchronized:0:harv-part1:\n3:vg_vmware:::0:ha-harv-fs5300::production:::production::synchronized:0:harv-part1:\n",
+      "gotchas": [
+        "Added beyond the registry list because lsrcrelationship misses everything newer systems do.",
+        "Column order is from a real 8.7.0.8 system using high availability. No capture of an asynchronous policy was found, so the values in the rpo and system name columns for that case are not shown. The group vg_erp2_recv in the volumes sample is of that kind and is left out here.",
+        "High availability between two systems is not disaster recovery by itself. The pair in the sample stands in one data center, so losing the site loses both copies."
+      ],
+      "src": [
+        "centreon-fs",
+        "ibm-lsvgr",
+        "ibm-pbr",
+        "rn-870"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "sv-lspartnership",
+      "title": "FlashSystem or SAN Volume Controller: partner systems",
+      "producedBy": "lspartnership -delim :",
+      "detect": [
+        "(?:^|\\n)id[:, ]name[:, ]location[:, ]partnership[:, ]type[:, ]cluster_ip"
+      ],
+      "fields": [
+        {
+          "name": "id",
+          "meaning": "System id."
+        },
+        {
+          "name": "name",
+          "meaning": "System name.",
+          "mapsTo": "device.name"
+        },
+        {
+          "name": "location",
+          "meaning": "local for the system the command ran on, remote for a partner."
+        },
+        {
+          "name": "partnership",
+          "meaning": "fully_configured, partially_configured_local, not_present and stopped variants. Blank on the local line."
+        },
+        {
+          "name": "type",
+          "meaning": "fc (Fibre Channel), ipv4 or ipv6. Tells you how the sites are joined.",
+          "mapsTo": "link.kind"
+        },
+        {
+          "name": "cluster_ip",
+          "meaning": "Partner management address for IP partnerships."
+        },
+        {
+          "name": "link1, link2",
+          "meaning": "Portsets used by the first and second link of an IP partnership. link1_ip_id and link2_ip_id hold small numbers, not addresses."
+        }
+      ],
+      "sample": "id:name:location:partnership:type:cluster_ip:event_log_sequence:link1:link2:link1_ip_id:link2_ip_id\n0000020428E0A1B2:HARV-FS5300:local::::::::\n00000204A9C0D3E4:QUAY-V7000:remote:fully_configured:ipv4:198.51.100.60::portset2::1:\n00000204B1F0E5A6:HARV-FS5300-HA:remote:fully_configured:fc::::::\n00000204C2A0F6B7:OLD-V5000:remote:partially_configured_local:fc::::::\n",
+      "gotchas": [
+        "The first line is the system itself, not a partner.",
+        "A partnership is only the connection. It does not show that anything is being copied: check lsrcrelationship and lsvolumegroupreplication.",
+        "partially_configured_local means the far side was never set up, or was removed. It is often left over from an old migration.",
+        "Older releases stop at event_log_sequence (7 columns).",
+        "The fc lines follow a real capture. The ipv4 line follows the partnership records in the tests of the IBM Ansible collection, which fill link1 and link1_ip_id and leave the second link blank. Those records are in state not_present, so a working pair was not seen."
+      ],
+      "src": [
+        "centreon-fs",
+        "ibm-sv-ansible",
+        "ibm-lspartnership"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "ibmi-dspptf-wrkhdwrsc",
+      "title": "IBM i: release, fix level and hardware",
+      "producedBy": "DSPPTF LICPGM(5770999), then WRKHDWRSC TYPE(*PRC)",
+      "detect": [
+        "Display PTF Status",
+        "Work with (?:Processor|Storage|Communication) Resources",
+        "Release of base option[ .]*:"
+      ],
+      "fields": [
+        {
+          "name": "Release of base option",
+          "meaning": "IBM i release and level of the Licensed Internal Code. V7R2M0 L00 means 7.2.",
+          "mapsTo": "partition.osVersion"
+        },
+        {
+          "name": "Product ID",
+          "meaning": "5770999 is the Licensed Internal Code. 5770SS1 is the operating system."
+        },
+        {
+          "name": "IPL source",
+          "meaning": "##MACH#A or ##MACH#B: which copy of the Licensed Internal Code is running. B is normal."
+        },
+        {
+          "name": "PTF ID",
+          "meaning": "Fix. Ids that start with TL or TC mark a cumulative package. The digits after are its year and day."
+        },
+        {
+          "name": "Status",
+          "meaning": "Permanently applied, Temporarily applied, Superseded, Not applied and others."
+        },
+        {
+          "name": "IPL Action",
+          "meaning": "What the next restart will do with the fix."
+        },
+        {
+          "name": "System",
+          "meaning": "System name, in the top right corner.",
+          "mapsTo": "partition.name"
+        },
+        {
+          "name": "CEC01 Type-model",
+          "meaning": "Machine type and model of the server the partition runs on.",
+          "mapsTo": "device.config.machineType"
+        },
+        {
+          "name": "MPnn",
+          "meaning": "One line per processor card the partition can see."
+        }
+      ],
+      "sample": "                              Display PTF Status\n                                                             System:   HARVOLD\n Product ID . . . . . . . . . . . . . :   5770999\n IPL source . . . . . . . . . . . . . :   ##MACH#B\n Release of base option . . . . . . . :   V7R2M0 L00\n\n Type options, press Enter.\n   5=Display PTF details   6=Print cover letter   8=Display cover letter\n\n      PTF                                                      IPL\n Opt  ID       Status                                          Action\n      TL21116  Temporarily applied                             None\n      TC21116  Temporarily applied                             None\n      TL20132  Superseded                                      None\n\n                        Work with Processor Resources\n                                                             System:   HARVOLD\n Type options, press Enter.\n   7=Display resource detail\n\n Opt  Resource        Type-model  Status               Text\n      CEC01           9117-MMA    Operational          Main Card Enclosure\n        PN03          28D4        Operational          System Control Panel\n        MP13          53CF        Operational          System Processor Card\n        MP14          53CF        Operational          System Processor Card\n",
+      "gotchas": [
+        "These are 5250 screens. A paste is what fits on one screen, with option lines and function keys mixed in. There is no delimiter: use the labels.",
+        "Labels, values and column titles come from published screens. The exact column positions here are reconstructed, so never parse by position.",
+        "WRKHDWRSC does not show the serial number on this screen. It needs option 7 on CEC01, or DSPSYSVAL QSRLNBR.",
+        "The processor list shows the hardware, including processors that are not activated or not assigned to this partition. Do not read cores from it. DSPLPARINF or the console has the partition size.",
+        "WRKHDWRSC TYPE(*STG) uses the same columns for storage. 290A is a virtual SCSI adapter, which means the disks come from a Virtual I/O Server or a hosting partition.",
+        "A superseded cumulative marker does not prove the package is on the system.",
+        "WRKPTFGRP is the better fix listing (columns Opt, PTF Group, Level, Status). SF99960 is the Db2 group and SF99760 the cumulative group at 7.6.",
+        "With OUTPUT(*PRINT) the same facts appear in a spooled file with page headings.",
+        "The PTF ids in the sample are made up. The 9117-MMA is a POWER6 machine, and 7.2 is the last release it can run."
+      ],
+      "src": [
+        "rpgpgm-dspptf",
+        "ibm-dspptf-was",
+        "ibm-dspptf-microcode",
+        "ibm-ptf-terms",
+        "ibm-ptf-faq",
+        "midrange-prc",
+        "ibm-wrkhdwrsc-stg",
+        "rpgpgm-ptfgrp",
+        "ibm-290a"
+      ],
+      "confidence": "estimated"
+    },
+    {
+      "id": "ibmi-dspsyssts",
+      "title": "IBM i: system status",
+      "producedBy": "DSPSYSSTS ASTLVL(*INTERMED), or WRKSYSSTS",
+      "detect": [
+        "(?:Display|Work with) System Status",
+        "% system ASP used[ .]*:"
+      ],
+      "fields": [
+        {
+          "name": "System name",
+          "meaning": "Top right corner of the screen.",
+          "mapsTo": "partition.name"
+        },
+        {
+          "name": "% CPU used",
+          "meaning": "Share of the partition entitlement used over the elapsed time. An uncapped partition can go over 100."
+        },
+        {
+          "name": "Elapsed time",
+          "meaning": "How long the figures cover. A few seconds means they say little."
+        },
+        {
+          "name": "Jobs in system",
+          "meaning": "All jobs, including finished ones with output waiting."
+        },
+        {
+          "name": "System ASP",
+          "meaning": "Disk capacity of the system pool. M for millions of bytes, G for thousands of millions.",
+          "mapsTo": "partition.storage.usableTB"
+        },
+        {
+          "name": "% system ASP used",
+          "meaning": "How full the system pool is. The system warns at 90 by default. Above 80 performance can suffer."
+        },
+        {
+          "name": "Total",
+          "meaning": "Capacity of all auxiliary storage pools together. Larger than System ASP when there are user or independent pools."
+        },
+        {
+          "name": "Current unprotect used",
+          "meaning": "Temporary storage in use now."
+        },
+        {
+          "name": "Maximum unprotect",
+          "meaning": "Highest temporary storage since the last restart."
+        },
+        {
+          "name": "% perm addresses, % temp addresses",
+          "meaning": "Share of machine addresses used."
+        },
+        {
+          "name": "Pool Size M",
+          "meaning": "Main storage per pool, in MB. All pools together are the partition memory.",
+          "mapsTo": "partition.memoryGB"
+        }
+      ],
+      "sample": "                             Display System Status                     HARVPROD\n                                                             12/22/26  09:14:07\n % CPU used . . . . . . . :       41.7    Auxiliary storage:\n Elapsed time . . . . . . :   00:05:12      System ASP . . . . . . :    8796 G\n Jobs in system . . . . . :       2318      % system ASP used  . . :    71.3482\n % perm addresses . . . . :       .012      Total  . . . . . . . . :    8796 G\n % temp addresses . . . . :       .031      Current unprotect used :   61244 M\n                                            Maximum unprotect  . . :   98112 M\n\n Sys      Pool   Reserved    Max   ----DB-----  --Non-DB---  Act-   Wait-  Act-\n Pool    Size M   Size M     Act   Fault Pages  Fault Pages  Wait   Inel   Inel\n   1    9728.00  4870.25   +++++     .0    .0    1.4   2.1    8.9     .0     .0\n   2  131072.00    64.12     512    6.2  88.4   10.7  31.5   2114     .0     .0\n   3  118784.00      .00     384   11.8 402.6    4.1   9.3  955.2     .0     .0\n   4    2560.00      .00      10     .0    .0     .0    .0     .0     .0     .0\n",
+      "gotchas": [
+        "A 5250 screen, not a delimited file. Find values by label and the colon after it.",
+        "Release differences move things. Up to 6.1 there is an extra % DB capability line. Since 7.1 the database share is no longer collected. From 7.3 the time can carry a UTC offset, which adds a colon.",
+        "Field labels and their order were checked against a published parser and an IBM sample screen. Exact spacing is reconstructed.",
+        "Much older screens say Total aux stg and have no Auxiliary storage heading.",
+        "Disk sizes are decimal: 8796 G is 8.8 TB, which is 8 TiB.",
+        "Six digits at most fit, so large temporary storage shows as +++++. So does the activity level of pool 1, which is normal.",
+        "The basic assistance level shows a different screen. Ask for ASTLVL(*INTERMED).",
+        "SELECT * FROM QSYS2.SYSTEM_STATUS_INFO returns the same facts as named columns and is the better thing to ask for."
+      ],
+      "src": [
+        "check-as400",
+        "ibm-temp-addr",
+        "ibm-wrksyssts",
+        "ibm-unprotect",
+        "ibm-dbcap",
+        "powerlab-asp",
+        "powerlab-sts"
+      ],
+      "confidence": "estimated"
+    },
+    {
+      "id": "aix-prtconf",
+      "title": "AIX: partition configuration",
+      "producedBy": "prtconf",
+      "detect": [
+        "(?:^|\\n)System Model: IBM,",
+        "(?:^|\\n)Platform Firmware level: "
+      ],
+      "fields": [
+        {
+          "name": "System Model",
+          "meaning": "IBM, then machine type and model.",
+          "mapsTo": "device.config.machineType"
+        },
+        {
+          "name": "Machine Serial Number",
+          "meaning": "System serial number, shared by every partition on the server. Join key.",
+          "mapsTo": "device.config.serial"
+        },
+        {
+          "name": "Processor Type",
+          "meaning": "Physical chip, for example PowerPC_POWER8."
+        },
+        {
+          "name": "Processor Implementation Mode",
+          "meaning": "Mode the partition runs in. Can be older than the chip after a move."
+        },
+        {
+          "name": "Number Of Processors",
+          "meaning": "Virtual processors in a shared partition, cores in a dedicated one. Not entitlement.",
+          "mapsTo": "partition.virtualProcessors"
+        },
+        {
+          "name": "Processor Clock Speed",
+          "meaning": "In MHz."
+        },
+        {
+          "name": "LPAR Info",
+          "meaning": "Partition number, then partition name.",
+          "mapsTo": "partition.name"
+        },
+        {
+          "name": "Memory Size",
+          "meaning": "Partition memory in MB.",
+          "mapsTo": "partition.memoryGB"
+        },
+        {
+          "name": "Platform Firmware level",
+          "meaning": "Running firmware, for example SV830_068.",
+          "mapsTo": "device.config.firmware"
+        },
+        {
+          "name": "Firmware Version",
+          "meaning": "Same level with the release name in front, for example FW830.10."
+        },
+        {
+          "name": "Host Name",
+          "meaning": "AIX host name. Often differs from the partition name."
+        },
+        {
+          "name": "IP Address",
+          "meaning": "Address of the main interface."
+        },
+        {
+          "name": "Total Paging Space",
+          "meaning": "In MB."
+        },
+        {
+          "name": "INSTALLED RESOURCE LIST",
+          "meaning": "Every device with its location code. Virtual adapters show a V and C pair instead of a physical slot."
+        }
+      ],
+      "sample": "System Model: IBM,8284-22A\nMachine Serial Number: 21EX0F6\nProcessor Type: PowerPC_POWER8\nProcessor Implementation Mode: POWER 8\nProcessor Version: PV_8_Compat\nNumber Of Processors: 4\nProcessor Clock Speed: 3425 MHz\nCPU Type: 64-bit\nKernel Type: 64-bit\nLPAR Info: 16 quayapp02\nMemory Size: 32768 MB\nGood Memory Size: 32768 MB\nPlatform Firmware level: SV830_068\nFirmware Version: IBM,FW830.10 (SV830_068)\nConsole Login: enable\nAuto Restart: true\nFull Core: false\nNX Crypto Acceleration: Capable and Enabled\nIn-Core Crypto Acceleration: Capable, but not Enabled\n \nNetwork Information\n\tHost Name: quayapp02\n\tIP Address: 198.51.100.62\n\tSub Netmask: 255.255.255.0\n\tGateway: 198.51.100.1\n",
+      "gotchas": [
+        "The sample is the first 25 lines. Name server, domain name, paging space, volume groups and the installed resource list follow, usually 80 lines or more.",
+        "No AIX level anywhere in it. Ask for oslevel -s as well.",
+        "Labels end with a colon and one space. Lines under Network Information and Paging Space Information start with a tab.",
+        "Number Of Processors is virtual processors when the partition shares processors. lparstat -i gives the entitlement, the mode and the shared pool.",
+        "In-Core Crypto Acceleration only prints on newer AIX levels. The capture that has the line says Not Capable. The value in the sample is recalled.",
+        "Volume groups appear under a line of 78 equals signs, with columns PV_NAME, PV STATE, TOTAL PPs, FREE PPs and FREE DISTRIBUTION.",
+        "Physical location codes hold the machine type, model and serial: U8284.22A.21EX0F6-V16-C2-T1 is partition 16, virtual slot 2.",
+        "Labels, order and the firmware pair are from a real 8284-22A. That partition ran in POWER 7 mode (Processor Version PV_7_Compat), so the POWER 8 and PV_8_Compat values in the sample are recalled. So are the leading tabs and the space on blank lines, because the page they came from had lost its spacing."
+      ],
+      "src": [
+        "neofetch-prtconf",
+        "adoptium-prtconf",
+        "ibm-flrt"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "aix-oslevel",
+      "title": "AIX: exact level",
+      "producedBy": "oslevel -s",
+      "detect": [
+        "(?:^|\\n)\\s*(?:5300|6100|7100|7200|7300)-\\d{2}-\\d{2}-\\d{4}\\s*(?:\\n|$)"
+      ],
+      "fields": [
+        {
+          "name": "digits 1 to 4",
+          "meaning": "Version and release. 7300 is AIX 7.3, 7200 is 7.2, 7100 is 7.1.",
+          "mapsTo": "partition.osVersion"
+        },
+        {
+          "name": "digits 5 and 6",
+          "meaning": "Technology level. Support is counted per technology level.",
+          "mapsTo": "partition.osVersion"
+        },
+        {
+          "name": "digits 7 and 8",
+          "meaning": "Service pack within the technology level. 00 is the base of the level."
+        },
+        {
+          "name": "last 4 digits",
+          "meaning": "Year and week the service pack was built: 2520 is week 20 of 2025."
+        }
+      ],
+      "sample": "# hostname; oslevel -s\nharvdb01\n7300-03-01-2520\n# hostname; oslevel -s\nharvapp01\n7300-03-00-2446\n# hostname; oslevel -s\nharvapp02\n7300-00-03-2246\n# hostname; oslevel -s\nquayold01\n7100-03-05-1524\n",
+      "gotchas": [
+        "The command prints one line and nothing else, so it cannot be tied to a server. The sample is a session with hostname run each time. Ask for that.",
+        "Partial forms are common in notes: 7300-03 (from oslevel -r), 7.3 TL3 SP1, 7300-03-01.",
+        "oslevel -s reports the highest level that is completely installed. One old fileset holds the whole answer back.",
+        "On a Virtual I/O Server IBM says to disregard oslevel. Use ioslevel, which prints a dotted level.",
+        "oslevel -s -q lists every service pack the system knows about, not the one installed. Do not read the first line of that list as the level.",
+        "Console listings show the same string after the version: AIX 7.3 7300-03-01-2520."
+      ],
+      "src": [
+        "ibm-oslevel",
+        "ibm-aix73-tips",
+        "ibm-aix73-030125",
+        "ibm-aix73-tl0sp3",
+        "ibm-aix-life",
+        "ibm-oslevel-vios",
+        "ziutus-lpar-test"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "rvtools-vinfo",
+      "title": "VMware: virtual machines (RVTools vInfo tab)",
+      "producedBy": "RVTools: File, Export all to xlsx, tab vInfo; or export to CSV, file RVTools_tabvInfo.csv; or the command line, RVTools.exe -c ExportAll2csv or ExportAll2xlsx",
+      "detect": [
+        "(?:^|\\n)\\uFEFF?\"?VM\"?[,;\\t]\"?Powerstate\"?[,;\\t]\"?Template\"?[,;\\t][^\\n]*(?:Total disk capacity|Provisioned MiB|Provisioned MB)"
+      ],
+      "fields": [
+        {
+          "name": "VM",
+          "meaning": "Virtual machine name.",
+          "mapsTo": "partition.name"
+        },
+        {
+          "name": "Powerstate",
+          "meaning": "poweredOn, poweredOff or suspended."
+        },
+        {
+          "name": "Template",
+          "meaning": "True for a template. Leave it out of the count."
+        },
+        {
+          "name": "SRM Placeholder",
+          "meaning": "True when it is only a stand-in for a machine protected at the other site by Site Recovery Manager."
+        },
+        {
+          "name": "CPUs",
+          "meaning": "Virtual processors.",
+          "mapsTo": "partition.virtualProcessors"
+        },
+        {
+          "name": "Memory",
+          "meaning": "Memory in MiB.",
+          "mapsTo": "partition.memoryGB"
+        },
+        {
+          "name": "Total disk capacity MiB",
+          "meaning": "Sum of the virtual disk sizes."
+        },
+        {
+          "name": "Provisioned MiB",
+          "meaning": "Space the machine may grow to, including swap."
+        },
+        {
+          "name": "In Use MiB",
+          "meaning": "Space really taken on the datastore.",
+          "mapsTo": "partition.storage.usableTB"
+        },
+        {
+          "name": "Primary IP Address",
+          "meaning": "From VMware Tools."
+        },
+        {
+          "name": "Network #1 to #8",
+          "meaning": "Port groups."
+        },
+        {
+          "name": "FT State",
+          "meaning": "Fault Tolerance state."
+        },
+        {
+          "name": "HA Restart Priority",
+          "meaning": "Restart order after a host failure."
+        },
+        {
+          "name": "HW version",
+          "meaning": "Virtual hardware version. Low numbers point to old machines."
+        },
+        {
+          "name": "Path",
+          "meaning": "Datastore in square brackets, then folder and file. The datastore name ties it to storage."
+        },
+        {
+          "name": "Annotation",
+          "meaning": "Notes field. Often the only place that says what the machine does."
+        },
+        {
+          "name": "Datacenter, Cluster, Host",
+          "meaning": "Where it runs.",
+          "mapsTo": "partition.deviceId"
+        },
+        {
+          "name": "OS according to the configuration file",
+          "meaning": "Guest type chosen when it was created.",
+          "mapsTo": "partition.osId"
+        },
+        {
+          "name": "OS according to the VMware Tools",
+          "meaning": "What is really running. Prefer this one when it is filled.",
+          "mapsTo": "partition.osVersion"
+        },
+        {
+          "name": "VM UUID",
+          "meaning": "Unique key across tabs."
+        },
+        {
+          "name": "VI SDK Server",
+          "meaning": "vCenter it was exported from."
+        }
+      ],
+      "sample": "VM,Powerstate,Template,SRM Placeholder,Config status,DNS Name,Connection state,Guest state,Heartbeat,Consolidation Needed,PowerOn,Suspended To Memory,Suspend time,Suspend Interval,Creation date,Change Version,CPUs,Overall Cpu Readiness,Memory,Active Memory,NICs,Disks,Total disk capacity MiB,Fixed Passthru HotPlug,min Required EVC Mode Key,Latency Sensitivity,Op Notification Timeout,EnableUUID,CBT,Primary IP Address,Network #1,Network #2,Network #3,Network #4,Network #5,Network #6,Network #7,Network #8,Num Monitors,Video Ram KiB,Resource pool,Folder ID,Folder,vApp,DAS protection,FT State,FT Role,FT Latency,FT Bandwidth,FT Sec. Latency,Vm Failover In Progress,Provisioned MiB,In Use MiB,Unshared MiB,HA Restart Priority,HA Isolation Response,HA VM Monitoring,Cluster rule(s),Cluster rule name(s),Boot Required,Boot delay,Boot retry delay,Boot retry enabled,Boot BIOS setup,Reboot PowerOff,EFI Secure boot,Firmware,HW version,HW upgrade status,HW upgrade policy,HW target,Path,Log directory,Snapshot directory,Suspend directory,Annotation,Datacenter,Cluster,Host,OS according to the configuration file,OS according to the VMware Tools,Customization Info,Guest Detailed Data,VM ID,SMBIOS UUID,VM UUID,VI SDK Server type,VI SDK API Version,VI SDK Server,VI SDK UUID\njdeweb01,poweredOn,False,False,green,jdeweb01.harv.example,connected,running,green,False,2026/11/15 06:12:41,False,,0,2023/03/09 10:22:07,2026/11/15 06:12:40,4,0,16384,1638,1,2,204800,False,intel-icelake,normal,0,False,True,192.0.2.81,VLAN110-App,,,,,,,,1,8192,/DC-Harbour/PROD-CL01/Resources,group-v101,/DC-Harbour/vm/ERP,,True,notConfigured,,-1,-1,-1,False,221234,96510,96510,medium,none,vmMonitoringDisabled,,,False,0,10000,False,False,False,True,efi,20,none,never,,[HARV-VMW-DS01] jdeweb01/jdeweb01.vmx,[HARV-VMW-DS01] jdeweb01/,[HARV-VMW-DS01] jdeweb01/,[HARV-VMW-DS01] jdeweb01/,\"JDE web tier, HTML server\",DC-Harbour,PROD-CL01,esx01.harv.example,Microsoft Windows Server 2022 (64-bit),Microsoft Windows Server 2022 (64-bit),,,vm-1001,4220a1b2-0000-0000-0000-000000001001,5020a1b2-0000-0000-0000-000000001001,VMware vCenter Server,8.0.3.0,vc01.harv.example,11111111-2222-3333-4444-555555555555\njdeent01,poweredOn,False,False,green,jdeent01.harv.example,connected,running,green,False,2026/11/15 06:12:41,False,,0,2023/03/09 10:22:07,2026/11/15 06:12:40,8,0,32768,3276,1,3,512000,False,intel-icelake,normal,0,False,True,192.0.2.82,VLAN110-App,,,,,,,,1,8192,/DC-Harbour/PROD-CL01/Resources,group-v101,/DC-Harbour/vm/ERP,,True,notConfigured,,-1,-1,-1,False,544900,301877,301877,medium,none,vmMonitoringDisabled,,,False,0,10000,False,False,False,True,efi,20,none,never,,[HARV-VMW-DS01] jdeent01/jdeent01.vmx,[HARV-VMW-DS01] jdeent01/,[HARV-VMW-DS01] jdeent01/,[HARV-VMW-DS01] jdeent01/,\"JDE deployment server, owner: ERP team\",DC-Harbour,PROD-CL01,esx02.harv.example,Microsoft Windows Server 2022 (64-bit),Microsoft Windows Server 2022 (64-bit),,,vm-1002,4220a1b2-0000-0000-0000-000000001002,5020a1b2-0000-0000-0000-000000001002,VMware vCenter Server,8.0.3.0,vc01.harv.example,11111111-2222-3333-4444-555555555555\nsqlrep01,poweredOn,False,False,green,sqlrep01.harv.example,connected,running,green,False,2026/11/15 06:12:41,False,,0,2023/03/09 10:22:07,2026/11/15 06:12:40,8,0,65536,6553,1,5,2097152,False,intel-icelake,normal,0,False,True,192.0.2.90,VLAN120-DB,,,,,,,,1,8192,/DC-Harbour/PROD-CL01/Resources,group-v101,/DC-Harbour/vm/DB,,True,notConfigured,,-1,-1,-1,False,2163200,1310744,1310744,medium,none,vmMonitoringDisabled,,,False,0,10000,False,False,False,False,bios,15,none,never,,[HARV-VMW-DS01] sqlrep01/sqlrep01.vmx,[HARV-VMW-DS01] sqlrep01/,[HARV-VMW-DS01] sqlrep01/,[HARV-VMW-DS01] sqlrep01/,,DC-Harbour,PROD-CL01,esx01.harv.example,Microsoft Windows Server 2019 (64-bit),Microsoft Windows Server 2019 (64-bit),,,vm-1003,4220a1b2-0000-0000-0000-000000001003,5020a1b2-0000-0000-0000-000000001003,VMware vCenter Server,8.0.3.0,vc01.harv.example,11111111-2222-3333-4444-555555555555\nansible01,poweredOn,False,False,green,ansible01.harv.example,connected,running,green,False,2026/11/15 06:12:41,False,,0,2023/03/09 10:22:07,2026/11/15 06:12:40,2,0,8192,819,1,1,102400,False,intel-icelake,normal,0,False,True,192.0.2.95,VLAN100-Mgmt,,,,,,,,1,8192,/DC-Harbour/PROD-CL01/Resources,group-v101,/DC-Harbour/vm/Ops,,True,notConfigured,,-1,-1,-1,False,110700,41200,41200,medium,none,vmMonitoringDisabled,,,False,0,10000,False,False,False,True,efi,20,none,never,,[HARV-VMW-DS01] ansible01/ansible01.vmx,[HARV-VMW-DS01] ansible01/,[HARV-VMW-DS01] ansible01/,[HARV-VMW-DS01] ansible01/,Automation control node,DC-Harbour,PROD-CL01,esx03.harv.example,Red Hat Enterprise Linux 9 (64-bit),Red Hat Enterprise Linux 9 (64-bit),,,vm-1004,4220a1b2-0000-0000-0000-000000001004,5020a1b2-0000-0000-0000-000000001004,VMware vCenter Server,8.0.3.0,vc01.harv.example,11111111-2222-3333-4444-555555555555\nw2k12-old,poweredOff,False,False,green,,connected,notRunning,gray,False,,False,,0,2023/03/09 10:22:07,2026/11/15 06:12:40,2,0,4096,0,1,1,81920,False,,normal,0,False,True,,VLAN110-App,,,,,,,,1,8192,/DC-Harbour/PROD-CL01/Resources,group-v101,/DC-Harbour/vm/Retired,,False,notConfigured,,-1,-1,-1,False,86100,80010,80010,medium,none,vmMonitoringDisabled,,,False,0,10000,False,False,False,False,bios,09,none,never,,[HARV-VMW-DS01] w2k12-old/w2k12-old.vmx,[HARV-VMW-DS01] w2k12-old/,[HARV-VMW-DS01] w2k12-old/,[HARV-VMW-DS01] w2k12-old/,\"Do not delete, finance archive\",DC-Harbour,PROD-CL01,esx03.harv.example,Microsoft Windows Server 2012 (64-bit),,,,vm-1005,4220a1b2-0000-0000-0000-000000001005,5020a1b2-0000-0000-0000-000000001005,VMware vCenter Server,8.0.3.0,vc01.harv.example,11111111-2222-3333-4444-555555555555\ntmpl-rhel9,poweredOff,True,False,green,,connected,notRunning,gray,False,,False,,0,2023/03/09 10:22:07,2026/11/15 06:12:40,2,0,4096,0,1,1,61440,False,,normal,0,False,True,,VLAN100-Mgmt,,,,,,,,1,8192,/DC-Harbour/PROD-CL01/Resources,group-v101,/DC-Harbour/vm/Templates,,False,notConfigured,,-1,-1,-1,False,65600,9800,9800,medium,none,vmMonitoringDisabled,,,False,0,10000,False,False,False,True,efi,20,none,never,,[HARV-VMW-DS01] tmpl-rhel9/tmpl-rhel9.vmx,[HARV-VMW-DS01] tmpl-rhel9/,[HARV-VMW-DS01] tmpl-rhel9/,[HARV-VMW-DS01] tmpl-rhel9/,,DC-Harbour,PROD-CL01,esx02.harv.example,Red Hat Enterprise Linux 9 (64-bit),,,,vm-1006,4220a1b2-0000-0000-0000-000000001006,5020a1b2-0000-0000-0000-000000001006,VMware vCenter Server,8.0.3.0,vc01.harv.example,11111111-2222-3333-4444-555555555555\n",
+      "gotchas": [
+        "90 columns, in the order captured from an RVTools 4.8.2.1 export. Other versions add, drop and rename columns, so match on names.",
+        "RVTools 3.x wrote MB where 4.x writes MiB (Provisioned MB, In Use MB, Total disk capacity MiB). Accept both. The numbers mean the same.",
+        "Custom attributes and tags become extra columns in the middle of the row, for example SRM-com.vmware.vcDr:::protected or AppOwner.",
+        "The usual hand-over is one xlsx workbook with every tab. A CSV saved from it by a spreadsheet can use semicolons, can put thousands separators in quoted numbers (\"16,384\") and can turn True into TRUE. Compare without regard to case.",
+        "Dates have no time zone and follow the computer that ran the export.",
+        "Snapshots, templates and powered off machines are included. Filter before sizing.",
+        "The file names every server, address and note a client has. Handle it as confidential.",
+        "RVTools is now published by Dell."
+      ],
+      "src": [
+        "vsfleet-columns",
+        "rv-mk",
+        "rv-synth-info",
+        "vsfleet-exports",
+        "rvtools-dell",
+        "vcfops-readme"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "rvtools-vhost",
+      "title": "VMware: hosts (RVTools vHost tab)",
+      "producedBy": "RVTools: File, Export all to xlsx, tab vHost; or export to CSV, file RVTools_tabvHost.csv; or the command line, RVTools.exe -c ExportAll2csv or ExportAll2xlsx",
+      "detect": [
+        "(?:^|\\n)\\uFEFF?\"?Host\"?[,;\\t]\"?Datacenter\"?[,;\\t]\"?Cluster\"?[,;\\t][^\\n]*\"?CPU Model\"?[,;\\t]"
+      ],
+      "fields": [
+        {
+          "name": "Host",
+          "meaning": "Host name.",
+          "mapsTo": "device.name"
+        },
+        {
+          "name": "Datacenter, Cluster",
+          "meaning": "vCenter grouping. A cluster is the failover group.",
+          "mapsTo": "device.siteId"
+        },
+        {
+          "name": "in Maintenance Mode",
+          "meaning": "True when nothing may run on it."
+        },
+        {
+          "name": "CPU Model",
+          "meaning": "Processor name as the chip reports it."
+        },
+        {
+          "name": "Speed",
+          "meaning": "In MHz."
+        },
+        {
+          "name": "# CPU",
+          "meaning": "Sockets. Licenses used to be counted from this."
+        },
+        {
+          "name": "Cores per CPU",
+          "meaning": "Cores per socket."
+        },
+        {
+          "name": "# Cores",
+          "meaning": "Physical cores, not threads.",
+          "mapsTo": "device.config.coresInstalled"
+        },
+        {
+          "name": "CPU usage %",
+          "meaning": "At the moment of export, not an average."
+        },
+        {
+          "name": "# Memory",
+          "meaning": "Installed memory in MiB.",
+          "mapsTo": "device.config.memoryGB"
+        },
+        {
+          "name": "Memory usage %",
+          "meaning": "At the moment of export."
+        },
+        {
+          "name": "# NICs, # HBAs",
+          "meaning": "Network ports and storage adapters."
+        },
+        {
+          "name": "# VMs",
+          "meaning": "Machines switched on."
+        },
+        {
+          "name": "vCPUs per Core",
+          "meaning": "How far processors are shared out."
+        },
+        {
+          "name": "ESX Version",
+          "meaning": "Product, release and build.",
+          "mapsTo": "device.config.firmware"
+        },
+        {
+          "name": "Vendor, Model",
+          "meaning": "Server maker and model.",
+          "mapsTo": "device.productId"
+        },
+        {
+          "name": "Serial number",
+          "meaning": "Server serial number.",
+          "mapsTo": "device.config.serial"
+        },
+        {
+          "name": "Service tag",
+          "meaning": "Dell service tag when there is one."
+        },
+        {
+          "name": "Boot time",
+          "meaning": "A date far back means no patches for that long."
+        }
+      ],
+      "sample": "Host,Datacenter,Cluster,Config status,Compliance Check State,in Maintenance Mode,in Quarantine Mode,vSAN Fault Domain Name,CPU Model,Speed,HT Available,HT Active,# CPU,Cores per CPU,# Cores,CPU usage %,# Memory,Memory Tiering Type,Memory usage %,Console,# NICs,# HBAs,# VMs total,# VMs,VMs per Core,# vCPUs,vCPUs per Core,vRAM,VM Used memory,VM Memory Swapped,VM Memory Ballooned,VMotion support,Storage VMotion support,Current EVC,Max EVC,Assigned License(s),ATS Heartbeat,ATS Locking,Current CPU power man. policy,Supported CPU power man.,Host Power Policy,ESX Version,Boot time,DNS Servers,DHCP,Domain,Domain List,DNS Search Order,NTP Server(s),NTPD running,Time Zone,Time Zone Name,GMT Offset,Vendor,Model,Serial number,Service tag,OEM specific string,BIOS Vendor,BIOS Version,BIOS Date,Certificate Issuer,Certificate Start Date,Certificate Expiry Date,Certificate Status,Certificate Subject,Object ID,AutoDeploy.MachineIdentity,UUID,VI SDK Server,VI SDK UUID\nesx01.harv.example,DC-Harbour,PROD-CL01,green,,False,False,,Intel(R) Xeon(R) Gold 6548Y+,2500,True,True,2,32,64,41,1048576,,68,0,4,2,39,38,0.59,212,3.31,855638,,,,True,True,intel-icelake,intel-sapphirerapids,,,,,,Balanced,VMware ESXi 8.0.3 build-24022510,2026/09/12 22:41:09,\"192.0.2.5, 192.0.2.6\",False,harv.example,,harv.example,192.0.2.7,True,UTC,UTC,0,Lenovo,ThinkSystem SR650 V3,J30EX001,,,Lenovo,ESE128B-3.20,2026/02/10 00:00:00,,,,,,host-1011,,7f3a0c10-0000-0000-0000-000000001011,vc01.harv.example,11111111-2222-3333-4444-555555555555\nesx02.harv.example,DC-Harbour,PROD-CL01,green,,False,False,,Intel(R) Xeon(R) Gold 6548Y+,2500,True,True,2,32,64,37,1048576,,71,0,4,2,42,41,0.64,226,3.53,893386,,,,True,True,intel-icelake,intel-sapphirerapids,,,,,,Balanced,VMware ESXi 8.0.3 build-24022510,2026/09/12 22:41:09,\"192.0.2.5, 192.0.2.6\",False,harv.example,,harv.example,192.0.2.7,True,UTC,UTC,0,Lenovo,ThinkSystem SR650 V3,J30EX002,,,Lenovo,ESE128B-3.20,2026/02/10 00:00:00,,,,,,host-1012,,7f3a0c10-0000-0000-0000-000000001012,vc01.harv.example,11111111-2222-3333-4444-555555555555\nesx03.harv.example,DC-Harbour,PROD-CL01,green,,False,False,,Intel(R) Xeon(R) Gold 6548Y+,2500,True,True,2,32,64,29,1048576,,55,0,4,2,34,33,0.52,171,2.67,692060,,,,True,True,intel-icelake,intel-sapphirerapids,,,,,,Balanced,VMware ESXi 8.0.3 build-24022510,2026/09/12 22:41:09,\"192.0.2.5, 192.0.2.6\",False,harv.example,,harv.example,192.0.2.7,True,UTC,UTC,0,Lenovo,ThinkSystem SR650 V3,J30EX003,,,Lenovo,ESE128B-3.20,2026/02/10 00:00:00,,,,,,host-1013,,7f3a0c10-0000-0000-0000-000000001013,vc01.harv.example,11111111-2222-3333-4444-555555555555\nesx11.quay.example,DC-Quay,DR-CL01,green,,False,False,,Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz,1995,True,True,2,32,64,6,524288,,22,0,4,2,10,9,0.14,44,0.69,138412,,,,True,True,intel-icelake,intel-icelake,,,,,,Balanced,VMware ESXi 8.0.3 build-24022510,2026/09/12 22:41:09,\"192.0.2.5, 192.0.2.6\",False,harv.example,,harv.example,192.0.2.7,True,UTC,UTC,0,Dell Inc.,PowerEdge R650,EXDR011,,,Dell Inc.,1.13.2,2026/02/10 00:00:00,,,,,,host-1021,,4c4c4544-0000-0000-0000-000000001021,vc01.harv.example,11111111-2222-3333-4444-555555555555\nesx12.quay.example,DC-Quay,DR-CL01,green,,False,False,,Intel(R) Xeon(R) Gold 6338 CPU @ 2.00GHz,1995,True,True,2,32,64,4,524288,,19,0,4,2,8,7,0.11,36,0.56,119537,,,,True,True,intel-icelake,intel-icelake,,,,,,Balanced,VMware ESXi 8.0.3 build-24022510,2026/09/12 22:41:09,\"192.0.2.5, 192.0.2.6\",False,harv.example,,harv.example,192.0.2.7,True,UTC,UTC,0,Dell Inc.,PowerEdge R650,EXDR012,,,Dell Inc.,1.13.2,2026/02/10 00:00:00,,,,,,host-1022,,4c4c4544-0000-0000-0000-000000001022,vc01.harv.example,11111111-2222-3333-4444-555555555555\n",
+      "gotchas": [
+        "71 columns, in the order captured from an RVTools 4.8.2.1 export. Files cut down to a few of them also turn up. Match on names.",
+        "Memory is in MiB even though the heading does not say so.",
+        "Usage figures are a single moment. Never size from them alone.",
+        "Certificate columns are empty in RVTools exports from recent vCenter releases.",
+        "Dates are in the time zone of the computer that ran the export, with none stated.",
+        "Storage arrays are not on this tab. vDatastore, vMultiPath and vHBA lead to them.",
+        "The values in the sample are invented, including firmware versions and serial numbers.",
+        "A UUID that starts 4c4c4544 is a Dell server. Other makers use their own patterns, so it is a check on the Vendor column, not a replacement for it."
+      ],
+      "src": [
+        "vsfleet-columns",
+        "rv-synth-host",
+        "vsfleet-exports",
+        "rvtools-dell",
+        "vcfops-readme"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "brocade-switchshow",
+      "title": "Brocade or IBM b-type: switch and ports",
+      "producedBy": "switchshow",
+      "detect": [
+        "(?:^|\\n)switchName:\\s",
+        "(?:^|\\n)switchType:\\s*\\d+\\.\\d"
+      ],
+      "fields": [
+        {
+          "name": "switchName",
+          "meaning": "Switch name.",
+          "mapsTo": "device.name"
+        },
+        {
+          "name": "switchType",
+          "meaning": "Model code. The part before the dot is the model, the part after is a revision.",
+          "mapsTo": "device.productId"
+        },
+        {
+          "name": "switchState",
+          "meaning": "Online when it is part of a fabric."
+        },
+        {
+          "name": "switchRole",
+          "meaning": "Principal or Subordinate. One principal per fabric."
+        },
+        {
+          "name": "switchDomain",
+          "meaning": "Domain number, unique in the fabric."
+        },
+        {
+          "name": "switchWwn",
+          "meaning": "Switch world wide name."
+        },
+        {
+          "name": "zoning",
+          "meaning": "ON with the active configuration name in brackets, or OFF.",
+          "mapsTo": "link.fabric"
+        },
+        {
+          "name": "LS Attributes",
+          "meaning": "Logical switch: fabric id and whether it is the base or default switch."
+        },
+        {
+          "name": "Index, Port",
+          "meaning": "Port number. Directors add a Slot column."
+        },
+        {
+          "name": "Address",
+          "meaning": "Fibre Channel address, hexadecimal."
+        },
+        {
+          "name": "Media",
+          "meaning": "id when a transceiver is fitted, -- when the port is empty."
+        },
+        {
+          "name": "Speed",
+          "meaning": "N32 is negotiated 32 Gb. A plain number with G is fixed.",
+          "mapsTo": "link.speedGb"
+        },
+        {
+          "name": "State",
+          "meaning": "Online, No_Light, No_Module, No_Sync, Disabled and others."
+        },
+        {
+          "name": "Proto and rest",
+          "meaning": "F-Port and the attached world wide name, a count of N Port and NPIV logins, or E-Port with the neighboring switch.",
+          "mapsTo": "link.b"
+        }
+      ],
+      "sample": "switchName:\tHARV-SAN-A1\nswitchType:\t181.0\nswitchState:\tOnline   \nswitchMode:\tNative\nswitchRole:\tPrincipal\nswitchDomain:\t11\nswitchId:\tfffc0b\nswitchWwn:\t10:00:88:94:71:00:a1:01\nzoning:\t\tON (HARV_CFG_A)\nswitchBeacon:\tOFF\nFC Router:\tOFF\nHIF Mode:\tOFF\nAllow XISL Use:\tOFF\nLS Attributes:\t[FID: 128, Base Switch: No, Default Switch: Yes, Address Mode 0]\n\nIndex Port Address Media Speed       State   Proto\n==================================================\n   0   0   0b0000   id    N32\t   Online      FC  F-Port  50:05:07:68:10:14:00:01 \n   1   1   0b0100   id    N32\t   Online      FC  F-Port  50:05:07:68:10:14:00:02 \n   4   4   0b0400   id    N32\t   Online      FC  F-Port  1 N Port + 6 NPIV public \n   5   5   0b0500   id    N32\t   Online      FC  F-Port  1 N Port + 6 NPIV public \n   8   8   0b0800   id    N16\t   Online      FC  F-Port  21:00:00:24:ff:00:a1:08 \n   9   9   0b0900   id    N32\t   No_Light    FC  \n  10  10   0b0a00   --    N32\t   No_Module   FC  \n  63  63   0b3f00   id    N32\t   Online      FC  E-Port  10:00:88:94:71:00:a1:02 \"HARV-SAN-A2\" (downstream)\n",
+      "gotchas": [
+        "The top part is label, colon, one or two tabs, value. The port table is spaces with a tab after the speed. Split on any white space.",
+        "Model codes confirmed from Broadcom tables: 162 and 183 G620, 170 G610, 173 and 184 G630, 181 G720, 189 G730, 165 X6-4, 166 X6-8, 179 X7-4, 180 X7-8, 202 X8-4. IBM sells the G720 as SAN64B-7, the G730 as SAN128B-7, the X7-4 as SAN256B-7 and the X7-8 as SAN512B-7. Codes for the other Gen 8 switches were not found. Show an unknown code as unknown instead of guessing.",
+        "No serial number here. chassisshow has it.",
+        "A port with several logins shows counts instead of a world wide name: 1 N Port + 6 NPIV public. It is usually a Virtual I/O Server, a FlashSystem or a virtualization host, but the line does not say which. nsshow -t lists the names.",
+        "A world wide name that starts 50:05:07:68 is IBM Storage Virtualize, and c0:50:76 is a Power virtual adapter.",
+        "This is one switch, not one fabric. A fabric can hold several switches joined by E-Ports, and one chassis can be split into several logical switches with their own fabric ids. Lines with the same zoning configuration that are linked by E-Ports belong together. A client with redundant fabrics has a second set that shares no link with the first.",
+        "The No_Light and No_Module lines have nothing after FC.",
+        "The layout follows parser test text that its author modeled on real output, not a raw capture. The E-Port line is recalled. LS Attributes can hold more items than shown."
+      ],
+      "src": [
+        "ign-switchshow",
+        "fos-switchtype",
+        "fos-switchtype-91",
+        "fos-switchtype-100",
+        "ibm-btype-matrix"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "brocade-zoneshow",
+      "title": "Brocade or IBM b-type: zoning",
+      "producedBy": "zoneshow (cfgshow prints the same layout)",
+      "detect": [
+        "Defined configuration:",
+        "Effective configuration:"
+      ],
+      "fields": [
+        {
+          "name": "Defined configuration",
+          "meaning": "Everything saved in the fabric, active or not. Uses alias names."
+        },
+        {
+          "name": "Effective configuration",
+          "meaning": "What is enforced now. World wide names only: aliases are already resolved."
+        },
+        {
+          "name": "cfg",
+          "meaning": "Configuration name, then its zones separated by semicolons."
+        },
+        {
+          "name": "zone",
+          "meaning": "Zone name, then its members. A zone says which server ports may talk to which storage ports.",
+          "mapsTo": "link.purpose"
+        },
+        {
+          "name": "alias",
+          "meaning": "Readable name, then one or more world wide names or domain,port pairs.",
+          "mapsTo": "device.name"
+        }
+      ],
+      "sample": "Defined configuration:\n cfg:\tHARV_CFG_A\n\t\tz_vio1_fs5300; z_esx01_fs5300\n zone:\tz_esx01_fs5300\n\t\tesx01_h1; FS5300_P1\n zone:\tz_vio1_fs5300\n\t\tharvprod_v1; FS5300_P1\n alias:\tFS5300_P1\n\t\t50:05:07:68:10:14:00:01; 50:05:07:68:10:14:00:02\n alias:\tesx01_h1\n\t\t21:00:00:24:ff:00:a1:08\n alias:\tharvprod_v1\n\t\tc0:50:76:0a:00:10:00:00; c0:50:76:0a:00:10:00:01\n\nEffective configuration:\n cfg:\tHARV_CFG_A\n zone:\tz_esx01_fs5300\n\t\t21:00:00:24:ff:00:a1:08\n\t\t50:05:07:68:10:14:00:01\n\t\t50:05:07:68:10:14:00:02\n zone:\tz_vio1_fs5300\n\t\tc0:50:76:0a:00:10:00:00\n\t\tc0:50:76:0a:00:10:00:01\n\t\t50:05:07:68:10:14:00:01\n\t\t50:05:07:68:10:14:00:02\n",
+      "gotchas": [
+        "Lines start with one space, then the keyword, a colon and a tab. Continuation lines start with two tabs.",
+        "Short names have their first member on the same line after another tab (cfg:, tab, cfg1, tab, zone1; zone10). Long names push the members to the next line. Handle both.",
+        "Defined members are separated by a semicolon and a space and wrap over several lines. Effective members are one per line with no semicolon.",
+        "A real fabric has dozens or hundreds of zones. A paste that stops before Effective configuration was cut off: ask for the rest.",
+        "Use the effective part to decide what is connected, and the alias list only to turn world wide names into names.",
+        "With --validate a star after a member means it is not logged in. A tilde and a hash mark invalid entries.",
+        "Two world wide names per Power partition adapter is right: the second is used during Live Partition Mobility.",
+        "Peer zones carry an extra first member, a property entry that starts with 00:02, which is not a device.",
+        "An alias can hold domain,port pairs instead of world wide names. Those follow the switch port, not the device.",
+        "Defined and effective can differ. A zone that is only in the defined part was never enabled, or was changed after the last cfgenable. Report it, but do not draw it as a connection."
+      ],
+      "src": [
+        "beetle-zoneshow",
+        "pyfos-zoneshow",
+        "fos-cfgshow",
+        "fos-alishow"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "cisco-show-inventory",
+      "title": "Cisco Nexus: hardware inventory",
+      "producedBy": "show inventory",
+      "detect": [
+        "(?:^|\\n)NAME: \"[^\"\\n]*\",\\s*DESCR: \"[^\"\\n]*\"\\s*\\n\\s*PID: "
+      ],
+      "fields": [
+        {
+          "name": "NAME",
+          "meaning": "Position: Chassis, Slot 1, Power Supply 1, Fan 1."
+        },
+        {
+          "name": "DESCR",
+          "meaning": "Description. On the chassis line it names the model."
+        },
+        {
+          "name": "PID",
+          "meaning": "Product id, the orderable part number. N9K-C93180YC-FX.",
+          "mapsTo": "device.productId"
+        },
+        {
+          "name": "VID",
+          "meaning": "Hardware version."
+        },
+        {
+          "name": "SN",
+          "meaning": "Serial number. The chassis line has the one to use.",
+          "mapsTo": "device.config.serial"
+        }
+      ],
+      "sample": "NAME: \"Chassis\",  DESCR: \"Nexus9000 93180YC-EX chassis\"\nPID: N9K-C93180YC-EX     ,  VID: V03 ,  SN: FDOEX2360A1\n\nNAME: \"Slot 1\",  DESCR: \"48x10/25G + 6x40/100G Ethernet Module\"\nPID: N9K-C93180YC-EX     ,  VID: V03 ,  SN: FDOEX2360A1\n\nNAME: \"Power Supply 1\",  DESCR: \"Nexus9000 93180YC-EX chassis Power Supply\"\nPID: NXA-PAC-650W-PE     ,  VID: V02 ,  SN: ARTEX22270G\n\nNAME: \"Power Supply 2\",  DESCR: \"Nexus9000 93180YC-EX chassis Power Supply\"\nPID: NXA-PAC-650W-PE     ,  VID: V02 ,  SN: ARTEX22270R\n\nNAME: \"Fan 1\",  DESCR: \"Nexus9000 93180YC-EX chassis Fan Module\"\nPID: NXA-FAN-30CFM-F     ,  VID: V01 ,  SN: N/A\n\nNAME: \"Fan 2\",  DESCR: \"Nexus9000 93180YC-EX chassis Fan Module\"\nPID: NXA-FAN-30CFM-F     ,  VID: V01 ,  SN: N/A\n",
+      "gotchas": [
+        "Two lines per part: NAME and DESCR, then PID, VID and SN. A blank line usually follows, but some NX-OS versions leave it out.",
+        "On NX-OS there are two spaces after the commas. IOS uses one space, so allow any number.",
+        "A fixed switch lists its own body twice, as Chassis and as Slot 1, with the same serial number. Count it once.",
+        "The host name and the software level are not in the output. show version has both. The prompt often shows the name.",
+        "PID can be blank, can end in an equals sign for a spare part, and SN can be N/A.",
+        "MDS storage switches are expected to use the same layout, but no MDS capture was checked.",
+        "show inventory all and IOS stacks repeat the pattern for every member and transceiver.",
+        "Transceiver lines on NX-OS can break the pattern. One capture prints NAME: Ethernet1/1,  DESCR: FiberStore without quotes, leaves PID blank and puts the part number under VID.",
+        "On a modular Nexus 7000 the power supplies and fans are slots too (Slot 33, Slot 35), so do not count slots as line cards. DESCR says what each one is."
+      ],
+      "src": [
+        "ntc-nxos",
+        "ntc-nxos3",
+        "ntc-ios",
+        "genie-nxos"
+      ],
+      "confidence": "reported"
+    },
+    {
+      "id": "csv-asset-inventory",
+      "title": "Asset list from a spreadsheet",
+      "producedBy": "No single tool: an asset register, configuration database export or hand-kept spreadsheet, saved as CSV or pasted from cells",
+      "detect": [
+        "(?:^|\\n)(?![^\\n]*(?:VI SDK|IO_group|product_MTM|=))(?=[^\\n]*[Ss]erial)(?=[^\\n]*(?:[Mm]odel|[Mm]achine [Tt]ype|[Pp]roduct))(?=[^\\n]*(?:[Nn]ame|[Aa]sset|[Ll]ocation|[Ss]ite|[Rr]ack))[^\\n]*[,;\\t|][^\\n]*[,;\\t|]"
+      ],
+      "fields": [
+        {
+          "name": "Name",
+          "meaning": "Also seen as Hostname, Host, Device, CI Name, System, Asset Name.",
+          "mapsTo": "device.name"
+        },
+        {
+          "name": "Category",
+          "meaning": "Also Type, Class, Asset Class, Device Type.",
+          "mapsTo": "device.category"
+        },
+        {
+          "name": "Manufacturer",
+          "meaning": "Also Vendor, Make, OEM."
+        },
+        {
+          "name": "Model",
+          "meaning": "Also Product, Description, Model ID, Product Name. Free text: S1024, Power S1024 and IBM S1024 are all the same thing.",
+          "mapsTo": "device.productId"
+        },
+        {
+          "name": "Machine Type",
+          "meaning": "Also MTM, Type-Model, Part Number, SKU. The most reliable way to name an IBM product when present.",
+          "mapsTo": "device.config.machineType"
+        },
+        {
+          "name": "Serial Number",
+          "meaning": "Also Serial, S/N, SN, Service Tag. Best key for merging with command output.",
+          "mapsTo": "device.config.serial"
+        },
+        {
+          "name": "Location",
+          "meaning": "Also Site, Data Center, Building, Room.",
+          "mapsTo": "device.siteId"
+        },
+        {
+          "name": "Rack",
+          "meaning": "Also Cabinet, Rack ID.",
+          "mapsTo": "device.rackId"
+        },
+        {
+          "name": "U Position",
+          "meaning": "Also RU, Unit, U Location, Elevation. A single number, or a range such as 10-15.",
+          "mapsTo": "device.u"
+        },
+        {
+          "name": "Qty",
+          "meaning": "Also Quantity, Count, Units. More than 1 means one line stands for several devices."
+        },
+        {
+          "name": "OS / Firmware",
+          "meaning": "Also OS, Version, Code Level, Firmware.",
+          "mapsTo": "device.config.firmware"
+        },
+        {
+          "name": "CPU Cores",
+          "meaning": "Also Cores, CPU, Processors. Check whether installed or active is meant.",
+          "mapsTo": "device.config.coresInstalled"
+        },
+        {
+          "name": "Memory (GB)",
+          "meaning": "Also RAM, Memory, Mem GB.",
+          "mapsTo": "device.config.memoryGB"
+        },
+        {
+          "name": "Usable TB",
+          "meaning": "Also Capacity, Storage, Raw TB. Raw and usable are often mixed.",
+          "mapsTo": "device.config.usableTB"
+        },
+        {
+          "name": "Role",
+          "meaning": "Also Environment, Function, Purpose, Tier.",
+          "mapsTo": "device.role"
+        },
+        {
+          "name": "Support End",
+          "meaning": "Also Warranty End, Maintenance Expiry, End of Support, Contract End."
+        },
+        {
+          "name": "Notes",
+          "meaning": "Also Comments, Remarks. Often holds the facts that matter.",
+          "mapsTo": "device.config.notes"
+        }
+      ],
+      "sample": "Asset Tag,Name,Category,Manufacturer,Model,Machine Type,Serial Number,Location,Rack,U Position,Qty,OS / Firmware,CPU Cores,Memory (GB),Usable TB,Role,Support End,Notes\nA-10011,HARV-S1024-A,Server,IBM,Power S1024,9105-42A,78EX0A1,Harbour DC,R01,20,1,FW1060,48,2048,,Production,2028-06-30,32 cores active\nA-10012,HARV-S1024-B,Server,IBM,Power S1024,9105-42A,78EX0B2,Harbour DC,R02,20,1,FW1060,48,2048,,Production HA,2028-06-30,\nA-10013,HARV-HMC1,Management,IBM,HMC,7063-CR2,78EXH01,Harbour DC,R01,42,1,V10R3,,,,,2027-03-31,\nA-10021,HARV-FS5300,Storage,IBM,FlashSystem 5300,4662-7H2,78EXS10,Harbour DC,R03,18,1,8.7.0.8,,,80,Production,2029-01-31,compressing drives\nA-10031,HARV-SAN-A1,SAN switch,IBM,SAN64B-7,8960-P64,10EXB01,Harbour DC,R03,40,1,,,,,Fabric A,2028-12-31,\nA-10032,HARV-SAN-B1,SAN switch,IBM,SAN64B-7,8960-P64,10EXB02,Harbour DC,R03,39,1,,,,,Fabric B,2028-12-31,\nA-10041,esx01-esx03,Server,Lenovo,ThinkSystem SR650 V3,,J30EX001,Harbour DC,R04,10-15,3,ESXi 8.0 U3,64,1024,,VMware cluster,2028-04-30,serials J30EX001 to 003\nA-10051,HARV-TS4300,Tape,IBM,TS4300,3555-L3A,78EXT01,Harbour DC,R05,1-3,1,,,,,Backup,2026-12-31,\"LTO-8, 2 drives\"\nA-20011,QUAY-S924-DR,Server,IBM,Power S924,9009-42A,78EX0C3,Quay Street colo,R11,20,1,FW950,24,1024,,DR,,out of warranty?\nA-20021,QUAY-V7000,Storage,IBM,Storwize V7000 Gen2,2076-524,78EXV01,Quay Street colo,R11,10,1,8.4,,,96,DR,2025-09-30,\nA-20031,core-sw-1,Network,Cisco,Nexus 93180YC-EX,N9K-C93180YC-EX,FDOEX2360A1,Harbour DC,R06,42,1,NX-OS 10.2,,,,LAN core,2027-08-31,\n",
+      "gotchas": [
+        "This is a made-up but typical layout, not the output of any product. Treat headings as hints and let the user confirm the column mapping.",
+        "Cells pasted from a spreadsheet are separated by tabs, not commas. Files saved in many European settings use semicolons. Detect the separator from the heading line.",
+        "There may be title lines above the headings, merged cells, and blank or subtotal lines in between.",
+        "Units are often inside the value (2 TB, 2048GB) and dates come in any order. 03/04/2027 cannot be read safely without asking.",
+        "Capacity columns rarely say raw, usable or effective. Record it as assumed.",
+        "A spreadsheet can turn serial numbers into numbers: leading zeros vanish, and 78E0012 becomes 7.8E+13. Any serial made of digits, one E and more digits is at risk. The original cannot be recovered from the changed cell.",
+        "Lists go stale. When it disagrees with command output, believe the command output and show the difference."
+      ],
+      "src": [],
+      "confidence": "estimated"
+    },
+    {
+      "id": "seller-notes",
+      "title": "Free text notes from a conversation",
+      "producedBy": "Typed or pasted by the seller after a call",
+      "detect": [],
+      "fields": [
+        {
+          "name": "Site words",
+          "meaning": "Production, prod, primary, main site, DR, secondary, colo, hot site, cloud region.",
+          "mapsTo": "site.role"
+        },
+        {
+          "name": "Product words",
+          "meaning": "Product names, nicknames and machine types: S924, v7k, 9200, SVC, Nexus, HPE, Pure.",
+          "mapsTo": "device.productId"
+        },
+        {
+          "name": "Numbers with units",
+          "meaning": "Cores, LPARs, GB, TB, km, ms, hours. Take the nearest product or site word as the subject.",
+          "mapsTo": "device.config"
+        },
+        {
+          "name": "Workload words",
+          "meaning": "JDE, SAP, HANA, Oracle, Epic, core banking, web, file server.",
+          "mapsTo": "workload.productId"
+        },
+        {
+          "name": "Protection words",
+          "meaning": "Replicate, mirror, MIMIX, PowerHA, snapshot, FlashCopy, Safeguarded, Veeam, BRMS, tape, offsite.",
+          "mapsTo": "protection.kind"
+        },
+        {
+          "name": "Targets",
+          "meaning": "RPO, RTO, can lose an hour, back up by morning.",
+          "mapsTo": "workload.rpoTargetMin"
+        },
+        {
+          "name": "Doubt words",
+          "meaning": "Think, about, roughly, not sure, a question mark. Mark the fact as assumed.",
+          "mapsTo": "assumed"
+        },
+        {
+          "name": "Absence",
+          "meaning": "No DR, nothing immutable, never tested. A stated gap is a fact, not a missing value.",
+          "mapsTo": "protection.lastTested"
+        }
+      ],
+      "sample": "Example Harbour Foods - call notes\nMain site Harbour DC, DR in a colo at Quay Street about 40 km away\n2x S1024 at Harbour, 48 cores each, 32 active, 2TB mem. HMC is virtual I think\nIBM i 7.4 prod LPAR runs JDE 9.2, 6 cores 256GB, roughly 8TB\nAIX 7.3 Oracle 19c on the same box, 8 dedicated cores\nSAP HANA on Power, SLES 15, 1TB - went live last year\nDual VIOS, everything NPIV to a FlashSystem 5300 (80TB usable, ~70% full), 8.7\nTwo SAN64B-7, separate fabrics. 32Gb\nDR: old S924 24c + V7000, out of maintenance sometime 2025?\nReplication: MIMIX for the IBM i. Global Mirror for AIX. HANA has NO DR\nVMware: 3 Lenovo SR650 V3, about 110 VMs, Veeam to a Dell box\nTape TS4300 LTO8, BRMS nightly full, tapes go offsite weekly\nNo immutable copies. Cyber insurer is asking.\nRPO they say 15 min, RTO 4 hrs. Last DR test 2023, took 11 hours\nAzure for O365 + dev/test. 1Gb MPLS between sites, 5 ms\nWants: get off the old DR kit, ransomware story, and Ansible for patching\n",
+      "gotchas": [
+        "There is no format. It is what is left when nothing else matches, which is why there is no detection pattern.",
+        "One line can hold several facts, and one fact can be spread over lines. Keep the original line with every fact taken from it.",
+        "Shorthand: 24c is 24 cores, v7k is a Storwize V7000, 2x is a count, TB and GB may lack a space, and mem or RAM both mean memory.",
+        "A bare number after a product may be a quantity, a model or a capacity. S1024 is a model, 48 cores is not.",
+        "Vague words carry a confidence. About, roughly, I think and a question mark should be shown back as things to confirm.",
+        "Do not invent what is not there. The notes never say how many partitions the DR server has.",
+        "A stated target (RPO 15 min) and what is really in place (weekly offsite tape for part of it) are different facts. The gap between them is the conversation.",
+        "All names in the sample are made up. Real notes hold client details and stay on the user computer."
+      ],
+      "src": [],
+      "confidence": "estimated"
+    }
+  ],
+  "openQuestions": [
+    "What os_version text an HMC reports for a running IBM i partition was not found. AIX, VIOS and Linux forms are confirmed.",
+    "Where newer consoles place their added attributes in lssyscfg output is not known. Only their names and kinds of value were seen, and the text of sp_version on eBMC systems was not.",
+    "IBM documentation, Redbooks, Broadcom and Cisco pages could only be read through search summaries, except the Storage Virtualize release notes, which were read directly. Column orders come from captures in public test data, some of it in IBM owned repositories. Check each sample against one real paste from a client or a lab before relying on spacing.",
+    "IBM i screens: labels are confirmed, exact column positions are not. A real DSPSYSSTS and DSPPTF paste from 7.4, 7.5 and 7.6 would settle it.",
+    "The order of cycling_mode and freeze_time at the end of lsrcrelationship comes from a Redpaper listing seen in a search summary.",
+    "No capture of lsvolumegroupreplication with an asynchronous policy was found, so its recovery point and system name values are not shown.",
+    "lspartnership for a working IP partnership was not seen. The link columns follow IBM test records for partnerships that were not connected.",
+    "The largest number of control enclosures a FlashSystem 5300 could have at 8.7.0 was not confirmed. The two-enclosure sample is invented to show the layout.",
+    "The heading that oslevel -s -q prints was not confirmed, so it is not in the sample.",
+    "No MDS show inventory capture was found. Two public parser libraries were searched.",
+    "The RVTools command line switches for all tabs (ExportAll2csv, ExportAll2xlsx) are confirmed from a third-party guide. The ones for a single tab were not.",
+    "Brocade switch type codes for Gen 8 switches other than the X8-4 were not found.",
+    "The web search allowance ran out before the last checks: asynchronous replication values, oslevel -s -q, and Power9 firmware names."
+  ]
+}
